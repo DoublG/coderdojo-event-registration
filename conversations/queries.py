@@ -15,7 +15,7 @@ from accounts.models import User
 from mailing.models import EmailMessage
 
 from . import access
-from .models import Conversation, Delivery, Mention, Message, Participant, Reaction, Side
+from .models import Conversation, Delivery, Mention, Message, Participant, Poll, PollOption, PollVote, Reaction, Side
 
 PAGE_SIZE = 50
 
@@ -199,6 +199,25 @@ def _preview(message: Message | None) -> str:
 
 
 @dataclass
+class PollOptionView:
+    option: "PollOption"
+    count: int
+    percent: int
+    mine: bool
+    voters: list[str]
+
+
+@dataclass
+class PollView:
+    poll: "Poll"
+    options: list[PollOptionView]
+    voters: int  # people who answered
+    closed: bool
+    voted: bool  # the viewer answered
+    yes_not_on_team: int = 0  # availability poll: yes answers not on the session's team yet
+
+
+@dataclass
 class Bubble:
     message: Message
     mine: bool  # on the viewer's side (the right)
@@ -209,6 +228,7 @@ class Bubble:
     last_reply_at: datetime | None = None
     mention_names: list[str] = field(default_factory=list)
     team_chat: bool = False
+    poll: PollView | None = None
     reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
     reacted_by: dict[str, list[str]] = field(default_factory=dict)  # team only: emoji -> names
     tick: str = ""  # "sent", "delivered" or "read", on the viewer's own side
@@ -261,6 +281,7 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
     deliveries = _family_deliveries(conversation, ids) if side == Side.TEAM and not conversation.is_team_chat else {}
     team_reads = _member_reads(conversation) if conversation.is_team_chat else {}
     replies = _reply_counts(ids) if conversation.is_team_chat else {}
+    polls = _polls(ids, viewer) if conversation.is_team_chat else {}
     mention_names: dict[int, list[str]] = defaultdict(list)
     if conversation.is_team_chat:
         from .services import mention_handles
@@ -310,6 +331,7 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         bubble.reply_count, bubble.last_reply_at = replies.get(message.pk, (0, None))
         bubble.mention_names = mention_names.get(message.pk, [])
         bubble.team_chat = conversation.is_team_chat
+        bubble.poll = polls.get(message.pk)
         bubble.can_edit = (
             own and not message.is_deleted and (now - message.created_at).total_seconds() < (EDIT_MINUTES * 60)
         )
@@ -317,6 +339,48 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
             (own and (now - message.created_at).total_seconds() < DELETE_HOURS * 3600) or side == Side.TEAM
         )
         result.append(bubble)
+    return result
+
+
+def _polls(ids: list[int], viewer: User) -> dict[int, PollView]:
+    """The polls among `ids`, with their counts and who answered."""
+    polls = list(Poll.objects.filter(message_id__in=ids).select_related("event").prefetch_related("options"))
+    if not polls:
+        return {}
+    votes: dict[int, list[PollVote]] = defaultdict(list)
+    for vote in PollVote.objects.filter(option__poll__in=polls).select_related("user"):
+        votes[vote.option_id].append(vote)
+    on_team: dict[int, set[int]] = {}
+    for poll in polls:
+        if poll.event is not None:
+            on_team[poll.pk] = set(poll.event.team.values_list("user_id", flat=True))
+    result = {}
+    for poll in polls:
+        options = list(poll.options.all())
+        voters = {vote.user_id for option in options for vote in votes[option.pk]}
+        views = []
+        for option in options:
+            option_votes = votes[option.pk]
+            views.append(
+                PollOptionView(
+                    option=option,
+                    count=len(option_votes),
+                    percent=round(100 * len(option_votes) / len(voters)) if voters else 0,
+                    mine=any(vote.user_id == viewer.pk for vote in option_votes),
+                    voters=[] if poll.anonymous else [vote.user.team_name for vote in option_votes],
+                )
+            )
+        yes_users = {
+            vote.user_id for option in options if option.availability == PollOption.YES for vote in votes[option.pk]
+        }
+        result[poll.message_id] = PollView(
+            poll=poll,
+            options=views,
+            voters=len(voters),
+            closed=poll.is_closed(),
+            voted=viewer.pk in voters,
+            yes_not_on_team=len(yes_users - on_team.get(poll.pk, set())) if poll.event is not None else 0,
+        )
     return result
 
 

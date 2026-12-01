@@ -4,6 +4,8 @@ A chat someone can't read is a 404 (`access.readable_conversation`). Sending,
 editing, deleting and reacting work over htmx (a fragment back) and without
 JavaScript (a plain POST and a redirect to the chat)."""
 
+from datetime import timedelta
+
 from django.contrib import messages as flash
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse
@@ -12,6 +14,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.models import Ninja, User
@@ -21,15 +24,17 @@ from events.models import Event
 from . import access, services
 from .forms import (
     AddMembersForm,
+    AvailabilityPollForm,
     ChannelSettingsForm,
     ChatSettingsForm,
     ComposeForm,
     DirectMessageForm,
     EditMessageForm,
     NewChannelForm,
+    PollForm,
     ReportChatForm,
 )
-from .models import Conversation, Message, Side
+from .models import Conversation, Message, Poll, Side
 from .queries import about_choices, bubbles, chat_list, chat_title, pinned, thread, timeline
 from .services import MUTE_CHOICES, ConversationError
 
@@ -542,3 +547,93 @@ def chat_message_pin(request, message_id):
     except ConversationError as error:
         flash.error(request, str(error))
     return redirect(_chat_url(conversation) + f"#message-{message.pk}")
+
+
+# --- polls (team chats) --------------------------------------------------------------
+
+
+@login_required
+def chat_poll_new(request, conversation_id):
+    """A poll, or "who's available for a session?", in a team chat."""
+    user = _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    if not conversation.is_team_chat or conversation.is_closed:
+        raise Http404
+    sessions = (
+        Event.objects.listed().filter(dojo=conversation.dojo, start_time__gte=timezone.now()).order_by("start_time")
+    )
+    action = request.POST.get("action")
+    poll_form = PollForm(request.POST if action == "poll" else None)
+    availability_form = AvailabilityPollForm(request.POST if action == "availability" else None, sessions=sessions)
+    form = poll_form if action == "poll" else availability_form if action == "availability" else None
+    if form is not None and form.is_valid():
+        try:
+            if action == "poll":
+                days = form.cleaned_data.get("closes")
+                message = services.create_poll(
+                    conversation,
+                    user,
+                    form.cleaned_data["question"],
+                    form.option_lines(),
+                    multiple=form.cleaned_data["multiple"],
+                    anonymous=form.cleaned_data["anonymous"],
+                    closes_at=timezone.now() + timedelta(days=int(days)) if days else None,
+                )
+            else:
+                message = services.create_availability_poll(conversation, user, form.cleaned_data["event"])
+        except ConversationError as error:
+            form.add_error(None, str(error))
+        else:
+            return redirect(_chat_url(conversation) + f"#message-{message.pk}")
+    return render(
+        request,
+        "conversations/new_poll.html",
+        {
+            "conversation": conversation,
+            "title": chat_title(conversation, user, side),
+            "poll_form": poll_form,
+            "availability_form": availability_form if sessions.exists() else None,
+        },
+    )
+
+
+def _poll_for(request, poll_id) -> tuple[Poll, Conversation, str]:
+    poll = get_object_or_404(Poll.objects.select_related("message", "event"), pk=poll_id)
+    conversation, side = access.readable_conversation(request, poll.message.conversation_id)
+    return poll, conversation, side
+
+
+@login_required
+@require_POST
+def chat_poll_vote(request, poll_id):
+    _require_chat_user(request)
+    poll, conversation, side = _poll_for(request, poll_id)
+    try:
+        services.vote(poll, request.user, [i for i in map(_int, request.POST.getlist("option")) if i is not None])
+    except ConversationError as error:
+        flash.error(request, str(error))
+    if _htmx(request):
+        return _bubble_response(request, poll.message, conversation, side)
+    return redirect(_chat_url(conversation) + f"#message-{poll.message_id}")
+
+
+@login_required
+@require_POST
+def chat_poll_add_team(request, poll_id):
+    _require_chat_user(request)
+    poll, conversation, _side = _poll_for(request, poll_id)
+    try:
+        added = services.add_yes_to_team(poll, request.user)
+    except ConversationError as error:
+        flash.error(request, str(error))
+    else:
+        flash.success(
+            request,
+            ngettext(
+                "%(count)s person added to the session's team.",
+                "%(count)s people added to the session's team.",
+                added,
+            )
+            % {"count": added},
+        )
+    return redirect(_chat_url(conversation) + f"#message-{poll.message_id}")

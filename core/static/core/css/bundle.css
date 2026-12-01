@@ -1813,3 +1813,13 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .cd-chat__typing:not(:empty) { animation: cd-chat-typing 6s steps(1, end) forwards; } }
 @media (max-width: 760px) { .cd-chat--open .cd-chat__back--thread { display: inline-flex; } }
 .cd-chat__back--thread { display: inline-flex; gap: var(--space-1); white-space: nowrap; text-decoration: none; }
+/* Chat polls: answers with a bar behind them (decorative), counts and names in text. */
+.cd-chat__poll { margin-top: var(--space-2); min-width: min(320px, 70vw); }
+.cd-chat__poll-options { border: 0; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.cd-chat__poll-option { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-2); border: 1px solid currentColor; border-radius: var(--radius-sm, 6px); overflow: hidden; cursor: pointer; min-height: 32px; }
+.cd-chat__poll-option--mine { font-weight: 700; }
+.cd-chat__poll-bar { position: absolute; inset: 0 auto 0 0; background: currentColor; opacity: .12; pointer-events: none; }
+.cd-chat__poll-option input, .cd-chat__poll-text, .cd-chat__poll-count { position: relative; }
+.cd-chat__poll-voters { grid-column: 2 / -1; position: relative; }
+.cd-chat__poll-meta { margin: var(--space-1) 0; }
+.cd-chat__tools { margin: var(--space-1) 0 0; }

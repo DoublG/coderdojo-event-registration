@@ -36,6 +36,7 @@ request), and work without JavaScript as plain forms.
       </form>
     {% else %}
       <p class="cd-chat__text body">{{ bubble|chat_body }}</p>
+      {% if bubble.poll %}{% include "conversations/partials/_poll.html" %}{% endif %}
     {% endif %}
     {% if m.pinned_at %}<p class="cd-chat__pinned-mark caption">📌 {% translate "Pinned" %}</p>{% endif %}
     <p class="cd-chat__meta caption">

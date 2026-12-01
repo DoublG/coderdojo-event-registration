@@ -10,7 +10,18 @@ link goes: the team name frozen in `author_name` stays (keep_visible)."""
 
 from core.privacy_registry import Category, LegalBasis, Subject, personal, register
 
-from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Reaction
+from .models import (
+    ChatSettings,
+    Conversation,
+    Delivery,
+    Mention,
+    Message,
+    Participant,
+    Poll,
+    PollOption,
+    PollVote,
+    Reaction,
+)
 
 _SEEN_BY = (
     "The family; the dojo's champion and mentors; the organisation only when the chat is reported "
@@ -116,4 +127,37 @@ register(
     seen_by="The team chat's members",
     fields={"user": personal(Category.IDENTITY)},
     not_personal=["id", "message"],
+)
+
+register(
+    Poll,
+    subjects={Subject.ACCOUNT: "message__author"},
+    purpose="A poll in a team chat",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The team chat's members",
+    not_personal=["id", "message", "multiple", "anonymous", "event", "closes_at"],
+)
+
+register(
+    PollOption,
+    subjects={Subject.ACCOUNT: "poll__message__author"},
+    purpose="A poll in a team chat",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The team chat's members",
+    # The answers are the poll author's words, which can name people.
+    fields={"text": personal(Category.IDENTITY)},
+    not_personal=["id", "poll", "position", "availability"],
+)
+
+register(
+    PollVote,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="Someone's answer to a poll in a team chat",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The team chat's members (only the counts for an anonymous poll)",
+    fields={"user": personal(Category.IDENTITY)},
+    not_personal=["id", "option", "created_at"],
 )

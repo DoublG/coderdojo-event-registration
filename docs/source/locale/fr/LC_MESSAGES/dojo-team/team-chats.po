@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:34+0000\n"
+"POT-Creation-Date: 2026-12-01 16:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -146,10 +146,48 @@ msgstr ""
 "n'en est conservé)."
 
 #: ../../source/dojo-team/team-chats.rst:50
+msgid "Polls"
+msgstr "Sondages"
+
+#: ../../source/dojo-team/team-chats.rst:52
+msgid "**Poll or who's available?** under the box in a team chat asks a question:"
+msgstr ""
+"**Sondage ou qui est disponible ?** sous la zone de texte d'une "
+"discussion d'équipe pose une question :"
+
+#: ../../source/dojo-team/team-chats.rst:54
+msgid ""
+"**Who's available?** picks one of your dojo's coming sessions and asks "
+"Yes, Maybe or No. When people answered, **Put the \"yes\" answers on the "
+"session's team** adds them to the session's team in one click (for "
+"whoever may manage your dojo's sessions)."
+msgstr ""
+"**Qui est disponible ?** choisit une des prochaines séances de votre dojo"
+" et demande Oui, Peut-être ou Non. Une fois les réponses données, "
+"**Mettre les « oui » dans l'équipe de la session** les ajoute à l'équipe "
+"de la séance en un clic (pour qui peut gérer les séances de votre dojo)."
+
+#: ../../source/dojo-team/team-chats.rst:58
+msgid ""
+"**A poll** has your own question and two to ten answers, one per line. "
+"You choose whether people may pick more than one, whether it's anonymous "
+"(only the counts show) and whether it closes after a day, three days or a"
+" week."
+msgstr ""
+"**Un sondage** a votre propre question et deux à dix réponses, une par "
+"ligne. Vous choisissez si l'on peut choisir plusieurs réponses, s'il est "
+"anonyme (seuls les totaux s'affichent) et s'il se ferme après un jour, "
+"trois jours ou une semaine."
+
+#: ../../source/dojo-team/team-chats.rst:63
+msgid "Everyone can change their answer until the poll closes."
+msgstr "Chacun peut modifier sa réponse jusqu'à la fermeture du sondage."
+
+#: ../../source/dojo-team/team-chats.rst:66
 msgid "Mail"
 msgstr "Mails"
 
-#: ../../source/dojo-team/team-chats.rst:52
+#: ../../source/dojo-team/team-chats.rst:68
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Mail settings** in "

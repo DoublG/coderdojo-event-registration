@@ -46,6 +46,22 @@ Threads, mentions, pins
 - While someone types, the others in the chat see "… is typing" (in chats
   of up to 20 people; nothing of it is kept).
 
+Polls
+-----
+
+**Poll or who's available?** under the box in a team chat asks a question:
+
+- **Who's available?** picks one of your dojo's coming sessions and asks
+  Yes, Maybe or No. When people answered, **Put the "yes" answers on the
+  session's team** adds them to the session's team in one click (for whoever
+  may manage your dojo's sessions).
+- **A poll** has your own question and two to ten answers, one per line.
+  You choose whether people may pick more than one, whether it's anonymous
+  (only the counts show) and whether it closes after a day, three days or a
+  week.
+
+Everyone can change their answer until the poll closes.
+
 Mail
 ----
 

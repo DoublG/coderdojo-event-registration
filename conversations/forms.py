@@ -106,3 +106,33 @@ class AddMembersForm(forms.Form):
     def __init__(self, *args, candidates, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["members"].queryset = candidates
+
+
+class PollForm(forms.Form):
+    """A poll in a team chat (`services.create_poll`)."""
+
+    CLOSES_CHOICES = [("", _("Stays open")), ("1", _("In a day")), ("3", _("In three days")), ("7", _("In a week"))]
+
+    question = forms.CharField(label=_("Question"), max_length=300)
+    options = forms.CharField(
+        label=_("Answers"),
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text=_("One answer per line, 2 to 10."),
+    )
+    multiple = forms.BooleanField(label=_("People can pick more than one answer"), required=False)
+    anonymous = forms.BooleanField(label=_("Anonymous: only the counts show, not who answered what"), required=False)
+    closes = forms.ChoiceField(label=_("Closes"), choices=CLOSES_CHOICES, required=False)
+
+    def option_lines(self) -> list[str]:
+        return [line for line in self.cleaned_data["options"].splitlines() if line.strip()]
+
+
+class AvailabilityPollForm(forms.Form):
+    """Who's available for a session (`services.create_availability_poll`)."""
+
+    event = forms.ModelChoiceField(label=_("Session"), queryset=None, empty_label=None)
+
+    def __init__(self, *args, sessions, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["event"].queryset = sessions
+        self.fields["event"].label_from_instance = lambda event: f"{event.name} · {event.start_time:%d/%m %H:%M}"

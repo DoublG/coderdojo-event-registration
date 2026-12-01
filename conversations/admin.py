@@ -8,7 +8,18 @@ from django.contrib import admin
 
 from core.audit import LogAccessAdminMixin
 
-from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Reaction
+from .models import (
+    ChatSettings,
+    Conversation,
+    Delivery,
+    Mention,
+    Message,
+    Participant,
+    Poll,
+    PollOption,
+    PollVote,
+    Reaction,
+)
 
 
 @admin.register(Conversation)
@@ -54,3 +65,21 @@ class ChatSettingsAdmin(admin.ModelAdmin):
 class MentionAdmin(admin.ModelAdmin):
     list_display = ["id", "message", "user"]
     raw_id_fields = ["message", "user"]
+
+
+@admin.register(Poll)
+class PollAdmin(admin.ModelAdmin):
+    list_display = ["id", "message", "multiple", "anonymous", "event", "closes_at"]
+    raw_id_fields = ["message", "event"]
+
+
+@admin.register(PollOption)
+class PollOptionAdmin(admin.ModelAdmin):
+    list_display = ["id", "poll", "text", "position", "availability"]
+    raw_id_fields = ["poll"]
+
+
+@admin.register(PollVote)
+class PollVoteAdmin(admin.ModelAdmin):
+    list_display = ["id", "option", "user", "created_at"]
+    raw_id_fields = ["option", "user"]

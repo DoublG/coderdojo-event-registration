@@ -641,8 +641,14 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > column), mentions (`Mention`; `@` and the team name or first name, `@channel`, the champion's
 > only in #team; a mention is mailed even in a muted chat), up to three pins per team chat
 > (`Message.pinned_at`), and "… is typing" sent over the chat's socket (never stored, chats of up
-> to 20 people). Still to come in phase 2: polls, scheduled sending, saved messages and reminders,
-> files, formatting and link previews.
+> to 20 people).
+>
+> **Phase 2, third part built**: polls in team chats (`Poll`, `PollOption`, `PollVote`; 2 to 10
+> answers, one or several, anonymous or not, closing after a day, three days or a week) and the
+> availability poll for a coming session (Yes / Maybe / No, `PollOption.availability`), whose yes
+> answers go on the session's team in one click (`services.add_yes_to_team`: active memberships of
+> the session's dojo, by someone with `MANAGE_EVENTS`, the session form's own rule). Still to come
+> in phase 2: scheduled sending, saved messages and reminders, files, formatting and link previews.
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

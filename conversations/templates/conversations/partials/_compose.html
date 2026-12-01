@@ -34,6 +34,9 @@ JavaScript in place, without it through ?reply=).
   {% if thread_root %}
     <label class="cd-form__checkbox-row caption" for="{{ form.also_to_channel.id_for_label }}">{{ form.also_to_channel }} {{ form.also_to_channel.label }}</label>
   {% endif %}
+  {% if conversation.is_team_chat and not thread_root %}
+    <p class="cd-chat__tools caption"><a href="{% url 'chat_poll_new' conversation.pk %}">{% translate "Poll or who's available?" %}</a></p>
+  {% endif %}
   {% if conversation.is_team_chat %}
     <p class="cd-chat__hint caption">{% translate "@ and a name tells someone, even when they muted this chat; @channel tells everyone." %}</p>
   {% endif %}

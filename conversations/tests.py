@@ -1,5 +1,6 @@
 from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from asgiref.sync import sync_to_async
 from auditlog.models import LogEntry
@@ -19,7 +20,18 @@ from mailing.preferences import set_preference
 from notifications.models import Notification
 
 from . import announce, services
-from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction, Side
+from .models import (
+    ChatSettings,
+    Conversation,
+    Delivery,
+    Message,
+    Participant,
+    Poll,
+    PollOption,
+    PollVote,
+    Reaction,
+    Side,
+)
 from .services import ConversationError
 
 IN_MEMORY_CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
@@ -793,6 +805,120 @@ class TeamToolsTests(ChatTestMixin, TestCase):
         self.assertFalse(services.pin(messages[0], self.mentor))
         with self.assertRaises(ConversationError):
             services.pin(services.write(self.family_chat(), self.parent, "x", side=Side.FAMILY), self.parent)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class PollTests(ChatTestMixin, TestCase):
+    """Phase 2: polls in team chats, and "who's available?" for a session."""
+
+    def setUp(self):
+        super().setUp()
+        self.team = services.team_channel(self.dojo)
+        self.event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+
+    def test_a_poll_from_the_page(self):
+        self.client.force_login(self.mentor)
+        response = self.client.post(
+            reverse("chat_poll_new", args=[self.team.pk]),
+            {"action": "poll", "question": "Pizza or pasta?", "options": "Pizza\nPasta\nPizza\n", "closes": "1"},
+        )
+        message = Message.objects.get(body="Pizza or pasta?")
+        self.assertRedirects(
+            response,
+            reverse("chat_conversation", args=[self.team.pk]) + f"#message-{message.pk}",
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(list(message.poll.options.values_list("text", flat=True)), ["Pizza", "Pasta"])
+        self.assertIsNotNone(message.poll.closes_at)
+
+    def test_a_poll_needs_two_to_ten_answers_and_a_team_chat(self):
+        with self.assertRaises(ConversationError):
+            services.create_poll(self.team, self.mentor, "Q?", ["Only one"])
+        with self.assertRaises(ConversationError):
+            services.create_poll(self.team, self.mentor, "Q?", [str(n) for n in range(11)])
+        with self.assertRaises(ConversationError):
+            services.create_poll(self.family_chat(), self.mentor, "Q?", ["a", "b"])
+
+    def test_voting_one_answer_and_changing_it(self):
+        poll = services.create_poll(self.team, self.mentor, "Q?", ["a", "b"]).poll
+        a, b = poll.options.all()
+        self.client.force_login(self.champion)
+        self.client.post(reverse("chat_poll_vote", args=[poll.pk]), {"option": [a.pk]})
+        self.client.post(reverse("chat_poll_vote", args=[poll.pk]), {"option": [b.pk]})
+        self.assertEqual(list(PollVote.objects.values_list("option", flat=True)), [b.pk])
+        with self.assertRaises(ConversationError):
+            services.vote(poll, self.champion, [a.pk, b.pk])
+
+    def test_several_answers_and_a_closed_poll(self):
+        poll = services.create_poll(self.team, self.mentor, "Q?", ["a", "b", "c"], multiple=True).poll
+        ids = list(poll.options.values_list("pk", flat=True))
+        services.vote(poll, self.champion, ids[:2])
+        self.assertEqual(PollVote.objects.count(), 2)
+        poll.closes_at = timezone.now() - timedelta(minutes=1)
+        poll.save()
+        with self.assertRaises(ConversationError):
+            services.vote(poll, self.mentor, ids[:1])
+
+    def test_results_show_names_unless_anonymous(self):
+        named = services.create_poll(self.team, self.mentor, "Named?", ["yes", "no"]).poll
+        hidden = services.create_poll(self.team, self.mentor, "Hidden?", ["yes", "no"], anonymous=True).poll
+        services.vote(named, self.champion, [named.options.first().pk])
+        services.vote(hidden, self.champion, [hidden.options.first().pk])
+        self.client.force_login(self.mentor)
+        bubbles = {
+            b.message.body: b
+            for b in self.client.get(reverse("chat_conversation", args=[self.team.pk])).context["bubbles"]
+        }
+        self.assertEqual(bubbles["Named?"].poll.options[0].voters, [self.champion.team_name])
+        self.assertEqual(
+            (bubbles["Hidden?"].poll.options[0].count, bubbles["Hidden?"].poll.options[0].voters), (1, [])
+        )
+
+    def test_whos_available_puts_the_yes_answers_on_the_team(self):
+        self.client.force_login(self.champion)
+        self.client.post(
+            reverse("chat_poll_new", args=[self.team.pk]), {"action": "availability", "event": self.event.pk}
+        )
+        poll = Poll.objects.get(event=self.event)
+        yes = poll.options.get(availability=PollOption.YES)
+        maybe = poll.options.get(availability=PollOption.MAYBE)
+        services.vote(poll, self.mentor, [yes.pk])
+        services.vote(poll, self.champion, [maybe.pk])
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertEqual(response.context["bubbles"][-1].poll.yes_not_on_team, 1)
+        self.client.post(reverse("chat_poll_add_team", args=[poll.pk]))
+        self.assertEqual(list(self.event.team.values_list("user", flat=True)), [self.mentor.pk])
+
+    def test_only_someone_who_manages_sessions_changes_the_team(self):
+        from dojos import access as dojo_access
+
+        poll = services.create_availability_poll(self.team, self.champion, self.event).poll
+        services.vote(poll, self.mentor, [poll.options.get(availability=PollOption.YES).pk])
+        caps = dojo_access.ROLE_CAPABILITIES["mentor"]
+        with patch.dict(dojo_access.ROLE_CAPABILITIES, {"mentor": caps - {dojo_access.MANAGE_EVENTS}}):
+            with self.assertRaises(ConversationError):
+                services.add_yes_to_team(poll, self.mentor)
+        self.assertEqual(services.add_yes_to_team(poll, self.mentor), 1)
+        self.assertEqual(services.add_yes_to_team(poll, self.mentor), 0)
+
+    def test_a_past_session_cant_be_polled(self):
+        past = Event.objects.create(
+            name="Past",
+            dojo=self.dojo,
+            status=Event.CLOSED,
+            places=10,
+            start_time=timezone.now() - timedelta(days=3),
+            end_time=timezone.now() - timedelta(days=3, hours=-2),
+        )
+        with self.assertRaises(ConversationError):
+            services.create_availability_poll(self.team, self.champion, past)
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)

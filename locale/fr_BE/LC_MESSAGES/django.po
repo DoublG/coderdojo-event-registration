@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:33+0000\n"
+"POT-Creation-Date: 2026-12-01 16:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: fr_BE <LL@li.org>\n"
@@ -1116,6 +1116,7 @@ msgstr "Date"
 
 #: accounts/templates/accounts/child_detail.html:98
 #: accounts/templates/accounts/child_detail.html:197 campaigns/forms.py:168
+#: conversations/forms.py:133
 msgid "Session"
 msgstr "Session"
 
@@ -1663,7 +1664,7 @@ msgstr "Me retirer"
 #: accounts/templates/accounts/security_confirm.html:25
 #: campaigns/templates/campaigns/manage/_segment_group.html:28
 #: conversations/templates/conversations/info.html:28
-#: conversations/templates/conversations/partials/_message.html:107
+#: conversations/templates/conversations/partials/_message.html:108
 #: dojos/templates/dojos/dojo_team_manage.html:83
 #: dojos/templates/dojos/dojo_updates.html:53
 #: dojos/templates/dojos/partials/_questions_card.html:37
@@ -3113,6 +3114,7 @@ msgstr "Nouvelle question"
 #: campaigns/segmentation/attributes/account.py:34
 #: campaigns/segmentation/attributes/engagement.py:152
 #: campaigns/templates/campaigns/manage/_rule_fields.html:29
+#: conversations/models.py:313
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:46
 #: events/templates/events/event_signup.html:101
@@ -3126,6 +3128,7 @@ msgstr "Oui"
 #: campaigns/segmentation/attributes/account.py:34
 #: campaigns/segmentation/attributes/engagement.py:152
 #: campaigns/templates/campaigns/manage/_rule_fields.html:29
+#: conversations/models.py:313
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:47
 #: events/templates/events/event_signup.html:101
@@ -3915,7 +3918,7 @@ msgstr ""
 
 #: api/templates/api/dojo_api_clients.html:95
 #: campaigns/templates/campaigns/manage/segment_detail.html:59
-#: conversations/templates/conversations/partials/_message.html:107
+#: conversations/templates/conversations/partials/_message.html:108
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -5950,7 +5953,7 @@ msgstr "En attente"
 #: campaigns/templates/campaigns/dojo/mail_queue.html:45
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
 #: campaigns/templates/campaigns/manage/campaign_list.html:27
-#: conversations/templates/conversations/partials/_message.html:46
+#: conversations/templates/conversations/partials/_message.html:47
 #: mailing/models.py:45 mailing/templates/mailing/manage/mail_log.html:60
 msgid "Sent"
 msgstr "Envoyé"
@@ -6911,6 +6914,47 @@ msgstr "Écrire à"
 msgid "Add to the channel"
 msgstr "Ajouter au canal"
 
+#: conversations/forms.py:114
+msgid "Stays open"
+msgstr "Reste ouvert"
+
+#: conversations/forms.py:114
+msgid "In a day"
+msgstr "Dans un jour"
+
+#: conversations/forms.py:114
+msgid "In three days"
+msgstr "Dans trois jours"
+
+#: conversations/forms.py:114
+msgid "In a week"
+msgstr "Dans une semaine"
+
+#: conversations/forms.py:116 dojos/forms.py:266 dojos/forms.py:282
+msgid "Question"
+msgstr "Question"
+
+#: conversations/forms.py:118
+#: dojos/templates/dojos/partials/_attendance_row.html:38
+msgid "Answers"
+msgstr "Réponses"
+
+#: conversations/forms.py:120
+msgid "One answer per line, 2 to 10."
+msgstr "Une réponse par ligne, de 2 à 10."
+
+#: conversations/forms.py:122
+msgid "People can pick more than one answer"
+msgstr "On peut choisir plus d'une réponse"
+
+#: conversations/forms.py:123
+msgid "Anonymous: only the counts show, not who answered what"
+msgstr "Anonyme : seuls les totaux s'affichent, pas qui a répondu quoi"
+
+#: conversations/forms.py:124
+msgid "Closes"
+msgstr "Se ferme"
+
 #: conversations/models.py:31
 #: conversations/templates/conversations/manage/reported_detail.html:10
 #: conversations/templates/conversations/manage/reported_list.html:15
@@ -6959,12 +7003,12 @@ msgid "Mailed"
 msgstr "Envoyé par mail"
 
 #: conversations/models.py:247
-#: conversations/templates/conversations/partials/_message.html:53
+#: conversations/templates/conversations/partials/_message.html:54
 msgid "In tonight's summary"
 msgstr "Dans le résumé de ce soir"
 
 #: conversations/models.py:248
-#: conversations/templates/conversations/partials/_message.html:53
+#: conversations/templates/conversations/partials/_message.html:54
 msgid "Not notified"
 msgstr "Non prévenu"
 
@@ -6980,55 +7024,59 @@ msgstr "À chaque nouveau message"
 msgid "Once a day"
 msgstr "Une fois par jour"
 
-#: conversations/services.py:68
+#: conversations/models.py:313
+msgid "Maybe"
+msgstr "Peut-être"
+
+#: conversations/services.py:81
 msgid "You can't write to this dojo here."
 msgstr "Vous ne pouvez pas écrire à ce dojo ici."
 
-#: conversations/services.py:76
+#: conversations/services.py:89
 msgid "You can't write to families for this dojo."
 msgstr "Vous ne pouvez pas écrire aux familles pour ce dojo."
 
-#: conversations/services.py:78
+#: conversations/services.py:91
 msgid "This family isn't one of your dojo's families."
 msgstr "Cette famille ne fait pas partie de votre dojo."
 
-#: conversations/services.py:88
+#: conversations/services.py:101
 msgid "Write a message first."
 msgstr "Écrivez d'abord un message."
 
-#: conversations/services.py:91
+#: conversations/services.py:104
 #, python-format
 msgid "A message can be at most %(max)s characters; this one has %(count)s."
 msgstr ""
 "Un message peut compter au plus %(max)s caractères ; celui-ci en a %(count)s."
 
-#: conversations/services.py:101
+#: conversations/services.py:114
 msgid "That child isn't in this family."
 msgstr "Cet enfant ne fait pas partie de cette famille."
 
-#: conversations/services.py:103
+#: conversations/services.py:116
 msgid "That session isn't one of this dojo's."
 msgstr "Cette session n'est pas celle de ce dojo."
 
-#: conversations/services.py:139
+#: conversations/services.py:152
 msgid "This chat is closed."
 msgstr "Cette discussion est fermée."
 
-#: conversations/services.py:141
+#: conversations/services.py:154
 msgid "You can only quote a message from this chat."
 msgstr "Vous ne pouvez citer qu'un message de cette discussion."
 
-#: conversations/services.py:143
+#: conversations/services.py:156
 msgid "A team chat can't be about a child."
 msgstr "Une discussion d'équipe ne peut pas porter sur un enfant."
 
-#: conversations/services.py:149
+#: conversations/services.py:162
 msgid "You can only answer in a thread of a message in this team chat."
 msgstr ""
 "Vous ne pouvez répondre que dans le fil d'un message de cette discussion "
 "d'équipe."
 
-#: conversations/services.py:162
+#: conversations/services.py:175
 #, python-format
 msgid ""
 "Your dojo already wrote first to %(count)s families today, the most for one "
@@ -7039,51 +7087,51 @@ msgstr ""
 "maximum pour une journée. Répondre aux familles n'est jamais limité ; pour "
 "des nouvelles à de nombreuses familles, utilisez la page Mail."
 
-#: conversations/services.py:234
+#: conversations/services.py:247
 msgid "In #team only the champion can use @channel."
 msgstr "Dans #team, seul le champion peut utiliser @channel."
 
-#: conversations/services.py:258
+#: conversations/services.py:271
 #, python-format
 msgid "%(name)s mentioned you in %(chat)s"
 msgstr "%(name)s vous a mentionné dans %(chat)s"
 
-#: conversations/services.py:273
+#: conversations/services.py:286
 #, python-format
 msgid "New message from %(name)s"
 msgstr "Nouveau message de %(name)s"
 
-#: conversations/services.py:288
+#: conversations/services.py:301
 #, python-format
 msgid "New message from %(family)s"
 msgstr "Nouveau message de %(family)s"
 
-#: conversations/services.py:330
+#: conversations/services.py:343
 msgid "Only champions and mentors of this dojo can be in its team chats."
 msgstr ""
 "Seuls les champions et mentors de ce dojo peuvent faire partie de ses "
 "discussions d'équipe."
 
-#: conversations/services.py:368
+#: conversations/services.py:381
 msgid "Only the dojo's champion and mentors can make a team channel."
 msgstr ""
 "Seuls le champion et les mentors du dojo peuvent créer un canal d'équipe."
 
-#: conversations/services.py:371 conversations/services.py:439
+#: conversations/services.py:384 conversations/services.py:452
 msgid "Give the channel a name."
 msgstr "Donnez un nom au canal."
 
-#: conversations/services.py:393
+#: conversations/services.py:406
 msgid "Only the dojo's champion and mentors can send direct messages."
 msgstr ""
 "Seuls le champion et les mentors du dojo peuvent envoyer des messages "
 "directs."
 
-#: conversations/services.py:396
+#: conversations/services.py:409
 msgid "Pick who to write to."
 msgstr "Choisissez à qui écrire."
 
-#: conversations/services.py:399
+#: conversations/services.py:412
 #, python-format
 msgid ""
 "A direct message is for at most %(count)s people; for more, make a channel."
@@ -7091,78 +7139,115 @@ msgstr ""
 "Un message direct est pour %(count)s personnes au plus ; pour davantage, "
 "créez un canal."
 
-#: conversations/services.py:415
+#: conversations/services.py:428
 msgid "The members of this channel follow the team; nobody picks them."
 msgstr "Les membres de ce canal suivent l'équipe ; personne ne les choisit."
 
-#: conversations/services.py:419
+#: conversations/services.py:432
 msgid "Only the channel's admins can change it."
 msgstr "Seuls les administrateurs du canal peuvent le modifier."
 
-#: conversations/services.py:454
+#: conversations/services.py:467
 msgid ""
 "You can't leave this chat: it follows the team, or it's between two people."
 msgstr ""
 "Vous ne pouvez pas quitter cette discussion : elle suit l'équipe, ou elle "
 "est entre deux personnes."
 
-#: conversations/services.py:500
+#: conversations/services.py:524 conversations/services.py:543
+msgid "Polls are for team chats."
+msgstr "Les sondages sont réservés aux discussions d'équipe."
+
+#: conversations/services.py:528
+#, python-format
+msgid "A poll needs between 2 and %(count)s different answers."
+msgstr "Un sondage a besoin de 2 à %(count)s réponses différentes."
+
+#: conversations/services.py:545
+msgid "Pick one of the dojo's coming sessions."
+msgstr "Choisissez une des prochaines sessions du dojo."
+
+#: conversations/services.py:546
+#, python-format
+msgid "Who's available for %(session)s on %(date)s?"
+msgstr "Qui est disponible pour %(session)s le %(date)s ?"
+
+#: conversations/services.py:566
+msgid "This poll is closed."
+msgstr "Ce sondage est fermé."
+
+#: conversations/services.py:568 conversations/services.py:674
+msgid "This message was deleted."
+msgstr "Ce message a été supprimé."
+
+#: conversations/services.py:571
+msgid "Pick one answer."
+msgstr "Choisissez une réponse."
+
+#: conversations/services.py:587
+msgid "This poll isn't about a session."
+msgstr "Ce sondage ne porte pas sur une session."
+
+#: conversations/services.py:590
+msgid ""
+"Only someone who manages the dojo's sessions can change a session's team."
+msgstr ""
+"Seule une personne qui gère les sessions du dojo peut modifier l'équipe "
+"d'une session."
+
+#: conversations/services.py:605
 msgid "You can only change your own messages."
 msgstr "Vous ne pouvez modifier que vos propres messages."
 
-#: conversations/services.py:503
+#: conversations/services.py:608
 #, python-format
 msgid "A message can only be changed in the first %(minutes)s minutes."
 msgstr ""
 "Un message ne peut être modifié que pendant les %(minutes)s premières "
 "minutes."
 
-#: conversations/services.py:524
+#: conversations/services.py:629
 #, python-format
 msgid "A message can only be deleted in the first %(hours)s hours."
 msgstr ""
 "Un message ne peut être supprimé que pendant les %(hours)s premières heures."
 
-#: conversations/services.py:528
+#: conversations/services.py:633
 msgid "You can only delete your own messages."
 msgstr "Vous ne pouvez supprimer que vos propres messages."
 
-#: conversations/services.py:547
+#: conversations/services.py:652
 msgid "Only a message in a team chat can be pinned."
 msgstr "Seul un message d'une discussion d'équipe peut être épinglé."
 
-#: conversations/services.py:554
+#: conversations/services.py:659
 #, python-format
 msgid "A chat has at most %(count)s pinned messages: unpin one first."
 msgstr ""
 "Une discussion a au plus %(count)s messages épinglés : désépinglez-en "
 "d'abord un."
 
-#: conversations/services.py:567
+#: conversations/services.py:672
 msgid "Pick one of the reactions."
 msgstr "Choisissez une des réactions."
 
-#: conversations/services.py:569
-msgid "This message was deleted."
-msgstr "Ce message a été supprimé."
-
-#: conversations/services.py:620
+#: conversations/services.py:725
 msgid "Pick how long to mute this chat."
 msgstr ""
 "Choisissez pendant combien de temps couper les mails de cette discussion."
 
-#: conversations/services.py:636
+#: conversations/services.py:741
 msgid "Say briefly what's wrong, so the organisation knows what to look at."
 msgstr ""
 "Dites brièvement ce qui ne va pas, pour que l'organisation sache quoi "
 "regarder."
 
-#: conversations/services.py:644
+#: conversations/services.py:749
 #, python-format
 msgid "A chat with %(dojo)s was reported"
 msgstr "Une discussion avec %(dojo)s a été signalée"
 
-#: conversations/services.py:653
+#: conversations/services.py:758
 msgid "Pick how often you'd like a mail."
 msgstr "Choisissez à quelle fréquence vous souhaitez un mail."
 
@@ -7325,6 +7410,35 @@ msgstr "Signalée"
 msgid "No chat has been reported."
 msgstr "Aucune discussion n'a été signalée."
 
+#: conversations/templates/conversations/new_poll.html:3
+#: conversations/templates/conversations/new_poll.html:9
+msgid "New poll"
+msgstr "Nouveau sondage"
+
+#: conversations/templates/conversations/new_poll.html:12
+msgid "Who's available?"
+msgstr "Qui est disponible ?"
+
+#: conversations/templates/conversations/new_poll.html:13
+msgid ""
+"Asks who can come to a session: Yes, Maybe or No. The yes answers can then "
+"go on the session's team in one click."
+msgstr ""
+"Demande qui peut venir à une session : Oui, Peut-être ou Non. Les réponses "
+"« oui » peuvent ensuite rejoindre l'équipe de la session en un clic."
+
+#: conversations/templates/conversations/new_poll.html:17
+msgid "Ask"
+msgstr "Demander"
+
+#: conversations/templates/conversations/new_poll.html:22
+msgid "A poll"
+msgstr "Un sondage"
+
+#: conversations/templates/conversations/new_poll.html:26
+msgid "Post the poll"
+msgstr "Publier le sondage"
+
 #: conversations/templates/conversations/new_team_chat.html:10
 msgid ""
 "Team chats are for the dojo's champion and mentors only. Only their members "
@@ -7373,6 +7487,10 @@ msgid "About a child or a session (optional)"
 msgstr "À propos d'un enfant ou d'une session (facultatif)"
 
 #: conversations/templates/conversations/partials/_compose.html:38
+msgid "Poll or who's available?"
+msgstr "Sondage ou qui est disponible ?"
+
+#: conversations/templates/conversations/partials/_compose.html:41
 msgid ""
 "@ and a name tells someone, even when they muted this chat; @channel tells "
 "everyone."
@@ -7380,7 +7498,7 @@ msgstr ""
 "@ suivi d'un nom prévient quelqu'un, même s'il a coupé les mails de cette "
 "discussion ; @channel prévient tout le monde."
 
-#: conversations/templates/conversations/partials/_compose.html:41
+#: conversations/templates/conversations/partials/_compose.html:44
 msgid ""
 "Don't write health details here: put allergies and medical notes on the "
 "child's page, where only the champion sees them."
@@ -7422,101 +7540,101 @@ msgstr "Ce message a été supprimé"
 msgid "Removed by the dojo"
 msgstr "Retiré par le dojo"
 
-#: conversations/templates/conversations/partials/_message.html:40
+#: conversations/templates/conversations/partials/_message.html:41
 #: conversations/templates/conversations/partials/_thread.html:49
 msgid "Pinned"
 msgstr "Épinglé"
 
-#: conversations/templates/conversations/partials/_message.html:42
+#: conversations/templates/conversations/partials/_message.html:43
 msgid "edited"
 msgstr "modifié"
 
-#: conversations/templates/conversations/partials/_message.html:46
+#: conversations/templates/conversations/partials/_message.html:47
 msgid "Read by the dojo"
 msgstr "Lu par le dojo"
 
-#: conversations/templates/conversations/partials/_message.html:46
+#: conversations/templates/conversations/partials/_message.html:47
 msgid "Read"
 msgstr "Lu"
 
-#: conversations/templates/conversations/partials/_message.html:46
+#: conversations/templates/conversations/partials/_message.html:47
 msgid "Delivered"
 msgstr "Remis"
 
-#: conversations/templates/conversations/partials/_message.html:50
+#: conversations/templates/conversations/partials/_message.html:51
 #, python-format
 msgid "read by %(count)s of %(total)s"
 msgstr "lu par %(count)s sur %(total)s"
 
-#: conversations/templates/conversations/partials/_message.html:53
+#: conversations/templates/conversations/partials/_message.html:54
 #, python-format
 msgid "Mailed at %(time)s"
 msgstr "Envoyé par mail à %(time)s"
 
-#: conversations/templates/conversations/partials/_message.html:53
+#: conversations/templates/conversations/partials/_message.html:54
 msgid "Couldn't be delivered"
 msgstr "N'a pas pu être remis"
 
-#: conversations/templates/conversations/partials/_message.html:57
+#: conversations/templates/conversations/partials/_message.html:58
 #, python-format
 msgid "%(counter)s reply"
 msgid_plural "%(counter)s replies"
 msgstr[0] "%(counter)s réponse"
 msgstr[1] "%(counter)s réponses"
 
-#: conversations/templates/conversations/partials/_message.html:57
+#: conversations/templates/conversations/partials/_message.html:58
 #, python-format
 msgid "last at %(time)s"
 msgstr "dernière à %(time)s"
 
-#: conversations/templates/conversations/partials/_message.html:59
+#: conversations/templates/conversations/partials/_message.html:60
 msgid "Answer in a thread"
 msgstr "Réponse dans un fil"
 
-#: conversations/templates/conversations/partials/_message.html:61
+#: conversations/templates/conversations/partials/_message.html:62
 msgid "Reactions"
 msgstr "Réactions"
 
-#: conversations/templates/conversations/partials/_message.html:81
+#: conversations/templates/conversations/partials/_message.html:82
 msgid "Message options"
 msgstr "Options du message"
 
-#: conversations/templates/conversations/partials/_message.html:83
+#: conversations/templates/conversations/partials/_message.html:84
 msgid "Reply"
 msgstr "Répondre"
 
-#: conversations/templates/conversations/partials/_message.html:87
+#: conversations/templates/conversations/partials/_message.html:88
 #, python-format
 msgid "React with %(emoji)s"
 msgstr "Réagir avec %(emoji)s"
 
-#: conversations/templates/conversations/partials/_message.html:90
+#: conversations/templates/conversations/partials/_message.html:91
 msgid "Reply in thread"
 msgstr "Répondre dans un fil"
 
-#: conversations/templates/conversations/partials/_message.html:92
+#: conversations/templates/conversations/partials/_message.html:93
 msgid "Copy"
 msgstr "Copier"
 
-#: conversations/templates/conversations/partials/_message.html:96
+#: conversations/templates/conversations/partials/_message.html:97
 msgid "Unpin"
 msgstr "Désépingler"
 
-#: conversations/templates/conversations/partials/_message.html:96
+#: conversations/templates/conversations/partials/_message.html:97
 msgid "Pin"
 msgstr "Épingler"
 
-#: conversations/templates/conversations/partials/_message.html:100
+#: conversations/templates/conversations/partials/_message.html:101
 #: dojos/templates/dojos/dojo_event_list.html:60
 #: dojos/templates/dojos/partials/_questions_card.html:47
 msgid "Edit"
 msgstr "Modifier"
 
-#: conversations/templates/conversations/partials/_message.html:105
+#: conversations/templates/conversations/partials/_message.html:106
 msgid "Delete this message for everyone?"
 msgstr "Supprimer ce message pour tout le monde ?"
 
-#: conversations/templates/conversations/partials/_message.html:105
+#: conversations/templates/conversations/partials/_message.html:106
 msgid "Remove this message for everyone? It then shows as removed by the dojo."
 msgstr ""
 "Retirer ce message pour tout le monde ? Il apparaît alors comme retiré par "
@@ -7531,6 +7649,52 @@ msgstr "Aujourd'hui"
 #: conversations/templates/conversations/partials/_thread.html:57
 msgid "Show earlier messages"
 msgstr "Afficher les messages précédents"
+
+#: conversations/templates/conversations/partials/_poll.html:18
+#, python-format
+msgid "%(counter)s vote"
+msgid_plural "%(counter)s votes"
+msgstr[0] "%(counter)s vote"
+msgstr[1] "%(counter)s votes"
+
+#: conversations/templates/conversations/partials/_poll.html:24
+msgid "Change my answer"
+msgstr "Modifier ma réponse"
+
+#: conversations/templates/conversations/partials/_poll.html:24
+msgid "Answer"
+msgstr "Répondre"
+
+#: conversations/templates/conversations/partials/_poll.html:28
+#, python-format
+msgid "%(counter)s person answered"
+msgid_plural "%(counter)s people answered"
+msgstr[0] "%(counter)s personne a répondu"
+msgstr[1] "%(counter)s personnes ont répondu"
+
+#: conversations/templates/conversations/partials/_poll.html:28
+msgid "anonymous"
+msgstr "anonyme"
+
+#: conversations/templates/conversations/partials/_poll.html:28
+msgid "more than one answer allowed"
+msgstr "plusieurs réponses possibles"
+
+#: conversations/templates/conversations/partials/_poll.html:28
+msgid "closed"
+msgstr "fermé"
+
+#: conversations/templates/conversations/partials/_poll.html:28
+#, python-format
+msgid "closes %(date)s"
+msgstr "se ferme le %(date)s"
+
+#: conversations/templates/conversations/partials/_poll.html:33
+#, python-format
+msgid "Put the %(counter)s \"yes\" on the session's team"
+msgid_plural "Put the %(counter)s \"yes\" answers on the session's team"
+msgstr[0] "Mettre le %(counter)s « oui » dans l'équipe de la session"
+msgstr[1] "Mettre les %(counter)s « oui » dans l'équipe de la session"
 
 #: conversations/templates/conversations/partials/_thread.html:14
 #, python-format
@@ -7680,47 +7844,54 @@ msgstr "Envoyer le signalement"
 msgid "Mail about chats"
 msgstr "Mails des discussions"
 
-#: conversations/views.py:353
+#: conversations/views.py:358
 msgid "Marked as done."
 msgstr "Marquée comme traitée."
 
-#: conversations/views.py:369
+#: conversations/views.py:374
 msgid "Mail about this chat is on again."
 msgstr "Les mails pour cette discussion sont réactivés."
 
-#: conversations/views.py:371
+#: conversations/views.py:376
 msgid "No mail about this chat for now. New messages still show here."
 msgstr ""
 "Plus de mail pour cette discussion pour l'instant. Les nouveaux messages "
 "s'affichent toujours ici."
 
-#: conversations/views.py:387
+#: conversations/views.py:392
 msgid "Thank you. CoderDojo Belgium will look at this chat."
 msgstr "Merci. CoderDojo Belgium va examiner cette discussion."
 
 # | msgid "Save"
-#: conversations/views.py:398 conversations/views.py:484
+#: conversations/views.py:403 conversations/views.py:489
 #: dojos/templates/dojos/dojo_event_detail.html:111
 msgid "Saved."
 msgstr "Enregistré."
 
-#: conversations/views.py:456
+#: conversations/views.py:461
 msgid "You're not on this session's team, so you're not in its channel."
 msgstr ""
 "Vous ne faites pas partie de l'équipe de cette session, donc pas de son "
 "canal."
 
-#: conversations/views.py:488
+#: conversations/views.py:493
 msgid "Added."
 msgstr "Ajouté."
 
-#: conversations/views.py:493
+#: conversations/views.py:498
 msgid "Removed from the channel."
 msgstr "Retiré du canal."
 
-#: conversations/views.py:497
+#: conversations/views.py:502
 msgid "You left the chat."
 msgstr "Vous avez quitté la discussion."
+
+#: conversations/views.py:633
+#, python-format
+msgid "%(count)s person added to the session's team."
+msgid_plural "%(count)s people added to the session's team."
+msgstr[0] "%(count)s personne ajoutée à l'équipe de la session."
+msgstr[1] "%(count)s personnes ajoutées à l'équipe de la session."
 
 # | msgid "Language"
 # | msgid "Languages"
@@ -8154,10 +8325,6 @@ msgstr "Tous les parcours"
 #: dojos/forms.py:255
 msgid "Your location"
 msgstr "Votre position"
-
-#: dojos/forms.py:266 dojos/forms.py:282
-msgid "Question"
-msgstr "Question"
 
 #: dojos/forms.py:269
 msgid ""
@@ -9650,10 +9817,6 @@ msgstr "En visite"
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 msgid "Not asked"
 msgstr "Pas demandé"
-
-#: dojos/templates/dojos/partials/_attendance_row.html:38
-msgid "Answers"
-msgstr "Réponses"
 
 # | msgid "Awarded by"
 #: dojos/templates/dojos/partials/_attendance_row.html:64

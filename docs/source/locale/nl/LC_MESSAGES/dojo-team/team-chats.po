@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:34+0000\n"
+"POT-Creation-Date: 2026-12-01 16:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -145,10 +145,48 @@ msgstr ""
 "(in chats tot 20 mensen; er wordt niets van bewaard)."
 
 #: ../../source/dojo-team/team-chats.rst:50
+msgid "Polls"
+msgstr "Peilingen"
+
+#: ../../source/dojo-team/team-chats.rst:52
+msgid "**Poll or who's available?** under the box in a team chat asks a question:"
+msgstr ""
+"**Peiling of wie kan er?** onder het tekstvak in een teamchat stelt een "
+"vraag:"
+
+#: ../../source/dojo-team/team-chats.rst:54
+msgid ""
+"**Who's available?** picks one of your dojo's coming sessions and asks "
+"Yes, Maybe or No. When people answered, **Put the \"yes\" answers on the "
+"session's team** adds them to the session's team in one click (for "
+"whoever may manage your dojo's sessions)."
+msgstr ""
+"**Wie kan er?** kiest een van de komende sessies van je dojo en vraagt "
+"Ja, Misschien of Nee. Hebben mensen geantwoord, dan zet **De "
+"\"ja\"-antwoorden in het team van de sessie zetten** hen met één klik in "
+"het team van de sessie (voor wie de sessies van je dojo mag beheren)."
+
+#: ../../source/dojo-team/team-chats.rst:58
+msgid ""
+"**A poll** has your own question and two to ten answers, one per line. "
+"You choose whether people may pick more than one, whether it's anonymous "
+"(only the counts show) and whether it closes after a day, three days or a"
+" week."
+msgstr ""
+"**Een peiling** heeft je eigen vraag en twee tot tien antwoorden, één per"
+" regel. Je kiest of mensen meer dan één antwoord mogen kiezen, of ze "
+"anoniem is (alleen de aantallen zijn zichtbaar) en of ze na een dag, drie"
+" dagen of een week sluit."
+
+#: ../../source/dojo-team/team-chats.rst:63
+msgid "Everyone can change their answer until the poll closes."
+msgstr "Iedereen kan zijn antwoord wijzigen tot de peiling sluit."
+
+#: ../../source/dojo-team/team-chats.rst:66
 msgid "Mail"
 msgstr "Mail"
 
-#: ../../source/dojo-team/team-chats.rst:52
+#: ../../source/dojo-team/team-chats.rst:68
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Mail settings** in "

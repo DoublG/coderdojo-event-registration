@@ -279,3 +279,59 @@ class ChatSettings(models.Model):
 
     def __str__(self) -> str:
         return f"Chat settings {self.pk}"
+
+
+class Poll(models.Model):
+    """A poll in a team chat message (phase 2): its question is the message's
+    text. An availability poll is about a session (`event`): Yes / Maybe /
+    No, and its yes answers can be put on the session's team."""
+
+    message = models.OneToOneField(Message, on_delete=models.CASCADE, related_name="poll")
+    multiple = models.BooleanField(default=False, help_text="More than one answer allowed.")
+    anonymous = models.BooleanField(default=False, help_text="Nobody sees who answered what, only the counts.")
+    event = models.ForeignKey(
+        "events.Event",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="An availability poll's session.",
+    )
+    closes_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"Poll {self.pk}"
+
+    def is_closed(self, now=None) -> bool:
+        return self.closes_at is not None and self.closes_at <= (now or timezone.now())
+
+
+class PollOption(models.Model):
+    YES = "yes"
+    MAYBE = "maybe"
+    NO = "no"
+    AVAILABILITY_CHOICES = [(YES, _("Yes")), (MAYBE, _("Maybe")), (NO, _("No"))]
+
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="options")
+    text = models.CharField(max_length=120)
+    position = models.PositiveSmallIntegerField(default=0)
+    # An availability poll's options: which is which, whatever their text's language.
+    availability = models.CharField(max_length=10, choices=AVAILABILITY_CHOICES, blank=True)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self) -> str:
+        return f"Poll option {self.pk}"
+
+
+class PollVote(models.Model):
+    option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["option", "user"], name="conversations_one_vote_per_option")]
+
+    def __str__(self) -> str:
+        return f"Poll vote {self.pk}"
