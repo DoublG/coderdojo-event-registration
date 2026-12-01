@@ -2285,7 +2285,7 @@ Vous voyez les responsables de {{ child_name }} sur sa page :
         "key": "chat_messages",
         "category": MailCategory.MESSAGES,
         "description": "Unread chat messages (conversations). Variables: dojo_name, chat_title, from_team, "
-        "messages (author, text, time), chat_url, settings_url.",
+        "messages (author, text, time), chat_url, settings_url, reply_by_mail.",
         "subject": {
             "en-us": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: new message{{ messages|length|pluralize }}",
             "nl-be": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
@@ -2303,6 +2303,8 @@ Hi {{ recipient_name }},
 {{ message.text }}
 {% endfor %}
 Read and answer: {{ chat_url }}
+{% if reply_by_mail %}You can also answer this mail: your answer shows in the chat.
+{% endif %}
 
 How often you get these mails: {{ settings_url }}
 """,
@@ -2319,6 +2321,8 @@ Hallo {{ recipient_name }},
 {{ message.text }}
 {% endfor %}
 Lezen en antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Je kunt ook op deze mail antwoorden: je antwoord komt in de chat.
+{% endif %}
 
 Hoe vaak je deze mails krijgt: {{ settings_url }}
 """,
@@ -2335,6 +2339,8 @@ Bonjour {{ recipient_name }},
 {{ message.text }}
 {% endfor %}
 Lire et répondre : {{ chat_url }}
+{% if reply_by_mail %}Vous pouvez aussi répondre à ce mail : votre réponse apparaît dans la discussion.
+{% endif %}
 
 À quelle fréquence vous recevez ces mails : {{ settings_url }}
 """,
@@ -2346,7 +2352,7 @@ Lire et répondre : {{ chat_url }}
         "key": "chat_team_messages",
         "category": MailCategory.MESSAGES,
         "description": "Unread messages in a dojo team's channel or direct message (conversations). Variables: "
-        "dojo_name, chat_title, messages (author, text, time), chat_url, settings_url.",
+        "dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
         "subject": {
             "en-us": "{{ chat_title }} at {{ dojo_name }}: new message{{ messages|length|pluralize }}",
             "nl-be": "{{ chat_title }} bij {{ dojo_name }}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
@@ -2364,6 +2370,8 @@ New in {{ chat_title }}, the team chat of {{ dojo_name }}:
 {{ message.text }}
 {% endfor %}
 Read and answer: {{ chat_url }}
+{% if reply_by_mail %}You can also answer this mail: your answer shows in the chat.
+{% endif %}
 
 How often you get these mails: {{ settings_url }}
 """,
@@ -2380,6 +2388,8 @@ Nieuw in {{ chat_title }}, de teamchat van {{ dojo_name }}:
 {{ message.text }}
 {% endfor %}
 Lezen en antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Je kunt ook op deze mail antwoorden: je antwoord komt in de chat.
+{% endif %}
 
 Hoe vaak je deze mails krijgt: {{ settings_url }}
 """,
@@ -2396,6 +2406,8 @@ Nouveau dans {{ chat_title }}, la discussion d'équipe du {{ dojo_name }} :
 {{ message.text }}
 {% endfor %}
 Lire et répondre : {{ chat_url }}
+{% if reply_by_mail %}Vous pouvez aussi répondre à ce mail : votre réponse apparaît dans la discussion.
+{% endif %}
 
 À quelle fréquence vous recevez ces mails : {{ settings_url }}
 """,
@@ -2406,7 +2418,7 @@ Lire et répondre : {{ chat_url }}
     {
         "key": "chat_announcements",
         "category": MailCategory.DOJO_NEWS,
-        "description": "A dojo's Announcements to its families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url.",
+        "description": "A dojo's Announcements to its families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
         "subject": {
             "en-us": "{{ dojo_name }}: announcement",
             "nl-be": "{{ dojo_name }}: mededeling",
@@ -2424,6 +2436,8 @@ The team of {{ dojo_name }} posted in its Announcements:
 {{ message.text }}
 {% endfor %}
 Answer privately: {{ chat_url }}
+{% if reply_by_mail %}Or answer this mail: only the team reads your answer, in your chat with the dojo.
+{% endif %}
 
 How often you get these mails: {{ settings_url }}
 """,
@@ -2440,6 +2454,8 @@ Het team van {{ dojo_name }} plaatste een mededeling:
 {{ message.text }}
 {% endfor %}
 Privé antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Of antwoord op deze mail: alleen het team leest je antwoord, in je chat met de dojo.
+{% endif %}
 
 Hoe vaak je deze mails krijgt: {{ settings_url }}
 """,
@@ -2456,6 +2472,8 @@ L'équipe du {{ dojo_name }} a publié une annonce :
 {{ message.text }}
 {% endfor %}
 Répondre en privé : {{ chat_url }}
+{% if reply_by_mail %}Ou répondez à ce mail : seule l'équipe lit votre réponse, dans votre discussion avec le dojo.
+{% endif %}
 
 À quelle fréquence vous recevez ces mails : {{ settings_url }}
 """,
@@ -2466,7 +2484,7 @@ Répondre en privé : {{ chat_url }}
     {
         "key": "chat_group_messages",
         "category": MailCategory.MESSAGES,
-        "description": "A message to an announcement group of a dojo's families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url.",
+        "description": "A message to an announcement group of a dojo's families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
         "subject": {
             "en-us": "{{ dojo_name }}: {{ chat_title }}",
             "nl-be": "{{ dojo_name }}: {{ chat_title }}",
@@ -2484,6 +2502,8 @@ The team of {{ dojo_name }} wrote to {{ chat_title }}:
 {{ message.text }}
 {% endfor %}
 Answer privately: {{ chat_url }}
+{% if reply_by_mail %}Or answer this mail: only the team reads your answer, in your chat with the dojo.
+{% endif %}
 
 How often you get these mails: {{ settings_url }}
 """,
@@ -2500,6 +2520,8 @@ Het team van {{ dojo_name }} schreef aan {{ chat_title }}:
 {{ message.text }}
 {% endfor %}
 Privé antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Of antwoord op deze mail: alleen het team leest je antwoord, in je chat met de dojo.
+{% endif %}
 
 Hoe vaak je deze mails krijgt: {{ settings_url }}
 """,
@@ -2516,6 +2538,8 @@ L'équipe du {{ dojo_name }} a écrit à {{ chat_title }} :
 {{ message.text }}
 {% endfor %}
 Répondre en privé : {{ chat_url }}
+{% if reply_by_mail %}Ou répondez à ce mail : seule l'équipe lit votre réponse, dans votre discussion avec le dojo.
+{% endif %}
 
 À quelle fréquence vous recevez ces mails : {{ settings_url }}
 """,
@@ -2702,6 +2726,7 @@ SAMPLE_CONTEXT = {
         ],
         "chat_url": "https://coolregistration.localhost/chat/1/",
         "settings_url": "https://coolregistration.localhost/chat/settings/",
+        "reply_by_mail": True,
     },
     "chat_team_messages": {
         **_common,

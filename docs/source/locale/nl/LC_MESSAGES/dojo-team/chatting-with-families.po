@@ -7,9 +7,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:56+0000\n"
+"POT-Creation-Date: 2026-12-01 18:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -207,19 +207,21 @@ msgstr "Schrijven, en wat de gezinnen zien"
 msgid ""
 "A message can say which child and which session it's about (the **About**"
 " choice above the box). Under your messages you see whether the family "
-"read it (✓✓ underlined) and whether they were told by mail: **Mailed at "
-"…**, **In tonight's summary**, **Couldn't be delivered**, or **Not "
-"notified** (the family switched message mail off or muted the chat). A "
-"family that reads within ten minutes gets no mail."
+"read it (✓✓ underlined) and whether they were told: **Pushed at …** (a "
+"notification on their phone), **Mailed at …**, **In tonight's summary**, "
+"**Couldn't be delivered**, or **Not notified** (the family switched "
+"message mail off or muted the chat). A family that reads within ten "
+"minutes gets no mail."
 msgstr ""
 "Een bericht kan zeggen over welk kind en welke sessie het gaat (de keuze "
 "**Over** boven het tekstvak). Onder je berichten zie je of het gezin het "
-"las (✓✓ onderlijnd) en of het per mail verwittigd werd: **Gemaild om …**,"
-" **In de samenvatting van vanavond**, **Kon niet afgeleverd worden** of "
-"**Niet verwittigd** (het gezin zette mail over berichten uit of zette de "
-"chat stil). Een gezin dat binnen tien minuten leest, krijgt geen mail."
+"las (✓✓ onderlijnd) en of het verwittigd werd: **Gepusht om …** (een "
+"melding op hun telefoon), **Gemaild om …**, **In de samenvatting van "
+"vanavond**, **Kon niet afgeleverd worden** of **Niet verwittigd** (het "
+"gezin zette mail over berichten uit of zette de chat stil). Een gezin dat"
+" binnen tien minuten leest, krijgt geen mail."
 
-#: ../../source/dojo-team/chatting-with-families.rst:90
+#: ../../source/dojo-team/chatting-with-families.rst:91
 msgid ""
 "The **⋯** button next to a message lets you reply, react, copy, edit your"
 " own message in the first 15 minutes or delete it in the first 24 hours. "
@@ -231,7 +233,7 @@ msgstr ""
 "eerste 24 uur verwijderen. Je kunt ook op elk moment een bericht van een "
 "gezin weghalen; er staat dan \"Verwijderd door de dojo\"."
 
-#: ../../source/dojo-team/chatting-with-families.rst:95
+#: ../../source/dojo-team/chatting-with-families.rst:96
 msgid ""
 "Don't ask for health details in a chat: allergies and medical notes "
 "belong on the child's page, where the champion sees them on the "
@@ -241,27 +243,56 @@ msgstr ""
 "opmerkingen horen op de pagina van het kind, waar de champion ze op de "
 "aanwezigheidslijst ziet."
 
-#: ../../source/dojo-team/chatting-with-families.rst:99
+#: ../../source/dojo-team/chatting-with-families.rst:100
 msgid "Your own mail about chats"
 msgstr "Je eigen mail over chats"
 
-#: ../../source/dojo-team/chatting-with-families.rst:101
+#: ../../source/dojo-team/chatting-with-families.rst:102
 msgid ""
 "You get a mail when a family writes and nobody on the team read it within"
-" ten minutes. **Mail settings** in **Chats** chooses a mail per message "
-"or once a day; **Messages from your dojo** in your mail preferences "
-"switches it off."
+" ten minutes. **Notification settings** in **Chats** chooses a mail per "
+"message or once a day; **Messages from your dojo** in your mail "
+"preferences switches it off. The same page turns on notifications on your"
+" phone or computer (see :doc:`/families/chatting-with-your-dojo`, "
+"\"Notifications on your phone\"); a message a notification told you about"
+" isn't mailed."
 msgstr ""
 "Je krijgt een mail als een gezin schrijft en niemand van het team het "
-"binnen tien minuten las. Met **Mailinstellingen** in **Chats** kies je "
-"een mail per bericht of één keer per dag; **Berichten van je dojo** in je"
-" e-mailvoorkeuren zet het uit."
+"binnen tien minuten las. Met **Instellingen voor meldingen** in **Chats**"
+" kies je een mail per bericht of één keer per dag; **Berichten van je "
+"dojo** in je e-mailvoorkeuren zet het uit. Op dezelfde pagina zet je "
+"meldingen op je telefoon of computer aan (zie :doc:`/families/chatting-"
+"with-your-dojo`, \"Meldingen op je telefoon\"); over een bericht waarover"
+" een melding je al vertelde, krijg je geen mail."
 
-#: ../../source/dojo-team/chatting-with-families.rst:106
+#: ../../source/dojo-team/chatting-with-families.rst:110
+msgid "Answering by email"
+msgstr "Antwoorden via mail"
+
+#: ../../source/dojo-team/chatting-with-families.rst:112
+msgid ""
+"Families can answer the mails about your messages, and the mails shown as"
+" tiles, by email: their answer shows in their chat marked **By email**, "
+"with the mail it answers and how many attachments weren't kept. You can "
+"answer a family's message by replying to the mail you got about it, from "
+"your account's address, as long as you're still on the team. When your "
+"role has to use two-step login, answering by email doesn't work: answer "
+"on the site."
+msgstr ""
+"Families kunnen via mail antwoorden op de mails over je berichten en op "
+"de mails die als tegel verschijnen: hun antwoord staat in hun chat met "
+"**Via mail**, de mail waarop het antwoordt en hoeveel bijlagen niet "
+"bewaard zijn. Je kunt een bericht van een familie beantwoorden door te "
+"antwoorden op de mail die je erover kreeg, vanaf het adres van je "
+"account, zolang je nog in het team zit. Moet je rol aanmelden in twee "
+"stappen gebruiken, dan werkt antwoorden via mail niet: antwoord dan op de"
+" site."
+
+#: ../../source/dojo-team/chatting-with-families.rst:120
 msgid "Reporting"
 msgstr "Melden"
 
-#: ../../source/dojo-team/chatting-with-families.rst:108
+#: ../../source/dojo-team/chatting-with-families.rst:122
 msgid ""
 "If a chat worries you, **Options**, then **Report to CoderDojo Belgium**,"
 " sends it to the organisation, which reads it and follows up."

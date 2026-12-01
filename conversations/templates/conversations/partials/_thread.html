@@ -55,7 +55,7 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
         <button type="submit" name="until" value="off" class="cd-chat__action body-sm">{% translate "Mail me again" %}</button>
       </form>
       <a class="cd-chat__action body-sm" href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a>
-      <a class="cd-chat__action body-sm" href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a>
+      <a class="cd-chat__action body-sm" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
     </div>
   </details>
 </header>

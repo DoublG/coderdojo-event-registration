@@ -58,6 +58,9 @@ request), and work without JavaScript as plain forms.
         </a>
       {% endfor %}
     {% endif %}
+    {% if m.by_email and not m.is_deleted %}
+      <p class="cd-chat__by-email caption">✉️ {% if m.in_reply_to_mail_id and bubble.answered_subject %}{% blocktranslate with subject=bubble.answered_subject %}By email, in reply to: {{ subject }}{% endblocktranslate %}{% elif m.in_reply_to_mail_id %}{% translate "By email, in reply to a mail" %}{% else %}{% translate "By email" %}{% endif %}{% if m.attachments_dropped %} · {% blocktranslate count counter=m.attachments_dropped %}{{ counter }} attachment wasn't kept{% plural %}{{ counter }} attachments weren't kept{% endblocktranslate %}{% endif %}</p>
+    {% endif %}
     {% if m.pinned_at %}<p class="cd-chat__pinned-mark caption">📌 {% translate "Pinned" %}</p>{% endif %}
     {% if bubble.saved %}<p class="cd-chat__pinned-mark caption">🔖 {% if bubble.remind_at %}{% blocktranslate with when=bubble.remind_at|date:"j M H:i" %}Saved, reminder {{ when }}{% endblocktranslate %}{% else %}{% translate "Saved" %}{% endif %}</p>{% endif %}
     <p class="cd-chat__meta caption">
@@ -76,7 +79,7 @@ request), and work without JavaScript as plain forms.
           · <a href="{% url 'chat_message_info' m.pk %}">{% translate "Info" %}</a></span>
       {% endif %}
       {% if bubble.delivery %}
-        <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
+        <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "pushed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Pushed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
       {% endif %}
     </p>
     {% if bubble.reply_count and not m.thread_root_id %}

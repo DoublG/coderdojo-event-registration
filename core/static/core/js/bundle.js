@@ -945,6 +945,96 @@ if (typeof window.gettext !== "function") {
     root.addEventListener("htmx:load", function (e) { showCopy(e.detail.elt); });
   }
 
+  // Notifications on this device for the chat (conversations.push, the
+  // chat's settings page): registers the service worker (/sw.js, for /chat/),
+  // asks the browser for permission and hands its push address and keys to
+  // the site. Without support (or on an iPhone outside the home-screen app)
+  // the page says so and shows no button.
+  function initPush(root) {
+    if (!root) return;
+    function find(selector) { return root.querySelector(selector); }
+    var supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!supported) {
+      if (ios) {
+        find("[data-push-unsupported]").hidden = true;
+        find("[data-push-ios]").hidden = false;
+      }
+      return;
+    }
+    find("[data-push-unsupported]").hidden = true;
+    var on = find("[data-push-on]");
+    var off = find("[data-push-off]");
+    var status = find("[data-push-status]");
+    var csrf = find("input[name=csrfmiddlewaretoken]").value;
+    function post(url, body) {
+      return fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify(body),
+      });
+    }
+    function serverKey(text) {
+      var padded = (text + "===".slice((text.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+      var raw = window.atob(padded);
+      var bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return bytes;
+    }
+    function show(subscribed) {
+      on.hidden = subscribed;
+      off.hidden = !subscribed;
+      on.disabled = off.disabled = false;
+      find("[data-push-denied]").hidden = Notification.permission !== "denied";
+    }
+    function failed() {
+      status.textContent = gettext("Notifications couldn't be turned on. Try again later.");
+      show(false);
+    }
+    var registration = navigator.serviceWorker.register(root.dataset.pushWorker, { scope: root.dataset.pushScope });
+    registration
+      .then(function (reg) { return reg.pushManager.getSubscription(); })
+      .then(function (subscription) {
+        // Keep the site in step with this browser (its address can change).
+        if (subscription && Notification.permission === "granted") post(root.dataset.pushSubscribe, subscription.toJSON());
+        show(Boolean(subscription));
+      })
+      .catch(function () { show(false); });
+    on.addEventListener("click", function () {
+      on.disabled = true;
+      Notification.requestPermission()
+        .then(function (permission) {
+          if (permission !== "granted") throw new Error(permission);
+          return registration;
+        })
+        .then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey(root.dataset.pushKey) });
+        })
+        .then(function (subscription) { return post(root.dataset.pushSubscribe, subscription.toJSON()); })
+        .then(function (response) {
+          if (!response.ok) throw new Error("refused");
+          window.location.reload();
+        })
+        .catch(failed);
+    });
+    off.addEventListener("click", function () {
+      off.disabled = true;
+      registration
+        .then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(function (subscription) {
+          if (!subscription) return null;
+          var endpoint = subscription.endpoint;
+          return subscription.unsubscribe().then(function () {
+            return post(root.dataset.pushUnsubscribe, { endpoint: endpoint });
+          });
+        })
+        .then(function () { window.location.reload(); })
+        .catch(function () { show(true); });
+    });
+  }
+
   window.CoderDojo = {
     version: 1,
     initFaq: initFaq,
@@ -959,5 +1049,6 @@ if (typeof window.gettext !== "function") {
     initCarousel: initCarousel,
     initPasskey: initPasskey,
     initChat: initChat,
+    initPush: initPush,
   };
 })();

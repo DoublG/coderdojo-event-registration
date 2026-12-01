@@ -4,11 +4,12 @@ A chat someone can't read is a 404 (`access.readable_conversation`). Sending,
 editing, deleting and reacting work over htmx (a fragment back) and without
 JavaScript (a plain POST and a redirect to the chat)."""
 
+import json
 from datetime import timedelta
 
 from django.contrib import messages as flash
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -22,7 +23,7 @@ from accounts.models import Ninja, User
 from dojos.models import Dojo
 from events.models import Event
 
-from . import access, services
+from . import access, push, services
 from .forms import (
     AddChildrenForm,
     AddMembersForm,
@@ -444,13 +445,96 @@ def chat_report(request, conversation_id):
 
 @login_required
 def chat_settings(request):
+    """Mail about chats, and notifications on this person's devices (push)."""
     user = _require_chat_user(request)
     form = ChatSettingsForm(request.POST or None, initial={"mail_frequency": services.mail_frequency(user)})
     if request.method == "POST" and form.is_valid():
         services.set_mail_frequency(user, form.cleaned_data["mail_frequency"])
         flash.success(request, _("Saved."))
         return redirect("chat_settings")
-    return render(request, "conversations/settings.html", {"form": form})
+    return render(
+        request,
+        "conversations/settings.html",
+        {
+            "form": form,
+            "push_key": push.public_key(),
+            "devices": list(user.push_subscriptions.all()),
+        },
+    )
+
+
+def _json_body(request: HttpRequest) -> dict:
+    try:
+        data = json.loads(request.body or b"{}")
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+@login_required
+@require_POST
+def chat_push_subscribe(request):
+    """This browser turned notifications on (`CoderDojo.initPush`): its push
+    address and keys, as the browser's PushSubscription JSON."""
+    user = _require_chat_user(request)
+    if not push.is_on():
+        raise Http404
+    data = _json_body(request)
+    keys = data.get("keys") if isinstance(data.get("keys"), dict) else {}
+    try:
+        services.add_device(
+            user,
+            str(data.get("endpoint") or ""),
+            str(keys.get("p256dh") or ""),
+            str(keys.get("auth") or ""),
+            request.headers.get("User-Agent", ""),
+        )
+    except ConversationError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def chat_push_unsubscribe(request):
+    """This browser turned notifications off itself."""
+    user = _require_chat_user(request)
+    services.remove_device(user, endpoint=str(_json_body(request).get("endpoint") or ""))
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def chat_push_remove(request, device_id):
+    """Remove a device from the list on the settings page."""
+    user = _require_chat_user(request)
+    if not services.remove_device(user, pk=device_id):
+        raise Http404
+    flash.success(request, _("That device no longer gets notifications."))
+    return redirect("chat_settings")
+
+
+@login_required
+@require_POST
+def chat_push_test(request):
+    """Send a test notification to every device of this account."""
+    user = _require_chat_user(request)
+    if not push.is_on():
+        raise Http404
+    reached = push.test_push(user)
+    if reached:
+        flash.success(
+            request,
+            ngettext(
+                "A test notification went to %(count)s device.",
+                "A test notification went to %(count)s devices.",
+                reached,
+            )
+            % {"count": reached},
+        )
+    else:
+        flash.error(request, _("No device took the test notification. Turn notifications on again on that device."))
+    return redirect("chat_settings")
 
 
 # --- team chats ---------------------------------------------------------------------

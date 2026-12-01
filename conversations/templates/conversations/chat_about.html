@@ -18,6 +18,6 @@
     <li>{% if participant.muted_until and participant.is_muted %}{% blocktranslate with until=participant.muted_until|date:"j F Y H:i" %}No mail about it until {{ until }}.{% endblocktranslate %}{% else %}{% translate "Mail about new messages, as in your mail settings." %}{% endif %}</li>
     <li>{% if participant.pinned %}{% translate "Pinned on top of your chats." %}{% elif participant.archived %}{% translate "Archived." %}{% else %}{% translate "In your chats." %}{% endif %}</li>
   </ul>
-  <p class="body-sm">{% translate "Change these under Options in the chat." %} <a href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a> · <a href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a></p>
+  <p class="body-sm">{% translate "Change these under Options in the chat." %} <a href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a> · <a href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a></p>
 </div>
 {% endblock %}

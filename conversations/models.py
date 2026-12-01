@@ -220,6 +220,15 @@ class Message(models.Model):
         help_text="A team message to a family that hadn't heard from the team or written in the last 30 days "
         "(counts towards the dojo's daily limit).",
     )
+    # Answered by email (`conversations.replies`): marked "By email", with the
+    # mail it answers ("In reply to: <subject>") when the reply named it.
+    by_email = models.BooleanField(default=False)
+    in_reply_to_mail = models.ForeignKey(
+        "mailing.EmailMessage", on_delete=models.SET_NULL, null=True, blank=True, related_name="chat_replies"
+    )
+    attachments_dropped = models.PositiveSmallIntegerField(
+        default=0, help_text="Files attached to the reply by email, which aren't kept."
+    )
     created_at = models.DateTimeField(default=timezone.now)
     edited_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
@@ -278,8 +287,10 @@ class Delivery(models.Model):
     SUMMARY = "summary"  # in tonight's summary
     NOT_NOTIFIED = "not_notified"  # muted, or the account switched message mail off
     READ = "read"  # read on the site before a mail was due
+    PUSHED = "pushed"  # a push reached one of their devices: no mail (`pushed_at`)
     OUTCOME_CHOICES = [
         (PENDING, _("Waiting")),
+        (PUSHED, _("Pushed")),
         (MAILED, _("Mailed")),
         (SUMMARY, _("In tonight's summary")),
         (NOT_NOTIFIED, _("Not notified")),
@@ -295,6 +306,8 @@ class Delivery(models.Model):
     mail = models.ForeignKey(
         "mailing.EmailMessage", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+    # When a push reached one of the recipient's devices (`conversations.push`).
+    pushed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     decided_at = models.DateTimeField(null=True, blank=True)
 
@@ -304,6 +317,32 @@ class Delivery(models.Model):
 
     def __str__(self) -> str:
         return f"Delivery {self.pk}"
+
+
+class PushSubscription(models.Model):
+    """One device (a browser) that turned on notifications for the chat:
+    what the browser's push service gave us (Web Push, RFC 8030/8291).
+    Removed when the push service says it's gone (404/410), when its owner
+    removes it, or after `FAILURE_LIMIT` failed pushes in a row."""
+
+    FAILURE_LIMIT = 10
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_subscriptions")
+    endpoint = models.URLField(max_length=1000)
+    # The endpoint's SHA-256, unique: MySQL can't index a long URL whole.
+    endpoint_hash = models.CharField(max_length=64, unique=True)
+    p256dh = models.CharField(max_length=200, help_text="The device's public key (base64url).")
+    auth = models.CharField(max_length=50, help_text="The device's authentication secret (base64url).")
+    device_label = models.CharField(max_length=100, blank=True, help_text='For example "Firefox on Android".')
+    created_at = models.DateTimeField(default=timezone.now)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"Push subscription {self.pk}"
 
 
 class ChatSettings(models.Model):

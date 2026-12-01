@@ -82,7 +82,8 @@ Writing, and what the families see
 
 A message can say which child and which session it's about (the **About**
 choice above the box). Under your messages you see whether the family read
-it (✓✓ underlined) and whether they were told by mail: **Mailed at …**,
+it (✓✓ underlined) and whether they were told: **Pushed at …** (a notification
+on their phone), **Mailed at …**,
 **In tonight's summary**, **Couldn't be delivered**, or **Not notified**
 (the family switched message mail off or muted the chat). A family that
 reads within ten minutes gets no mail.
@@ -99,8 +100,21 @@ Your own mail about chats
 -------------------------
 
 You get a mail when a family writes and nobody on the team read it within ten
-minutes. **Mail settings** in **Chats** chooses a mail per message or once a
-day; **Messages from your dojo** in your mail preferences switches it off.
+minutes. **Notification settings** in **Chats** chooses a mail per message or
+once a day; **Messages from your dojo** in your mail preferences switches it
+off. The same page turns on notifications on your phone or computer (see
+:doc:`/families/chatting-with-your-dojo`, "Notifications on your phone"); a
+message a notification told you about isn't mailed.
+
+Answering by email
+------------------
+
+Families can answer the mails about your messages, and the mails shown as
+tiles, by email: their answer shows in their chat marked **By email**, with
+the mail it answers and how many attachments weren't kept. You can answer a
+family's message by replying to the mail you got about it, from your
+account's address, as long as you're still on the team. When your role has
+to use two-step login, answering by email doesn't work: answer on the site.
 
 Reporting
 ---------

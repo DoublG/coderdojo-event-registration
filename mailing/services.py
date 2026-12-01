@@ -12,6 +12,7 @@ from django.core import signing
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 
+from . import reply_addresses
 from .categories import CAN_OPT_OUT, PRIORITY, MailCategory, categories_for
 from .models import BlockedDomain, EmailMessage, EmailSuppression
 from .preferences import is_dojo_muted, is_subscribed
@@ -125,7 +126,9 @@ def send(
     account's (accounts.email_change). Blocks apply to it as to any other.
     `dojo` is the dojo a `dojo_news` mail is from: not sent to an account
     that muted it, and its unsubscribe link can mute just that dojo.
-    `reply_to` is where replies go (a dojo mailing's dojo address)."""
+    `reply_to` is where replies go (a dojo mailing's dojo address); for a
+    mail with a `dojo`, a registered reply address (`reply_addresses`, the
+    chat's) takes its place."""
     if idempotency_key and (existing := EmailMessage.objects.filter(idempotency_key=idempotency_key).first()):
         return existing
 
@@ -143,6 +146,8 @@ def send(
     if test:
         subject = f"[Test] {subject}"
     reason = suppressed_reason(user, category, address, test=test, dojo=dojo)
+    if dojo is not None and not test:
+        reply_to = reply_addresses.address_for(user, category, dojo) or reply_to
 
     try:
         with transaction.atomic():

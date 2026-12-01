@@ -21,6 +21,7 @@ from .models import (
     Poll,
     PollOption,
     PollVote,
+    PushSubscription,
     Reaction,
     SavedMessage,
 )
@@ -87,6 +88,9 @@ register(
         "pinned_at",
         "send_at",
         "answers",
+        "by_email",
+        "in_reply_to_mail",
+        "attachments_dropped",
     ],
 )
 
@@ -131,8 +135,23 @@ register(
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
     seen_by="The dojo's champion and mentors (under their own messages)",
-    fields={("user", "outcome", "decided_at"): personal(Category.IDENTITY)},
+    fields={("user", "outcome", "decided_at", "pushed_at"): personal(Category.IDENTITY)},
     not_personal=["id", "message", "mail", "created_at", "first_contact"],
+)
+
+register(
+    PushSubscription,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="Sending notifications about chat messages to a device the account turned them on for",
+    legal_basis=LegalBasis.CONSENT,
+    retention="account",
+    seen_by="The account (its devices on the chat's settings page)",
+    fields={
+        ("user", "device_label", "created_at", "last_used_at"): personal(Category.IDENTITY),
+        # The push service's address and keys for one device: a secret of that device.
+        ("endpoint", "endpoint_hash", "p256dh", "auth"): personal(Category.SECURITY, export=False),
+    },
+    not_personal=["id", "failures"],
 )
 
 register(

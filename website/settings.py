@@ -94,6 +94,9 @@ CONTENT_SECURITY_POLICY = {
     "img-src": [CSP.SELF, "data:", "blob:", "https://tile.openstreetmap.org"],
     "font-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
+    # The chat's service worker (/sw.js) and the web-app manifest (conversations.pwa).
+    "worker-src": [CSP.SELF],
+    "manifest-src": [CSP.SELF],
     "object-src": [CSP.NONE],
     "base-uri": [CSP.SELF],
     "form-action": [CSP.SELF],
@@ -252,6 +255,36 @@ MESSAGES_MAIL_DELAY_MINUTES = 10
 MESSAGES_TEAM_FIRST_PER_DAY = 20
 # Messages a dojo's team may post to its Announcements in one day.
 MESSAGES_ANNOUNCEMENTS_PER_DAY = 3
+# Push on phones (conversations.push, §32 decision 15): the site's VAPID key,
+# the raw P-256 private key in base64url (`manage.py vapid_keys` makes one);
+# empty = no push (mail only). Never change it in production without reason:
+# every device then has to turn notifications on again. WEB_PUSH_CONTACT is
+# where a push service can reach us ("mailto:"), in every request.
+WEB_PUSH_VAPID_PRIVATE_KEY = env("WEB_PUSH_VAPID_PRIVATE_KEY", default="")
+WEB_PUSH_CONTACT = env("WEB_PUSH_CONTACT", default="mailto:info@coderdojobelgium.be")
+# Answering a chat's mail by email (conversations.replies, §32 decision 17):
+# every chat mail and every mail shown as a tile in a family's dojo chat gets
+# its own Reply-To, this address with "{token}" filled in, e.g.
+# "reply+{token}@replies.example.org" (the mailbox must take plus-addressing).
+# Empty = the feature is off. process_replies reads that mailbox with the
+# bounce reader (mailing.bounce): IMAP in production, POP3 (Mailpit) in the
+# devcontainer.
+MESSAGES_REPLY_ADDRESS = env("MESSAGES_REPLY_ADDRESS", default="")
+MESSAGES_REPLY_PROTOCOL = env("MESSAGES_REPLY_PROTOCOL", default="imap")
+MESSAGES_REPLY_IMAP_HOST = env("MESSAGES_REPLY_IMAP_HOST", default="")
+MESSAGES_REPLY_IMAP_PORT = env.int("MESSAGES_REPLY_IMAP_PORT", default=993)
+MESSAGES_REPLY_IMAP_SSL = env.bool("MESSAGES_REPLY_IMAP_SSL", default=True)
+MESSAGES_REPLY_IMAP_USER = env("MESSAGES_REPLY_IMAP_USER", default="")
+MESSAGES_REPLY_IMAP_PASSWORD = env("MESSAGES_REPLY_IMAP_PASSWORD", default="")
+MESSAGES_REPLY_IMAP_MAILBOX = env("MESSAGES_REPLY_IMAP_MAILBOX", default="INBOX")
+MESSAGES_REPLY_BATCH = 100  # replies per run
+# Only a reply whose sender passed DMARC (or SPF and DKIM) at our mail server
+# is posted: its Authentication-Results header. MESSAGES_REPLY_AUTHSERV_ID is
+# that server's name in the header (only its headers count, a sender can
+# write its own); empty = the topmost header. Off only in the devcontainer,
+# where Mailpit adds no such header.
+MESSAGES_REPLY_REQUIRE_AUTHENTICATION = env.bool("MESSAGES_REPLY_REQUIRE_AUTHENTICATION", default=True)
+MESSAGES_REPLY_AUTHSERV_ID = env("MESSAGES_REPLY_AUTHSERV_ID", default="")
 MAILING_DOJO_MESSAGE_MAX_LENGTH = 5000
 # Telling a session's families about a change (DATA_MODEL_NOTICES.md, events.notices):
 # at most this many notices per session in any 24 hours, a text at most this long,
@@ -374,6 +407,12 @@ CELERY_BEAT_SCHEDULE = {
         "task": "conversations.tasks.announce_due_messages",
         "schedule": 60.0,
         "options": {"expires": 60},
+    },
+    # Chat: answers by email from the replies mailbox (conversations.replies).
+    "chat-replies": {
+        "task": "conversations.tasks.process_replies",
+        "schedule": 120.0,
+        "options": {"expires": 120},
     },
     # Chat: the team's messages sent later, and reminders on saved messages.
     "chat-scheduled": {

@@ -33,6 +33,7 @@ from mailing.models import EmailMessage
 from mailing.services import send
 
 from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Side
+from .replies import reply_address_for_chat
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +115,13 @@ def _announce(
         # A mention reaches them even in a muted chat.
         _decide(deliveries, Delivery.NOT_NOTIFIED, now)
         return 0
+    # A push reached one of their devices: mail is only the fallback.
+    pushed = [d for d in deliveries if d.pushed_at is not None]
+    if pushed:
+        _decide(pushed, Delivery.PUSHED, now)
+        deliveries = [d for d in deliveries if d.pushed_at is None]
+        if not deliveries:
+            return 0
     announcements = conversation.kind == Conversation.ANNOUNCEMENTS
     # Announcements are the dojo's news: no summary, the news choice and dojo mute apply.
     if not announcements and frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY:
@@ -132,11 +140,13 @@ def _announce(
         category, template = MailCategory.MESSAGES, "chat_team_messages"
     else:
         category, template = MailCategory.MESSAGES, "chat_messages"
+    reply_to = reply_address_for_chat(user, conversation)
     mail = send(
         user,
         category,
         template,
         {
+            "reply_by_mail": bool(reply_to),
             "dojo_name": conversation.dojo.name,
             "chat_title": _title_for(conversation, user),
             "from_team": from_team,
@@ -146,6 +156,7 @@ def _announce(
         },
         idempotency_key=f"chat:{conversation.pk}:{user.pk}:{deliveries[0].pk}",
         dojo=conversation.dojo,
+        reply_to=reply_to,
     )
     _decide(deliveries, Delivery.MAILED, now, mail)
     return int(mail.status == EmailMessage.Status.PENDING)

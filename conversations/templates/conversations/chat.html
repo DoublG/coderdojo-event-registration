@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% load i18n static %}
 {% block title %}{% if conversation %}{{ title }} · {% endif %}{% translate "Chats" %} · CoderDojo Belgium{% endblock %}
-{% block head_scripts %}<script src="{% static 'core/vendor/htmx/htmx-ext-ws-2.0.1.js' %}"></script>{% endblock %}
+{% block head_scripts %}<script src="{% static 'core/vendor/htmx/htmx-ext-ws-2.0.1.js' %}"></script>{% include "conversations/partials/_app_head.html" %}{% endblock %}
 {% block content %}
 {% comment %}
 The chat app (conversations.views, DATA_MODEL_MESSAGES.md §32): the list of
@@ -21,7 +21,7 @@ since a bubble pushed live has none of its own.
       <span class="cd-chat__list-links">
         <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_search' %}">{% translate "Search" %}</a>
         {% if team_dojos %}<a class="cd-btn cd-btn--ghost label" href="{% url 'chat_saved' %}">{% translate "Saved" %}</a>{% endif %}
-        <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a>
+        <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
       </span>
     </div>
     {% if messages %}

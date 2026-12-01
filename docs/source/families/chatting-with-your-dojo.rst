@@ -86,12 +86,35 @@ Mail about new messages
 
 When the dojo writes to you and you haven't read it on the site within ten
 minutes, you get a mail with the message and a link back to the chat. In
-**Chats**, **Mail settings** lets you choose a mail for each new message or
+**Chats**, **Notification settings** lets you choose a mail for each new message or
 one mail a day (at 18:00) with everything you haven't read. To get no mail
 about messages at all, switch off **Messages from your dojo** in your
 :doc:`mail preferences <mail-preferences>`; the dojo's team then sees "Not
 notified" under its messages to you. **Options** in a chat can also stop
 mail about that one chat for 8 hours, a week or always.
+
+Notifications on your phone
+---------------------------
+
+On your phone or computer, **Notification settings** in **Chats** has
+**Turn on notifications on this device**: a new message then pops up on
+that device, even when the site isn't open, and tapping it opens the chat.
+A message a notification told you about isn't mailed. On an iPhone or iPad,
+first add the site to your home screen (**Share**, then **Add to Home
+Screen**), open it from there and turn notifications on in the app. The same
+page lists your devices with notifications: **Remove** one you no longer
+use, or **Send a test notification** to check they work.
+
+Answering by email
+------------------
+
+You can also answer by email: reply to a mail about new messages, or to any
+mail that shows as a tile in your chat. Your answer lands in your chat with
+the dojo, marked **By email** with the mail it answers. A reply to a group's
+announcement lands in your own chat too: only the team reads it. Only the
+new text is kept: the quoted mail and your signature are left out, and
+attached files aren't kept (the message says so). Write from the address
+your account uses; a reply from another address doesn't arrive.
 
 Reporting a chat
 ----------------

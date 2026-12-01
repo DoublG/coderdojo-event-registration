@@ -473,7 +473,8 @@ erDiagram
     }
     PUSH_SUBSCRIPTION {
         int user FK
-        string endpoint "unique"
+        string endpoint
+        string endpoint_hash "unique: SHA-256 of endpoint"
         string keys "p256dh, auth"
         string device_label "e.g. Firefox on Android"
         datetime created_at
@@ -695,8 +696,44 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > deploying), and `queries.mail_tiles` merged into a dojo chat's timeline per page: registration,
 > reminder and dojo_news mails that were sent, bounced or failed, never a suppressed one, a test,
 > account mail or a `chat_*` mail; a tile shows the kind, subject, time and "Couldn't be delivered",
-> never the body. Still to come in phase 5: answering by email (needs the replies mailbox at
-> Level27, its `Authentication-Results` confirmed, open point 8, and a quote-cutting library).
+> never the body.
+>
+> **Phase 5, second part built**: answering by email. Built differently from the plan: the token
+> names the account and where the answer goes (`d` + a dojo: the family's dojo chat, for tile mails
+> and a group's announcements; `c` + a chat: a team member answering), not the mail, since the mail
+> has no id yet when `send()` picks its Reply-To; the mail answered comes from the reply's
+> `In-Reply-To`/`References` instead. It's a 64-bit HMAC (salt `conversations.reply`) over ids in
+> base 36, lowercase, so the address stays short and survives a server that changes its case
+> (`conversations/reply_tokens.py`). No `mail-parser-reply`: the quote cutting is our own small
+> module (`conversations/quotes.py`: `>` lines, "On … wrote:" and its Dutch, French and German
+> forms, also over two lines, Outlook's "Original Message" and header blocks, `-- ` signatures,
+> "Sent from my iPhone", HTML quote containers), so no new dependency. `mailing` gets the reply
+> address through `mailing.reply_addresses` (registered in `ConversationsConfig.ready()`), which
+> takes the place of a dojo's own address for registration, reminder and dojo_news mail;
+> `mailing/bounce.py`'s readers take a `MailboxConfig`, and the replies mailbox keeps its own
+> handled-mail log under the name `replies`. `Message.by_email`, `in_reply_to_mail`,
+> `attachments_dropped`. `MESSAGES_REPLY_*` settings; `MESSAGES_REPLY_AUTHSERV_ID` is our mail
+> server's name in `Authentication-Results` (only its header counts); the check is off only in the
+> devcontainer (Mailpit adds none). Open point 7 follows the proposal (refused when the role asks
+> for more than a password). A refused reply is only logged, not counted on `/metrics/` yet.
+> Production still needs the replies mailbox at Level27 and open point 8 confirmed before
+> `MESSAGES_REPLY_ADDRESS` is set.
+>
+> **Phase 6 built**: the app on the phone. `/manifest.webmanifest` and `/sw.js` (`conversations/pwa.py`,
+> served from the root, the worker registered for `/chat/`; it only shows pushes and opens the chat,
+> no caching), linked from the chat's pages only (`_app_head.html`). `PushSubscription` (one per
+> browser, unique on the endpoint's SHA-256 since MySQL can't index the URL whole, at most 10 per
+> account, removed on 404/410 or after 10 failures in a row) and `Delivery.pushed_at` with a
+> `pushed` outcome: the mail job skips a recipient a push reached ("mail as the fallback"), and the
+> team sees "Pushed at 10:51". A new message queues `conversations.tasks.push_new_message` on the
+> default queue on commit, only when a recipient has a device; a muted chat pushes nothing unless
+> it mentions them. Built differently from the plan: `http-ece` and `py-vapid` instead of
+> `pywebpush` (which pulls in aiohttp; `conversations/push.py` does the HTTP with `requests`), the
+> VAPID key is only the private key (`WEB_PUSH_VAPID_PRIVATE_KEY`, `manage.py vapid_keys`; the
+> public key is worked out from it), and the settings page (*Notification settings*, was *Mail
+> settings*) has *Send a test notification*. The Content-Security-Policy gains `worker-src 'self'`
+> and `manifest-src 'self'`; the Permissions-Policy needs no change (notifications and push aren't
+> policy-controlled features).
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

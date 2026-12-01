@@ -510,6 +510,7 @@ class AuditLogCoverageTests(TestCase):
         "conversations.SavedMessage": "a person's own bookmark on a message, with a reminder",
         "conversations.Attachment": "a file in a team chat message, part of the chat's content",
         "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
+        "conversations.PushSubscription": "a device's push address and keys, changed on every push",
         "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",
         "oauth2_provider.AccessToken": "API tokens, made every hour by the clients themselves",
@@ -1254,6 +1255,9 @@ class SecurityHeadersTests(TestCase):
         self.assertEqual(directives["object-src"], "'none'")
         self.assertEqual(directives["frame-ancestors"], "'none'")
         self.assertEqual(directives["form-action"], "'self'")
+        # The chat's service worker and manifest (conversations.pwa): our own files only.
+        self.assertEqual(directives["worker-src"], "'self'")
+        self.assertEqual(directives["manifest-src"], "'self'")
 
     def test_inline_scripts_carry_the_pages_nonce(self):
         champion = make_champion(username="csp-champion")

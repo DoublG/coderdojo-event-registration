@@ -331,6 +331,7 @@ class Bubble:
     delivery_at: datetime | None = None
     can_edit: bool = False
     can_delete: bool = False
+    answered_subject: str = ""  # a reply by email: the subject of the mail it answers
 
     @property
     def when(self) -> datetime:
@@ -457,6 +458,15 @@ def pinned(conversation: Conversation) -> list[Message]:
     )
 
 
+def _answered_subjects(messages: list[Message]) -> dict[int, str]:
+    """The subjects of the mails replies by email answer (cleared with the
+    mail's content after a year)."""
+    ids = {m.in_reply_to_mail_id for m in messages if m.in_reply_to_mail_id and not m.is_deleted}
+    if not ids:
+        return {}
+    return dict(EmailMessage.objects.select_related(None).filter(pk__in=ids).values_list("pk", "subject"))
+
+
 def bubbles(conversation: Conversation, messages: list[Message], viewer: User, side: str) -> list[Bubble]:
     ids = [m.pk for m in messages]
     reactions: dict[int, list[Reaction]] = defaultdict(list)
@@ -472,6 +482,7 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         for attachment in Attachment.objects.filter(message_id__in=ids).order_by("pk"):
             attachments[attachment.message_id].append(attachment)
     previews = link_previews([m for m in messages if not m.is_deleted])
+    answered = _answered_subjects(messages)
     groups = _group_summaries(conversation, ids) if conversation.is_group and side == Side.TEAM else {}
     saved = (
         dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
@@ -516,7 +527,11 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
                 read = any(read_at >= message.created_at for read_at in reads)
             if read:
                 bubble.tick = "read"
-            elif delivery is not None and delivery.outcome == Delivery.MAILED and _arrived(delivery):
+            elif (
+                delivery is not None
+                and (delivery.outcome == Delivery.MAILED or delivery.pushed_at)
+                and _arrived(delivery)
+            ):
                 bubble.tick = "delivered"
             else:
                 bubble.tick = "sent"
@@ -532,6 +547,7 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         if message.pk in groups:
             bubble.group, bubble.answers_count = groups[message.pk]
         bubble.previews = previews.get(message.pk, [])
+        bubble.answered_subject = answered.get(message.in_reply_to_mail_id or 0, "")
         bubble.saved = message.pk in saved
         bubble.remind_at = saved.get(message.pk)
         bubble.can_edit = (
@@ -664,7 +680,7 @@ def _group_summaries(conversation: Conversation, ids: list[int]) -> dict[int, tu
         line = summary[delivery.message_id]
         line["total"] += 1
         key, _when = _delivery_line(delivery)
-        if key == "mailed":
+        if key in ("mailed", "pushed"):
             line["told"] += 1
         elif key in ("not_notified", "undeliverable"):
             line[key] += 1
@@ -726,12 +742,16 @@ def _family_deliveries(conversation: Conversation, ids: list[int]) -> dict[int, 
 
 
 def _arrived(delivery: Delivery) -> bool:
-    return delivery.mail is not None and delivery.mail.status == EmailMessage.Status.SENT
+    return delivery.pushed_at is not None or (
+        delivery.mail is not None and delivery.mail.status == EmailMessage.Status.SENT
+    )
 
 
 def _delivery_line(delivery: Delivery) -> tuple[str, datetime | None]:
     """The team's line under its message (decision 15): a key the template
     turns into words, and its time."""
+    if delivery.pushed_at is not None:
+        return "pushed", delivery.pushed_at
     if delivery.outcome == Delivery.MAILED and delivery.mail is not None:
         status = delivery.mail.status
         if status in {EmailMessage.Status.BOUNCED, EmailMessage.Status.FAILED}:

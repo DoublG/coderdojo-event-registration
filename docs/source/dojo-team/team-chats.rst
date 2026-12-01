@@ -88,6 +88,6 @@ Mail
 ----
 
 You get a mail about messages in your team chats you haven't read within ten
-minutes, like for the chats with families; **Mail settings** in **Chats**
+minutes, like for the chats with families; **Notification settings** in **Chats**
 chooses a mail per message or once a day, and **Options** in a chat can stop
 the mail about it.

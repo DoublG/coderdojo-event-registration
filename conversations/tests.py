@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 from io import BytesIO, StringIO
 from unittest.mock import patch
@@ -1446,6 +1447,464 @@ class MailTileTests(ChatTestMixin, TestCase):
             headers={"HX-Request": "true"},
         )
         self.assertContains(older, "Old booking")
+
+
+REPLY_SETTINGS = {
+    "MESSAGES_REPLY_ADDRESS": "reply+{token}@replies.example.org",
+    "MESSAGES_REPLY_IMAP_HOST": "imap.example.org",
+    "MESSAGES_REPLY_REQUIRE_AUTHENTICATION": True,
+    "MESSAGES_REPLY_AUTHSERV_ID": "mx.example.org",
+}
+PASSED = "mx.example.org; spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com; dmarc=pass"
+
+
+class QuoteCuttingTests(TestCase):
+    """Phase 5b: only the new text of a reply by email (conversations.quotes)."""
+
+    def cut(self, text):
+        from .quotes import new_text
+
+        return new_text(text)
+
+    def test_the_common_quote_marks(self):
+        cases = [
+            "Thanks, see you!\n\nOn Sat, 5 Dec 2026 at 10:00, CoderDojo <noreply@x> wrote:\n> Hi",
+            "Thanks, see you!\n\nOp za 5 dec. 2026 om 10:00 schreef CoderDojo <noreply@x>:\n> Hallo",
+            "Thanks, see you!\n\nLe sam. 5 déc. 2026 à 10:00, CoderDojo <noreply@x> a écrit :\n> Bonjour",
+            "Thanks, see you!\n\nOn Sat, 5 Dec 2026 at 10:00, CoderDojo Belgium\n<noreply@x> wrote:\n\nHi",
+            "Thanks, see you!\n\n-----Original Message-----\nFrom: CoderDojo\nHi",
+            "Thanks, see you!\n\n-----Oorspronkelijk bericht-----\nVan: CoderDojo",
+            "Thanks, see you!\n________________________________\nFrom: CoderDojo\nSent: Saturday",
+            "Thanks, see you!\n\nVan: CoderDojo <noreply@x>\nVerzonden: zaterdag 5 december 2026\nAan: Ann",
+            "Thanks, see you!\n\nDe : CoderDojo <noreply@x>\nEnvoyé : samedi 5 décembre 2026\nÀ : Ann",
+            "Thanks, see you!\n-- \nAnn Peeters\n0470 00 00 00",
+            "Thanks, see you!\n\nSent from my iPhone",
+            "Thanks, see you!\n\nVerstuurd vanaf mijn iPhone",
+        ]
+        for text in cases:
+            self.assertEqual(self.cut(text), "Thanks, see you!", text)
+
+    def test_ordinary_lines_stay(self):
+        text = "On Saturday Emma can't come.\nFrom: home, by bike.\nLe vendredi alors?"
+        self.assertEqual(self.cut(text), text)
+
+    def test_html_only_reply(self):
+        from .quotes import html_to_text, new_text
+
+        markup = (
+            "<html><head><style>p{}</style></head><body><div>Thanks,<br>see you!</div>"
+            '<div class="gmail_quote"><div>On Sat … wrote:</div><blockquote>Hi</blockquote></div></body></html>'
+        )
+        self.assertEqual(new_text(html_to_text(markup)), "Thanks,\nsee you!")
+
+
+class ReplyTokenTests(TestCase):
+    @override_settings(**REPLY_SETTINGS)
+    def test_round_trip_any_case_and_a_changed_token(self):
+        from . import reply_tokens
+
+        address = reply_tokens.address(reply_tokens.DOJO, 12345, 678)
+        self.assertTrue(address.startswith("reply+d"))
+        self.assertLessEqual(len(address.split("@")[0]), 64)
+        target = reply_tokens.token_in(address.upper())
+        self.assertEqual((target.kind, target.target_id, target.user_id), ("d", 12345, 678))
+        token = address.split("+")[1].split("@")[0]
+        forged = token.replace("d9ix", "d9iy", 1)
+        self.assertIsNone(reply_tokens.read_token(forged))
+        self.assertIsNone(reply_tokens.read_token("c1-2-0123456789abcdef"))
+
+    def test_off_without_an_address(self):
+        from . import reply_tokens
+
+        with override_settings(MESSAGES_REPLY_ADDRESS=""):
+            self.assertEqual(reply_tokens.address(reply_tokens.DOJO, 1, 2), "")
+
+
+class _FakeReplyMailbox:
+    """Stands in for the replies mailbox: `messages` maps uid -> a mail."""
+
+    messages = {}
+
+    def __init__(self, config=None):
+        self.key = config.key("fake") if config else "fake"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def unprocessed_uids(self):
+        from mailing.models import ProcessedImapMessage
+
+        seen = set(ProcessedImapMessage.objects.filter(mailbox=self.key).values_list("uid", flat=True))
+        return [uid for uid in self.messages if str(uid) not in seen]
+
+    def fetch(self, uid):
+        return self.messages[uid]
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, **REPLY_SETTINGS)
+class ReplyByEmailTests(ChatTestMixin, TestCase):
+    """Phase 5b: answering a chat's mail, or a tile mail, by email."""
+
+    def setUp(self):
+        super().setUp()
+        call_command("load_mail_templates", stdout=StringIO())
+        self.later = timezone.now() + timedelta(minutes=11)
+
+    def process(self, *mails):
+        from .replies import ReplyProcessor
+
+        start = max(_FakeReplyMailbox.messages, default=0) + 1
+        _FakeReplyMailbox.messages = {start + i: mail for i, mail in enumerate(mails)}
+        return ReplyProcessor(mailbox_class=_FakeReplyMailbox).process()
+
+    def reply(self, user, to, text="Yes, Emma comes!", **kwargs):
+        from .testing import reply_mail
+
+        kwargs.setdefault("authentication", PASSED)
+        kwargs.setdefault("quote", "On Sat, CoderDojo <noreply@x> wrote:\n> Will Emma come?")
+        return reply_mail(user.email, to, text, **kwargs)
+
+    def chat_mail(self):
+        chat = self.family_chat()
+        services.write(chat, self.mentor, "Will Emma come?", side=Side.TEAM)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(user=self.parent, template_key="chat_messages")
+        EmailMessage.objects.filter(pk=mail.pk).update(message_id="<chat-1@coolregistration.localhost>")
+        mail.refresh_from_db()
+        return chat, mail
+
+    def test_a_chat_mail_has_its_reply_address_and_says_so(self):
+        _chat, mail = self.chat_mail()
+        self.assertTrue(mail.reply_to.startswith("reply+d"))
+        self.assertIn("You can also answer this mail", mail.body)
+        with override_settings(MESSAGES_REPLY_ADDRESS=""):
+            services.write(self.family_chat(), self.mentor, "Again", side=Side.TEAM)
+            announce.announce_due(now=self.later + timedelta(minutes=11))
+        off = EmailMessage.objects.filter(user=self.parent, template_key="chat_messages").latest("pk")
+        self.assertEqual(off.reply_to, "")
+        self.assertNotIn("You can also answer this mail", off.body)
+
+    def test_a_team_member_gets_the_chats_own_address(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Can Emma come?", side=Side.FAMILY)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(user=self.mentor, template_key="chat_messages")
+        from .reply_tokens import token_in
+
+        target = token_in(mail.reply_to)
+        self.assertEqual((target.kind, target.target_id, target.user_id), ("c", chat.pk, self.mentor.pk))
+
+    def test_a_tile_mail_replaces_the_dojos_address_never_for_account_mail(self):
+        from mailing.services import send
+
+        booking = send(self.parent, MailCategory.REGISTRATION, "registration_confirmed", {}, dojo=self.dojo)
+        self.assertTrue(booking.reply_to.startswith("reply+d"))
+        news = send(self.parent, MailCategory.DOJO_NEWS, "registration_confirmed", {}, dojo=self.dojo, reply_to="d@x")
+        self.assertTrue(news.reply_to.startswith("reply+d"))
+        account = send(self.parent, MailCategory.SERVICE, "registration_confirmed", {}, dojo=self.dojo, reply_to="d@x")
+        self.assertEqual(account.reply_to, "d@x")
+        with override_settings(MESSAGES_REPLY_ADDRESS=""):
+            self.assertEqual(
+                send(self.parent, MailCategory.REGISTRATION, "registration_confirmed", {}, dojo=self.dojo).reply_to,
+                "",
+            )
+
+    def test_a_reply_lands_in_the_chat_without_its_quote(self):
+        chat, mail = self.chat_mail()
+        posted = self.process(self.reply(self.parent, mail.reply_to, in_reply_to=mail.message_id, attachments=2))
+        self.assertEqual(posted, 1)
+        message = chat.messages.latest("pk")
+        self.assertEqual(
+            (message.body, message.side, message.author, message.by_email, message.in_reply_to_mail),
+            ("Yes, Emma comes!", Side.FAMILY, self.parent, True, mail),
+        )
+        self.assertEqual(message.attachments_dropped, 2)
+        self.assertTrue(Delivery.objects.filter(message=message, user=self.mentor).exists())
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertContains(response, f"By email, in reply to: {mail.subject}")
+        self.assertContains(response, "2 attachments weren")
+        # Never twice.
+        from .replies import ReplyProcessor
+
+        self.assertEqual(ReplyProcessor(mailbox_class=_FakeReplyMailbox).process(), 0)
+        self.assertEqual(chat.messages.filter(by_email=True).count(), 1)
+
+    def test_what_isnt_posted(self):
+        chat, mail = self.chat_mail()
+        other = User.objects.create_user(username="other", email="other@example.com")
+        refused = [
+            self.reply(other, mail.reply_to),  # someone else
+            self.reply(self.parent, mail.reply_to, authentication=""),  # not authenticated
+            # A header the sender wrote itself, under our server's own one.
+            self.reply(self.parent, mail.reply_to, authentication="mx.example.org; dmarc=fail"),
+            self.reply(self.parent, mail.reply_to, headers={"Auto-Submitted": "auto-replied"}),  # out of office
+            self.reply(self.parent, mail.reply_to.replace("reply+d", "reply+c")),  # a changed token
+            self.reply(self.parent, "dojo@example.org"),  # no reply address
+            self.reply(self.parent, mail.reply_to, text=""),  # only the quote
+        ]
+        refused[2]["Authentication-Results"] = "evil.example.net; dmarc=pass"
+        before = chat.messages.count()
+        self.assertEqual(self.process(*refused), 0)
+        self.assertEqual(chat.messages.count(), before)
+
+    def test_spf_and_dkim_without_dmarc_and_the_devcontainer_switch(self):
+        chat, mail = self.chat_mail()
+        spf_dkim = "mx.example.org; spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com"
+        self.assertEqual(self.process(self.reply(self.parent, mail.reply_to, authentication=spf_dkim)), 1)
+        with override_settings(MESSAGES_REPLY_REQUIRE_AUTHENTICATION=False):
+            self.assertEqual(self.process(self.reply(self.parent, mail.reply_to, authentication="")), 1)
+        self.assertEqual(chat.messages.filter(by_email=True).count(), 2)
+
+    def test_a_team_member_answers_unless_their_role_asks_for_two_step_login(self):
+        from accounts import sign_in
+        from accounts.models import SignInRequirement
+
+        self.addCleanup(sign_in.clear_policy_cache)
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Can Emma come?", side=Side.FAMILY)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(user=self.mentor, template_key="chat_messages")
+        self.assertEqual(self.process(self.reply(self.mentor, mail.reply_to, text="Sure!")), 1)
+        self.assertEqual(chat.messages.latest("pk").side, Side.TEAM)
+        SignInRequirement.objects.create(role=SignInRequirement.MENTOR, level=SignInRequirement.TWO_STEP)
+        self.assertEqual(self.process(self.reply(self.mentor, mail.reply_to, text="Again")), 0)
+
+    def test_an_answer_to_a_group_goes_to_the_familys_own_chat(self):
+        group = services.create_group(self.dojo, self.champion, "Scratch", [self.ninja])
+        services.write(group, self.champion, "Bring a laptop", side=Side.TEAM)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(user=self.parent, template_key="chat_group_messages")
+        self.assertIn("Or answer this mail", mail.body)
+        self.assertEqual(self.process(self.reply(self.parent, mail.reply_to, text="OK")), 1)
+        self.assertFalse(group.messages.filter(by_email=True).exists())
+        own = Conversation.objects.get(dojo=self.dojo, family=self.parent, kind=Conversation.DOJO_CHAT)
+        self.assertEqual(own.messages.get(by_email=True).body, "OK")
+
+    def test_its_own_log_of_handled_mail_beside_the_bounce_readers(self):
+        from mailing.bounce import bounce_mailbox
+
+        from .replies import reply_mailbox
+
+        self.assertEqual(bounce_mailbox().key("pop3:mailpit"), "pop3:mailpit")
+        self.assertEqual(reply_mailbox().key("pop3:mailpit"), "replies:pop3:mailpit")
+
+    def test_off_without_a_mailbox(self):
+        from .tasks import process_replies
+
+        with override_settings(MESSAGES_REPLY_IMAP_HOST=""):
+            self.assertEqual(process_replies(), 0)
+
+
+DEV_VAPID = "Bb1rkiClNAI3PDhlPFfSGuXwdb8yzPsWiHHmPJIUiN4"
+
+
+def _b64(value):
+    import base64
+
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+
+
+class _Device:
+    """A browser's side of Web Push: its key pair and auth secret."""
+
+    def __init__(self, endpoint="https://push.example.net/send/abc"):
+        import os
+
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+
+        self.endpoint = endpoint
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.auth_secret = os.urandom(16)
+        self.p256dh = _b64(
+            self.key.public_key().public_bytes(
+                serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+            )
+        )
+        self.auth = _b64(self.auth_secret)
+
+    def json(self):
+        return {"endpoint": self.endpoint, "keys": {"p256dh": self.p256dh, "auth": self.auth}}
+
+    def read(self, body):
+        import json
+
+        import http_ece
+
+        return json.loads(http_ece.decrypt(body, private_key=self.key, auth_secret=self.auth_secret))
+
+
+class _Response:
+    def __init__(self, status_code=201):
+        self.status_code = status_code
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, WEB_PUSH_VAPID_PRIVATE_KEY=DEV_VAPID)
+class PushTests(ChatTestMixin, TestCase):
+    """Phase 6: the chat as an app, and push on phones (conversations.push, conversations.pwa)."""
+
+    def setUp(self):
+        super().setUp()
+        call_command("load_mail_templates", stdout=StringIO())
+        self.device = _Device()
+        self.later = timezone.now() + timedelta(minutes=11)
+
+    def subscribe(self, user, device=None):
+        self.client.force_login(user)
+        return self.client.post(
+            reverse("chat_push_subscribe"),
+            data=json.dumps((device or self.device).json()),
+            content_type="application/json",
+            headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Gecko/20100101 Firefox/133.0"},
+        )
+
+    def write_and_push(self, status_code=201, text="Doors open at 13:30", author=None):
+        sent = []
+
+        def post(url, data, headers, timeout):
+            sent.append((url, data, headers))
+            return _Response(status_code)
+
+        from . import tasks
+
+        with (
+            patch("conversations.push.requests.post", side_effect=post),
+            patch.object(tasks.push_new_message, "delay", side_effect=tasks.push_new_message),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            message = services.write(self.family_chat(), author or self.mentor, text, side=Side.TEAM)
+        return message, sent
+
+    def test_turning_notifications_on_and_off(self):
+        from .models import PushSubscription
+
+        self.assertEqual(self.subscribe(self.parent).status_code, 200)
+        device = PushSubscription.objects.get(user=self.parent)
+        self.assertEqual((device.endpoint, device.device_label), (self.device.endpoint, "Firefox on Android"))
+        # The same browser again, or after a login as someone else: one row, now theirs.
+        self.subscribe(self.mentor)
+        self.assertEqual(PushSubscription.objects.get().user, self.mentor)
+        bad = _Device("http://push.example.net/x")
+        self.assertEqual(self.subscribe(self.parent, bad).status_code, 400)
+        broken = _Device("https://push.example.net/y")
+        broken.auth = "abc"
+        self.assertEqual(self.subscribe(self.parent, broken).status_code, 400)
+        self.client.force_login(self.mentor)
+        self.client.post(
+            reverse("chat_push_unsubscribe"),
+            data=json.dumps({"endpoint": self.device.endpoint}),
+            content_type="application/json",
+        )
+        self.assertFalse(PushSubscription.objects.exists())
+
+    def test_the_settings_page_lists_devices_and_removes_only_ones_own(self):
+        from .models import PushSubscription
+
+        self.subscribe(self.parent)
+        device = PushSubscription.objects.get()
+        response = self.client.get(reverse("chat_settings"))
+        self.assertContains(response, "Firefox on Android")
+        self.assertContains(response, 'data-push-key="B')
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.post(reverse("chat_push_remove", args=[device.pk])).status_code, 404)
+        self.client.force_login(self.parent)
+        self.client.post(reverse("chat_push_remove", args=[device.pk]))
+        self.assertFalse(PushSubscription.objects.exists())
+        with override_settings(WEB_PUSH_VAPID_PRIVATE_KEY=""):
+            self.assertNotContains(self.client.get(reverse("chat_settings")), "data-push-key")
+
+    def test_a_message_is_pushed_encrypted_and_signed_then_no_mail(self):
+        self.subscribe(self.parent)
+        message, sent = self.write_and_push()
+        self.assertEqual(len(sent), 1)
+        url, body, headers = sent[0]
+        self.assertEqual(url, self.device.endpoint)
+        self.assertEqual(
+            self.device.read(body),
+            {
+                "title": "Ghent",
+                "body": "Bram: Doors open at 13:30",
+                "url": f"/chat/{message.conversation_id}/",
+                "tag": f"chat-{message.conversation_id}",
+            },
+        )
+        self.assertTrue(headers["Authorization"].startswith("vapid t="))
+        self.assertEqual(headers["Content-Encoding"], "aes128gcm")
+        delivery = Delivery.objects.get(message=message, user=self.parent)
+        self.assertIsNotNone(delivery.pushed_at)
+        announce.announce_due(now=self.later)
+        self.assertFalse(EmailMessage.objects.filter(user=self.parent).exists())
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.outcome, Delivery.PUSHED)
+        self.client.force_login(self.mentor)
+        self.assertContains(self.client.get(reverse("chat_conversation", args=[message.conversation_id])), "Pushed at")
+
+    def test_the_vapid_token_names_the_push_service_and_us(self):
+        import base64
+
+        self.subscribe(self.parent)
+        _message, sent = self.write_and_push()
+        token = sent[0][2]["Authorization"].split("t=", 1)[1].split(",", 1)[0]
+        claims = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+        self.assertEqual(claims["aud"], "https://push.example.net")
+        self.assertTrue(claims["sub"].startswith("mailto:"))
+
+    def test_a_gone_device_is_forgotten_and_a_failing_one_after_the_limit(self):
+        from .models import PushSubscription
+
+        self.subscribe(self.parent)
+        message, _sent = self.write_and_push(status_code=410)
+        self.assertFalse(PushSubscription.objects.exists())
+        self.assertIsNone(Delivery.objects.get(message=message, user=self.parent).pushed_at)
+        self.subscribe(self.parent)
+        PushSubscription.objects.update(failures=PushSubscription.FAILURE_LIMIT - 1)
+        self.write_and_push(status_code=500)
+        self.assertFalse(PushSubscription.objects.exists())
+
+    def test_a_muted_chat_isnt_pushed(self):
+        self.subscribe(self.parent)
+        chat = self.family_chat()
+        services.mute(chat, self.parent, Side.FAMILY, "always")
+        _message, sent = self.write_and_push()
+        self.assertEqual(sent, [])
+
+    def test_nothing_queued_without_a_device_or_a_key(self):
+        from . import tasks
+
+        with patch.object(tasks.push_new_message, "delay") as delay, self.captureOnCommitCallbacks(execute=True):
+            services.write(self.family_chat(), self.mentor, "Hi", side=Side.TEAM)
+        delay.assert_not_called()
+        self.subscribe(self.parent)
+        with (
+            override_settings(WEB_PUSH_VAPID_PRIVATE_KEY=""),
+            patch.object(tasks.push_new_message, "delay") as delay,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            services.write(self.family_chat(), self.mentor, "Hi", side=Side.TEAM)
+        delay.assert_not_called()
+
+    def test_the_app_manifest_and_service_worker(self):
+        worker = self.client.get("/sw.js")
+        self.assertEqual(worker["Content-Type"], "text/javascript")
+        self.assertIn("showNotification", worker.content.decode())
+        manifest = self.client.get("/manifest.webmanifest").json()
+        self.assertEqual((manifest["start_url"], manifest["display"]), ("/chat/", "standalone"))
+        self.client.force_login(self.parent)
+        self.assertContains(self.client.get(reverse("chat_home")), 'rel="manifest"')
+
+    def test_device_labels(self):
+        cases = {
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1": "Safari on iPhone",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Edg/131.0": "Edge on Windows",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/131.0 Safari/537.36": "Chrome on macOS",
+            "": "A browser",
+        }
+        for agent, label in cases.items():
+            self.assertEqual(services.device_label(agent), label)
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)

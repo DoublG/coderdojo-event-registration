@@ -1,10 +1,17 @@
 from django.urls import path
 
-from . import manage, views
+from . import manage, pwa, views
 
 urlpatterns = [
+    # The chat as an app on the phone: served from the root (pwa.py).
+    path("sw.js", pwa.service_worker, name="chat_service_worker"),
+    path("manifest.webmanifest", pwa.manifest, name="chat_manifest"),
     path("chat/", views.chat_home, name="chat_home"),
     path("chat/settings/", views.chat_settings, name="chat_settings"),
+    path("chat/push/subscribe/", views.chat_push_subscribe, name="chat_push_subscribe"),
+    path("chat/push/unsubscribe/", views.chat_push_unsubscribe, name="chat_push_unsubscribe"),
+    path("chat/push/test/", views.chat_push_test, name="chat_push_test"),
+    path("chat/push/<int:device_id>/remove/", views.chat_push_remove, name="chat_push_remove"),
     path("chat/saved/", views.chat_saved, name="chat_saved"),
     path("chat/search/", views.chat_search, name="chat_search"),
     path("chat/<int:conversation_id>/pin/", views.chat_pin_chat, name="chat_pin_chat"),
