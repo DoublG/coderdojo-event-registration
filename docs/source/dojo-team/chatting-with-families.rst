@@ -68,6 +68,15 @@ your list (at most three) or archives it: an archived chat waits at the
 bottom of the list and comes back by itself when there's a new message.
 **Chat info** says who reads the chat.
 
+The mails in a family's chat
+----------------------------
+
+A family's chat also shows the mails it got about your dojo, as tiles: the
+kind of mail, its subject, when it went out and **Couldn't be delivered**
+when it bounced. You never see a mail's text: it holds the family's own
+links. A mail that didn't arrive tells you to reach the family another
+way.
+
 Writing, and what the families see
 ----------------------------------
 

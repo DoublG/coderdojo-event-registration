@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:41+0000\n"
+"POT-Creation-Date: 2026-12-01 17:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -190,10 +190,32 @@ msgstr ""
 "chat leest."
 
 #: ../../source/families/chatting-with-your-dojo.rst:75
+msgid "The mails in your chat"
+msgstr "De mails in je chat"
+
+#: ../../source/families/chatting-with-your-dojo.rst:77
+msgid ""
+"Your chat with a dojo also shows the mails you got about that dojo: "
+"booking confirmations, waiting-list mails, reminders, the dojo's news and"
+" changes to a session. Each shows as a small tile with what kind of mail "
+"it was, its subject and when it went out, so you see \"Reminder: "
+"Saturday\" right before your own question about it. To read the mail "
+"itself, open it in your mailbox. After a year only the kind of mail and "
+"the date stay."
+msgstr ""
+"Je chat met een dojo toont ook de mails die je over die dojo kreeg: "
+"bevestigingen van inschrijvingen, mails over de wachtlijst, "
+"herinneringen, het nieuws van de dojo en wijzigingen aan een sessie. Elke"
+" mail verschijnt als een tegeltje met het soort mail, het onderwerp en "
+"wanneer hij vertrok, zodat je \"Herinnering: zaterdag\" ziet vlak voor je"
+" eigen vraag erover. Om de mail zelf te lezen, open je hem in je mailbox."
+" Na een jaar blijven alleen het soort mail en de datum over."
+
+#: ../../source/families/chatting-with-your-dojo.rst:85
 msgid "Mail about new messages"
 msgstr "Mail over nieuwe berichten"
 
-#: ../../source/families/chatting-with-your-dojo.rst:77
+#: ../../source/families/chatting-with-your-dojo.rst:87
 msgid ""
 "When the dojo writes to you and you haven't read it on the site within "
 "ten minutes, you get a mail with the message and a link back to the chat."
@@ -215,11 +237,11 @@ msgstr ""
 " in een chat kun je ook de mail over die ene chat stoppen voor 8 uur, een"
 " week of altijd."
 
-#: ../../source/families/chatting-with-your-dojo.rst:87
+#: ../../source/families/chatting-with-your-dojo.rst:97
 msgid "Reporting a chat"
 msgstr "Een chat melden"
 
-#: ../../source/families/chatting-with-your-dojo.rst:89
+#: ../../source/families/chatting-with-your-dojo.rst:99
 msgid ""
 "If something in a chat worries you, choose **Options**, then **Report to "
 "CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
@@ -229,11 +251,11 @@ msgstr ""
 "aan CoderDojo Belgium**, en zeg kort wat er mis is. Iemand van de "
 "organisatie leest dan de chat en neemt contact met je op."
 
-#: ../../source/families/chatting-with-your-dojo.rst:94
+#: ../../source/families/chatting-with-your-dojo.rst:104
 msgid "How long a chat is kept"
 msgstr "Hoe lang een chat bewaard wordt"
 
-#: ../../source/families/chatting-with-your-dojo.rst:96
+#: ../../source/families/chatting-with-your-dojo.rst:106
 msgid ""
 "A message is deleted a year after it was written. When you delete your "
 "account, your chats go with it."

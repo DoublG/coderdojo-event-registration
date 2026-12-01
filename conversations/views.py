@@ -52,6 +52,11 @@ def _require_chat_user(request: HttpRequest) -> User:
     return request.user
 
 
+def _oldest_message_id(items) -> int | None:
+    """The first message on a page (a page can start with a mail tile)."""
+    return next((item.message.pk for item in items if not item.is_mail), None)
+
+
 def _int(value) -> int | None:
     try:
         return int(value)
@@ -127,7 +132,7 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
                 "members": list(services.members(conversation)) if conversation.is_team_chat else [],
                 "bubbles": items,
                 "has_more": has_more,
-                "oldest_id": items[0].message.pk if items else None,
+                "oldest_id": _oldest_message_id(items),
                 "form": form or _compose_form(conversation, initial=initial),
                 "reply_to": reply_to,
                 "mute_choices": list(MUTE_CHOICES),
@@ -178,7 +183,7 @@ def chat_conversation(request, conversation_id):
             {
                 "bubbles": items,
                 "has_more": has_more,
-                "oldest_id": items[0].message.pk if items else None,
+                "oldest_id": _oldest_message_id(items),
                 "conversation": conversation,
                 "side": side,
                 "today": timezone.localdate().isoformat(),

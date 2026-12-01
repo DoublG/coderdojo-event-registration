@@ -1372,6 +1372,83 @@ def make_and_add_mentor(dojo):
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class MailTileTests(ChatTestMixin, TestCase):
+    """Phase 5: the family's mails about the dojo as tiles in its dojo chat."""
+
+    def mail(self, template_key="registration_confirmed", category="registration", status="sent", **fields):
+        values = {
+            "user": self.parent,
+            "recipient": self.parent.email,
+            "category": category,
+            "template_key": template_key,
+            "subject": "Booking confirmed: Saturday",
+            "body": "Secret unsubscribe link https://x/unsubscribe/abc",
+            "dojo": self.dojo,
+            "status": status,
+            "sent_at": timezone.now(),
+        }
+        values.update(fields)
+        return EmailMessage.objects.create(**values)
+
+    def test_a_booking_mail_records_its_dojo(self):
+        from mailing.automated import booking_mail
+
+        call_command("load_mail_templates", stdout=StringIO())
+        event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+        registration = Registration.objects.create(event=event, ninja=self.ninja, waiting_list=False, position=1)
+        booking_mail(registration)
+        self.assertEqual(EmailMessage.objects.get(user=self.parent).dojo, self.dojo)
+
+    def test_both_sides_see_the_tile_never_the_text(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Thanks!", side=Side.FAMILY)
+        self.mail()
+        self.mail(subject="Hidden: not sent", status="suppressed")
+        self.mail(template_key="password_reset", category="service", subject="Reset your password")
+        self.mail(template_key="chat_messages", category="messages", subject="New message")
+        for user in (self.parent, self.mentor):
+            self.client.force_login(user)
+            response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+            tiles = [item for item in response.context["bubbles"] if item.is_mail]
+            self.assertEqual([tile.mail.subject for tile in tiles], ["Booking confirmed: Saturday"], user)
+            self.assertContains(response, "Booking confirmed")
+            self.assertNotContains(response, "unsubscribe/abc")
+
+    def test_a_bounced_mail_and_a_year_old_one(self):
+        chat = self.family_chat()
+        self.mail(status="bounced", subject="Reminder: Saturday", template_key="session_reminder", category="reminder")
+        self.mail(subject="", body="", sent_at=timezone.now() - timedelta(days=400))
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        tiles = [item for item in response.context["bubbles"] if item.is_mail]
+        self.assertEqual([tile.undeliverable for tile in tiles], [False, True])
+        self.assertContains(response, "cd-chat__mail--failed")
+        self.assertContains(response, "removed after a year")
+
+    def test_older_tiles_come_with_earlier_messages(self):
+        chat = self.family_chat()
+        old = self.mail(subject="Old booking")
+        EmailMessage.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=2))
+        for number in range(55):
+            services.write(chat, self.parent, f"Message {number}", side=Side.FAMILY)
+        self.client.force_login(self.parent)
+        first = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertFalse(any(item.is_mail for item in first.context["bubbles"]))
+        older = self.client.get(
+            reverse("chat_conversation", args=[chat.pk]) + f"?before={first.context['oldest_id']}",
+            headers={"HX-Request": "true"},
+        )
+        self.assertContains(older, "Old booking")
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
     """conversations.consumers.ChatConsumer, tested like the admin side's
     bell (dojos.tests.NotificationConsumerTests): InMemoryChannelLayer

@@ -13,6 +13,7 @@ from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 from accounts.models import User
 from mailing.models import EmailMessage
@@ -316,6 +317,7 @@ class Bubble:
     mention_names: list[str] = field(default_factory=list)
     team_chat: bool = False
     poll: PollView | None = None
+    is_mail = False
     saved: bool = False
     remind_at: datetime | None = None
     group: dict[str, int] = field(default_factory=dict)  # team's view of a group message: told, read, ...
@@ -331,16 +333,89 @@ class Bubble:
     can_delete: bool = False
 
     @property
+    def when(self) -> datetime:
+        return self.message.created_at
+
+    @property
     def choices(self) -> list[str]:
         """The six reactions, for the picker."""
         return Reaction.EMOJI
 
 
-def timeline(
-    conversation: Conversation, viewer: User, side: str, before: int | None = None
-) -> tuple[list[Bubble], bool]:
+@dataclass
+class MailTile:
+    """A mail the family got about the dojo, in its dojo chat: a record of
+    what went out and whether it arrived, never the mail's text (it holds the
+    family's own links)."""
+
+    mail: EmailMessage
+    kind: str
+
+    is_mail = True
+
+    @property
+    def when(self) -> datetime:
+        return self.mail.sent_at or self.mail.created_at
+
+    @property
+    def undeliverable(self) -> bool:
+        return self.mail.status in {EmailMessage.Status.BOUNCED, EmailMessage.Status.FAILED}
+
+
+# What a tile calls each kind of mail; anything else in a tile category is named by its category.
+MAIL_KINDS = {
+    "registration_confirmed": _lazy("Booking confirmed"),
+    "registration_waitlisted": _lazy("On the waiting list"),
+    "waitlist_promoted": _lazy("A place came free"),
+    "session_reminder": _lazy("Reminder"),
+    "new_sessions_at_dojo": _lazy("New sessions"),
+    "dojo_message": _lazy("News from the dojo"),
+    "session_venue_changed": _lazy("Session changed"),
+    "session_time_changed": _lazy("Session changed"),
+    "session_places_changed": _lazy("Session changed"),
+    "session_cancelled": _lazy("Session cancelled"),
+    "session_message": _lazy("About a session"),
+}
+TILE_CATEGORIES = ("registration", "reminder", "dojo_news")
+
+
+def mail_tiles(
+    conversation: Conversation, since: datetime | None = None, until: datetime | None = None
+) -> list[MailTile]:
+    """The family's mails about the dojo since `since` (all of them when
+    None): sent, bounced or failed ones, never a suppressed one (that would
+    show the family's preferences), a test, account mail or the chat's own
+    mails (`chat_*`: their message is already in the chat)."""
+    if conversation.kind != Conversation.DOJO_CHAT or conversation.family_id is None:
+        return []
+    mails = (
+        EmailMessage.objects.filter(
+            user_id=conversation.family_id,
+            dojo_id=conversation.dojo_id,
+            category__in=TILE_CATEGORIES,
+            status__in=[EmailMessage.Status.SENT, EmailMessage.Status.BOUNCED, EmailMessage.Status.FAILED],
+            is_test=False,
+        )
+        .exclude(template_key__startswith="chat_")
+        .select_related(None)
+        .only("pk", "subject", "category", "template_key", "status", "sent_at", "created_at")
+    )
+    if since is not None:
+        mails = mails.filter(created_at__gte=since)
+    if until is not None:
+        mails = mails.filter(created_at__lt=until)
+    return [
+        MailTile(mail=mail, kind=str(MAIL_KINDS.get(mail.template_key) or mail.get_category_display()))
+        for mail in mails.order_by("created_at")[:PAGE_SIZE]
+    ]
+
+
+def timeline(conversation: Conversation, viewer: User, side: str, before: int | None = None) -> tuple[list[Any], bool]:
     """The newest `PAGE_SIZE` messages before message id `before` (oldest
-    first), as bubbles for `viewer` on `side`, and whether older ones exist."""
+    first), as bubbles for `viewer` on `side`, and whether older ones exist.
+    A dojo chat has the family's mails about the dojo in between, as tiles:
+    those since the oldest message shown, and all the older ones once the
+    first message is shown."""
     messages = conversation.messages.select_related("reply_to", "about_ninja", "about_event").filter(
         Q(thread_root__isnull=True) | Q(also_to_channel=True), send_at__isnull=True
     )
@@ -349,7 +424,16 @@ def timeline(
     page = list(messages.order_by("-created_at", "-pk")[: PAGE_SIZE + 1])
     has_more = len(page) > PAGE_SIZE
     page = list(reversed(page[:PAGE_SIZE]))
-    return bubbles(conversation, page, viewer, side), has_more
+    items: list[Any] = bubbles(conversation, page, viewer, side)
+    if conversation.kind == Conversation.DOJO_CHAT:
+        # This page's span: from its oldest message (or the very start) up to
+        # the message the next page starts at (or now).
+        since = page[0].created_at if (has_more and page) else None
+        until = None
+        if before is not None:
+            until = Message.objects.filter(pk=before).values_list("created_at", flat=True).first()
+        items = sorted([*items, *mail_tiles(conversation, since, until)], key=lambda item: item.when)
+    return items, has_more
 
 
 def thread(conversation: Conversation, root: Message, viewer: User, side: str) -> list[Bubble]:

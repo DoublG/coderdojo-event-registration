@@ -1,0 +1,12 @@
+{% load i18n %}{% comment %}
+A mail the family got about the dojo, in its dojo chat (conversations.queries.MailTile):
+what went out and whether it arrived, never the mail's text. After a year the
+subject is cleared with the rest of the mail's content.
+{% endcomment %}
+<li class="cd-chat__mail{% if tile.undeliverable %} cd-chat__mail--failed{% endif %}">
+  <span class="cd-chat__mail-icon" aria-hidden="true">✉</span>
+  <span class="cd-chat__mail-text">
+    <span class="caption"><span class="visually-hidden">{% translate "Mail" %}: </span>{{ tile.kind }} · <time datetime="{{ tile.when|date:'c' }}">{{ tile.when|date:"H:i" }}</time>{% if tile.undeliverable %} · <strong>{% translate "Couldn't be delivered" %}</strong>{% endif %}</span>
+    {% if tile.mail.subject %}<span class="body-sm">{{ tile.mail.subject }}</span>{% else %}<span class="caption">{% translate "Its text was removed after a year." %}</span>{% endif %}
+  </span>
+</li>

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:41+0000\n"
+"POT-Creation-Date: 2026-12-01 17:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: fr_BE <LL@li.org>\n"
@@ -792,7 +792,7 @@ msgid "Audit log: who changed what (read-only)"
 msgstr "Journal d'audit : qui a modifié quoi (lecture seule)"
 
 #: accounts/organisation_people.py:38
-#: conversations/templates/conversations/info.html:24 mailing/models.py:147
+#: conversations/templates/conversations/info.html:24 mailing/models.py:151
 msgid "Admin"
 msgstr "Administration"
 
@@ -3129,7 +3129,7 @@ msgstr "Nouvelle question"
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:46
 #: events/templates/events/event_signup.html:101
-#: events/templates/events/event_signup.html:187 mailing/automated.py:112
+#: events/templates/events/event_signup.html:187 mailing/automated.py:119
 #: reports/datasets/base.py:197
 msgid "Yes"
 msgstr "Oui"
@@ -3143,7 +3143,7 @@ msgstr "Oui"
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:47
 #: events/templates/events/event_signup.html:101
-#: events/templates/events/event_signup.html:188 mailing/automated.py:112
+#: events/templates/events/event_signup.html:188 mailing/automated.py:119
 #: reports/datasets/base.py:197
 msgid "No"
 msgstr "Non"
@@ -5823,6 +5823,7 @@ msgstr ""
 #: campaigns/templates/campaigns/dojo/mail_list.html:3
 #: campaigns/templates/campaigns/dojo/mail_queue.html:42
 #: conversations/templates/conversations/message_info.html:13
+#: conversations/templates/conversations/partials/_mail_tile.html:9
 #: dojos/templates/dojos/_admin_base.html:70
 #: mailing/templates/mailing/manage/mail_queue.html:139
 msgid "Mail"
@@ -7041,8 +7042,8 @@ msgstr "Canal d'équipe"
 msgid "Direct message"
 msgstr "Message direct"
 
-#: conversations/models.py:54 conversations/queries.py:179
-#: conversations/queries.py:251
+#: conversations/models.py:54 conversations/queries.py:180
+#: conversations/queries.py:252
 #: conversations/templates/conversations/chat.html:60
 #: conversations/templates/conversations/partials/_compose.html:18
 msgid "Announcements"
@@ -7578,7 +7579,7 @@ msgid "Mail about new messages, as in your mail settings."
 msgstr "Mails pour les nouveaux messages, selon vos réglages des mails."
 
 #: conversations/templates/conversations/chat_about.html:20
-#: conversations/views.py:948
+#: conversations/views.py:953
 msgid "Pinned on top of your chats."
 msgstr "Épinglée en haut de vos discussions."
 
@@ -7789,6 +7790,7 @@ msgid "Mailed at %(time)s"
 msgstr "Envoyé par mail à %(time)s"
 
 #: conversations/templates/conversations/message_info.html:18
+#: conversations/templates/conversations/partials/_mail_tile.html:9
 #: conversations/templates/conversations/partials/_message.html:79
 msgid "Couldn't be delivered"
 msgstr "N'a pas pu être remis"
@@ -7940,6 +7942,10 @@ msgstr "Attend une réponse"
 #: conversations/templates/conversations/partials/_list_row.html:25
 msgid "Unread"
 msgstr "Non lu"
+
+#: conversations/templates/conversations/partials/_mail_tile.html:10
+msgid "Its text was removed after a year."
+msgstr "Son texte a été supprimé après un an."
 
 #: conversations/templates/conversations/partials/_message.html:14
 msgid "You"
@@ -8410,85 +8416,85 @@ msgstr "Rien trouvé."
 msgid "Mail about chats"
 msgstr "Mails des discussions"
 
-#: conversations/views.py:283
+#: conversations/views.py:288
 #, python-format
 msgid "Your message goes out on %(when)s."
 msgstr "Votre message partira le %(when)s."
 
-#: conversations/views.py:401
+#: conversations/views.py:406
 msgid "Marked as done."
 msgstr "Marquée comme traitée."
 
-#: conversations/views.py:417
+#: conversations/views.py:422
 msgid "Mail about this chat is on again."
 msgstr "Les mails pour cette discussion sont réactivés."
 
-#: conversations/views.py:419
+#: conversations/views.py:424
 msgid "No mail about this chat for now. New messages still show here."
 msgstr ""
 "Plus de mail pour cette discussion pour l'instant. Les nouveaux messages "
 "s'affichent toujours ici."
 
-#: conversations/views.py:435
+#: conversations/views.py:440
 msgid "Thank you. CoderDojo Belgium will look at this chat."
 msgstr "Merci. CoderDojo Belgium va examiner cette discussion."
 
 # | msgid "Save"
-#: conversations/views.py:446 conversations/views.py:548
+#: conversations/views.py:451 conversations/views.py:553
 #: dojos/templates/dojos/dojo_event_detail.html:115
 msgid "Saved."
 msgstr "Enregistré."
 
-#: conversations/views.py:516
+#: conversations/views.py:521
 msgid "You're not on this session's team, so you're not in its channel."
 msgstr ""
 "Vous ne faites pas partie de l'équipe de cette session, donc pas de son "
 "canal."
 
-#: conversations/views.py:552 conversations/views.py:884
+#: conversations/views.py:557 conversations/views.py:889
 msgid "Added."
 msgstr "Ajouté."
 
-#: conversations/views.py:557
+#: conversations/views.py:562
 msgid "Removed from the channel."
 msgstr "Retiré du canal."
 
-#: conversations/views.py:561
+#: conversations/views.py:566
 msgid "You left the chat."
 msgstr "Vous avez quitté la discussion."
 
-#: conversations/views.py:694
+#: conversations/views.py:699
 #, python-format
 msgid "%(count)s person added to the session's team."
 msgid_plural "%(count)s people added to the session's team."
 msgstr[0] "%(count)s personne ajoutée à l'équipe de la session."
 msgstr[1] "%(count)s personnes ajoutées à l'équipe de la session."
 
-#: conversations/views.py:717
+#: conversations/views.py:722
 msgid "Cancelled: it won't be sent."
 msgstr "Annulé : il ne sera pas envoyé."
 
-#: conversations/views.py:729
+#: conversations/views.py:734
 msgid "We'll remind you of this message."
 msgstr "Nous vous rappellerons ce message."
 
-#: conversations/views.py:809
+#: conversations/views.py:814
 msgid "You left it. You won't get its messages any more."
 msgstr "Vous l'avez quitté. Vous ne recevrez plus ses messages."
 
-#: conversations/views.py:888
+#: conversations/views.py:893
 msgid "Taken out of the group."
 msgstr "Retiré du groupe."
 
-#: conversations/views.py:948
+#: conversations/views.py:953
 msgid "Unpinned."
 msgstr "Désépinglée."
 
-#: conversations/views.py:958
+#: conversations/views.py:963
 msgid "Archived: it comes back when there's a new message."
 msgstr "Archivée : elle revient à l'arrivée d'un nouveau message."
 
-#: conversations/views.py:960
+#: conversations/views.py:965
 msgid "Back in your chats."
 msgstr "De retour dans vos discussions."
 
@@ -12004,45 +12010,45 @@ msgid "Not sent (no consent, no address or blocked)"
 msgstr "Non envoyé (pas de consentement, pas d'adresse ou bloqué)"
 
 # | msgid "Sign up now"
-#: mailing/models.py:144
+#: mailing/models.py:148
 msgid "Sign-up form"
 msgstr "Formulaire d'inscription"
 
 # | msgid "Mail preferences"
-#: mailing/models.py:145
+#: mailing/models.py:149
 msgid "Mail preferences page"
 msgstr "Page des préférences e-mail"
 
 # | msgid "Unsubscribe"
-#: mailing/models.py:146
+#: mailing/models.py:150
 msgid "Unsubscribe link"
 msgstr "Lien de désabonnement"
 
-#: mailing/models.py:148
+#: mailing/models.py:152
 msgid "Bounce or complaint"
 msgstr "Rejet ou plainte"
 
-#: mailing/models.py:203
+#: mailing/models.py:207
 msgid "Hard bounce"
 msgstr "Rejet définitif"
 
-#: mailing/models.py:204
+#: mailing/models.py:208
 msgid "Repeated soft bounces"
 msgstr "Rejets temporaires répétés"
 
-#: mailing/models.py:205 mailing/models.py:253
+#: mailing/models.py:209 mailing/models.py:257
 msgid "Spam complaint"
 msgstr "Plainte pour spam"
 
-#: mailing/models.py:206
+#: mailing/models.py:210
 msgid "Blocked by hand"
 msgstr "Bloqué manuellement"
 
-#: mailing/models.py:251
+#: mailing/models.py:255
 msgid "Hard bounce (5.x.x)"
 msgstr "Rejet définitif (5.x.x)"
 
-#: mailing/models.py:252
+#: mailing/models.py:256
 msgid "Soft bounce (4.x.x)"
 msgstr "Rejet temporaire (4.x.x)"
 

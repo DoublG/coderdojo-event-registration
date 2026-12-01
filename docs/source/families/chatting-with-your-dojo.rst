@@ -71,6 +71,16 @@ your list (at most three) or archives it: an archived chat waits at the
 bottom of the list and comes back by itself when there's a new message.
 **Chat info** says who reads the chat.
 
+The mails in your chat
+----------------------
+
+Your chat with a dojo also shows the mails you got about that dojo: booking
+confirmations, waiting-list mails, reminders, the dojo's news and changes to
+a session. Each shows as a small tile with what kind of mail it was, its
+subject and when it went out, so you see "Reminder: Saturday" right before
+your own question about it. To read the mail itself, open it in your
+mailbox. After a year only the kind of mail and the date stay.
+
 Mail about new messages
 -----------------------
 

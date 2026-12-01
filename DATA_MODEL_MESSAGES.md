@@ -687,6 +687,16 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > sees committed rows), pinned chats (at most three, `Participant.pinned`) and archived ones
 > (`Participant.archived`, back on a new message), and *Chat info* for every kind of chat (a dojo
 > chat's readers and your settings; a team chat's members and files; a group's families).
+>
+> **Phase 5, first part built**: the mails in the dojo chat. The booking, waiting-list and
+> reminder mails now record their dojo (`mailing.automated._send_to_family(dojo=)`; it only mutes
+> `dojo_news`, so who gets them is unchanged; older mails have none and get no tile), an index on
+> `EmailMessage (user, dojo, created_at)` (`mailing` 0023: time it on a copy of production before
+> deploying), and `queries.mail_tiles` merged into a dojo chat's timeline per page: registration,
+> reminder and dojo_news mails that were sent, bounced or failed, never a suppressed one, a test,
+> account mail or a `chat_*` mail; a tile shows the kind, subject, time and "Couldn't be delivered",
+> never the body. Still to come in phase 5: answering by email (needs the replies mailbox at
+> Level27, its `Authentication-Results` confirmed, open point 8, and a quote-cutting library).
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the
