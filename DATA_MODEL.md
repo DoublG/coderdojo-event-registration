@@ -3069,18 +3069,18 @@ still sends its reminder and counts it as missed), and raising the places promot
 `events.SessionNotice`. Design, decisions, phases and open points
 are in `DATA_MODEL_NOTICES.md`.
 
-## 32. Messages between a dojo and its families (not built — written up for review)
+## 32. Chat: a dojo with its families and its team (not built — written up for review)
 
-One chat per dojo and family account, in the family's account (*Messages*) and in the dojo's admin
-area, chat-style and live. It holds the messages both sides write and a tile for every mail the
-family got about that dojo (bookings, reminders, the dojo's news, session changes: kind, subject,
-time, delivered or not, never the text), and under each team message whether the family was told
-by mail, so both sides can see what went out. A family (and
-the team) can answer any of those mails by email: a reply address per mail puts the answer in the
-chat. New messages are announced by mail, each new message, once a day or not at all, per
-person. Today every reply leaves the site by email, and without a dojo address it reaches no one.
-Proposed: a domain app `conversations` (`Conversation`, `Message`, `ConversationRead`,
-`MessageMailSetting`), every change through `conversations/services.py`; never a private channel
-between one volunteer and a family, never children; bulk mail stays on the Mail page (§25) and in
-the session notices (§31). Design, decisions, model, phases and open points are in
-`DATA_MODEL_MESSAGES.md`.
+Chat is how a dojo talks to specific people: one family (a family chat), a group of families (an
+announcement group where each family answers privately, or an open group families join by
+invitation), and its own team (the whole team, a session's team, picked members, two members
+directly). Families find their chats in their account, the team in the dojo's admin area, chat-style
+and live. Every chat with a family is read by the whole team (never one volunteer alone), children
+are never in a chat, and families never see each other unless they joined an open group. A family
+chat also shows a tile for every mail the family got about that dojo (kind, subject, time,
+delivered or not, never the text), and under each team message whether the family was told by mail;
+any of those mails can be answered by email into the chat. Message mail is per person: each
+message, a daily summary or none. Proposed: a domain app `conversations` (`Conversation`,
+`Participant`, `Message`, `Delivery`, `MessageMailSetting`), every change through
+`conversations/services.py`; the dojo's news (§25) and the session notices (§31) stay as they are.
+Design, decisions, model, phases and open points are in `DATA_MODEL_MESSAGES.md`.
