@@ -4,25 +4,28 @@
 > for review before anything is built, and revised four times the same day after review: one chat
 > per dojo and family with the mails in it as tiles, answering mails by email, mail notifications
 > per person, group chats and team chats, and finally **a chat app that works like WhatsApp or
-> Signal for families and like Slack for the dojo's team**. Everything below is a proposal until
+> Signal for families and like Slack for the dojo's team**, then without direct messages or family
+> groups: everyone talks with the dojo, never with each other. Everything below is a proposal until
 > the open points at the end are settled.
 
 ## What it's for
 
 Chat is how a dojo talks to specific people: one family, a group of families (the families of a
 session, the parents of a Scratch group), all its families at once for a quick announcement, and
-its own team (the whole team, a session's team, a few mentors, two mentors between themselves).
+its own team (the whole team, a session's team, a few mentors). **Everyone talks with the dojo,
+never with each other**: there are no direct messages between people, and families never talk to
+or see other families.
 Today all of it happens outside the site: by email, one way, or in WhatsApp groups that a volunteer
 set up with their own phone number, where every parent sees every other parent's number and nobody
 can hand the group over when that volunteer leaves.
 
 This feature builds **the chat people already know, inside the site**: a list of chats with unread
-badges, bubbles, ticks, quoted replies, reactions, groups with admins, mute, search and notifications
-on the phone. Each dojo is a **space** (Slack's workspace, WhatsApp's community) with its channels
+badges, bubbles, ticks, quoted replies, reactions, announcement groups, team channels, mute, search
+and notifications on the phone. Each dojo is a **space** (Slack's workspace, WhatsApp's community) with its channels
 and chats. What's different from WhatsApp is on purpose, and the plan says why each time: nobody
 sees anyone's phone number or address, every chat with a family is read by the dojo's whole team,
-children aren't in it, families only see each other in a group they chose to join, and the messages
-follow the site's privacy rules.
+children aren't in it, nobody can message another person directly, families never see each other,
+and the messages follow the site's privacy rules.
 
 A family's own chat with a dojo also shows **a tile for every mail the family got about that dojo**
 (bookings, reminders, the dojo's news, session changes), and under each team message whether the
@@ -37,17 +40,18 @@ any of those mails by email** and the answer lands in the chat.
 | A business account you message | WhatsApp Business | A family's **dojo chat**: the family writes to "Dojo Ghent", the whole team answers as the dojo, each answer signed with its author's name |
 | A community with an announcement group everyone is in | WhatsApp Communities | Each dojo's **Announcements** channel: every family of the dojo, only the team posts |
 | A group where only admins can send | WhatsApp | **Announcement groups** (a session's families, picked families): families read and answer privately |
-| A normal group | WhatsApp, Signal | **Family groups** families join by invitation |
-| A workspace with channels and direct messages | Slack | The dojo's **team space**: `#team`, a channel per upcoming session's team, channels the team makes, direct messages between team members |
+| A workspace with channels | Slack | The dojo's **team space**: `#team`, a channel per upcoming session's team, channels the team makes |
+| Direct messages between people | all three | **Never**: everyone talks with the dojo, not with each other (decision 2) |
+| A normal group where everyone talks | WhatsApp, Signal | **Only for the team** (team channels); families are never in a group with other families who can post |
 | Ticks: sent ✓, delivered ✓✓, read (blue) | WhatsApp, Signal | The same ticks, and "read by 9 of 15" in a group |
 | Swipe or long-press: reply (quote), react, copy, edit, delete for everyone | WhatsApp, Signal | The same actions, with limits (decision 10) |
 | "Anna is typing…" | all three | In chats of up to 20 people |
-| @mentions that notify even when muted | Slack, WhatsApp | In groups and team channels |
+| @mentions that notify even when muted | Slack, WhatsApp | In team channels |
 | Mute for 8 hours / a week / always | WhatsApp, Signal | The same |
 | Notifications on the phone | all three | Web Push, after installing the site as an app (phase 6), with mail as the fallback |
 | Search in a chat and across chats | all three | The same, within what you can read |
 | Photos and files | all three | Team channels only, never in chats with families (decision 11) |
-| Threads under a message | Slack | Not built: quoted replies cover it (open point 12) |
+| Threads under a message | Slack | Not built: quoted replies cover it (open point 11) |
 | End-to-end encryption, disappearing messages | Signal, WhatsApp | **Not possible here by design**: the team's shared reading, reporting to the organisation and the data export need the server to read messages (decision 14) |
 | Online status, "last seen" | WhatsApp | **Never**: volunteers and parents don't owe anyone their presence |
 | Phone numbers as identity, contact lists | WhatsApp, Signal | **Never**: the site's accounts are the identity; nobody's number or address is shown |
@@ -105,34 +109,34 @@ any of those mails by email** and the answer lands in the chat.
    | **Dojo chat** | one family account and the dojo | the whole team and that family | both | — |
    | **Announcements** | every family of the dojo (kept in step) and the team | everyone in it; families don't see the member list | the team | no; answers go privately to the family's dojo chat |
    | **Announcement group** | a session's families (kept in step with its bookings) or families the team picked, and the team | as above | the team | no; answers go privately |
-   | **Family group** | families who accepted an invitation, and the team | its members and the whole team | everyone | yes, by first name |
    | **Team channel** | `#team` (the whole team, kept in step), a session's team (kept in step with `Event.team`), or members someone picked | its members | its members | no families |
-   | **Direct message** | two team members | the two of them | both | no families |
 
    - *The shared inbox:* every chat with a family in it is read by the whole team (the champion and
      the mentors), never by one volunteer alone. A mentor who leaves takes nothing with them, a new
      champion sees the history, and there's no private channel between one adult volunteer and a
      family or a child. For the family, "the dojo" is the contact; each team message shows who wrote
      it (`User.team_name`).
-   - *Team chats are private to their members,* like any team's Slack: adults on the team only
-     (decision 4).
-   - *No direct messages between families,* and no member list in Announcements or announcement
-     groups. Families meet only in a family group they joined.
+   - *Team channels are private to their members,* like a team's Slack channels: adults on the team
+     only (decision 4).
+   - *Everyone talks with the dojo, never with each other.* There are no direct messages, not between
+     families, not between a family and one team member, and not between team members (they use a
+     channel). Families never see another family: no member lists, no family group, and in
+     Announcements and announcement groups only the team posts.
    - *A person on both sides:* a mentor who is also a parent at their own dojo sees their family's
      dojo chat in the family section and the dojo's inbox in the team section. In their own family's
      chat they're the family: they can't answer it as the team.
 3. **Group admins are the team.** Every active champion and mentor of the dojo is an admin of its
    chats with families (they can add and remove families, pin a message, change the name and
    description, close the group). In a team channel, its creator and the champion are admins; the
-   kept-in-step channels have no manual members. A family is never an admin.
+   kept-in-step channels have no manual members. A family is never an admin and never posts in a
+   group.
 4. **Children are never in a chat.** A ninja's own login has no chat app and gets no message
    notifications. Youth mentors (ninja accounts) are in no chat in the first phases, also not their
    session's team channel, even though they're on its team (open point 9).
 5. **Who can do what.**
    - *Team:* a new capability `MESSAGE_FAMILIES` in `dojos.access` (champion and mentors) for every
      chat with families: answering, writing to a family first, posting to Announcements, making and
-     running groups. Team channels and direct messages need only an active champion or mentor
-     membership. Restricting families to the champion is removing one entry.
+     running groups. Team channels need only an active champion or mentor membership. Restricting families to the champion is removing one entry.
    - *Family:* any active adult account can open a dojo chat with an **active, public** dojo
      (`Dojo.objects.public()`); no organisation dojo in phase 1. A parent asking a dojo before the
      first visit is exactly the case to support. A family never makes a group.
@@ -155,11 +159,7 @@ any of those mails by email** and the answer lands in the chat.
      `MESSAGES_TEAM_FIRST_PER_DAY` (proposal: 20) families a day to dojo chats and picked groups that
      haven't heard from it in the last 30 days. A session's groups and Announcements are exempt (the
      families belong there).
-   - *Family groups show families to each other*, which reveals that their child goes to that dojo.
-     So a family is only invited (a card in its dojo chat with *Join* / *No thanks*) and joins when
-     it says yes. A member sees the group's history and the other members' first names, never their
-     surnames, addresses or children. No invite links (anyone holding one could join).
-   - *Leaving:* a family can leave any group (Announcements too) and mute any chat; a team member can
+   - *Leaving:* a family can leave any announcement group (Announcements too) and mute any chat; a team member can
      leave a channel they were picked into, not `#team` or their session's.
    - *Groups that end:* a session's groups (families and team) close 30 days after the session
      (read-only, archived in the list), then go 90 days after it with their messages.
@@ -177,7 +177,7 @@ any of those mails by email** and the answer lands in the chat.
    summarise ("read by 9 of 15"), and the team (only the team) can open *Info* on its own message to
    see who read it and who was told how (decision 15). Read state is per person
    (`Participant.last_read_at`). Read receipts can't be switched off: the team needs to know a family
-   saw a message about their child (open point 13).
+   saw a message about their child (open point 12).
 10. **Actions on a message** (long-press on a phone, a hover menu on a computer):
     - *Reply:* quotes the message above yours (`Message.reply_to`), tapping the quote jumps to it.
       In Announcements and announcement groups a family's *Reply* is *Reply privately*: it opens the
@@ -192,8 +192,7 @@ any of those mails by email** and the answer lands in the chat.
       with families at any time (a family posting something it shouldn't in a group); it then shows
       "Removed by the dojo".
     - *Pin* (admins): one pinned message per chat, shown under the header.
-    - *@mention* in groups and team channels: `@Anna` notifies her even when the chat is muted. In
-      chats with families only the team can be mentioned.
+    - *@mention* in team channels: `@Anna` notifies her even when the channel is muted.
     - *Typing:* "Anna is typing…" in chats of at most 20 people, sent live and never stored.
 11. **Text, emoji and links; files only within the team.**
     - In every chat: text up to 5,000 characters, emoji, line breaks. Links are made clickable only
@@ -201,10 +200,10 @@ any of those mails by email** and the answer lands in the chat.
       "You're leaving the site" step, so a phishing link can't pose as the dojo.
     - Under the box in chats with families: "Don't write health details here: put allergies and
       medical notes on your child's page, where only the champion sees them."
-    - *Photos and files only in team channels and direct messages* (PDF, JPEG, PNG; `core/uploads.py`
+    - *Photos and files only in team channels* (PDF, JPEG, PNG; `core/uploads.py`
       limits, metadata stripped, private storage, served by a view that checks the chat): the team
       shares a floor plan or a project sheet. Not in any chat with families, so no photo of a child is
-      sent to families through the site (open point 11).
+      sent to families through the site (open point 10).
     - No voice notes, no video, no calls.
     - A message is shown exactly as written, never translated; the app around it follows the
       reader's language.
@@ -297,13 +296,11 @@ any of those mails by email** and the answer lands in the chat.
     - *Classification:* `Participant.user`, `Conversation.title`/`description` (they can name people),
       `Message.body`, `Reaction`, `Attachment.file` and `PushSubscription` (an endpoint per device)
       are `personal`; a team member's authorship is `export=False` for a family's export.
-    - *Export:* a family's export holds its dojo chats with every message, the team's messages in
-      its groups and Announcements, and its own messages and reactions in family groups, never
-      another family's. A team member's holds their own messages and files.
-    - *Erasure:* erasing a family deletes its dojo chats, participant rows, reactions, push
-      subscriptions and its own messages in family groups. Erasing a team member anonymises the
-      author (`keep_visible`: the frozen team name stays), removes them from every chat, and deletes
-      a direct message chat whose other member is gone.
+    - *Export:* a family's export holds its dojo chats with every message and the team's messages
+      in its announcement groups and Announcements, with its own reactions. A team member's holds their own messages and files.
+    - *Erasure:* erasing a family deletes its dojo chats, participant rows, reactions and push
+      subscriptions. Erasing a team member anonymises the author (`keep_visible`: the frozen team
+      name stays) and removes them from every chat.
     - *Retention:* a new rule `messages` deletes a message (with its reactions and files)
       `MESSAGES_RETENTION_DAYS` after it was written (proposal: 365, the same as a mail's content),
       and a chat with nothing left; a session's groups go 90 days after the session. It goes in
@@ -318,7 +315,7 @@ any of those mails by email** and the answer lands in the chat.
     `mailing.EmailMessage` for the tiles; `mailing` never imports it and gets the reply address
     through a hook `conversations` registers in its `AppConfig.ready()`. Every change goes through
     `conversations/services.py` (`write`, `edit`, `delete`, `react`, `pin`, `mark_read`, `mark_done`,
-    `mute`, `archive`, `report`, `create_group`, `add_members`, `invite`, `join`, `leave`,
+    `mute`, `archive`, `report`, `create_group`, `add_members`, `leave`,
     `sync_members`, `post_email_reply`; `ConversationError` with a user-facing message); views,
     consumers and the mailbox job never write a model themselves. The chats that follow something
     (Announcements, `#team`, a session's team, a session's families) are kept in step by
@@ -353,7 +350,7 @@ erDiagram
     DOJO |o--o{ EMAIL_MESSAGE : "tiles in that dojo's chats"
     CONVERSATION {
         int dojo FK
-        string kind "dojo_chat | announcements | announcement_group | family_group | team_channel | direct"
+        string kind "dojo_chat | announcements | announcement_group | team_channel"
         string title "groups and channels, max 80"
         string description "max 500"
         string follows "manual | dojo_families | dojo_team | session_team | session_families"
@@ -372,7 +369,7 @@ erDiagram
         int conversation FK
         int user FK "unique with conversation"
         string side "family | team"
-        string status "invited | joined | declined | left"
+        string status "joined | left"
         bool is_admin
         datetime muted_until "nullable; far future = always"
         bool pinned
@@ -385,7 +382,7 @@ erDiagram
         int conversation FK
         int author FK "nullable, SET_NULL"
         string side "family | team"
-        string author_name "team name or first name, frozen at sending"
+        string author_name "team name, or the family account's name, frozen at sending"
         text body "max 5000; emptied on delete"
         int reply_to FK "nullable: the quoted message"
         int about_ninja FK "nullable"
@@ -438,10 +435,12 @@ erDiagram
   conversation)` and `can_post`, used by every view, the consumer and search: a joined participant;
   or, for any chat with families, an active manager of its dojo with `MESSAGE_FAMILIES` who meets the
   sign-in requirement (they get a participant row on first open, for their read marker, pins and
-  mutes). A team channel or direct message is its members' only: anyone else gets a 404.
+  mutes). A team channel is its members' only: anyone else gets a 404. There is no kind of chat
+  between two people: `create_group` refuses one without the dojo's side, and the service has no way
+  to make a chat between a family and one team member or between two families.
 - The service checks: family participants are active adults among the dojo's families, team
   participants active champions or mentors; `about_ninja` only in a dojo chat, one of that family's
-  children; a direct message has exactly two members; edits within 15 minutes and deletes within 24
+  children; a family is never given a way to post in a group; edits within 15 minutes and deletes within 24
   hours by the author; the limits of decisions 6 and 7.
 - **Delivery** is one row per recipient of a team message to families (not for team chats), saying
   how they were told; "couldn't be delivered" is read from the mail's own status, so a bounce found
@@ -467,8 +466,8 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 - **Wide screens (Slack):** three columns. Left, a narrow column of dojo icons with unread dots (the
   spaces), and *All* at the top. Middle, the chat list of the picked space in sections: for a family
   *Dojo* (its dojo chat), *Announcements*, *Groups*; for the team also *Families* (the shared inbox:
-  dojo chats that need an answer first, then the rest), *Channels* (`#team`, session teams, the
-  rest) and *Direct messages*. Right, the open chat, with *Chat info* sliding in from the right.
+  dojo chats that need an answer first, then the rest) and *Channels* (`#team`, session teams, the
+  rest). Right, the open chat, with *Chat info* sliding in from the right.
 - **Phones (WhatsApp):** the chat list full screen, every space together with the dojo's icon on each
   row, a filter by dojo at the top, and a *New chat* button (team only) at the bottom; a chat opens
   full screen with a back arrow; *Chat info* is its own screen.
@@ -483,10 +482,9 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 - **Message actions:** a long-press (touch) or the hover menu (mouse) opens *Reply*, the six
   reactions, *Copy*, *Edit*, *Delete*, *Pin*, *Info* (team, on its own messages), *Report*; a swipe
   right on a phone is *Reply*. Every action is also a button in a menu reachable by keyboard.
-- **New chat** (team): *Message a family* (pick a child or a family), *New group of families*
-  (announcement or family group, children picked from the Members list or a session's bookings),
-  *New channel* (a title and team members), *Direct message* (a team member).
-- **Invitations** to a family group are a card in the family's dojo chat with *Join* / *No thanks*.
+- **New chat** (team): *Message a family* (pick a child or a family), *New announcement group*
+  (children picked from the Members list or a session's bookings), *New channel* (a title and team
+  members). There's no "message a person": a team member who wants another one uses a channel.
 - **Settings** (a gear in the app): mail frequency, notifications on this device (*Turn on
   notifications*, which asks the browser), the devices with push, and a link to Mail preferences.
 
@@ -546,13 +544,11 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
    and what the team sees of it); the bell and *Needs attention*; reporting; retention, export and
    erasure; tests (gating and 404s, a ninja login gets nothing, the limits, edit and delete windows,
    delivery states); `check_a11y.py`; help pages for families and teams in three languages.
-2. **Team space.** `#team`, a session's team channel, picked channels, direct messages, @mentions,
-   typing, pin, files in team chats; tests that a manager who isn't a member can't open a channel or
-   a direct message.
-3. **Families together.** Announcements, a session's announcement group, picked announcement groups,
-   *Reply privately*; then family groups with invitations and first names. Tests that a family never
-   sees another in Announcements or an announcement group, sees nothing of a family group before
-   joining, and that no group names a child.
+2. **Team space.** `#team`, a session's team channel, picked channels, @mentions, typing, pin,
+   files in team channels; tests that a manager who isn't a member can't open a channel.
+3. **Announcements and announcement groups.** Announcements, a session's announcement group, picked
+   announcement groups, *Reply privately*. Tests that a family never sees another family (no member
+   list, no other family's answer), can't post in a group, and that no group names a child.
 4. **Search, pin and archive chats, chat info.**
 5. **The mails in the dojo chat, and answering by email.** `dojo` on every mail about a dojo, the
    index, the tiles; then the replies mailbox and `process_replies` (Production needs the mailbox at
@@ -582,13 +578,10 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
    `Authentication-Results`. To confirm before phase 5.
 9. **Youth mentors in team chats:** never; only their session's team channel with their guardians
    told; or only with their guardians' consent.
-10. **Family groups at all?** They're the only place families see each other. Announcements and
-    announcement groups cover most needs; dropping family groups keeps "families never see each
-    other" absolute.
-11. **Photos in chats with families.** Parents will ask for the session's photos. The proposal keeps
+10. **Photos in chats with families.** Parents will ask for the session's photos. The proposal keeps
     them out: a photo of children sent to many families needs every child's photo consent, which the
     site doesn't record. If wanted later, it needs a photo consent per child first.
-12. **Slack-style threads** under a message, for busy team channels, or quoted replies only (the
+11. **Slack-style threads** under a message, for busy team channels, or quoted replies only (the
     proposal)?
-13. **Read receipts** can't be switched off (the proposal: the team needs to know a family saw a
+12. **Read receipts** can't be switched off (the proposal: the team needs to know a family saw a
     message about their child). WhatsApp lets people switch them off; should families be able to?
