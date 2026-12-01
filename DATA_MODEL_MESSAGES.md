@@ -3,7 +3,8 @@
 > Split out of [`DATA_MODEL.md`](DATA_MODEL.md) like §11, §25, §30 and §31. Written 1 December 2026
 > for review before anything is built; revised the same day (one chat per dojo and family, the mails
 > in the same timeline, replying by email for every dojo mail, mail notifications that can be
-> switched off). Everything below is a proposal until the open points at the end are settled.
+> switched off) and again after review: a mail is only a tile saying what went out and whether it
+> arrived, and the team sees whether each of its messages was mailed. Everything below is a proposal until the open points at the end are settled.
 
 ## What it's for
 
@@ -13,9 +14,10 @@ daughter come without a laptop?", "we're running late", "my son was upset after 
 everything goes by email, one way, and replies leave the site.
 
 This feature gives **every family one chat with each of its dojos**, in the family's account and in
-the dojo's admin area. It holds both the messages written on the site and **every mail the family
-got about that dojo** (bookings, reminders, the dojo's news, session changes), so both sides see the
-whole history in one place. A family can **answer any of those mails by email** and the answer
+the dojo's admin area. Next to the messages written on the site, it shows **a tile for every mail
+the family got about that dojo** (bookings, reminders, the dojo's news, session changes) and, under
+each message, whether the family was told about it by mail, so both sides can see what went out and
+whether it arrived. A family can **answer any of those mails by email** and the answer
 lands in the chat. New messages are announced by mail, and each person chooses how often (or not at
 all). Mail to many families at once is still written where it is today: the dojo's Mail page (§25)
 and the session notices (§31); it just shows up in each family's chat afterwards.
@@ -96,14 +98,13 @@ and the session notices (§31); it just shows up in each family's chat afterward
 
 ### The chat is the whole history
 
-6. **Mails show up in the chat.** The chat's timeline merges the messages with the mails the family
+6. **Mails show up in the chat as tiles.** The chat's timeline merges the messages with the mails the family
    account got about that dojo, by time: the dojo's news (§25), session notices (§31), booking
    confirmations, waiting-list mails, promotions from the waiting list, and reminders. They appear as
-   mail cards between the bubbles (an envelope icon, the kind of mail, the subject, when it went
-   out), so the family sees "Reminder: Saturday's session" and then its own question about it.
+   tiles between the bubbles (decision 7), so the family sees "Reminder: Saturday's session" and then its own question about it.
    - *Never in a chat:* account and security mail (`service`: login links, password resets, email
-     changes), volunteer mail, the organisation's newsletter and campaigns, and the mail that only
-     announces a chat message (that message is already in the chat).
+     changes), volunteer mail, the organisation's newsletter and campaigns. The mail that announces a chat message gets no tile of its own: its delivery shows
+     under the message it announced (decision 9).
    - *Which rows:* the account's `EmailMessage` rows with `dojo` = this dojo, in those categories,
      that were actually sent (`sent`, `bounced`, `failed`); never `suppressed` rows (they'd show the
      family's preferences) or test mails.
@@ -111,17 +112,14 @@ and the session notices (§31); it just shows up in each family's chat afterward
      booking, waiting-list and reminder mails, as the dojo's news and the notices already do. Mail
      sent before that change has no dojo and isn't shown (no backfill: the body is the only place
      the dojo is named).
-7. **What each side sees of a mail.**
-   - *The family* opens the card to read the whole mail as it was sent (`subject`, `body`), since it
-     was theirs.
-   - *The dojo's team* sees the card (kind, subject, when, and whether it arrived) but **never the
-     body**: it holds the family's own unsubscribe link and other personal links. For the mails the
-     team wrote itself, the card shows the team's own text from where it was written (the
-     `Campaign` of a §25 mailing, the `SessionNotice` of a §31 notice), not the mail.
-   - *Delivery:* the team's card says "Couldn't be delivered" for a bounced or failed mail, so the
-     team knows to reach the family another way. The family's card doesn't show statuses.
-   - *After a year* the mail's content is cleared (`MAIL_CONTENT_RETENTION_DAYS`), and the card says
-     "Mail sent on 14 November 2026 (its text was removed after a year)".
+7. **A tile says what went out, not what it said.** The point is a record: which mailings and
+   notices reached the family, when, and whether they arrived. A tile shows an envelope icon, the
+   kind of mail ("Booking confirmed", "Reminder", "News from Dojo Ghent", "Session changed"), the
+   subject, when it was sent, and "Couldn't be delivered" for a bounced or failed mail. Both sides
+   see the same tile, and **neither can open the mail's text** from the chat: the family has it in
+   its mailbox, and the body holds the family's own links (the unsubscribe link never expires), which
+   the team must never see. After a year the subject is cleared with the rest of the mail's content
+   (`MAIL_CONTENT_RETENTION_DAYS`); the tile then shows only the kind and the date.
 8. **Answering by email lands in the chat.** Every mail that shows up in a chat (decision 6) and
    every mail announcing a message (decision 9) gets a reply address of its own,
    `reply+<token>@<replies domain>`, as `Reply-To`, instead of the dojo's address or nothing. The
@@ -160,7 +158,14 @@ and the session notices (§31); it just shows up in each family's chat afterward
      withdraw a queued mail).
    - *The mail* holds the dojo's name, the message text (open point 3), a link to the chat, and its
      own reply address (decision 8).
-   - *The team never sees* what a family chose, so "not read yet" is all the dojo learns.
+   - *The team sees whether the family was told.* Under each team message: "Mailed at 10:52"
+     (the announcing mail was sent), "Mail couldn't be delivered" (bounced or failed), "In tonight's
+     summary" (the family gets a daily summary and it hasn't gone yet), "Not mailed" (the family
+     switched message mail off or muted this dojo, or the address is blocked; the reason isn't
+     shown), or nothing when the family read it before a mail was due. So the team can tell when a
+     message needs another way to reach the family. It does show the team that a family switched
+     message mail off; that's the price of the record, and the Mail preferences page says so next to
+     the choice.
    - *The team* gets the same three choices for the dojos they're on (under *Your dojo teams* on
      their own Mail preferences), plus the bell for every family message, which can't be switched
      off (`dojos.team.notify_managers`). A chat whose last message is a family's, unanswered after 48
@@ -181,8 +186,7 @@ and the session notices (§31); it just shows up in each family's chat afterward
     manager hasn't seen yet, and the family sees "Read by the dojo" once any manager opened it.
 12. **Reporting to the organisation.** A family or a team member can report a chat (*Report to
     CoderDojo Belgium*, with a reason). The organisation sees reported chats, and only those, on a
-    new page in the *Ninjas* area (`/manage/messages/reported/`): the messages and the mail cards as
-    the team sees them (never a mail's body). Opening one writes an access entry in the audit log
+    new page in the *Ninjas* area (`/manage/messages/reported/`): the messages and the mail tiles. Opening one writes an access entry in the audit log
     (`core.audit.log_access`). The organisation doesn't read chats otherwise; the Django admin can,
     for emergencies, through `LogAccessAdminMixin`.
 
@@ -215,7 +219,7 @@ and the session notices (§31); it just shows up in each family's chat afterward
 15. **Messages live in the account, as chat pages.** A family's chats are part of its account area
     (`/account/messages/`, next to its children, bookings and mail preferences), not a separate site
     section, and they read like a chat app: newest at the bottom, the family's own messages on the
-    right and the dojo's on the left, the mails as cards in between, the box to write in at the
+    right and the dojo's on the left, the mails as tiles in between, the box to write in at the
     bottom. The dojo's inbox uses the same thread in its admin area. An open chat updates live over
     the Channels setup the bells already use. Someone who is both a parent and on a dojo's team sees
     their own family's chats in their account and the dojo's in the dojo's admin area, never mixed.
@@ -231,6 +235,7 @@ erDiagram
     NINJA |o--o{ MESSAGE : "about (optional)"
     EVENT |o--o{ MESSAGE : "about (optional)"
     EMAIL_MESSAGE |o--o{ MESSAGE : "answers (a reply by email)"
+    EMAIL_MESSAGE |o--o{ MESSAGE : "announced it to the family"
     CONVERSATION ||--o{ CONVERSATION_READ : "read by"
     USER ||--o{ CONVERSATION_READ : ""
     USER ||--o| MESSAGE_MAIL_SETTING : "how often"
@@ -257,6 +262,7 @@ erDiagram
         bool by_email "posted from a reply by email"
         int in_reply_to_mail FK "nullable, the EmailMessage answered"
         int attachments_dropped "a reply's attachments, not kept"
+        int announced_by FK "nullable, the EmailMessage that told the family"
         datetime created_at "indexed: timeline, retention"
     }
     CONVERSATION_READ {
@@ -291,6 +297,12 @@ erDiagram
   Mails don't count as unread: the family already got them in its mailbox. The nav's unread badge
   for families goes through `accounts/navigation.py` (cached per account), so `services.write`
   clears that cache for the recipients.
+- **Was it mailed** is read from `Message.announced_by`: the announcement task, and the daily summary,
+  set it on every message the mail covers (one mail can announce several), whatever `send()`
+  returned (a `suppressed` row is "Not mailed", `sent` is "Mailed", `bounced`/`failed` "couldn't be
+  delivered"). A team message without it is "In tonight's summary" while the family is on the daily
+  summary, otherwise not mailed yet. It's the row's own status, so a bounce found later changes what
+  the team sees.
 - `MESSAGE_MAIL_SETTING` holds only the frequency; whether message mail is on at all is the
   `messages` category's `MailPreference`, as for every category.
 - Small tables: a busy dojo might hear from a few families a week. `monitoring/capacity.py` gets
@@ -300,7 +312,7 @@ erDiagram
 
 ### The chat page (shared by both sides)
 
-One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_mail_card.html`,
+One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_mail_tile.html`,
 `_compose.html`), included by the family's page and the dojo's, so both look and behave the same.
 
 - **Layout:** at the top a header with the other side's name (the dojo with its icon, or the family's
@@ -316,12 +328,12 @@ One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_m
   language). Several messages in a row from the same person are grouped under one name. Under the
   family's last message: "Read by the dojo" once a manager has opened it; under the team's last
   message, "Read" once the family has.
-- **Mails as cards,** centred between the bubbles, narrower and outlined, never in a bubble colour:
+- **Mails as tiles,** centred between the bubbles, narrower and outlined, never in a bubble colour:
   an envelope icon, the kind ("Booking confirmed", "Reminder", "News from Dojo Ghent", "Session
-  changed"), the subject and the time. The family opens it in place (`<details>`, no JavaScript) to
-  read the whole mail; the team's card opens to the team's own text for its news and notices, and
-  shows "Couldn't be delivered" when it bounced. A message answering a mail by email shows "In reply
-  to: <subject>" and links to that card.
+  changed"), the subject, the time and, when it didn't arrive, "Couldn't be delivered". Nothing to
+  open. A message answering a mail by email shows "In reply to: <subject>" and links to that tile.
+- **Under the team's messages** (on the team's side only): whether the family was told by mail
+  (decision 9), in small text after the time.
 - **Opening a chat** shows the newest 50 items, scrolled to the bottom (`CoderDojo.initChat` in
   `bundle.js`: viewport logic, which htmx can't do). *Show earlier* at the top loads the previous 50
   over htmx (`hx-swap="afterbegin"`), keeping the scroll position.
@@ -347,8 +359,7 @@ One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_m
   page doesn't scroll sideways. Without JavaScript, *Send* is a plain POST that redirects back to
   the chat's newest item (`#latest`), and *Show earlier* is a link with `?before=<cursor>`.
 - Message text is shown as plain text (escaped, line breaks kept with `linebreaksbr`); links are
-  shown but not made clickable (decision 10). A mail's body is shown the same way: as the plain
-  text it was sent as.
+  shown but not made clickable (decision 10).
 
 ### Family: the account area
 
@@ -384,7 +395,7 @@ One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_m
 ### Organisation
 
 - *Reported messages* (*Ninjas* area): the list of reported chats and the same chat page, read-only
-  (no box), with the report's reason and who reported it; mail cards as the team sees them.
+  (no box), with the report's reason and who reported it.
 
 ## Replies by email: how it runs
 
@@ -411,14 +422,13 @@ One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_m
    its admin area, both live over Channels (`ConversationConsumer`, tested with `TransactionTestCase`
    like the bells' consumers) and checked with `check_a11y.py`; the `messages` category, its
    frequency setting and per-dojo mute, the delayed announcement and the daily summary, with their
-   mail templates in en/nl/fr; the bell and the dashboard's *Needs attention* row; reporting and the
+   mail templates in en/nl/fr; whether each team message was mailed (`announced_by`); the bell and the dashboard's *Needs attention* row; reporting and the
    organisation's page; retention, export and erasure; tests (gating, the 404 for someone else's
    chat, a ninja login gets nothing, the limits, the mail delay and frequency, the consumer's access
-   check); help-centre pages for families and teams in three languages.
+   check, "Not mailed" for a family that switched message mail off); help-centre pages for families and teams in three languages.
 2. **The mails in the chat.** `dojo` on every mail about a dojo (`mailing/automated.py`), the
-   `EmailMessage` index, the mail cards for both sides (the family's full mail, the team's own text,
-   delivery status), and the content-removed card after a year. Tests that the team never gets a
-   mail's body and that `service` mail never shows.
+   `EmailMessage` index and the mail tiles (kind, subject, time, delivery). Tests that no page ever
+   renders a mail's body and that `service` mail never shows.
 3. **Answering by email.** The replies mailbox, the reply address on every mail that shows in a chat
    and on every message announcement, `process_replies`, the sender and authentication checks, the
    quote cutting, the team's answers by email, `simulate_reply`; the new dependency in

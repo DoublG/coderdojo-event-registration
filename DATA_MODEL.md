@@ -3072,9 +3072,10 @@ are in `DATA_MODEL_NOTICES.md`.
 ## 32. Messages between a dojo and its families (not built — written up for review)
 
 One chat per dojo and family account, in the family's account (*Messages*) and in the dojo's admin
-area, chat-style and live. It holds the messages both sides write and every mail the family got
-about that dojo (bookings, reminders, the dojo's news, session changes) as cards in the same
-timeline, so the whole history is in one place; the team never sees a mail's body. A family (and
+area, chat-style and live. It holds the messages both sides write and a tile for every mail the
+family got about that dojo (bookings, reminders, the dojo's news, session changes: kind, subject,
+time, delivered or not, never the text), and under each team message whether the family was told
+by mail, so both sides can see what went out. A family (and
 the team) can answer any of those mails by email: a reply address per mail puts the answer in the
 chat. New messages are announced by mail, each new message, once a day or not at all, per
 person. Today every reply leaves the site by email, and without a dojo address it reaches no one.
