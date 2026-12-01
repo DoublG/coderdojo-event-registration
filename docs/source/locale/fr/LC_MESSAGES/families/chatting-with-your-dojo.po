@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:29+0000\n"
+"POT-Creation-Date: 2026-12-01 17:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -172,10 +172,32 @@ msgstr ""
 "l'ouvrir."
 
 #: ../../source/families/chatting-with-your-dojo.rst:65
+msgid "Finding things again"
+msgstr "Retrouver un message"
+
+#: ../../source/families/chatting-with-your-dojo.rst:67
+msgid ""
+"**Search** at the top of **Chats** looks through every chat you can read,"
+" for a word, who wrote it, or messages with a file; **Search in this "
+"chat** under **Options** looks in one chat. **Options** also pins a chat "
+"on top of your list (at most three) or archives it: an archived chat "
+"waits at the bottom of the list and comes back by itself when there's a "
+"new message. **Chat info** says who reads the chat."
+msgstr ""
+"**Rechercher** en haut de **Discussions** cherche dans chaque discussion "
+"que vous pouvez lire, un mot, qui l'a écrit, ou les messages avec un "
+"fichier ; **Rechercher dans cette discussion** sous **Options** cherche "
+"dans une seule discussion. **Options** permet aussi d'épingler une "
+"discussion en haut de votre liste (trois au plus) ou de l'archiver : une "
+"discussion archivée attend en bas de la liste et revient d'elle-même à "
+"l'arrivée d'un nouveau message. **Infos sur la discussion** indique qui "
+"la lit."
+
+#: ../../source/families/chatting-with-your-dojo.rst:75
 msgid "Mail about new messages"
 msgstr "Mails pour les nouveaux messages"
 
-#: ../../source/families/chatting-with-your-dojo.rst:67
+#: ../../source/families/chatting-with-your-dojo.rst:77
 msgid ""
 "When the dojo writes to you and you haven't read it on the site within "
 "ten minutes, you get a mail with the message and a link back to the chat."
@@ -198,11 +220,11 @@ msgstr ""
 "permet aussi d'arrêter les mails pour cette discussion pendant 8 heures, "
 "une semaine ou toujours."
 
-#: ../../source/families/chatting-with-your-dojo.rst:77
+#: ../../source/families/chatting-with-your-dojo.rst:87
 msgid "Reporting a chat"
 msgstr "Signaler une discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:79
+#: ../../source/families/chatting-with-your-dojo.rst:89
 msgid ""
 "If something in a chat worries you, choose **Options**, then **Report to "
 "CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
@@ -213,11 +235,11 @@ msgstr ""
 "ce qui ne va pas. Quelqu'un de l'organisation lit alors la discussion et "
 "revient vers vous."
 
-#: ../../source/families/chatting-with-your-dojo.rst:84
+#: ../../source/families/chatting-with-your-dojo.rst:94
 msgid "How long a chat is kept"
 msgstr "Combien de temps une discussion est conservée"
 
-#: ../../source/families/chatting-with-your-dojo.rst:86
+#: ../../source/families/chatting-with-your-dojo.rst:96
 msgid ""
 "A message is deleted a year after it was written. When you delete your "
 "account, your chats go with it."

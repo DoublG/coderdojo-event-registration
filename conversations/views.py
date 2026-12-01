@@ -120,6 +120,7 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
                 if conversation.is_team_chat or (conversation.is_group and side == Side.TEAM)
                 else [],
                 "can_post": not (conversation.is_group and side == Side.FAMILY),
+                "participant_row": conversation.participants.filter(user=user).first(),
                 "answering": answering,
                 "thread_root": thread_root,
                 "pinned": pinned(conversation),
@@ -529,7 +530,7 @@ def chat_info(request, conversation_id):
             raise Http404
         return _group_info(request, conversation, side)
     if not conversation.is_team_chat:
-        raise Http404
+        return _dojo_chat_info(request, conversation, side)
     current = services.members(conversation)
     candidates = access.team_accounts(conversation.dojo).exclude(pk__in=current.values("pk"))
     action = request.POST.get("action")
@@ -580,6 +581,8 @@ def chat_info(request, conversation_id):
             "can_leave": services.can_leave(conversation),
             "settings_form": settings_form,
             "add_form": add_form if candidates.exists() else None,
+            "participant": conversation.participants.filter(user=user).first(),
+            "files": _files_of(conversation),
         },
     )
 
@@ -896,4 +899,105 @@ def _group_info(request, conversation: Conversation, side: str):
             "picked": picked,
             "add_form": add_form,
         },
+    )
+
+
+# --- chat info, pins, archive, search ----------------------------------------------------
+
+
+def _files_of(conversation: Conversation):
+    from .models import Attachment
+
+    return list(
+        Attachment.objects.filter(
+            message__conversation=conversation, message__deleted_at__isnull=True, message__send_at__isnull=True
+        )
+        .select_related("message")
+        .order_by("-created_at")[:50]
+    )
+
+
+def _dojo_chat_info(request, conversation: Conversation, side: str):
+    """Chat info for a dojo chat: who reads it, and your own settings for it."""
+    from .queries import about_choices
+
+    return render(
+        request,
+        "conversations/chat_about.html",
+        {
+            "conversation": conversation,
+            "side": side,
+            "title": chat_title(conversation, request.user, side),
+            "children": about_choices(conversation)["children"] if side == Side.TEAM else [],
+            "team": list(access.team_members(conversation.dojo).order_by("first_name")) if side == Side.TEAM else [],
+            "participant": conversation.participants.filter(user=request.user).first(),
+        },
+    )
+
+
+@login_required
+@require_POST
+def chat_pin_chat(request, conversation_id):
+    user = _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    try:
+        pinned_now = services.pin_chat(conversation, user, side)
+    except ConversationError as error:
+        flash.error(request, str(error))
+    else:
+        flash.success(request, _("Pinned on top of your chats.") if pinned_now else _("Unpinned."))
+    return redirect(_chat_url(conversation))
+
+
+@login_required
+@require_POST
+def chat_archive(request, conversation_id):
+    user = _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    if services.archive_chat(conversation, user, side):
+        flash.success(request, _("Archived: it comes back when there's a new message."))
+        return redirect("chat_home")
+    flash.success(request, _("Back in your chats."))
+    return redirect(_chat_url(conversation))
+
+
+@login_required
+def chat_search(request):
+    """Search every chat you may read (conversations.queries.search)."""
+    from .forms import ChatSearchForm
+    from .queries import readable_conversation_ids, search
+
+    user = _require_chat_user(request)
+    form = ChatSearchForm(request.GET or None)
+    results = []
+    chat = None
+    if form.is_valid():
+        chat_id = form.cleaned_data.get("chat")
+        if chat_id and chat_id in readable_conversation_ids(user):
+            chat = Conversation.objects.select_related("dojo", "family").get(pk=chat_id)
+        results = [
+            {
+                "message": message,
+                "title": chat_title(
+                    message.conversation, user, access.side_in(user, message.conversation) or Side.TEAM
+                ),
+                "url": (
+                    reverse("chat_thread", args=[message.conversation_id, message.thread_root_id])
+                    if message.thread_root_id
+                    else _chat_url(message.conversation)
+                )
+                + f"#message-{message.pk}",
+            }
+            for message in search(
+                user,
+                form.cleaned_data.get("q") or "",
+                conversation_id=chat.pk if chat else None,
+                author=form.cleaned_data.get("author") or "",
+                with_files=form.cleaned_data.get("files") or False,
+            )
+        ]
+    return render(
+        request,
+        "conversations/search.html",
+        {"form": form, "results": results, "chat": chat, "searched": form.is_valid() and request.GET},
     )

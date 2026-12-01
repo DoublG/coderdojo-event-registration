@@ -141,6 +141,8 @@ class ListRow:
     preview: str
     preview_at: datetime | None
     unread: bool
+    pinned: bool = False
+    archived: bool = False
 
 
 def team_space_unread_count(user: User) -> int:
@@ -195,7 +197,7 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
             unread=bool(getattr(conversation, "unread", False)),
         )
 
-    return {
+    sections = {
         "family": [row(c, Side.FAMILY) for c in family],
         "team": [row(c, Side.TEAM) for c in team],
         "channels": [row(c, Side.TEAM) for c in channels],
@@ -203,6 +205,30 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
         "family_groups": [row(c, Side.FAMILY) for c in groups_as_family],
         "team_groups": [row(c, Side.TEAM) for c in groups_as_team],
     }
+    # Someone's own pins and archive: pinned chats on top, archived ones in
+    # their own section, out of the others.
+    flags = {
+        conversation_id: (pinned, archived)
+        for conversation_id, pinned, archived in Participant.objects.filter(
+            user=user, conversation_id__in=[c.pk for c in family + team + space + groups_as_family + groups_as_team]
+        ).values_list("conversation_id", "pinned", "archived")
+    }
+    pinned_rows: list[ListRow] = []
+    archived_rows: list[ListRow] = []
+    for key, rows in sections.items():
+        kept = []
+        for item in rows:
+            item.pinned, item.archived = flags.get(item.conversation.pk, (False, False))
+            if item.pinned:
+                pinned_rows.append(item)
+            elif item.archived:
+                archived_rows.append(item)
+            else:
+                kept.append(item)
+        sections[key] = kept
+    sections["pinned"] = pinned_rows
+    sections["archived"] = archived_rows
+    return sections
 
 
 def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
@@ -653,3 +679,56 @@ def about_choices(conversation: Conversation) -> dict[str, Any]:
         .order_by("start_time")[:10]
     )
     return {"children": children, "sessions": sessions}
+
+
+# --- search ---------------------------------------------------------------------------
+
+SEARCH_LIMIT = 50
+
+
+def readable_conversation_ids(user: User) -> list[int]:
+    """Every chat `user` may read, for search: their family's dojo chats and
+    groups, and as a team member the dojo chats and groups of their dojos and
+    the team chats they're in."""
+    ids = set(family_chats(user).values_list("pk", flat=True))
+    ids |= set(family_groups(user).values_list("pk", flat=True))
+    team_ids = access.team_dojo_ids(user)
+    ids |= set(
+        Conversation.objects.filter(
+            dojo_id__in=team_ids, kind__in=[Conversation.DOJO_CHAT, *Conversation.GROUP_KINDS]
+        ).values_list("pk", flat=True)
+    )
+    ids |= set(team_space_chats(user).values_list("pk", flat=True))
+    return list(ids)
+
+
+def search(
+    user: User,
+    text: str,
+    *,
+    conversation_id: int | None = None,
+    author: str = "",
+    with_files: bool = False,
+) -> list[Message]:
+    """Messages `user` may read whose text contains `text` (case doesn't
+    matter), newest first: never a deleted or scheduled one, never a chat
+    they can't open. A plain search on the text: messages are kept a year,
+    so a full-text index isn't needed (and InnoDB's only sees committed rows)."""
+    ids = readable_conversation_ids(user)
+    if conversation_id is not None:
+        ids = [pk for pk in ids if pk == conversation_id]
+    if not ids:
+        return []
+    found = Message.objects.filter(
+        conversation_id__in=ids, deleted_at__isnull=True, send_at__isnull=True
+    ).select_related("conversation__dojo", "conversation__family")
+    text = text.strip()
+    if text:
+        found = found.filter(body__icontains=text)
+    if author.strip():
+        found = found.filter(author_name__icontains=author.strip())
+    if with_files:
+        found = found.filter(attachments__isnull=False).distinct()
+    if not (text or author.strip() or with_files):
+        return []
+    return list(found.order_by("-created_at", "-pk")[:SEARCH_LIMIT])

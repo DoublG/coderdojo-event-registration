@@ -25,7 +25,16 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
         <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Members and settings" %}</a>
       {% elif conversation.is_group and side == "team" %}
         <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Families" %}</a>
+      {% elif conversation.kind == "dojo_chat" %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Chat info" %}</a>
       {% endif %}
+      <a class="cd-chat__action body-sm" href="{% url 'chat_search' %}?chat={{ conversation.pk }}">{% translate "Search in this chat" %}</a>
+      <form method="post" action="{% url 'chat_pin_chat' conversation.pk %}">
+        {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.pinned %}{% translate "Unpin this chat" %}{% else %}{% translate "Pin this chat on top" %}{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'chat_archive' conversation.pk %}">
+        {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.archived %}{% translate "Back to my chats" %}{% else %}{% translate "Archive" %}{% endif %}</button>
+      </form>
       {% if conversation.is_group and side == "family" %}
         <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
           {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>

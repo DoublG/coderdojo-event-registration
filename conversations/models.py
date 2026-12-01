@@ -156,6 +156,10 @@ class Participant(models.Model):
     opted_out = models.BooleanField(
         default=False, help_text="A family that left Announcements or a group itself: never added back."
     )
+    # Someone's own list: up to three chats pinned on top; an archived chat
+    # is out of the way until a new message comes in.
+    pinned = models.BooleanField(default=False)
+    archived = models.BooleanField(default=False)
     last_read_at = models.DateTimeField(null=True, blank=True)
     muted_until = models.DateTimeField(null=True, blank=True, help_text="No mail about this chat until then.")
     joined_at = models.DateTimeField(default=timezone.now)

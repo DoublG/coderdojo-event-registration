@@ -61,6 +61,16 @@ A link to a page of this site (a session, a dojo) opens straight away. A
 link to any other website first shows "You're leaving the site" with the
 website's name, so you can check it before you open it.
 
+Finding things again
+--------------------
+
+**Search** at the top of **Chats** looks through every chat you can read,
+for a word, who wrote it, or messages with a file; **Search in this chat**
+under **Options** looks in one chat. **Options** also pins a chat on top of
+your list (at most three) or archives it: an archived chat waits at the
+bottom of the list and comes back by itself when there's a new message.
+**Chat info** says who reads the chat.
+
 Mail about new messages
 -----------------------
 

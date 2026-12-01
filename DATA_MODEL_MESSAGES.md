@@ -680,6 +680,13 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > first-contact limit (`Delivery.first_contact`). The team sees under each message "told N of M ·
 > read by … · N private answers" and *Info* per family. A family's export holds its deliveries for
 > these, not the team's text (it's to many families, not about one).
+>
+> **Phase 4 built**: search (`queries.search`: a case-insensitive search of the text, the author
+> or messages with a file, over only the chats you may read, never a deleted or scheduled message;
+> not MySQL full-text as proposed: messages are kept a year, and InnoDB's full-text index only
+> sees committed rows), pinned chats (at most three, `Participant.pinned`) and archived ones
+> (`Participant.archived`, back on a new message), and *Chat info* for every kind of chat (a dojo
+> chat's readers and your settings; a team chat's members and files; a group's families).
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

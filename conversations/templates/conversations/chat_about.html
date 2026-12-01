@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Chat info" %} · {{ title }} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}Chat info for a dojo chat (conversations.views._dojo_chat_info): who reads it, and your own settings for it.{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>
+  <h1 class="heading-lg">{% translate "Chat info" %}</h1>
+  {% if side == "family" %}
+    <p class="body">{% blocktranslate with dojo=conversation.dojo.name %}Your chat with {{ dojo }}. Its whole team reads and answers it: the champion and the mentors. Nobody else does, and the team doesn't see your email address. CoderDojo Belgium only reads it when someone reports it.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="body">{% blocktranslate with family=title %}The chat between your dojo and {{ family }}. Everyone below reads it; each answer shows who wrote it.{% endblocktranslate %}</p>
+    {% if children %}<p class="body-sm"><strong>{% translate "Children" %}:</strong> {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    <p class="body-sm"><strong>{% translate "The dojo's team" %}:</strong> {% for member in team %}{{ member.team_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  <h2 class="heading-md" style="margin-top: var(--space-5);">{% translate "Your settings for this chat" %}</h2>
+  <ul class="body-sm">
+    <li>{% if participant.muted_until and participant.is_muted %}{% blocktranslate with until=participant.muted_until|date:"j F Y H:i" %}No mail about it until {{ until }}.{% endblocktranslate %}{% else %}{% translate "Mail about new messages, as in your mail settings." %}{% endif %}</li>
+    <li>{% if participant.pinned %}{% translate "Pinned on top of your chats." %}{% elif participant.archived %}{% translate "Archived." %}{% else %}{% translate "In your chats." %}{% endif %}</li>
+  </ul>
+  <p class="body-sm">{% translate "Change these under Options in the chat." %} <a href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a> · <a href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a></p>
+</div>
+{% endblock %}

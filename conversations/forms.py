@@ -195,3 +195,10 @@ class AddChildrenForm(forms.Form):
     def __init__(self, *args, children, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["children"].queryset = children
+
+
+class ChatSearchForm(forms.Form):
+    q = forms.CharField(label=_("Search for"), required=False, max_length=200)
+    author = forms.CharField(label=_("Written by"), required=False, max_length=150)
+    files = forms.BooleanField(label=_("Only messages with a file"), required=False)
+    chat = forms.IntegerField(required=False, widget=forms.HiddenInput)

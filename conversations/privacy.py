@@ -98,9 +98,17 @@ register(
     retention="messages",
     seen_by="The account; the other side sees only that a message was read",
     fields={
-        ("user", "last_read_at", "muted_until", "joined_at", "left_at", "is_admin", "opted_out"): personal(
-            Category.IDENTITY
-        )
+        (
+            "user",
+            "last_read_at",
+            "muted_until",
+            "joined_at",
+            "left_at",
+            "is_admin",
+            "opted_out",
+            "pinned",
+            "archived",
+        ): personal(Category.IDENTITY)
     },
     not_personal=["id", "conversation", "side"],
 )

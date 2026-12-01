@@ -1838,3 +1838,5 @@ main:focus { outline: none; }
 .cd-chat__preview { display: flex; flex-direction: column; margin-top: var(--space-2); padding: var(--space-2); border-left: 3px solid currentColor; border-radius: 4px; background: rgba(127, 127, 127, .15); color: inherit; text-decoration: none; }
 .cd-chat__text a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 .cd-chat__text code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; padding: 0 .2em; border-radius: 3px; background: rgba(127, 127, 127, .2); }
+.cd-chat__archived summary { cursor: pointer; }
+.cd-chat__file-list { padding-left: var(--space-5); }

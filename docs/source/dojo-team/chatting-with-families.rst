@@ -58,6 +58,16 @@ your dojo, quoting your message. Under each message you see how many
 families were told, how many read it and how many answered; **Info** lists
 them. A family can leave any of these for good.
 
+Finding things again
+--------------------
+
+**Search** at the top of **Chats** looks through every chat you can read,
+for a word, who wrote it, or messages with a file; **Search in this chat**
+under **Options** looks in one chat. **Options** also pins a chat on top of
+your list (at most three) or archives it: an archived chat waits at the
+bottom of the list and comes back by itself when there's a new message.
+**Chat info** says who reads the chat.
+
 Writing, and what the families see
 ----------------------------------
 

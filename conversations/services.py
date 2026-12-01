@@ -357,6 +357,8 @@ def _deliver(conversation: Conversation, message: Message, author: User, side: s
             for recipient in recipients
         ]
     )
+    # A new message brings an archived chat back into the list.
+    Participant.objects.filter(conversation=conversation, archived=True).exclude(user=author).update(archived=False)
     if side == Side.FAMILY:
         _ring_the_bell(conversation)
     elif conversation.kind == Conversation.DIRECT:
@@ -1232,6 +1234,41 @@ def set_mail_frequency(user: User, frequency: str) -> None:
 def mail_frequency(user: User) -> str:
     settings_row = ChatSettings.objects.filter(user=user).first()
     return settings_row.mail_frequency if settings_row else ChatSettings.EACH
+
+
+MAX_PINNED_CHATS = 3
+
+
+def pin_chat(conversation: Conversation, user: User, side: str) -> bool:
+    """Pin a chat on top of `user`'s list (at most MAX_PINNED_CHATS), or
+    unpin it. Returns whether it's pinned now."""
+    participant, _created = Participant.objects.get_or_create(
+        conversation=conversation, user=user, defaults={"side": side}
+    )
+    if participant.pinned:
+        participant.pinned = False
+    else:
+        if Participant.objects.filter(user=user, pinned=True).count() >= MAX_PINNED_CHATS:
+            raise ConversationError(
+                _("You can pin at most %(count)s chats: unpin one first.") % {"count": MAX_PINNED_CHATS}
+            )
+        participant.pinned = True
+        participant.archived = False
+    participant.save(update_fields=["pinned", "archived"])
+    return participant.pinned
+
+
+def archive_chat(conversation: Conversation, user: User, side: str) -> bool:
+    """Move a chat out of `user`'s list (until a new message comes in), or
+    back. Returns whether it's archived now."""
+    participant, _created = Participant.objects.get_or_create(
+        conversation=conversation, user=user, defaults={"side": side}
+    )
+    participant.archived = not participant.archived
+    if participant.archived:
+        participant.pinned = False
+    participant.save(update_fields=["archived", "pinned"])
+    return participant.archived
 
 
 # --- unread counts --------------------------------------------------------------

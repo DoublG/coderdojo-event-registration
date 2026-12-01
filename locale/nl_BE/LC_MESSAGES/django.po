@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:30+0000\n"
+"POT-Creation-Date: 2026-12-01 17:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: nl_BE <LL@li.org>\n"
@@ -1038,7 +1038,7 @@ msgstr ""
 #: conversations/templates/conversations/partials/_compose.html:19
 #: conversations/templates/conversations/partials/_compose.html:24
 #: conversations/templates/conversations/partials/_message.html:40
-#: conversations/templates/conversations/partials/_thread.html:92
+#: conversations/templates/conversations/partials/_thread.html:101
 #: conversations/templates/conversations/report.html:16
 #: dojos/templates/dojos/dojo_create.html:31
 #: dojos/templates/dojos/dojo_event_create.html:32
@@ -1346,6 +1346,7 @@ msgstr "Mijn account"
 #: conversations/templates/conversations/new_team_chat.html:8
 #: conversations/templates/conversations/partials/_thread.html:11
 #: conversations/templates/conversations/saved.html:8
+#: conversations/templates/conversations/search.html:8
 #: conversations/templates/conversations/settings.html:8
 #: core/templates/core/menu.html:51 dojos/templates/dojos/_admin_base.html:78
 msgid "Chats"
@@ -2115,6 +2116,8 @@ msgstr "Naam, e-mailadres of gebruikersnaam"
 #: accounts/templates/accounts/manage/people_add.html:18
 #: accounts/templates/accounts/manage/security.html:63
 #: applications/templates/applications/manage/check_list.html:17
+#: conversations/templates/conversations/chat.html:22
+#: conversations/templates/conversations/search.html:12
 #: dojos/templates/dojos/dojo_list.html:61
 #: dojos/templates/dojos/partials/_dojo_finder_widget.html:16
 #: events/templates/events/event_list.html:88
@@ -2581,6 +2584,7 @@ msgid "Child %(n)s"
 msgstr "Kind %(n)s"
 
 #: accounts/templates/accounts/partials/_child_rows_fieldset.html:7
+#: conversations/templates/conversations/chat_about.html:14
 #: privacy/templates/privacy/manage/privacy.html:60
 #: reports/datasets/engagement.py:72
 msgid "Children"
@@ -3092,7 +3096,7 @@ msgstr "Nieuwe vraag"
 #: campaigns/segmentation/attributes/account.py:34
 #: campaigns/segmentation/attributes/engagement.py:152
 #: campaigns/templates/campaigns/manage/_rule_fields.html:29
-#: conversations/models.py:349
+#: conversations/models.py:353
 #: conversations/templates/conversations/message_info.html:19
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:46
@@ -3107,7 +3111,7 @@ msgstr "Ja"
 #: campaigns/segmentation/attributes/account.py:34
 #: campaigns/segmentation/attributes/engagement.py:152
 #: campaigns/templates/campaigns/manage/_rule_fields.html:29
-#: conversations/models.py:349
+#: conversations/models.py:353
 #: dojos/templates/dojos/partials/_attendance_row.html:32
 #: dojos/templates/dojos/partials/_attendance_row.html:47
 #: events/templates/events/event_signup.html:101
@@ -5894,7 +5898,7 @@ msgstr "In de wachtrij gezet"
 
 # | msgid "Waiting list"
 #: campaigns/templates/campaigns/dojo/mail_queue.html:44
-#: conversations/models.py:278
+#: conversations/models.py:282
 #: mailing/templates/mailing/manage/mail_queue.html:73
 msgid "Waiting"
 msgstr "Wacht"
@@ -6943,6 +6947,18 @@ msgstr ""
 msgid "Add the families of"
 msgstr "De gezinnen toevoegen van"
 
+#: conversations/forms.py:201
+msgid "Search for"
+msgstr "Zoeken naar"
+
+#: conversations/forms.py:202
+msgid "Written by"
+msgstr "Geschreven door"
+
+#: conversations/forms.py:203
+msgid "Only messages with a file"
+msgstr "Alleen berichten met een bestand"
+
 #: conversations/models.py:37
 #: conversations/templates/conversations/manage/reported_detail.html:10
 #: conversations/templates/conversations/manage/reported_list.html:15
@@ -6967,9 +6983,9 @@ msgstr "Teamkanaal"
 msgid "Direct message"
 msgstr "Rechtstreeks bericht"
 
-#: conversations/models.py:54 conversations/queries.py:177
-#: conversations/queries.py:225
-#: conversations/templates/conversations/chat.html:55
+#: conversations/models.py:54 conversations/queries.py:179
+#: conversations/queries.py:251
+#: conversations/templates/conversations/chat.html:60
 #: conversations/templates/conversations/partials/_compose.html:18
 msgid "Announcements"
 msgstr "Mededelingen"
@@ -6998,43 +7014,43 @@ msgstr "Elk gezin van de dojo"
 msgid "A session's families"
 msgstr "De gezinnen van een sessie"
 
-#: conversations/models.py:181
+#: conversations/models.py:185
 msgid "Its author"
 msgstr "De schrijver"
 
-#: conversations/models.py:181
+#: conversations/models.py:185
 msgid "The dojo"
 msgstr "De dojo"
 
-#: conversations/models.py:279
+#: conversations/models.py:283
 msgid "Mailed"
 msgstr "Gemaild"
 
-#: conversations/models.py:280
+#: conversations/models.py:284
 #: conversations/templates/conversations/message_info.html:18
 #: conversations/templates/conversations/partials/_message.html:79
 msgid "In tonight's summary"
 msgstr "In de samenvatting van vanavond"
 
-#: conversations/models.py:281
+#: conversations/models.py:285
 #: conversations/templates/conversations/message_info.html:18
 #: conversations/templates/conversations/partials/_message.html:79
 msgid "Not notified"
 msgstr "Niet verwittigd"
 
-#: conversations/models.py:282
+#: conversations/models.py:286
 msgid "Read in time"
 msgstr "Op tijd gelezen"
 
-#: conversations/models.py:311
+#: conversations/models.py:315
 msgid "Each new message"
 msgstr "Bij elk nieuw bericht"
 
-#: conversations/models.py:311
+#: conversations/models.py:315
 msgid "Once a day"
 msgstr "Eén keer per dag"
 
-#: conversations/models.py:349
+#: conversations/models.py:353
 msgid "Maybe"
 msgstr "Misschien"
 
@@ -7042,8 +7058,8 @@ msgstr "Misschien"
 msgid "You can't write to this dojo here."
 msgstr "Je kunt deze dojo hier niet schrijven."
 
-#: conversations/services.py:94 conversations/services.py:840
-#: conversations/services.py:870 conversations/services.py:891
+#: conversations/services.py:94 conversations/services.py:842
+#: conversations/services.py:872 conversations/services.py:893
 msgid "You can't write to families for this dojo."
 msgstr "Je kunt voor deze dojo geen gezinnen schrijven."
 
@@ -7142,63 +7158,63 @@ msgstr "Alleen een bericht in een teamchat kan later verstuurd worden."
 msgid "Pick a time between a minute and %(days)s days from now."
 msgstr "Kies een tijdstip tussen een minuut en %(days)s dagen vanaf nu."
 
-#: conversations/services.py:389
+#: conversations/services.py:391
 msgid "This image couldn't be read. Try another file."
 msgstr "Deze afbeelding kon niet gelezen worden. Probeer een ander bestand."
 
-#: conversations/services.py:396
+#: conversations/services.py:398
 msgid "Only a PDF, JPEG or PNG file can be shared."
 msgstr "Alleen een PDF-, JPEG- of PNG-bestand kan gedeeld worden."
 
-#: conversations/services.py:443
+#: conversations/services.py:445
 msgid "You can only cancel your own messages that haven't been sent yet."
 msgstr ""
 "Je kunt alleen je eigen berichten annuleren die nog niet verstuurd zijn."
 
-#: conversations/services.py:487
+#: conversations/services.py:489
 msgid "In #team only the champion can use @channel."
 msgstr "In #team kan alleen de champion @channel gebruiken."
 
-#: conversations/services.py:511
+#: conversations/services.py:513
 #, python-format
 msgid "%(name)s mentioned you in %(chat)s"
 msgstr "%(name)s noemde je in %(chat)s"
 
-#: conversations/services.py:526
+#: conversations/services.py:528
 #, python-format
 msgid "New message from %(name)s"
 msgstr "Nieuw bericht van %(name)s"
 
-#: conversations/services.py:541
+#: conversations/services.py:543
 #, python-format
 msgid "New message from %(family)s"
 msgstr "Nieuw bericht van %(family)s"
 
-#: conversations/services.py:583
+#: conversations/services.py:585
 msgid "Only champions and mentors of this dojo can be in its team chats."
 msgstr ""
 "Alleen champions en mentoren van deze dojo kunnen in de teamchats zitten."
 
-#: conversations/services.py:621
+#: conversations/services.py:623
 msgid "Only the dojo's champion and mentors can make a team channel."
 msgstr ""
 "Alleen de champion en de mentoren van de dojo kunnen een teamkanaal maken."
 
-#: conversations/services.py:624 conversations/services.py:692
+#: conversations/services.py:626 conversations/services.py:694
 msgid "Give the channel a name."
 msgstr "Geef het kanaal een naam."
 
-#: conversations/services.py:646
+#: conversations/services.py:648
 msgid "Only the dojo's champion and mentors can send direct messages."
 msgstr ""
 "Alleen de champion en de mentoren van de dojo kunnen rechtstreekse berichten "
 "sturen."
 
-#: conversations/services.py:649
+#: conversations/services.py:651
 msgid "Pick who to write to."
 msgstr "Kies naar wie je schrijft."
 
-#: conversations/services.py:652
+#: conversations/services.py:654
 #, python-format
 msgid ""
 "A direct message is for at most %(count)s people; for more, make a channel."
@@ -7206,34 +7222,34 @@ msgstr ""
 "Een rechtstreeks bericht is voor hoogstens %(count)s mensen; maak voor meer "
 "een kanaal."
 
-#: conversations/services.py:668
+#: conversations/services.py:670
 msgid "The members of this channel follow the team; nobody picks them."
 msgstr "De leden van dit kanaal volgen het team; niemand kiest ze."
 
-#: conversations/services.py:672
+#: conversations/services.py:674
 msgid "Only the channel's admins can change it."
 msgstr "Alleen de beheerders van het kanaal kunnen het aanpassen."
 
-#: conversations/services.py:710
+#: conversations/services.py:712
 msgid ""
 "You can't leave this chat: it follows the team, or it's between two people."
 msgstr ""
 "Je kunt deze chat niet verlaten: hij volgt het team, of hij is tussen twee "
 "mensen."
 
-#: conversations/services.py:832
+#: conversations/services.py:834
 msgid "Pick children of your own dojo."
 msgstr "Kies kinderen van je eigen dojo."
 
-#: conversations/services.py:843
+#: conversations/services.py:845
 msgid "Give the group a name."
 msgstr "Geef de groep een naam."
 
-#: conversations/services.py:846
+#: conversations/services.py:848
 msgid "Pick at least one child with a parent or guardian to write to."
 msgstr "Kies minstens één kind met een ouder of voogd om naar te schrijven."
 
-#: conversations/services.py:849 conversations/services.py:877
+#: conversations/services.py:851 conversations/services.py:879
 #, python-format
 msgid ""
 "A group has at most %(count)s families; for more, use Announcements or the "
@@ -7242,192 +7258,276 @@ msgstr ""
 "Een groep heeft hoogstens %(count)s gezinnen; gebruik voor meer de "
 "mededelingen of de pagina Mail."
 
-#: conversations/services.py:868 conversations/services.py:889
+#: conversations/services.py:870 conversations/services.py:891
 msgid "The families of this group follow the session; nobody picks them."
 msgstr "De gezinnen van deze groep volgen de sessie; niemand kiest ze."
 
-#: conversations/services.py:918
+#: conversations/services.py:920
 msgid "Only a message in a team chat can be saved."
 msgstr "Alleen een bericht in een teamchat kan bewaard worden."
 
-#: conversations/services.py:930
+#: conversations/services.py:932
 msgid "Only a message in a team chat can come back as a reminder."
 msgstr "Alleen een bericht in een teamchat kan als herinnering terugkomen."
 
-#: conversations/services.py:939
+#: conversations/services.py:941
 msgid "Pick when to be reminded."
 msgstr "Kies wanneer je herinnerd wilt worden."
 
-#: conversations/services.py:962
+#: conversations/services.py:964
 #, python-format
 msgid "Reminder: %(text)s"
 msgstr "Herinnering: %(text)s"
 
-#: conversations/services.py:991 conversations/services.py:1010
+#: conversations/services.py:993 conversations/services.py:1012
 msgid "Polls are for team chats."
 msgstr "Peilingen zijn voor teamchats."
 
-#: conversations/services.py:995
+#: conversations/services.py:997
 #, python-format
 msgid "A poll needs between 2 and %(count)s different answers."
 msgstr ""
 "Een peiling heeft tussen 2 en %(count)s verschillende antwoorden nodig."
 
-#: conversations/services.py:1012
+#: conversations/services.py:1014
 msgid "Pick one of the dojo's coming sessions."
 msgstr "Kies een van de komende sessies van de dojo."
 
-#: conversations/services.py:1013
+#: conversations/services.py:1015
 #, python-format
 msgid "Who's available for %(session)s on %(date)s?"
 msgstr "Wie kan er naar %(session)s op %(date)s?"
 
-#: conversations/services.py:1033
+#: conversations/services.py:1035
 msgid "This poll is closed."
 msgstr "Deze peiling is gesloten."
 
-#: conversations/services.py:1035 conversations/services.py:1144
+#: conversations/services.py:1037 conversations/services.py:1146
 msgid "This message was deleted."
 msgstr "Dit bericht werd verwijderd."
 
-#: conversations/services.py:1038
+#: conversations/services.py:1040
 msgid "Pick one answer."
 msgstr "Kies één antwoord."
 
-#: conversations/services.py:1054
+#: conversations/services.py:1056
 msgid "This poll isn't about a session."
 msgstr "Deze peiling gaat niet over een sessie."
 
-#: conversations/services.py:1057
+#: conversations/services.py:1059
 msgid ""
 "Only someone who manages the dojo's sessions can change a session's team."
 msgstr ""
 "Alleen wie de sessies van de dojo beheert, kan het team van een sessie "
 "aanpassen."
 
-#: conversations/services.py:1072
+#: conversations/services.py:1074
 msgid "You can only change your own messages."
 msgstr "Je kunt alleen je eigen berichten aanpassen."
 
-#: conversations/services.py:1075
+#: conversations/services.py:1077
 #, python-format
 msgid "A message can only be changed in the first %(minutes)s minutes."
 msgstr "Een bericht kun je alleen de eerste %(minutes)s minuten aanpassen."
 
-#: conversations/services.py:1098
+#: conversations/services.py:1100
 #, python-format
 msgid "A message can only be deleted in the first %(hours)s hours."
 msgstr "Een bericht kun je alleen de eerste %(hours)s uur verwijderen."
 
-#: conversations/services.py:1102
+#: conversations/services.py:1104
 msgid "You can only delete your own messages."
 msgstr "Je kunt alleen je eigen berichten verwijderen."
 
-#: conversations/services.py:1122
+#: conversations/services.py:1124
 msgid "Only a message in a team chat can be pinned."
 msgstr "Alleen een bericht in een teamchat kan vastgezet worden."
 
-#: conversations/services.py:1129
+#: conversations/services.py:1131
 #, python-format
 msgid "A chat has at most %(count)s pinned messages: unpin one first."
 msgstr ""
 "Een chat heeft hoogstens %(count)s vastgezette berichten: maak er eerst een "
 "los."
 
-#: conversations/services.py:1142
+#: conversations/services.py:1144
 msgid "Pick one of the reactions."
 msgstr "Kies een van de reacties."
 
-#: conversations/services.py:1195
+#: conversations/services.py:1197
 msgid "Pick how long to mute this chat."
 msgstr "Kies hoe lang je deze chat stil wilt zetten."
 
-#: conversations/services.py:1211
+#: conversations/services.py:1213
 msgid "Say briefly what's wrong, so the organisation knows what to look at."
 msgstr "Zeg kort wat er mis is, zodat de organisatie weet waar ze moet kijken."
 
-#: conversations/services.py:1219
+#: conversations/services.py:1221
 #, python-format
 msgid "A chat with %(dojo)s was reported"
 msgstr "Een chat met %(dojo)s werd gemeld"
 
-#: conversations/services.py:1228
+#: conversations/services.py:1230
 msgid "Pick how often you'd like a mail."
 msgstr "Kies hoe vaak je een mail wilt."
 
-#: conversations/templates/conversations/chat.html:22
+#: conversations/services.py:1253
+#, python-format
+msgid "You can pin at most %(count)s chats: unpin one first."
+msgstr "Je kunt hoogstens %(count)s chats vastzetten: maak er eerst een los."
+
+#: conversations/templates/conversations/chat.html:23
 #: conversations/templates/conversations/partials/_message.html:62
 msgid "Saved"
 msgstr "Bewaard"
 
-#: conversations/templates/conversations/chat.html:23
-#: conversations/templates/conversations/partials/_thread.html:49
+#: conversations/templates/conversations/chat.html:24
+#: conversations/templates/conversations/chat_about.html:22
+#: conversations/templates/conversations/partials/_thread.html:58
 msgid "Mail settings"
 msgstr "Mailinstellingen"
 
-#: conversations/templates/conversations/chat.html:32
+#: conversations/templates/conversations/chat.html:33
+#: conversations/templates/conversations/partials/_message.html:61
+#: conversations/templates/conversations/partials/_thread.html:66
+msgid "Pinned"
+msgstr "Vastgezet"
+
+#: conversations/templates/conversations/chat.html:37
 msgid "Families writing to your dojo"
 msgstr "Gezinnen die je dojo schrijven"
 
-#: conversations/templates/conversations/chat.html:36
+#: conversations/templates/conversations/chat.html:41
 msgid "Announcements and groups"
 msgstr "Mededelingen en groepen"
 
-#: conversations/templates/conversations/chat.html:40
+#: conversations/templates/conversations/chat.html:45
 msgid "Team channels"
 msgstr "Teamkanalen"
 
-#: conversations/templates/conversations/chat.html:44
+#: conversations/templates/conversations/chat.html:49
 msgid "Direct messages"
 msgstr "Rechtstreekse berichten"
 
-#: conversations/templates/conversations/chat.html:50
+#: conversations/templates/conversations/chat.html:55
 #: conversations/templates/conversations/new_team_chat.html:3
 msgid "New chat"
 msgstr "Nieuwe chat"
 
-#: conversations/templates/conversations/chat.html:50
+#: conversations/templates/conversations/chat.html:55
 #: conversations/templates/conversations/new_team_chat.html:9
 #, python-format
 msgid "New chat at %(dojo)s"
 msgstr "Nieuwe chat bij %(dojo)s"
 
-#: conversations/templates/conversations/chat.html:59
+#: conversations/templates/conversations/chat.html:64
 #: core/templates/core/partials/_manage_switcher.html:32
 #: mailing/templates/mailing/mail_preferences.html:48
 msgid "Your dojos"
 msgstr "Jouw dojo's"
 
-#: conversations/templates/conversations/chat.html:63
+#: conversations/templates/conversations/chat.html:69
+#, python-format
+msgid "Archived (%(counter)s)"
+msgid_plural "Archived (%(counter)s)"
+msgstr[0] "Gearchiveerd (%(counter)s)"
+msgstr[1] "Gearchiveerd (%(counter)s)"
+
+#: conversations/templates/conversations/chat.html:74
 msgid "Write to a dojo"
 msgstr "Schrijf naar een dojo"
 
-#: conversations/templates/conversations/chat.html:66
+#: conversations/templates/conversations/chat.html:77
 msgid "Start a chat"
 msgstr "Begin een chat"
 
-#: conversations/templates/conversations/chat.html:71
+#: conversations/templates/conversations/chat.html:82
 msgid ""
 "No chats yet. To write to a dojo, use \"Message this dojo\" on its page."
 msgstr ""
 "Nog geen chats. Om naar een dojo te schrijven, gebruik je \"Bericht aan deze "
 "dojo\" op de pagina van de dojo."
 
-#: conversations/templates/conversations/chat.html:74
+#: conversations/templates/conversations/chat.html:85
 msgid "Chat"
 msgstr "Chat"
 
-#: conversations/templates/conversations/chat.html:79
+#: conversations/templates/conversations/chat.html:90
 msgid "Pick a chat to read it."
 msgstr "Kies een chat om hem te lezen."
 
-#: conversations/templates/conversations/chat.html:80
+#: conversations/templates/conversations/chat.html:91
 msgid ""
 "Chats here are between you and a dojo's whole team. Nobody else sees your "
 "name or your address."
 msgstr ""
 "Chats hier zijn tussen jou en het hele team van een dojo. Niemand anders "
 "ziet je naam of je adres."
+
+#: conversations/templates/conversations/chat_about.html:3
+#: conversations/templates/conversations/chat_about.html:9
+#: conversations/templates/conversations/partials/_thread.html:29
+msgid "Chat info"
+msgstr "Info over de chat"
+
+#: conversations/templates/conversations/chat_about.html:11
+#, python-format
+msgid ""
+"Your chat with %(dojo)s. Its whole team reads and answers it: the champion "
+"and the mentors. Nobody else does, and the team doesn't see your email "
+"address. CoderDojo Belgium only reads it when someone reports it."
+msgstr ""
+"Je chat met %(dojo)s. Het hele team leest en beantwoordt hem: de champion en "
+"de mentoren. Niemand anders, en het team ziet je e-mailadres niet. CoderDojo "
+"Belgium leest hem alleen als iemand hem meldt."
+
+#: conversations/templates/conversations/chat_about.html:13
+#, python-format
+msgid ""
+"The chat between your dojo and %(family)s. Everyone below reads it; each "
+"answer shows who wrote it."
+msgstr ""
+"De chat tussen je dojo en %(family)s. Iedereen hieronder leest hem; bij elk "
+"antwoord staat wie het schreef."
+
+#: conversations/templates/conversations/chat_about.html:15
+msgid "The dojo's team"
+msgstr "Het team van de dojo"
+
+#: conversations/templates/conversations/chat_about.html:17
+msgid "Your settings for this chat"
+msgstr "Jouw instellingen voor deze chat"
+
+#: conversations/templates/conversations/chat_about.html:19
+#, python-format
+msgid "No mail about it until %(until)s."
+msgstr "Geen mail erover tot %(until)s."
+
+#: conversations/templates/conversations/chat_about.html:19
+msgid "Mail about new messages, as in your mail settings."
+msgstr "Mail over nieuwe berichten, zoals in je mailinstellingen."
+
+#: conversations/templates/conversations/chat_about.html:20
+#: conversations/views.py:948
+msgid "Pinned on top of your chats."
+msgstr "Bovenaan je chats vastgezet."
+
+#: conversations/templates/conversations/chat_about.html:20
+msgid "Archived."
+msgstr "Gearchiveerd."
+
+#: conversations/templates/conversations/chat_about.html:20
+msgid "In your chats."
+msgstr "Bij je chats."
+
+#: conversations/templates/conversations/chat_about.html:22
+msgid "Change these under Options in the chat."
+msgstr "Pas dit aan onder Opties in de chat."
+
+#: conversations/templates/conversations/chat_about.html:22
+#: conversations/templates/conversations/partials/_thread.html:57
+msgid "Report to CoderDojo Belgium"
+msgstr "Melden aan CoderDojo Belgium"
 
 #: conversations/templates/conversations/edit_message.html:3
 #: conversations/templates/conversations/edit_message.html:8
@@ -7518,10 +7618,18 @@ msgid "Name and purpose"
 msgstr "Naam en doel"
 
 #: conversations/templates/conversations/info.html:53
+msgid "Files"
+msgstr "Bestanden"
+
+#: conversations/templates/conversations/info.html:56
+msgid "the message"
+msgstr "het bericht"
+
+#: conversations/templates/conversations/info.html:61
 msgid "Leave this chat? You no longer see its messages."
 msgstr "Deze chat verlaten? Je ziet de berichten dan niet meer."
 
-#: conversations/templates/conversations/info.html:55
+#: conversations/templates/conversations/info.html:63
 msgid "Leave the chat"
 msgstr "Chat verlaten"
 
@@ -7788,11 +7896,6 @@ msgstr "Dit bericht werd verwijderd"
 msgid "Removed by the dojo"
 msgstr "Verwijderd door de dojo"
 
-#: conversations/templates/conversations/partials/_message.html:61
-#: conversations/templates/conversations/partials/_thread.html:57
-msgid "Pinned"
-msgstr "Vastgezet"
-
 #: conversations/templates/conversations/partials/_message.html:62
 #, python-format
 msgid "Saved, reminder %(when)s"
@@ -7911,7 +8014,7 @@ msgid "Pin"
 msgstr "Vastzetten"
 
 #: conversations/templates/conversations/partials/_message.html:142
-#: conversations/templates/conversations/partials/_thread.html:90
+#: conversations/templates/conversations/partials/_thread.html:99
 #: dojos/templates/dojos/dojo_event_list.html:60
 #: dojos/templates/dojos/partials/_questions_card.html:47
 msgid "Edit"
@@ -7933,7 +8036,7 @@ msgid "Today"
 msgstr "Vandaag"
 
 #: conversations/templates/conversations/partials/_older.html:4
-#: conversations/templates/conversations/partials/_thread.html:65
+#: conversations/templates/conversations/partials/_thread.html:74
 msgid "Show earlier messages"
 msgstr "Toon eerdere berichten"
 
@@ -8018,46 +8121,65 @@ msgstr "Het hele team van de dojo leest en beantwoordt deze chat."
 msgid "Options"
 msgstr "Opties"
 
-#: conversations/templates/conversations/partials/_thread.html:30
+#: conversations/templates/conversations/partials/_thread.html:31
+#: conversations/templates/conversations/search.html:9
+msgid "Search in this chat"
+msgstr "Zoeken in deze chat"
+
+#: conversations/templates/conversations/partials/_thread.html:33
+msgid "Unpin this chat"
+msgstr "Deze chat losmaken"
+
+#: conversations/templates/conversations/partials/_thread.html:33
+msgid "Pin this chat on top"
+msgstr "Deze chat bovenaan vastzetten"
+
+#: conversations/templates/conversations/partials/_thread.html:36
+msgid "Back to my chats"
+msgstr "Terug bij mijn chats"
+
+#: conversations/templates/conversations/partials/_thread.html:36
+#: dojos/templates/dojos/dojo_manage.html:35
+#: dojos/templates/dojos/dojo_manage.html:39
+msgid "Archive"
+msgstr "Archiveren"
+
+#: conversations/templates/conversations/partials/_thread.html:39
 msgid ""
 "Leave it? You won't get its messages any more, and you're not added back."
 msgstr ""
 "Verlaten? Je krijgt de berichten niet meer, en je wordt niet opnieuw "
 "toegevoegd."
 
-#: conversations/templates/conversations/partials/_thread.html:31
+#: conversations/templates/conversations/partials/_thread.html:40
 msgid "Leave"
 msgstr "Verlaten"
 
-#: conversations/templates/conversations/partials/_thread.html:37
+#: conversations/templates/conversations/partials/_thread.html:46
 msgid "Mark as done"
 msgstr "Afgehandeld"
 
-#: conversations/templates/conversations/partials/_thread.html:42
+#: conversations/templates/conversations/partials/_thread.html:51
 msgid "No mail about this chat for"
 msgstr "Geen mail over deze chat gedurende"
 
-#: conversations/templates/conversations/partials/_thread.html:43
+#: conversations/templates/conversations/partials/_thread.html:52
 msgid "8 hours"
 msgstr "8 uur"
 
-#: conversations/templates/conversations/partials/_thread.html:44
+#: conversations/templates/conversations/partials/_thread.html:53
 msgid "A week"
 msgstr "Een week"
 
-#: conversations/templates/conversations/partials/_thread.html:45
+#: conversations/templates/conversations/partials/_thread.html:54
 msgid "Always"
 msgstr "Altijd"
 
-#: conversations/templates/conversations/partials/_thread.html:46
+#: conversations/templates/conversations/partials/_thread.html:55
 msgid "Mail me again"
 msgstr "Mail me weer"
 
-#: conversations/templates/conversations/partials/_thread.html:48
-msgid "Report to CoderDojo Belgium"
-msgstr "Melden aan CoderDojo Belgium"
-
-#: conversations/templates/conversations/partials/_thread.html:72
+#: conversations/templates/conversations/partials/_thread.html:81
 msgid ""
 "Write to these families. Each one reads it and can answer privately, in its "
 "own chat with your dojo."
@@ -8065,11 +8187,11 @@ msgstr ""
 "Schrijf naar deze gezinnen. Elk gezin leest het en kan privé antwoorden, in "
 "zijn eigen chat met je dojo."
 
-#: conversations/templates/conversations/partials/_thread.html:72
+#: conversations/templates/conversations/partials/_thread.html:81
 msgid "Nothing here yet."
 msgstr "Hier staat nog niets."
 
-#: conversations/templates/conversations/partials/_thread.html:72
+#: conversations/templates/conversations/partials/_thread.html:81
 msgid ""
 "Only the members of this chat read it: no family, and nobody else on the "
 "team."
@@ -8077,7 +8199,7 @@ msgstr ""
 "Alleen de leden van deze chat lezen hem: geen gezin, en niemand anders van "
 "het team."
 
-#: conversations/templates/conversations/partials/_thread.html:72
+#: conversations/templates/conversations/partials/_thread.html:81
 msgid ""
 "Ask the dojo anything: a question about a session, your child, or what to "
 "bring."
@@ -8085,7 +8207,7 @@ msgstr ""
 "Vraag de dojo wat je wilt: over een sessie, je kind of wat je moet "
 "meebrengen."
 
-#: conversations/templates/conversations/partials/_thread.html:72
+#: conversations/templates/conversations/partials/_thread.html:81
 msgid ""
 "Write to this family. They get a mail about it, unless they read it here "
 "first."
@@ -8093,7 +8215,7 @@ msgstr ""
 "Schrijf naar dit gezin. Ze krijgen er een mail over, tenzij ze het hier "
 "eerst lezen."
 
-#: conversations/templates/conversations/partials/_thread.html:78
+#: conversations/templates/conversations/partials/_thread.html:87
 msgid ""
 "Only the dojo’s team posts here. To answer a message, use \"Reply "
 "privately\" in its ⋯ menu: it goes to your own chat with the dojo."
@@ -8102,7 +8224,7 @@ msgstr ""
 "antwoorden, gebruik je \"Privé antwoorden\" in het ⋯-menu: dat gaat naar je "
 "eigen chat met de dojo."
 
-#: conversations/templates/conversations/partials/_thread.html:80
+#: conversations/templates/conversations/partials/_thread.html:89
 msgid ""
 "This session's channel closed 30 days after the session: you can still read "
 "it."
@@ -8110,12 +8232,12 @@ msgstr ""
 "Het kanaal van deze sessie sloot 30 dagen na de sessie: je kunt het nog "
 "lezen."
 
-#: conversations/templates/conversations/partials/_thread.html:85
+#: conversations/templates/conversations/partials/_thread.html:94
 #: mailing/templates/mailing/manage/mail_queue.html:53
 msgid "Waiting to be sent"
 msgstr "Wacht om te vertrekken"
 
-#: conversations/templates/conversations/partials/_thread.html:91
+#: conversations/templates/conversations/partials/_thread.html:100
 msgid "Cancel this message? It won't be sent."
 msgstr "Dit bericht annuleren? Het wordt niet verstuurd."
 
@@ -8195,78 +8317,106 @@ msgstr ""
 "Nog niets bewaard. Gebruik \"Bewaren voor later\" in het ⋯-menu van een "
 "bericht in een teamchat."
 
+#: conversations/templates/conversations/search.html:3
+#: conversations/templates/conversations/search.html:9
+msgid "Search the chats"
+msgstr "Zoeken in de chats"
+
+#: conversations/templates/conversations/search.html:15
+#, python-format
+msgid "%(counter)s message found"
+msgid_plural "%(counter)s messages found"
+msgstr[0] "%(counter)s bericht gevonden"
+msgstr[1] "%(counter)s berichten gevonden"
+
+#: conversations/templates/conversations/search.html:28
+msgid "Nothing found."
+msgstr "Niets gevonden."
+
 #: conversations/templates/conversations/settings.html:3
 #: conversations/templates/conversations/settings.html:9
 msgid "Mail about chats"
 msgstr "Mail over chats"
 
-#: conversations/views.py:282
+#: conversations/views.py:283
 #, python-format
 msgid "Your message goes out on %(when)s."
 msgstr "Je bericht gaat weg op %(when)s."
 
-#: conversations/views.py:400
+#: conversations/views.py:401
 msgid "Marked as done."
 msgstr "Als afgehandeld aangeduid."
 
-#: conversations/views.py:416
+#: conversations/views.py:417
 msgid "Mail about this chat is on again."
 msgstr "Mail over deze chat staat weer aan."
 
-#: conversations/views.py:418
+#: conversations/views.py:419
 msgid "No mail about this chat for now. New messages still show here."
 msgstr ""
 "Voorlopig geen mail over deze chat. Nieuwe berichten verschijnen hier nog "
 "wel."
 
-#: conversations/views.py:434
+#: conversations/views.py:435
 msgid "Thank you. CoderDojo Belgium will look at this chat."
 msgstr "Bedankt. CoderDojo Belgium bekijkt deze chat."
 
 # | msgid "Save"
-#: conversations/views.py:445 conversations/views.py:547
+#: conversations/views.py:446 conversations/views.py:548
 #: dojos/templates/dojos/dojo_event_detail.html:115
 msgid "Saved."
 msgstr "Opgeslagen."
 
-#: conversations/views.py:515
+#: conversations/views.py:516
 msgid "You're not on this session's team, so you're not in its channel."
 msgstr "Je zit niet in het team van deze sessie, dus ook niet in het kanaal."
 
-#: conversations/views.py:551 conversations/views.py:881
+#: conversations/views.py:552 conversations/views.py:884
 msgid "Added."
 msgstr "Toegevoegd."
 
-#: conversations/views.py:556
+#: conversations/views.py:557
 msgid "Removed from the channel."
 msgstr "Uit het kanaal gehaald."
 
-#: conversations/views.py:560
+#: conversations/views.py:561
 msgid "You left the chat."
 msgstr "Je hebt de chat verlaten."
 
-#: conversations/views.py:691
+#: conversations/views.py:694
 #, python-format
 msgid "%(count)s person added to the session's team."
 msgid_plural "%(count)s people added to the session's team."
 msgstr[0] "%(count)s persoon toegevoegd aan het team van de sessie."
 msgstr[1] "%(count)s mensen toegevoegd aan het team van de sessie."
 
-#: conversations/views.py:714
+#: conversations/views.py:717
 msgid "Cancelled: it won't be sent."
 msgstr "Geannuleerd: het wordt niet verstuurd."
 
-#: conversations/views.py:726
+#: conversations/views.py:729
 msgid "We'll remind you of this message."
 msgstr "We herinneren je aan dit bericht."
 
-#: conversations/views.py:806
+#: conversations/views.py:809
 msgid "You left it. You won't get its messages any more."
 msgstr "Je bent vertrokken. Je krijgt de berichten niet meer."
 
-#: conversations/views.py:885
+#: conversations/views.py:888
 msgid "Taken out of the group."
 msgstr "Uit de groep gehaald."
+
+#: conversations/views.py:948
+msgid "Unpinned."
+msgstr "Losgemaakt."
+
+#: conversations/views.py:958
+msgid "Archived: it comes back when there's a new message."
+msgstr "Gearchiveerd: hij komt terug bij een nieuw bericht."
+
+#: conversations/views.py:960
+msgid "Back in your chats."
+msgstr "Terug bij je chats."
 
 # | msgid "Language"
 # | msgid "Languages"
@@ -9729,11 +9879,6 @@ msgid ""
 msgstr ""
 "%(name)s archiveren? De dojo verdwijnt van de publieke site tot je hem "
 "heropent."
-
-#: dojos/templates/dojos/dojo_manage.html:35
-#: dojos/templates/dojos/dojo_manage.html:39
-msgid "Archive"
-msgstr "Archiveren"
 
 # | msgid "Register for a dojo"
 #: dojos/templates/dojos/dojo_manage.html:37

@@ -48,6 +48,14 @@
     </form>
   {% endif %}
 
+  {% if files %}
+    <h2 class="heading-md" style="margin-top: var(--space-6);">{% translate "Files" %}</h2>
+    <ul class="cd-chat__file-list">
+      {% for file in files %}
+        <li class="body-sm"><a href="{% url 'chat_file' file.pk %}">{{ file.name }}</a> <span class="caption">· {{ file.message.author_name }}, {{ file.created_at|date:"j M Y" }} · <a href="{% url 'chat_conversation' conversation.pk %}#message-{{ file.message_id }}">{% translate "the message" %}</a></span></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   {% if can_leave %}
     <form method="post" style="margin-top: var(--space-6);" data-confirm="{% translate 'Leave this chat? You no longer see its messages.' as leave_msg %}{{ leave_msg }}">
       {% csrf_token %}<input type="hidden" name="action" value="leave">

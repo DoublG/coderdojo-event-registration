@@ -1295,6 +1295,83 @@ class AnnouncementTests(ChatTestMixin, TestCase):
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class SearchPinArchiveTests(ChatTestMixin, TestCase):
+    """Phase 4: search, pinned and archived chats, chat info."""
+
+    def test_search_finds_only_what_you_may_read(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Laptop question", side=Side.FAMILY)
+        other, _child = make_family("other", dojo=self.dojo, child="Lou")
+        other_chat = services.open_as_family(other, self.dojo)
+        services.write(other_chat, other, "Laptop for Lou?", side=Side.FAMILY)
+        direct = services.start_direct(self.dojo, self.champion, [make_and_add_mentor(self.dojo)])
+        services.write(direct, self.champion, "Laptop budget", side=Side.TEAM)
+        services.write(
+            services.team_channel(self.dojo),
+            self.mentor,
+            "Laptop later",
+            side=Side.TEAM,
+            send_at=timezone.now() + timedelta(hours=1),
+        )
+        self.client.force_login(self.parent)
+        found = [
+            r["message"].body for r in self.client.get(reverse("chat_search"), {"q": "laptop"}).context["results"]
+        ]
+        self.assertEqual(found, ["Laptop question"])
+        self.client.force_login(self.mentor)
+        found = {
+            r["message"].body for r in self.client.get(reverse("chat_search"), {"q": "LAPTOP"}).context["results"]
+        }
+        self.assertEqual(found, {"Laptop question", "Laptop for Lou?"})
+        found = [
+            r["message"].body
+            for r in self.client.get(reverse("chat_search"), {"q": "laptop", "chat": chat.pk}).context["results"]
+        ]
+        self.assertEqual(found, ["Laptop question"])
+        found = [
+            r["message"].body for r in self.client.get(reverse("chat_search"), {"author": "other"}).context["results"]
+        ]
+        self.assertEqual(found, ["Laptop for Lou?"])
+
+    def test_pin_and_archive(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Hi", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_pin_chat", args=[chat.pk]))
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual([r.conversation for r in rows["pinned"]], [chat])
+        self.assertEqual(rows["team"], [])
+        self.client.post(reverse("chat_archive", args=[chat.pk]))
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual(([r.conversation for r in rows["archived"]], rows["pinned"]), ([chat], []))
+        services.write(chat, self.parent, "Still there?", side=Side.FAMILY)
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual([r.conversation for r in rows["team"]], [chat])
+
+    def test_at_most_three_pinned_chats(self):
+        chats = [services.create_channel(self.dojo, self.mentor, f"c{n}", []) for n in range(4)]
+        for chat in chats[:3]:
+            services.pin_chat(chat, self.mentor, Side.TEAM)
+        with self.assertRaises(ConversationError):
+            services.pin_chat(chats[3], self.mentor, Side.TEAM)
+
+    def test_chat_info_for_a_dojo_chat(self):
+        chat = self.family_chat()
+        self.client.force_login(self.parent)
+        self.assertContains(self.client.get(reverse("chat_info", args=[chat.pk])), "whole team reads")
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_info", args=[chat.pk]))
+        self.assertContains(response, self.ninja.full_name)
+        self.assertContains(response, self.mentor.team_name)
+
+
+def make_and_add_mentor(dojo):
+    mentor = make_mentor(username="extra", email="extra@example.com")
+    add_member(dojo, mentor)
+    return mentor
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
     """conversations.consumers.ChatConsumer, tested like the admin side's
     bell (dojos.tests.NotificationConsumerTests): InMemoryChannelLayer
