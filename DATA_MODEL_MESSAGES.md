@@ -621,9 +621,9 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > **Phase 1 is built** (1 December 2026, the `conversations` app). Where an open point was still
 > open, it follows the proposal: one chat per account (open point 1), the contact form left as it
 > is (2), the message text in the mail (3), the proposed numbers (4), no organisation dojos (5),
-> champion and mentors (6). Built differently from the plan: reading and pushing a chat is one
-> socket per open page, `/ws/chat/?open=<id>`, that pushes the open chat's bubbles and the list
-> row; the mail delay is a once-a-minute beat job over `Delivery` rows, not a delayed task; the
+> champion and mentors (6). Built differently from the plan: one socket per open page, `/ws/chat/<id>/`
+> (`/ws/chat/` for the list alone), wired like the admin side's bell (access checked at connect,
+> a hidden never-swapped `<div ws-connect>`), pushing the open chat's bubbles and the list row; the mail delay is a once-a-minute beat job over `Delivery` rows, not a delayed task; the
 > audit log records a chat starting and being reported, not an admin removing a message.
 > Not yet: long-press and swipe (the ⋯ menu on each message covers them), typing, pins, search (phases 2 and 4),
 > `monitoring/capacity.py` rows.

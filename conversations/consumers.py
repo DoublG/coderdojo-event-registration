@@ -1,21 +1,30 @@
-"""Live chat (DATA_MODEL_MESSAGES.md §32): /ws/chat/?open=<conversation id>.
+"""Live chat (DATA_MODEL_MESSAGES.md §32), wired like the admin side's
+notification bell (notifications/consumers.py):
 
-One socket per open chat app, joined to the account's own group
-(`chat_user_<id>`), which `conversations.services` tells about every change
-in a chat the account reads. For each event the consumer checks again that
-the account may read that chat, then pushes what changed as htmx
-out-of-band fragments (`htmx-ext-ws` swaps them, no client-side code): the
-chat's row in the list, and in the open chat a new bubble at the bottom or
-a changed bubble in place. A new message pushed to the open chat counts as
-read. The author's own new message isn't pushed back: the send already put
-it on their page.
+- ws://.../ws/chat/<conversation_id>/ — an open chat; ws://.../ws/chat/ — the
+  chat list with no chat open (see routing.py). The page holds the socket on
+  a hidden, never-swapped `<div ws-connect>` (conversations/chat.html), so
+  no out-of-band swap ever tears down the socket that delivers it.
+- Access is checked once, at `connect()`, the same 404-not-403 reasoning as
+  `dojos.access.require_dojo_access`: someone who may not read the chat (or
+  whose login doesn't meet the sign-in policy, read from the session since
+  django_otp's middleware doesn't run here) gets the socket closed, so a
+  guessed id doesn't even confirm the chat exists. Every event is checked
+  again before anything is pushed, so a mentor who left the team stops
+  getting a chat on a page that was already open.
+- It joins the account's own group (`chat_user_<id>`), which
+  `conversations.services` tells about every change in a chat the account
+  reads. For each event it re-renders what changed fresh from the database
+  and pushes it as htmx out-of-band fragments, which htmx-ext-ws swaps with
+  no client-side code: the chat's row in the list and, in the open chat, a
+  new bubble at the bottom or a changed bubble in place. A new message pushed
+  to the open chat counts as read. The author's own new message isn't pushed
+  back: the send already put it on their page.
 
-Rendered without a request, in the page's language (the language cookie),
-so the bubbles' forms carry no CSRF token: the chat page sends it as an
-htmx header for every request instead.
+Rendered without a request, in the page's language (the language cookie):
+the bubbles' forms carry no CSRF token of their own, so the chat page sends
+it as an htmx header, as the management shell does for the bell.
 """
-
-from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
@@ -28,6 +37,21 @@ def _language(scope) -> str:
     cookie = (scope.get("cookies") or {}).get(settings.LANGUAGE_COOKIE_NAME, "")
     codes = {code for code, _name in settings.LANGUAGES}
     return cookie if cookie in codes else settings.LANGUAGE_CODE
+
+
+@database_sync_to_async
+def _may_open(user, session, conversation_id):
+    """`conversations.access` for a WebSocket: an adult who may use chats, and,
+    for an open chat, may read that chat on this login."""
+    from . import access
+    from .models import Conversation
+
+    if not access.can_chat(user):
+        return False
+    if conversation_id is None:
+        return True
+    conversation = Conversation.objects.select_related("dojo").filter(pk=conversation_id).first()
+    return conversation is not None and access.can_read_for_session(user, session, conversation)
 
 
 def render_change(user, session, language: str, open_id: int | None, event: dict) -> str:
@@ -72,18 +96,17 @@ def render_change(user, session, language: str, open_id: int | None, event: dict
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
-    async def connect(self):
-        from .access import can_chat
+    """Backs ws://.../ws/chat/ and ws://.../ws/chat/<conversation_id>/ (see
+    routing.py): one connection per open chat app."""
 
+    async def connect(self):
         user = self.scope["user"]
-        if not can_chat(user):
+        self.open_id = self.scope.get("url_route", {}).get("kwargs", {}).get("conversation_id")
+
+        if not user.is_authenticated or not await _may_open(user, self.scope.get("session") or {}, self.open_id):
             await self.close()
             return
-        query = parse_qs((self.scope.get("query_string") or b"").decode())
-        try:
-            self.open_id = int(query.get("open", [""])[0])
-        except ValueError:
-            self.open_id = None
+
         self.group_name = f"chat_user_{user.pk}"
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.accept()
@@ -92,11 +115,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if hasattr(self, "group_name"):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
 
-    async def receive(self, text_data=None, bytes_data=None):
-        """The page sends nothing the server acts on (htmx-ext-ws sends a
-        form's fields on `ws-send`, which the chat doesn't use)."""
-
     async def chat_change(self, event):
+        """Handles a `{"type": "chat.change"}` group-send from
+        conversations.services (Channels dispatches a group event's `type`,
+        dots converted to underscores, to the same-named method)."""
         html = await database_sync_to_async(render_change)(
             self.scope["user"], self.scope.get("session") or {}, _language(self.scope), self.open_id, event
         )

@@ -515,9 +515,10 @@ class PrivacyTests(ChatTestMixin, TestCase):
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
-    """The live chat (conversations.consumers): a new message reaches the
-    other side's open chat as an htmx out-of-band fragment, and only those
-    who may read the chat."""
+    """conversations.consumers.ChatConsumer, tested like the admin side's
+    bell (dojos.tests.NotificationConsumerTests): InMemoryChannelLayer
+    instead of Redis, and TransactionTestCase, since the consumer's database
+    access runs on another thread with its own connection."""
 
     def setUp(self):
         cache.clear()
@@ -526,39 +527,65 @@ class ChatConsumerTests(TransactionTestCase):
         self.parent, self.ninja = make_family(dojo=self.dojo)
         self.chat = services.open_as_family(self.parent, self.dojo)
 
-    async def test_the_familys_open_chat_gets_the_answer(self):
+    def communicator(self, user, conversation_id=None):
         from .consumers import ChatConsumer
 
-        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), f"/ws/chat/?open={self.chat.pk}")
-        communicator.scope["user"] = self.parent
-        communicator.scope["query_string"] = f"open={self.chat.pk}".encode()
+        path = f"/ws/chat/{conversation_id}/" if conversation_id else "/ws/chat/"
+        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), path)
+        communicator.scope["url_route"] = {"kwargs": {"conversation_id": conversation_id} if conversation_id else {}}
+        communicator.scope["user"] = user
+        return communicator
+
+    async def test_the_family_and_the_team_are_accepted(self):
+        for user in (self.parent, self.champion):
+            communicator = self.communicator(user, self.chat.pk)
+            connected, _ = await communicator.connect()
+            self.assertTrue(connected, user)
+            await communicator.disconnect()
+
+    async def test_someone_who_cant_read_the_chat_is_refused(self):
+        stranger, _child = await sync_to_async(make_family)("stranger")
+        other_champion = await sync_to_async(make_champion)(username="other")
+        for user in (stranger, other_champion):
+            connected, _ = await self.communicator(user, self.chat.pk).connect()
+            self.assertFalse(connected, user)
+
+    async def test_a_childs_login_is_refused(self):
+        kid = await sync_to_async(User.objects.create_user)(username="kid", password="pw", account_type=User.NINJA)
+        connected, _ = await self.communicator(kid).connect()
+        self.assertFalse(connected)
+
+    async def test_a_new_message_is_pushed_to_the_open_chat(self):
+        communicator = self.communicator(self.parent, self.chat.pk)
         connected, _ = await communicator.connect()
         self.assertTrue(connected)
         await sync_to_async(services.write)(self.chat, self.champion, "Doors open at 13:30", side=Side.TEAM)
         html = await communicator.receive_from(timeout=5)
         self.assertIn("Doors open at 13:30", html)
         self.assertIn('hx-swap-oob="beforeend:#chat-log"', html)
+        self.assertIn(f'id="chat-row-{self.chat.pk}"', html)
         await communicator.disconnect()
 
-    async def test_a_stranger_gets_nothing(self):
-        from .consumers import ChatConsumer
+    async def test_the_list_without_an_open_chat_gets_only_the_row(self):
+        communicator = self.communicator(self.parent)
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        await sync_to_async(services.write)(self.chat, self.champion, "Hello", side=Side.TEAM)
+        html = await communicator.receive_from(timeout=5)
+        self.assertIn(f'id="chat-row-{self.chat.pk}"', html)
+        self.assertNotIn("#chat-log", html)
+        await communicator.disconnect()
 
-        stranger, _child = await sync_to_async(make_family)("stranger")
-        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), f"/ws/chat/?open={self.chat.pk}")
-        communicator.scope["user"] = stranger
-        communicator.scope["query_string"] = f"open={self.chat.pk}".encode()
-        await communicator.connect()
-        # A change is only sent to the chat's readers' groups; ask the stranger's
-        # consumer directly to render it, as if it had been.
-        await communicator.send_input({"type": "chat.change", "conversation": self.chat.pk, "message": 0, "new": True})
+    async def test_access_is_checked_again_for_every_change(self):
+        mentor = await sync_to_async(make_mentor)(username="mentor")
+        membership = await sync_to_async(add_member)(self.dojo, mentor)
+        communicator = self.communicator(mentor, self.chat.pk)
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        # Left the team while the page was open: nothing more is pushed.
+        await sync_to_async(membership.delete)()
+        await communicator.send_input(
+            {"type": "chat.change", "conversation": self.chat.pk, "message": 0, "new": False}
+        )
         self.assertTrue(await communicator.receive_nothing(timeout=0.5))
         await communicator.disconnect()
-
-    async def test_a_childs_login_is_refused(self):
-        from .consumers import ChatConsumer
-
-        kid = await sync_to_async(User.objects.create_user)(username="kid", password="pw", account_type=User.NINJA)
-        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), "/ws/chat/")
-        communicator.scope["user"] = kid
-        connected, _ = await communicator.connect()
-        self.assertFalse(connected)
