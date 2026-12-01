@@ -3073,7 +3073,8 @@ are in `DATA_MODEL_NOTICES.md`.
 
 Conversations on the site between a dojo (its whole team, as a shared inbox) and one family
 account, so a parent can ask the dojo something and get an answer, and the team can follow up with
-one family. Today every reply leaves the site by email, and without a dojo address it reaches no
+one family. Families find them in their account (*Messages*), and both sides get chat-style
+pages that update live. Today every reply leaves the site by email, and without a dojo address it reaches no
 one. Proposed: a domain app `conversations` (`Conversation`, `Message`, `ConversationRead`), every
 change through `conversations/services.py`; never a private channel between one volunteer and a
 family, never children; a new mail category `messages` that can't be switched off, limited by a

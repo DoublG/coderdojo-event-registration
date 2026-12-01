@@ -126,6 +126,15 @@ by mail with a link back. Mail to many families at once stays where it is: the d
     `ConversationError` with a user-facing message), the same pattern as `dojos.team` and
     `events.registrations`; views never create a `Message` themselves.
 
+13. **Messages live in the account, as chat pages.** A family's conversations are part of its
+    account area (`/account/messages/`, next to its children, bookings and mail preferences), not a
+    separate site section, and they read like a chat app: one thread per conversation, newest message
+    at the bottom, the family's own messages on the right and the dojo's on the left, the box to
+    write in at the bottom. The dojo's inbox uses the same thread layout in its admin area. An open
+    thread updates live over the Channels setup the bells already use, so an answer appears without
+    reloading. Someone who is both a parent and on a dojo's team sees their own family's
+    conversations in their account and the dojo's in the dojo's admin area, never mixed.
+
 ## Model
 
 ```mermaid
@@ -177,31 +186,96 @@ erDiagram
 
 ## Screens
 
-- **Dojo admin area** (`dojos/_admin_base.html`): *Messages* in the sidebar with an unread count.
-  - Inbox: open first, unread first, filter open/closed/all, search by family name or subject.
-  - Conversation page: the thread, the "about" card (child, session), a reply box (htmx posts the
-    reply and returns the new message; without JavaScript, a plain POST and redirect), *Close* /
-    *Reopen*, *Report*.
-  - *Message the family* on the Members page, the attendance rows and the session's registrations.
-  - Families' addresses are never shown, as with the dojo's mail.
-- **Family** (`/account/messages/`, linked from the account page with an unread count, and from the
-  nav): the list of conversations, one per dojo and subject; the thread with a reply box; *Message
-  this dojo* on the dojo's page (logged out: the contact form, see the open points), on a child's
-  card per dojo and on each booking.
-- **Organisation** (*Ninjas* area): *Reported messages*, read-only, with the report's reason and who
-  reported it.
-- No live updates in phase 1: the bell is already live for the team, and a family's page reloads.
-  Pushing new messages into an open thread over Channels can come later.
+### The chat page (shared by both sides)
+
+One set of partials (`conversations/partials/_thread.html`, `_message.html`, `_compose.html`),
+included by the family's page and the dojo's, so both look and behave the same.
+
+- **Layout:** at the top a header with the other side's name (the dojo with its icon, or the family's
+  name for the team), the subject and the "about" card (the child, the session with its date), and
+  *Close*/*Reopen* and *Report* in a menu. In the middle the messages. At the bottom the box to write
+  in, kept in view (`position: sticky`), with a *Send* button.
+- **Messages as bubbles:** your own side on the right in the brand colour (`--primary` with
+  `--on-primary` text), the other side on the left on `--surface-sunken`. On the team's side "your
+  side" is the whole team: every team member's messages sit on the right, each with its author's
+  name. Each message shows its time; a line marks each new day ("Today", "Yesterday", "Saturday
+  14 November", in the reader's language). Several messages in a row from the same person are
+  grouped under one name. Under the family's last message: "Read by the dojo" once a manager has
+  opened it; under the team's last message, "Read" once the family has.
+- **Opening a thread** shows the newest 50 messages, scrolled to the bottom (`CoderDojo.initChat` in
+  `bundle.js`: viewport logic, which htmx can't do). *Show earlier messages* at the top loads the
+  previous 50 over htmx (`hx-swap="afterbegin"`), keeping the scroll position.
+- **Writing:** the box grows with its text up to a few lines; *Send* (or Ctrl/⌘+Enter) posts over
+  htmx, the new bubble is added at the bottom and the box empties; Enter alone is a new line, as in
+  the messages on a phone. A message that's refused (empty, too long, the conversation is reported)
+  shows its error under the box and keeps the text. A closed conversation still has the box: writing
+  opens it again.
+- **Live:** `conversations.consumers.ConversationConsumer` at `/ws/conversations/<id>/`, the same
+  pattern as the bells (`AllowedHostsOriginValidator(AuthMiddlewareStack(...))`, the check at
+  `connect()`: the conversation's family, or an active manager of its dojo with `MESSAGE_FAMILIES`
+  who meets the sign-in requirement; anyone else's socket is closed). `services.reply` sends the
+  conversation's group an event, and the consumer pushes the new bubble rendered for that reader as
+  an `hx-swap-oob="beforeend:#chat-log"` fragment, which `htmx-ext-ws` adds without client-side
+  code; a message pushed to an open thread counts as read. The family's page shell loads
+  `htmx-ext-ws` on these pages only. Without a connection (Redis down, the socket refused) the page
+  still works: a reload shows the new messages.
+- **Accessibility (WCAG 2.2 AA, `CODING_STANDARDS.md`):** the messages are a list in
+  `role="log"` (`aria-live="polite"`, so a screen reader reads a new answer out), each message says
+  who wrote it and when in text, not only by its side or colour ("You", "Anna, Dojo Ghent"); the
+  heading order stays page → conversation; buttons are at least 24 px; at 320 px wide the bubbles
+  take the full width with a margin on the other side, and the page doesn't scroll sideways. Without
+  JavaScript, *Send* is a plain POST that redirects back to the thread's newest message
+  (`#latest`), and *Show earlier messages* is a link with `?before=<id>`.
+- Message text is shown as plain text (escaped, line breaks kept with `linebreaksbr`); links are
+  shown but not made clickable (decision 8).
+
+### Family: the account area
+
+- **Messages** in the account menu and on the account page (`account_home`), with a badge of unread
+  conversations (through `accounts/navigation.py`, cleared by `services.reply` for the family).
+  The account page shows a *Messages* card at the top while something is unread: the newest three
+  conversations with the dojo, the start of the last message and its time.
+- **`/account/messages/`**: the list of conversations, like a chat app's list. Each row has the
+  dojo's icon and name, the subject, the start of the last message, its time, and an unread dot;
+  unread first, then newest. On a wide screen the list and the open conversation sit side by side
+  (two panes; the list is a `<nav>` with its own heading); on a phone the list is its own page and
+  the conversation opens full screen with a back link.
+- **`/account/messages/<id>/`**: the chat page. Like every family page it's scoped to
+  `request.user` and 404s for any conversation that isn't the account's (the same as
+  `accounts.views._get_own_ninja`).
+- **`/account/messages/new/?dojo=<id>[&ninja=<id>][&event=<id>]`**: a new conversation, shown as an
+  empty chat page with the subject field above the box; the first *Send* creates it. Reached from
+  *Message this dojo* on the dojo's page, on a child's card (one link per dojo the child goes to) and
+  on each booking (*Ask about this session*). Logged out, the dojo's page offers the contact form
+  instead (open point 2).
+- A ninja's own login has no *Messages* link, and these URLs 404 for it (decision 2).
+
+### Dojo admin area
+
+- *Messages* in the sidebar with an unread count, the same two-pane list and chat page inside
+  `dojos/_admin_base.html` (`/dojos/<id>/messages/`, `/dojos/<id>/messages/<conversation_id>/`).
+  The list filters open/closed/all and searches by family name or subject; each row also shows the
+  child's name when the conversation is about one.
+- *Message the family* on the Members page, the attendance rows and the session's registrations
+  opens a new conversation the same way (`/dojos/<id>/messages/new/?family=<id>&ninja=<id>`).
+- Families' addresses are never shown, as with the dojo's mail.
+
+### Organisation
+
+- *Reported messages* (*Ninjas* area): the list of reported conversations and the same chat page,
+  read-only (no box), with the report's reason and who reported it.
 
 ## Phases
 
 1. **Conversations started by a family.** The app, model, service and privacy declarations;
-   `MESSAGE_FAMILIES`; *Message this dojo* (dojo page, child card, booking); the team's inbox and
-   thread; the family's inbox and thread; the `MESSAGES` category and its two mail templates (to the
-   family, to the team) in en/nl/fr; the bell; the dashboard's *Needs attention* row; retention,
-   export and erasure; tests (gating, the 404 for someone else's conversation, a ninja login gets
-   nothing, the limits, the mail delay); help-centre pages for families and teams in three
-   languages.
+   `MESSAGE_FAMILIES`; *Message this dojo* (dojo page, child card, booking); the chat pages: the
+   family's *Messages* in its account area (with the account page's card and the menu badge) and the
+   dojo's inbox in its admin area, both live over Channels (`ConversationConsumer`, tested with
+   `TransactionTestCase` like the bells' consumers) and checked with `check_a11y.py`; the `MESSAGES`
+   category and its two mail templates (to the family, to the team) in en/nl/fr; the bell; the
+   dashboard's *Needs attention* row; retention, export and erasure; tests (gating, the 404 for
+   someone else's conversation, a ninja login gets nothing, the limits, the mail delay, the
+   consumer's access check); help-centre pages for families and teams in three languages.
 2. **The team starts conversations and replies come back to the site.** *Message the family* from
    Members, attendance and registrations, with the daily limit; the *Reply to <dojo>* line in the
    dojo's news and the session notices; reporting and the organisation's page.
