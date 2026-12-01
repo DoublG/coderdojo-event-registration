@@ -1,0 +1,280 @@
+"""What the chat pages read (DATA_MODEL_MESSAGES.md §32): the chat list, a
+chat's timeline with its reactions and ticks, and the unread counts. A fixed
+number of queries per page, whatever the number of messages."""
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
+
+from django.db.models import DateTimeField, Exists, F, OuterRef, Q, QuerySet, Subquery
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+
+from accounts.models import User
+from mailing.models import EmailMessage
+
+from . import access
+from .models import Conversation, Delivery, Message, Participant, Reaction, Side
+
+PAGE_SIZE = 50
+
+
+def _epoch() -> datetime:
+    return timezone.make_aware(datetime(2000, 1, 1))
+
+
+def _read_at(user: User) -> Subquery:
+    return Subquery(Participant.objects.filter(conversation=OuterRef("pk"), user=user).values("last_read_at")[:1])
+
+
+def _unread_from(other_side: str) -> Exists:
+    """A message of `other_side` after the annotated `read_at`."""
+    return Exists(
+        Message.objects.filter(
+            conversation=OuterRef("pk"),
+            side=other_side,
+            deleted_at__isnull=True,
+            created_at__gt=OuterRef("read_at"),
+        )
+    )
+
+
+def family_chats(user: User) -> QuerySet[Conversation]:
+    """`user`'s own dojo chats, as the family."""
+    return (
+        Conversation.objects.filter(family=user, kind=Conversation.DOJO_CHAT)
+        .select_related("dojo")
+        .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
+        .annotate(unread=_unread_from(Side.TEAM))
+    )
+
+
+def team_chats(user: User, dojo_ids: list[int] | None = None) -> QuerySet[Conversation]:
+    """The dojo chats `user` reads as a team member (not their own family's),
+    with at least one message."""
+    ids = access.team_dojo_ids(user) if dojo_ids is None else dojo_ids
+    return (
+        Conversation.objects.filter(dojo_id__in=ids, kind=Conversation.DOJO_CHAT, last_message_at__isnull=False)
+        .exclude(family=user)
+        .select_related("dojo", "family")
+        .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
+        .annotate(unread=_unread_from(Side.FAMILY))
+    )
+
+
+def family_unread_count(user: User) -> int:
+    # A Q: the annotation is lost on the queryset's declared type, not in the query.
+    return family_chats(user).filter(Q(unread=True)).count()
+
+
+def team_waiting_count(user: User, dojo_id: int | None = None) -> int:
+    """The team's chats with families that need an answer."""
+    chats = team_chats(user, None if dojo_id is None else [d for d in access.team_dojo_ids(user) if d == dojo_id])
+    return chats.filter(needs_answer=True).count()
+
+
+@dataclass
+class ListRow:
+    conversation: Conversation
+    side: str  # the viewer's side
+    title: str
+    preview: str
+    preview_at: datetime | None
+    unread: bool
+
+
+def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]]:
+    """The chat list: {"family": the account's own dojo chats, "team": the
+    dojo chats it reads as a team member, needing an answer first}."""
+    family = list(family_chats(user).order_by(F("last_message_at").desc(nulls_last=True), "-pk"))
+    team_ids = access.team_dojo_ids(user)
+    if dojo_id is not None:
+        family = [c for c in family if c.dojo_id == dojo_id]
+        team_ids = [d for d in team_ids if d == dojo_id]
+    team = list(team_chats(user, team_ids).order_by("-needs_answer", "-last_message_at", "-pk"))
+    last = _last_messages([c.pk for c in family + team])
+
+    def row(conversation: Conversation, side: str) -> ListRow:
+        message = last.get(conversation.pk)
+        if side == Side.FAMILY:
+            title = conversation.dojo.name
+        else:
+            family_account = conversation.family
+            title = family_account.get_full_name() if family_account else ""
+        return ListRow(
+            conversation=conversation,
+            side=side,
+            title=title,
+            preview=_preview(message),
+            preview_at=message.created_at if message else None,
+            unread=bool(getattr(conversation, "unread", False)),
+        )
+
+    return {
+        "family": [row(c, Side.FAMILY) for c in family],
+        "team": [row(c, Side.TEAM) for c in team],
+    }
+
+
+def _last_messages(conversation_ids: list[int]) -> dict[int, Message]:
+    if not conversation_ids:
+        return {}
+    latest = Message.objects.filter(conversation=OuterRef("conversation")).order_by("-created_at", "-pk")
+    rows = Message.objects.filter(conversation_id__in=conversation_ids).filter(pk=Subquery(latest.values("pk")[:1]))
+    return {message.conversation_id: message for message in rows}
+
+
+def _preview(message: Message | None) -> str:
+    if message is None:
+        return ""
+    if message.is_deleted:
+        return ""
+    text = " ".join(message.body.split())
+    return text[:80] + ("…" if len(text) > 80 else "")
+
+
+# --- a chat's timeline ----------------------------------------------------------
+
+
+@dataclass
+class Bubble:
+    message: Message
+    mine: bool  # on the viewer's side (the right)
+    own: bool = False  # written by the viewer themselves ("You")
+    reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
+    reacted_by: dict[str, list[str]] = field(default_factory=dict)  # team only: emoji -> names
+    tick: str = ""  # "sent", "delivered" or "read", on the viewer's own side
+    delivery: str = ""  # the team's line under its message: what reached the family
+    delivery_at: datetime | None = None
+    can_edit: bool = False
+    can_delete: bool = False
+
+    @property
+    def choices(self) -> list[str]:
+        """The six reactions, for the picker."""
+        return Reaction.EMOJI
+
+
+def timeline(
+    conversation: Conversation, viewer: User, side: str, before: int | None = None
+) -> tuple[list[Bubble], bool]:
+    """The newest `PAGE_SIZE` messages before message id `before` (oldest
+    first), as bubbles for `viewer` on `side`, and whether older ones exist."""
+    messages = conversation.messages.select_related("reply_to", "about_ninja", "about_event")
+    if before is not None:
+        messages = messages.filter(pk__lt=before)
+    page = list(messages.order_by("-created_at", "-pk")[: PAGE_SIZE + 1])
+    has_more = len(page) > PAGE_SIZE
+    page = list(reversed(page[:PAGE_SIZE]))
+    return bubbles(conversation, page, viewer, side), has_more
+
+
+def bubbles(conversation: Conversation, messages: list[Message], viewer: User, side: str) -> list[Bubble]:
+    ids = [m.pk for m in messages]
+    reactions: dict[int, list[Reaction]] = defaultdict(list)
+    for reaction in Reaction.objects.filter(message_id__in=ids).select_related("user"):
+        reactions[reaction.message_id].append(reaction)
+    reads = _other_side_reads(conversation, side)
+    deliveries = _family_deliveries(conversation, ids) if side == Side.TEAM else {}
+    now = timezone.now()
+    from .services import DELETE_HOURS, EDIT_MINUTES
+
+    result = []
+    for message in messages:
+        mine = message.side == side
+        bubble = Bubble(message=message, mine=mine)
+        counts: dict[str, list[Reaction]] = defaultdict(list)
+        for reaction in reactions[message.pk]:
+            counts[reaction.emoji].append(reaction)
+        bubble.reactions = [
+            (emoji, len(items), any(r.user_id == viewer.pk for r in items))
+            for emoji in Reaction.EMOJI
+            if (items := counts.get(emoji))
+        ]
+        if side == Side.TEAM:
+            bubble.reacted_by = {
+                emoji: [r.user.get_full_name() or r.user.get_username() for r in items]
+                for emoji, items in counts.items()
+            }
+        if mine and not message.is_deleted:
+            delivery = deliveries.get(message.pk)
+            read = any(read_at >= message.created_at for read_at in reads)
+            if read:
+                bubble.tick = "read"
+            elif delivery is not None and delivery.outcome == Delivery.MAILED and _arrived(delivery):
+                bubble.tick = "delivered"
+            else:
+                bubble.tick = "sent"
+            if side == Side.TEAM and delivery is not None:
+                bubble.delivery, bubble.delivery_at = _delivery_line(delivery)
+        own = message.author_id == viewer.pk
+        bubble.own = own
+        bubble.can_edit = (
+            own and not message.is_deleted and (now - message.created_at).total_seconds() < (EDIT_MINUTES * 60)
+        )
+        bubble.can_delete = not message.is_deleted and (
+            (own and (now - message.created_at).total_seconds() < DELETE_HOURS * 3600) or side == Side.TEAM
+        )
+        result.append(bubble)
+    return result
+
+
+def _other_side_reads(conversation: Conversation, side: str) -> list[datetime]:
+    """When the other side last read: the family's read for the team's view,
+    every team member's for the family's view ("read by the dojo")."""
+    other = Side.FAMILY if side == Side.TEAM else Side.TEAM
+    return [
+        read_at
+        for read_at in conversation.participants.filter(side=other).values_list("last_read_at", flat=True)
+        if read_at is not None
+    ]
+
+
+def _family_deliveries(conversation: Conversation, ids: list[int]) -> dict[int, Delivery]:
+    if conversation.family_id is None:
+        return {}
+    return {
+        d.message_id: d
+        for d in Delivery.objects.filter(message_id__in=ids, user_id=conversation.family_id).select_related("mail")
+    }
+
+
+def _arrived(delivery: Delivery) -> bool:
+    return delivery.mail is not None and delivery.mail.status == EmailMessage.Status.SENT
+
+
+def _delivery_line(delivery: Delivery) -> tuple[str, datetime | None]:
+    """The team's line under its message (decision 15): a key the template
+    turns into words, and its time."""
+    if delivery.outcome == Delivery.MAILED and delivery.mail is not None:
+        status = delivery.mail.status
+        if status in {EmailMessage.Status.BOUNCED, EmailMessage.Status.FAILED}:
+            return "undeliverable", None
+        if status == EmailMessage.Status.SUPPRESSED:
+            return "not_notified", None
+        return "mailed", delivery.mail.sent_at or delivery.mail.created_at
+    if delivery.outcome == Delivery.SUMMARY:
+        return "summary", None
+    if delivery.outcome == Delivery.NOT_NOTIFIED:
+        return "not_notified", None
+    return "", None
+
+
+def about_choices(conversation: Conversation) -> dict[str, Any]:
+    """What a message in this chat can be about: the family's children and
+    the dojo's upcoming sessions."""
+    from accounts.models import Ninja
+    from events.models import Event
+
+    children = (
+        list(Ninja.objects.of_guardian(conversation.family).order_by("name"))
+        if conversation.family is not None
+        else []
+    )
+    sessions = list(
+        Event.objects.listed()
+        .filter(dojo=conversation.dojo, start_time__gte=timezone.now())
+        .order_by("start_time")[:10]
+    )
+    return {"children": children, "sessions": sessions}

@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Report this chat" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}Reporting a chat to the organisation (conversations.services.report, DATA_MODEL_MESSAGES.md §32 decision 13).{% endcomment %}
+<div class="shell cd-chat-page">
+  <h1 class="heading-lg">{% translate "Report this chat" %}</h1>
+  <p class="body-sm">{% if side == "family" %}{% blocktranslate with dojo=conversation.dojo.name %}If something in your chat with {{ dojo }} worries you, tell CoderDojo Belgium. Someone from the organisation reads the chat and gets back to you.{% endblocktranslate %}{% else %}{% blocktranslate %}If something in this chat worries you, tell CoderDojo Belgium. Someone from the organisation reads the chat and gets back to you.{% endblocktranslate %}{% endif %}</p>
+  {% if conversation.reported_at %}<p class="caption">{% blocktranslate with date=conversation.reported_at|date:"j F Y" %}This chat was already reported on {{ date }}. Reporting it again adds your reason.{% endblocktranslate %}</p>{% endif %}
+  <form class="cd-form" method="post">
+    {% csrf_token %}
+    {{ form }}
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Send the report" %}</button>
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

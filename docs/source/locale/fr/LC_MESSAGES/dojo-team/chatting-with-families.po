@@ -1,0 +1,185 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/dojo-team/chatting-with-families.rst:2
+msgid "Chatting with families"
+msgstr "Discuter avec les familles"
+
+#: ../../source/dojo-team/chatting-with-families.rst:4
+msgid ""
+"Families can write to your dojo on this site, and you answer there. Open "
+"**Chats** from your dojo's sidebar, from the menu under your name, or "
+"from **Needs attention** on the dashboard."
+msgstr ""
+"Les familles peuvent écrire à votre dojo sur ce site, et vous y répondez."
+" Ouvrez **Discussions** depuis la barre latérale de votre dojo, depuis le"
+" menu sous votre nom, ou depuis **À traiter** sur le tableau de bord."
+
+#: ../../source/dojo-team/chatting-with-families.rst:9
+msgid "Who reads the chats"
+msgstr "Qui lit les discussions"
+
+#: ../../source/dojo-team/chatting-with-families.rst:11
+msgid ""
+"Every chat with a family is read by your dojo's whole team: the champion "
+"and every mentor (with a valid background check). Nobody on the team has "
+"a private line to a family: what one of you writes, all of you see, and "
+"each answer shows who wrote it. Youth mentors and children's own logins "
+"have no chats. You never see a family's email address."
+msgstr ""
+"Chaque discussion avec une famille est lue par toute l'équipe de votre "
+"dojo : le champion et chaque mentor (avec un extrait de casier judiciaire"
+" valide). Personne dans l'équipe n'a de ligne privée avec une famille : "
+"ce que l'un de vous écrit, vous le voyez tous, et chaque réponse indique "
+"qui l'a écrite. Les jeunes mentors et les comptes propres des enfants "
+"n'ont pas de discussions. Vous ne voyez jamais l'adresse e-mail d'une "
+"famille."
+
+#: ../../source/dojo-team/chatting-with-families.rst:18
+msgid "The inbox"
+msgstr "La boîte de réception"
+
+#: ../../source/dojo-team/chatting-with-families.rst:20
+msgid ""
+"Under **Families writing to your dojo** you see every chat with a message"
+" in it. A chat whose last message is the family's says **Needs an "
+"answer** and comes first; when the team has answered, or nothing needs an"
+" answer, choose **Options**, then **Mark as done**. A family that waits "
+"more than two days for an answer shows up under **Needs attention** on "
+"the dashboard, and every new message from a family rings the notification"
+" bell."
+msgstr ""
+"Sous **Familles qui écrivent à votre dojo**, vous voyez chaque discussion"
+" qui contient un message. Une discussion dont le dernier message vient de"
+" la famille indique **Attend une réponse** et apparaît en premier ; quand"
+" l'équipe a répondu, ou qu'il n'y a rien à répondre, choisissez "
+"**Options**, puis **Marquer comme traitée**. Une famille qui attend une "
+"réponse depuis plus de deux jours apparaît sous **À traiter** sur le "
+"tableau de bord, et chaque nouveau message d'une famille fait sonner la "
+"cloche des notifications."
+
+#: ../../source/dojo-team/chatting-with-families.rst:28
+msgid "Writing to a family first"
+msgstr "Écrire en premier à une famille"
+
+#: ../../source/dojo-team/chatting-with-families.rst:30
+msgid ""
+"**Message the family** on the **Members** page and on the attendance list"
+" opens the chat with that child's family. A child with two parents or "
+"legal guardians with an account has two chats, one with each: pick who to"
+" write to. You can write to the families of your dojo's children and of "
+"children booked at one of your sessions in the last year."
+msgstr ""
+"**Écrire à la famille** sur la page **Membres** et sur la liste des "
+"présences ouvre la discussion avec la famille de cet enfant. Un enfant "
+"avec deux parents ou tuteurs disposant d'un compte a deux discussions, "
+"une avec chacun : choisissez à qui écrire. Vous pouvez écrire aux "
+"familles des enfants de votre dojo et des enfants inscrits à l'une de vos"
+" séances au cours de l'année écoulée."
+
+#: ../../source/dojo-team/chatting-with-families.rst:36
+msgid ""
+"To keep chat for answering rather than for news, your dojo can write "
+"first to at most 20 families a day (a family that hasn't written or heard"
+" from you in the last 30 days). Answering families is never limited. News"
+" for many families goes on the :doc:`Mail page <mailing-your-families>`."
+msgstr ""
+"Pour garder la discussion pour les réponses plutôt que pour les "
+"nouvelles, votre dojo peut écrire en premier à au plus 20 familles par "
+"jour (une famille qui n'a pas écrit ni eu de vos nouvelles au cours des "
+"30 derniers jours). Répondre aux familles n'est jamais limité. Les "
+"nouvelles pour de nombreuses familles vont sur la :doc:`page Mail "
+"<mailing-your-families>`."
+
+#: ../../source/dojo-team/chatting-with-families.rst:42
+msgid "Writing, and what the families see"
+msgstr "Écrire, et ce que voient les familles"
+
+#: ../../source/dojo-team/chatting-with-families.rst:44
+msgid ""
+"A message can say which child and which session it's about (the **About**"
+" choice above the box). Under your messages you see whether the family "
+"read it (✓✓ underlined) and whether they were told by mail: **Mailed at "
+"…**, **In tonight's summary**, **Couldn't be delivered**, or **Not "
+"notified** (the family switched message mail off or muted the chat). A "
+"family that reads within ten minutes gets no mail."
+msgstr ""
+"Un message peut indiquer de quel enfant et de quelle séance il s'agit (le"
+" choix **À propos** au-dessus de la zone de texte). Sous vos messages, "
+"vous voyez si la famille l'a lu (✓✓ souligné) et si elle a été prévenue "
+"par mail : **Envoyé par mail à …**, **Dans le résumé de ce soir**, **N'a "
+"pas pu être remis** ou **Non prévenu** (la famille a désactivé les mails "
+"de messages ou coupé les mails de la discussion). Une famille qui lit "
+"dans les dix minutes ne reçoit pas de mail."
+
+#: ../../source/dojo-team/chatting-with-families.rst:51
+msgid ""
+"The **⋯** button next to a message lets you reply, react, copy, edit your"
+" own message in the first 15 minutes or delete it in the first 24 hours. "
+"You can also remove a family's message at any time; it then says "
+"\"Removed by the dojo\"."
+msgstr ""
+"Le bouton **⋯** à côté d'un message permet de répondre, de réagir, de "
+"copier, de modifier votre propre message pendant les 15 premières minutes"
+" ou de le supprimer pendant les 24 premières heures. Vous pouvez aussi "
+"retirer à tout moment le message d'une famille ; il indique alors « "
+"Retiré par le dojo »."
+
+#: ../../source/dojo-team/chatting-with-families.rst:56
+msgid ""
+"Don't ask for health details in a chat: allergies and medical notes "
+"belong on the child's page, where the champion sees them on the "
+"attendance list."
+msgstr ""
+"Ne demandez pas de données de santé dans une discussion : les allergies "
+"et remarques médicales vont sur la page de l'enfant, où le champion les "
+"voit sur la liste des présences."
+
+#: ../../source/dojo-team/chatting-with-families.rst:60
+msgid "Your own mail about chats"
+msgstr "Vos propres mails des discussions"
+
+#: ../../source/dojo-team/chatting-with-families.rst:62
+msgid ""
+"You get a mail when a family writes and nobody on the team read it within"
+" ten minutes. **Mail settings** in **Chats** chooses a mail per message "
+"or once a day; **Messages from your dojo** in your mail preferences "
+"switches it off."
+msgstr ""
+"Vous recevez un mail quand une famille écrit et que personne de l'équipe "
+"ne l'a lu dans les dix minutes. **Réglages des mails** dans "
+"**Discussions** permet de choisir un mail par message ou une fois par "
+"jour ; **Messages de votre dojo** dans vos préférences e-mail les "
+"désactive."
+
+#: ../../source/dojo-team/chatting-with-families.rst:67
+msgid "Reporting"
+msgstr "Signaler"
+
+#: ../../source/dojo-team/chatting-with-families.rst:69
+msgid ""
+"If a chat worries you, **Options**, then **Report to CoderDojo Belgium**,"
+" sends it to the organisation, which reads it and follows up."
+msgstr ""
+"Si une discussion vous inquiète, **Options** puis **Signaler à CoderDojo "
+"Belgium** l'envoie à l'organisation, qui la lit et assure le suivi."
+

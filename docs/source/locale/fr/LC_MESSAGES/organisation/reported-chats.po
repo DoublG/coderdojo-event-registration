@@ -1,0 +1,62 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/organisation/reported-chats.rst:2
+msgid "Reported chats"
+msgstr "Discussions signalées"
+
+#: ../../source/organisation/reported-chats.rst:4
+msgid ""
+"Families and dojo teams chat on the site (see *Chatting with families* "
+"for dojo teams). Those chats are between a family and a dojo's whole "
+"team; the organisation doesn't read them, unless someone reports one."
+msgstr ""
+"Les familles et les équipes des dojos discutent sur le site (voir "
+"*Discuter avec les familles* pour les équipes des dojos). Ces discussions"
+" sont entre une famille et toute l'équipe d'un dojo ; l'organisation ne "
+"les lit pas, sauf si quelqu'un en signale une."
+
+#: ../../source/organisation/reported-chats.rst:8
+msgid ""
+"When a family or a team member reports a chat, every organisation admin "
+"gets a notification. **Reported chats** in the **Ninjas** group of the "
+"sidebar lists them with the reason, who reported it and when. Opening one"
+" shows the whole chat, read-only, and is recorded in the audit log."
+msgstr ""
+"Quand une famille ou un membre d'une équipe signale une discussion, "
+"chaque administrateur de l'organisation reçoit une notification. "
+"**Discussions signalées** dans le groupe **Ninjas** de la barre latérale "
+"les liste avec la raison, qui l'a signalée et quand. En ouvrir une "
+"affiche toute la discussion, en lecture seule, et est enregistré dans le "
+"journal d'audit."
+
+#: ../../source/organisation/reported-chats.rst:13
+msgid ""
+"Follow up with the people involved by mail or phone; the page has no way "
+"to write in the chat or change it. To remove a message for good, use the "
+"Django admin, which also records that you opened it."
+msgstr ""
+"Assurez le suivi avec les personnes concernées par mail ou par téléphone "
+"; la page ne permet ni d'écrire dans la discussion ni de la modifier. "
+"Pour retirer un message définitivement, utilisez l'admin Django, qui "
+"enregistre aussi que vous l'avez ouverte."
+

@@ -1,0 +1,564 @@
+from datetime import timedelta
+from io import StringIO
+
+from asgiref.sync import sync_to_async
+from auditlog.models import LogEntry
+from channels.testing import WebsocketCommunicator
+from django.core.cache import cache
+from django.core.management import call_command
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import Guardianship, Ninja, OrganisationRole, User
+from dojos.testing import add_member, make_champion, make_dojo, make_mentor
+from events.models import Event, Registration
+from mailing.categories import MailCategory
+from mailing.models import EmailMessage
+from mailing.preferences import set_preference
+from notifications.models import Notification
+
+from . import announce, services
+from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction, Side
+from .services import ConversationError
+
+IN_MEMORY_CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+
+
+def make_family(username="parent", dojo=None, child="Emma"):
+    parent = User.objects.create_user(
+        username=username,
+        email=f"{username}@example.com",
+        password="pw",
+        first_name=username.title(),
+        last_name="Peeters",
+    )
+    ninja = Ninja.objects.create(name=child, family_name="Peeters", home_dojo=dojo)
+    Guardianship.objects.create(guardian=parent, ninja=ninja)
+    return parent, ninja
+
+
+class ChatTestMixin:
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.champion = make_champion(username="champ", first_name="Anna", email="anna@example.com")
+        self.dojo = make_dojo("Ghent", champion=self.champion)
+        self.mentor = make_mentor(username="mentor", first_name="Bram", email="bram@example.com")
+        add_member(self.dojo, self.mentor)
+        self.parent, self.ninja = make_family(dojo=self.dojo)
+
+    def family_chat(self):
+        return services.open_as_family(self.parent, self.dojo)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatAccessTests(ChatTestMixin, TestCase):
+    def test_message_this_dojo_opens_the_familys_chat(self):
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_with_dojo", args=[self.dojo.pk]) + f"?ninja={self.ninja.pk}")
+        chat = Conversation.objects.get(dojo=self.dojo, family=self.parent)
+        self.assertRedirects(response, reverse("chat_conversation", args=[chat.pk]) + f"?ninja={self.ninja.pk}")
+        self.assertTrue(Participant.objects.filter(conversation=chat, user=self.parent, side=Side.FAMILY).exists())
+
+    def test_logged_out_goes_to_the_login(self):
+        response = self.client.get(reverse("chat_with_dojo", args=[self.dojo.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
+
+    def test_a_dojo_that_isnt_public_gives_404(self):
+        draft = make_dojo("Draft", status="draft")
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.get(reverse("chat_with_dojo", args=[draft.pk])).status_code, 404)
+
+    def test_a_childs_own_login_has_no_chat(self):
+        kid = User.objects.create_user(username="kid", password="pw", account_type=User.NINJA)
+        self.client.force_login(kid)
+        self.assertEqual(self.client.get(reverse("chat_home")).status_code, 404)
+        self.assertEqual(self.client.get(reverse("chat_with_dojo", args=[self.dojo.pk])).status_code, 404)
+
+    def test_the_family_and_the_whole_team_read_it_nobody_else(self):
+        chat = self.family_chat()
+        url = reverse("chat_conversation", args=[chat.pk])
+        for user in (self.parent, self.champion, self.mentor):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(url).status_code, 200, user)
+        other_parent, _ninja = make_family("other")
+        other_champion = make_champion(username="other_champ")
+        make_dojo("Antwerp", champion=other_champion)
+        for user in (other_parent, other_champion):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(url).status_code, 404, user)
+
+    def test_a_mentor_whose_check_lapsed_gets_404(self):
+        chat = self.family_chat()
+        self.mentor.background_check_expires_at = timezone.now() - timedelta(days=1)
+        self.mentor.save()
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[chat.pk])).status_code, 404)
+
+    def test_a_mentor_who_is_the_family_is_the_family_there(self):
+        _parent_ninja = Ninja.objects.create(name="Lou", home_dojo=self.dojo)
+        Guardianship.objects.create(guardian=self.mentor, ninja=_parent_ninja)
+        chat = services.open_as_family(self.mentor, self.dojo)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertEqual(response.context["side"], Side.FAMILY)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class WritingTests(ChatTestMixin, TestCase):
+    def test_a_family_writes_and_the_team_is_told(self):
+        chat = self.family_chat()
+        self.client.force_login(self.parent)
+        response = self.client.post(reverse("chat_send", args=[chat.pk]), {"body": "Can Emma come without a laptop?"})
+        self.assertRedirects(
+            response, reverse("chat_conversation", args=[chat.pk]) + "#latest", fetch_redirect_response=False
+        )
+        message = Message.objects.get()
+        self.assertEqual(
+            (message.side, message.author, message.author_name), (Side.FAMILY, self.parent, "Parent Peeters")
+        )
+        chat.refresh_from_db()
+        self.assertTrue(chat.needs_answer)
+        self.assertEqual(set(Delivery.objects.values_list("user", flat=True)), {self.champion.pk, self.mentor.pk})
+        self.assertEqual(Notification.objects.filter(dojo=self.dojo).count(), 2)
+
+    def test_htmx_send_returns_the_bubble_and_an_empty_box(self):
+        chat = self.family_chat()
+        self.client.force_login(self.parent)
+        response = self.client.post(
+            reverse("chat_send", args=[chat.pk]), {"body": "Hello"}, headers={"HX-Request": "true"}
+        )
+        self.assertContains(response, "Hello")
+        self.assertContains(response, 'id="chat-compose"')
+        self.assertContains(response, 'hx-swap-oob="true"')
+
+    def test_an_empty_message_is_refused(self):
+        chat = self.family_chat()
+        self.client.force_login(self.parent)
+        response = self.client.post(reverse("chat_send", args=[chat.pk]), {"body": "   "})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Message.objects.exists())
+
+    def test_the_team_answers_and_the_family_is_told(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Question", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_send", args=[chat.pk]), {"body": "Yes, we have spares."})
+        answer = Message.objects.get(side=Side.TEAM)
+        self.assertEqual(answer.author_name, self.mentor.team_name)
+        chat.refresh_from_db()
+        self.assertFalse(chat.needs_answer)
+        self.assertEqual(
+            list(Delivery.objects.filter(message=answer).values_list("user", flat=True)), [self.parent.pk]
+        )
+
+    def test_about_a_child_and_a_session(self):
+        chat = self.family_chat()
+        event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+        message = services.write(
+            chat, self.parent, "About this", side=Side.FAMILY, about_ninja=self.ninja, about_event=event
+        )
+        self.assertEqual((message.about_ninja, message.about_event), (self.ninja, event))
+        stranger = Ninja.objects.create(name="Not ours")
+        with self.assertRaises(ConversationError):
+            services.write(chat, self.parent, "x", side=Side.FAMILY, about_ninja=stranger)
+
+    def test_message_the_family_from_a_child(self):
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_with_child", args=[self.dojo.pk, self.ninja.pk]))
+        self.assertRedirects(
+            response,
+            reverse("chat_with_family", args=[self.dojo.pk, self.parent.pk]) + f"?ninja={self.ninja.pk}",
+            fetch_redirect_response=False,
+        )
+        response = self.client.get(response.url)
+        chat = Conversation.objects.get(dojo=self.dojo, family=self.parent)
+        self.assertRedirects(response, reverse("chat_conversation", args=[chat.pk]) + f"?ninja={self.ninja.pk}")
+
+    def test_a_child_with_two_parents_offers_a_choice(self):
+        second = User.objects.create_user(username="second", password="pw", first_name="Sam")
+        Guardianship.objects.create(guardian=second, ninja=self.ninja)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_with_child", args=[self.dojo.pk, self.ninja.pk]))
+        self.assertTemplateUsed(response, "conversations/pick_family.html")
+        self.assertEqual(set(response.context["families"]), {self.parent, second})
+
+    def test_the_team_cant_reach_a_family_that_isnt_its_own(self):
+        stranger, stranger_child = make_family("stranger")
+        self.client.force_login(self.mentor)
+        self.assertEqual(
+            self.client.get(reverse("chat_with_child", args=[self.dojo.pk, stranger_child.pk])).status_code, 404
+        )
+        self.assertEqual(
+            self.client.get(reverse("chat_with_family", args=[self.dojo.pk, stranger.pk])).status_code, 404
+        )
+
+    def test_a_family_booked_at_a_session_is_reachable(self):
+        visitor, visiting_child = make_family("visitor")
+        event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+        Registration.objects.create(event=event, ninja=visiting_child, waiting_list=False, position=1)
+        self.assertEqual(services.open_as_team(self.mentor, self.dojo, visitor).family, visitor)
+
+    @override_settings(MESSAGES_TEAM_FIRST_PER_DAY=1)
+    def test_writing_first_is_limited_per_day_answering_never(self):
+        second, _child = make_family("second", dojo=self.dojo, child="Lou")
+        first_chat = services.open_as_team(self.mentor, self.dojo, self.parent)
+        services.write(first_chat, self.mentor, "Hi!", side=Side.TEAM)
+        second_chat = services.open_as_team(self.mentor, self.dojo, second)
+        with self.assertRaises(ConversationError):
+            services.write(second_chat, self.mentor, "Hi!", side=Side.TEAM)
+        # An answer to a family that wrote isn't a first contact.
+        services.write(second_chat, second, "Question", side=Side.FAMILY)
+        services.write(second_chat, self.mentor, "Answer", side=Side.TEAM)
+        services.write(first_chat, self.mentor, "And another thing", side=Side.TEAM)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class MessageActionTests(ChatTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.chat = self.family_chat()
+        self.message = services.write(self.chat, self.parent, "Typo here", side=Side.FAMILY)
+
+    def test_edit_within_fifteen_minutes(self):
+        self.client.force_login(self.parent)
+        self.client.post(reverse("chat_message_edit", args=[self.message.pk]), {"body": "No typo"})
+        self.message.refresh_from_db()
+        self.assertEqual(self.message.body, "No typo")
+        self.assertIsNotNone(self.message.edited_at)
+        with self.assertRaises(ConversationError):
+            services.edit(self.message, self.parent, "Late", now=timezone.now() + timedelta(minutes=16))
+
+    def test_only_the_author_edits(self):
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.get(reverse("chat_message_edit", args=[self.message.pk])).status_code, 404)
+        with self.assertRaises(ConversationError):
+            services.edit(self.message, self.mentor, "Mine now")
+
+    def test_delete_for_everyone_empties_the_text(self):
+        services.react(self.message, self.mentor, "👍")
+        self.client.force_login(self.parent)
+        self.client.post(reverse("chat_message_delete", args=[self.message.pk]))
+        self.message.refresh_from_db()
+        self.assertEqual((self.message.body, self.message.deleted_by), ("", Message.AUTHOR))
+        self.assertFalse(Reaction.objects.exists())
+
+    def test_the_family_cant_delete_after_a_day_the_team_removes_any_time(self):
+        with self.assertRaises(ConversationError):
+            services.delete(self.message, self.parent, Side.FAMILY, now=timezone.now() + timedelta(hours=25))
+        services.delete(self.message, self.mentor, Side.TEAM, now=timezone.now() + timedelta(days=10))
+        self.message.refresh_from_db()
+        self.assertEqual(self.message.deleted_by, Message.DOJO)
+
+    def test_react_sets_changes_and_takes_back(self):
+        self.client.force_login(self.mentor)
+        url = reverse("chat_message_react", args=[self.message.pk])
+        self.client.post(url, {"emoji": "👍"})
+        self.assertEqual(Reaction.objects.get().emoji, "👍")
+        self.client.post(url, {"emoji": "❤️"})
+        self.assertEqual(Reaction.objects.get().emoji, "❤️")
+        self.client.post(url, {"emoji": "❤️"})
+        self.assertFalse(Reaction.objects.exists())
+        with self.assertRaises(ConversationError):
+            services.react(self.message, self.mentor, "🤖")
+
+    def test_the_team_marks_done_and_mutes(self):
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_mark_done", args=[self.chat.pk]))
+        self.chat.refresh_from_db()
+        self.assertFalse(self.chat.needs_answer)
+        self.client.post(reverse("chat_mute", args=[self.chat.pk]), {"until": "week"})
+        self.assertTrue(Participant.objects.get(conversation=self.chat, user=self.mentor).is_muted())
+
+    def test_the_family_cant_mark_done(self):
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.post(reverse("chat_mark_done", args=[self.chat.pk])).status_code, 404)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, MESSAGES_MAIL_DELAY_MINUTES=10)
+class AnnounceTests(ChatTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        call_command("load_mail_templates", stdout=StringIO())
+        self.chat = self.family_chat()
+        self.later = timezone.now() + timedelta(minutes=11)
+
+    def answer(self, text="Yes, we have spares."):
+        return services.write(self.chat, self.mentor, text, side=Side.TEAM)
+
+    def test_waits_for_the_delay_then_mails_every_unread_message_once(self):
+        self.answer("First")
+        self.answer("Second")
+        self.assertEqual(announce.announce_due(), 0)
+        self.assertEqual(announce.announce_due(now=self.later), 1)
+        mail = EmailMessage.objects.get(user=self.parent)
+        self.assertEqual((mail.category, mail.template_key), (MailCategory.MESSAGES, "chat_messages"))
+        self.assertIn("First", mail.body)
+        self.assertIn("Second", mail.body)
+        self.assertEqual(
+            set(Delivery.objects.filter(user=self.parent).values_list("outcome", flat=True)), {Delivery.MAILED}
+        )
+        self.assertEqual(announce.announce_due(now=self.later), 0)
+
+    def test_read_in_time_no_mail(self):
+        self.answer()
+        services.mark_read(self.chat, self.parent, Side.FAMILY)
+        announce.announce_due(now=self.later)
+        self.assertFalse(EmailMessage.objects.filter(user=self.parent).exists())
+        self.assertEqual(Delivery.objects.get(user=self.parent).outcome, Delivery.READ)
+
+    def test_a_muted_chat_isnt_mailed(self):
+        services.mute(self.chat, self.parent, Side.FAMILY, "always")
+        self.answer()
+        announce.announce_due(now=self.later)
+        self.assertFalse(EmailMessage.objects.filter(user=self.parent).exists())
+        self.assertEqual(Delivery.objects.get(user=self.parent).outcome, Delivery.NOT_NOTIFIED)
+
+    def test_once_a_day_goes_in_the_summary(self):
+        ChatSettings.objects.create(user=self.parent, mail_frequency=ChatSettings.DAILY)
+        self.answer()
+        announce.announce_due(now=self.later)
+        self.assertEqual(Delivery.objects.get(user=self.parent).outcome, Delivery.SUMMARY)
+        self.assertEqual(announce.send_daily_summaries(now=self.later), 1)
+        mail = EmailMessage.objects.get(user=self.parent)
+        self.assertEqual(mail.template_key, "chat_summary")
+        self.assertEqual(Delivery.objects.get(user=self.parent).outcome, Delivery.MAILED)
+
+    def test_message_mail_switched_off_shows_not_notified_to_the_team(self):
+        set_preference(self.parent, MailCategory.MESSAGES, False, source="preferences")
+        message = self.answer()
+        announce.announce_due(now=self.later)
+        self.assertEqual(EmailMessage.objects.get(user=self.parent).status, EmailMessage.Status.SUPPRESSED)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.chat.pk]))
+        bubble = next(b for b in response.context["bubbles"] if b.message.pk == message.pk)
+        self.assertEqual(bubble.delivery, "not_notified")
+        self.assertContains(response, "Not notified")
+
+    def test_the_team_sees_mailed_at(self):
+        message = self.answer()
+        announce.announce_due(now=self.later)
+        EmailMessage.objects.filter(user=self.parent).update(status=EmailMessage.Status.SENT, sent_at=self.later)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.chat.pk]))
+        bubble = next(b for b in response.context["bubbles"] if b.message.pk == message.pk)
+        self.assertEqual((bubble.delivery, bubble.tick), ("mailed", "delivered"))
+
+    def test_the_team_is_mailed_about_a_familys_message(self):
+        services.write(self.chat, self.parent, "Question", side=Side.FAMILY)
+        self.assertEqual(announce.announce_due(now=self.later), 2)
+        self.assertEqual(set(EmailMessage.objects.values_list("user", flat=True)), {self.champion.pk, self.mentor.pk})
+
+    def test_read_ticks(self):
+        message = self.answer()
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.chat.pk]))
+        self.assertEqual(next(b for b in response.context["bubbles"] if b.message.pk == message.pk).tick, "sent")
+        services.mark_read(self.chat, self.parent, Side.FAMILY)
+        response = self.client.get(reverse("chat_conversation", args=[self.chat.pk]))
+        self.assertEqual(next(b for b in response.context["bubbles"] if b.message.pk == message.pk).tick, "read")
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ReportTests(ChatTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.chat = self.family_chat()
+        services.write(self.chat, self.parent, "Something worrying", side=Side.FAMILY)
+        self.admin = User.objects.create_user(username="orgadmin", password="pw")
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+        self.board = User.objects.create_user(username="board", password="pw")
+        OrganisationRole.objects.create(account=self.board, role=OrganisationRole.BOARD)
+
+    def test_reporting_tells_the_organisation(self):
+        self.client.force_login(self.parent)
+        response = self.client.post(reverse("chat_report", args=[self.chat.pk]), {"reason": "Rude answer"})
+        self.assertRedirects(response, reverse("chat_conversation", args=[self.chat.pk]))
+        self.chat.refresh_from_db()
+        self.assertEqual((self.chat.report_reason, self.chat.reported_by), ("Rude answer", self.parent))
+        self.assertTrue(Notification.objects.filter(recipient=self.admin, organisation=True).exists())
+
+    def test_the_organisation_reads_only_reported_chats_and_it_is_recorded(self):
+        self.client.force_login(self.admin)
+        url = reverse("manage_reported_chat", args=[self.chat.pk])
+        self.assertEqual(self.client.get(url).status_code, 404)
+        services.report(self.chat, self.parent, "Rude answer")
+        response = self.client.get(url)
+        self.assertContains(response, "Something worrying")
+        self.assertNotContains(response, "chat_message_react")
+        self.assertTrue(LogEntry.objects.filter(action=LogEntry.Action.ACCESS, object_pk=str(self.chat.pk)).exists())
+        self.assertContains(self.client.get(reverse("manage_reported_chats")), "Rude answer")
+
+    def test_the_board_cant(self):
+        services.report(self.chat, self.parent, "Rude answer")
+        self.client.force_login(self.board)
+        self.assertEqual(self.client.get(reverse("manage_reported_chats")).status_code, 404)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatPagesTests(ChatTestMixin, TestCase):
+    def test_the_list_shows_both_sides(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Hello dojo", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_home"))
+        self.assertEqual([row.conversation for row in response.context["rows"]["team"]], [chat])
+        self.assertContains(response, "Needs an answer")
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_home"))
+        self.assertEqual([row.title for row in response.context["rows"]["family"]], ["Ghent"])
+
+    def test_opening_marks_it_read_and_clears_the_badge(self):
+        chat = self.family_chat()
+        services.write(chat, self.mentor, "Hi", side=Side.TEAM)
+        self.assertEqual(services.unread_counts(self.parent)["family"], 1)
+        self.client.force_login(self.parent)
+        self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertEqual(services.unread_counts(self.parent)["family"], 0)
+
+    def test_the_menu_and_the_account_page_link_to_chats(self):
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("account_home"))
+        self.assertContains(response, reverse("chat_home"))
+        self.assertContains(response, reverse("chat_with_dojo", args=[self.dojo.pk]))
+
+    def test_the_dojo_page_offers_message_this_dojo(self):
+        self.client.force_login(self.parent)
+        self.assertContains(
+            self.client.get(reverse("dojo_detail", args=[self.dojo.pk])),
+            reverse("chat_with_dojo", args=[self.dojo.pk]),
+        )
+
+    def test_the_dashboard_lists_families_waiting_two_days(self):
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Hello?", side=Side.FAMILY, now=timezone.now() - timedelta(hours=49))
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("dojo_dashboard", kwargs={"dojo_id": self.dojo.pk}))
+        self.assertEqual(response.context["overview"].attention.unanswered_chats, 1)
+
+    def test_earlier_messages_page_over_htmx(self):
+        chat = self.family_chat()
+        for number in range(55):
+            services.write(chat, self.parent, f"Message {number}", side=Side.FAMILY)
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertTrue(response.context["has_more"])
+        oldest = response.context["oldest_id"]
+        older = self.client.get(
+            reverse("chat_conversation", args=[chat.pk]) + f"?before={oldest}", headers={"HX-Request": "true"}
+        )
+        self.assertContains(older, "Message 0")
+        self.assertTemplateUsed(older, "conversations/partials/_older.html")
+
+    def test_mail_settings(self):
+        self.client.force_login(self.parent)
+        self.client.post(reverse("chat_settings"), {"mail_frequency": ChatSettings.DAILY})
+        self.assertEqual(services.mail_frequency(self.parent), ChatSettings.DAILY)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class PrivacyTests(ChatTestMixin, TestCase):
+    def test_the_familys_export_holds_the_whole_chat(self):
+        from privacy.export import export_person
+
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Our question", side=Side.FAMILY)
+        services.write(chat, self.mentor, "Our answer", side=Side.TEAM)
+        exported = str(export_person(self.parent))
+        self.assertIn("Our question", exported)
+        self.assertIn("Our answer", exported)
+
+    def test_erasing_the_family_empties_the_chat_and_retention_removes_it(self):
+        from privacy.erasure import erase_person
+        from privacy.retention import remove_old_messages
+
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Our question", side=Side.FAMILY)
+        services.write(chat, self.mentor, "Our answer", side=Side.TEAM)
+        erase_person(self.parent)
+        self.assertEqual(set(Message.objects.values_list("body", flat=True)), {""})
+        chat.refresh_from_db()
+        self.assertIsNone(chat.family)
+        remove_old_messages()
+        self.assertFalse(Conversation.objects.filter(pk=chat.pk).exists())
+
+    @override_settings(MESSAGES_RETENTION_DAYS=365)
+    def test_retention_deletes_old_messages_and_empty_chats(self):
+        from privacy.retention import remove_old_messages
+
+        chat = self.family_chat()
+        services.write(chat, self.parent, "Old", side=Side.FAMILY, now=timezone.now() - timedelta(days=400))
+        services.write(chat, self.parent, "New", side=Side.FAMILY)
+        self.assertEqual(remove_old_messages(), 1)
+        self.assertEqual(list(Message.objects.values_list("body", flat=True)), ["New"])
+        Conversation.objects.filter(pk=chat.pk).update(created_at=timezone.now() - timedelta(days=400))
+        Message.objects.all().delete()
+        remove_old_messages()
+        self.assertFalse(Conversation.objects.filter(pk=chat.pk).exists())
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatConsumerTests(TransactionTestCase):
+    """The live chat (conversations.consumers): a new message reaches the
+    other side's open chat as an htmx out-of-band fragment, and only those
+    who may read the chat."""
+
+    def setUp(self):
+        cache.clear()
+        self.champion = make_champion(username="champ")
+        self.dojo = make_dojo("Ghent", champion=self.champion)
+        self.parent, self.ninja = make_family(dojo=self.dojo)
+        self.chat = services.open_as_family(self.parent, self.dojo)
+
+    async def test_the_familys_open_chat_gets_the_answer(self):
+        from .consumers import ChatConsumer
+
+        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), f"/ws/chat/?open={self.chat.pk}")
+        communicator.scope["user"] = self.parent
+        communicator.scope["query_string"] = f"open={self.chat.pk}".encode()
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        await sync_to_async(services.write)(self.chat, self.champion, "Doors open at 13:30", side=Side.TEAM)
+        html = await communicator.receive_from(timeout=5)
+        self.assertIn("Doors open at 13:30", html)
+        self.assertIn('hx-swap-oob="beforeend:#chat-log"', html)
+        await communicator.disconnect()
+
+    async def test_a_stranger_gets_nothing(self):
+        from .consumers import ChatConsumer
+
+        stranger, _child = await sync_to_async(make_family)("stranger")
+        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), f"/ws/chat/?open={self.chat.pk}")
+        communicator.scope["user"] = stranger
+        communicator.scope["query_string"] = f"open={self.chat.pk}".encode()
+        await communicator.connect()
+        # A change is only sent to the chat's readers' groups; ask the stranger's
+        # consumer directly to render it, as if it had been.
+        await communicator.send_input({"type": "chat.change", "conversation": self.chat.pk, "message": 0, "new": True})
+        self.assertTrue(await communicator.receive_nothing(timeout=0.5))
+        await communicator.disconnect()
+
+    async def test_a_childs_login_is_refused(self):
+        from .consumers import ChatConsumer
+
+        kid = await sync_to_async(User.objects.create_user)(username="kid", password="pw", account_type=User.NINJA)
+        communicator = WebsocketCommunicator(ChatConsumer.as_asgi(), "/ws/chat/")
+        communicator.scope["user"] = kid
+        connected, _ = await communicator.connect()
+        self.assertFalse(connected)

@@ -1,0 +1,102 @@
+"""Personal data in the chat's models (DATA_MODEL.md §16, `core.privacy_registry`;
+DATA_MODEL_MESSAGES.md §32, decision 18).
+
+A dojo chat is about its family: every message in it (the team's answers
+too) is found through `conversation__family`, so the family's export holds
+the whole chat and erasing the family empties it; the nightly retention job
+then removes the empty chat. A team member's own link (author, reporter) is
+someone else's for the family's export, and on their own erasure only that
+link goes: the team name frozen in `author_name` stays (keep_visible)."""
+
+from core.privacy_registry import Category, LegalBasis, Subject, personal, register
+
+from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction
+
+_SEEN_BY = (
+    "The family; the dojo's champion and mentors; the organisation only when the chat is reported "
+    "(and in the Django admin, recorded in the audit log)"
+)
+
+register(
+    Conversation,
+    subjects={Subject.ACCOUNT: "family"},
+    purpose="A chat between a dojo's team and a family",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by=_SEEN_BY,
+    fields={
+        ("family", "reported_at", "report_reason"): personal(Category.IDENTITY),
+        # Someone else (a team member or the family itself) who reported it.
+        "reported_by": personal(Category.IDENTITY, export=False),
+    },
+    not_personal=["id", "dojo", "kind", "needs_answer", "created_at", "last_message_at"],
+)
+
+register(
+    Message,
+    subjects={Subject.ACCOUNT: "conversation__family"},
+    purpose="A chat between a dojo's team and a family",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by=_SEEN_BY,
+    fields={
+        ("body", "author_name", "edited_at", "deleted_at"): personal(Category.IDENTITY),
+        # The team member who wrote it is someone else for the family's export.
+        "author": personal(Category.IDENTITY, export=False),
+        "about_ninja": personal(Category.CHILD),
+    },
+    not_personal=[
+        "id",
+        "conversation",
+        "side",
+        "reply_to",
+        "about_event",
+        "first_contact",
+        "created_at",
+        "deleted_by",
+    ],
+)
+
+register(
+    Participant,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="When someone last read a chat, and whether they muted it",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The account; the other side sees only that a message was read",
+    fields={("user", "last_read_at", "muted_until", "joined_at"): personal(Category.IDENTITY)},
+    not_personal=["id", "conversation", "side"],
+)
+
+register(
+    Reaction,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="A reaction to a chat message",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by=_SEEN_BY,
+    fields={("user", "emoji"): personal(Category.IDENTITY)},
+    not_personal=["id", "message", "created_at"],
+)
+
+register(
+    Delivery,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="Whether someone was told about a chat message, and how (what the dojo's team sees under its messages)",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The dojo's champion and mentors (under their own messages)",
+    fields={("user", "outcome", "decided_at"): personal(Category.IDENTITY)},
+    not_personal=["id", "message", "mail", "created_at"],
+)
+
+register(
+    ChatSettings,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="How often someone gets mail about new chat messages",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="account",
+    seen_by="The account",
+    fields={("user", "mail_frequency"): personal(Category.IDENTITY)},
+    not_personal=["id"],
+)

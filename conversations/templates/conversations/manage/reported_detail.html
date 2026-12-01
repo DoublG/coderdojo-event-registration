@@ -1,0 +1,16 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% translate "Reported chat" %}{% endblock %}
+{% block manage_heading %}{% blocktranslate with dojo=conversation.dojo.name %}Reported chat with {{ dojo }}{% endblocktranslate %}{% endblock %}
+{% block manage_content %}
+  {% comment %}One reported chat, read-only, as the dojo's team sees it (conversations.manage.reported_chat). Opening it is an access entry in the audit log.{% endcomment %}
+  <p class="body-sm"><a href="{% url 'manage_reported_chats' %}">← {% translate "Reported chats" %}</a></p>
+  <div class="cd-card" style="padding: var(--space-4); margin-bottom: var(--space-4);">
+    <p class="body-sm"><strong>{% translate "Family" %}:</strong> {{ conversation.family.get_full_name|default:"—" }}{% if conversation.family %} ({{ conversation.family.email }}){% endif %}</p>
+    <p class="body-sm"><strong>{% translate "Reported by" %}:</strong> {{ conversation.reported_by.get_full_name|default:"—" }}, {{ conversation.reported_at|date:"j F Y H:i" }}</p>
+    <p class="body-sm"><strong>{% translate "Reason" %}:</strong> {{ conversation.report_reason|linebreaksbr }}</p>
+  </div>
+  <ol class="cd-chat__log cd-chat__log--read-only" aria-label="{% translate 'Messages' %}">
+    {% for bubble in bubbles %}{% include "conversations/partials/_message.html" with side="team" %}{% endfor %}
+  </ol>
+{% endblock %}

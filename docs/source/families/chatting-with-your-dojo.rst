@@ -1,0 +1,65 @@
+Chatting with your dojo
+=======================
+
+You can write to your child's dojo on this site, and its team writes back
+there. Open **Chats** from the menu under your name, or from your account
+page.
+
+Starting a chat
+---------------
+
+Use **Message this dojo** on the dojo's page, the **Message** link on your
+child's card, or **Ask about this session** next to a session you booked. Each
+opens your chat with that dojo; from a child's card or a session, the message
+says which child or session it's about. You have one chat with each dojo.
+
+Who reads it
+------------
+
+Your chat is with the dojo's whole team: its champion and its mentors. Each
+answer shows who on the team wrote it. Nobody else sees your chat, and the
+team never sees your email address. CoderDojo Belgium only reads a chat when
+someone reports it (see below).
+
+Children don't have chats: a child's own login has no Chats page.
+
+Writing, and what you can do with a message
+-------------------------------------------
+
+Write in the box at the bottom and press **Send** (or Ctrl+Enter, ⌘+Enter on a
+Mac). Under a message you wrote:
+
+- ✓ means it was sent,
+- ✓✓ underlined means someone of the dojo's team read it ("Read by the dojo").
+
+The **⋯** button next to a message lets you **Reply** (your answer quotes the
+message), react with an emoji, **Copy** the text, **Edit** your own message in
+the first 15 minutes, or **Delete** it for everyone in the first 24 hours.
+
+Please don't write health details in a chat. Allergies and medical notes go
+on your child's page, where only the champion sees them.
+
+Mail about new messages
+-----------------------
+
+When the dojo writes to you and you haven't read it on the site within ten
+minutes, you get a mail with the message and a link back to the chat. In
+**Chats**, **Mail settings** lets you choose a mail for each new message or
+one mail a day (at 18:00) with everything you haven't read. To get no mail
+about messages at all, switch off **Messages from your dojo** in your
+:doc:`mail preferences <mail-preferences>`; the dojo's team then sees "Not
+notified" under its messages to you. **Options** in a chat can also stop
+mail about that one chat for 8 hours, a week or always.
+
+Reporting a chat
+----------------
+
+If something in a chat worries you, choose **Options**, then **Report to
+CoderDojo Belgium**, and say briefly what's wrong. Someone from the
+organisation then reads the chat and gets back to you.
+
+How long a chat is kept
+-----------------------
+
+A message is deleted a year after it was written. When you delete your
+account, your chats go with it.

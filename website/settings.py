@@ -243,6 +243,13 @@ MAILING_DOJO_NEWS_ACTIVE_DAYS = 365  # a family belongs to a dojo that long afte
 # A dojo's own mailings to its families (DATA_MODEL.md §25): at most this many
 # launched per dojo in any 30 days, and a message at most this long.
 MAILING_DOJO_MAILINGS_PER_30_DAYS = 4
+
+# Chat between a dojo and its families (conversations, DATA_MODEL_MESSAGES.md §32).
+# How long a new message waits before it's mailed (read in time: no mail).
+MESSAGES_MAIL_DELAY_MINUTES = 10
+# Families a dojo's team may write to first in one day (one that hasn't heard
+# from the team, or written, in 30 days); answering is never limited.
+MESSAGES_TEAM_FIRST_PER_DAY = 20
 MAILING_DOJO_MESSAGE_MAX_LENGTH = 5000
 # Telling a session's families about a change (DATA_MODEL_NOTICES.md, events.notices):
 # at most this many notices per session in any 24 hours, a text at most this long,
@@ -359,6 +366,18 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(hour=17, minute=0),
         "options": {"queue": "celery", "expires": 6 * 3600},
     },
+    # Chat (conversations.announce): mail about messages that waited
+    # MESSAGES_MAIL_DELAY_MINUTES, and the daily summary for those who chose it.
+    "chat-announce": {
+        "task": "conversations.tasks.announce_due_messages",
+        "schedule": 60.0,
+        "options": {"expires": 60},
+    },
+    "chat-daily-summary": {
+        "task": "conversations.tasks.send_message_summaries",
+        "schedule": crontab(hour=18, minute=0),
+        "options": {"queue": "celery", "expires": 6 * 3600},
+    },
     # Reminder mails and deletions for accounts unused for two years, the
     # audit log and expired sessions (privacy.retention). Daytime, since it
     # mails families.
@@ -426,6 +445,8 @@ INSTALLED_APPS = [
     # Campaigns, segments, journeys and a dojo's own mail, on top of the mail
     # engine above (CODING_STANDARDS.md, "Layers").
     "campaigns",
+    # Chat between a dojo and its families (DATA_MODEL_MESSAGES.md §32).
+    "conversations",
     "django_celery_beat",
     "ninja",
     "oauth2_provider",
@@ -521,6 +542,7 @@ TEMPLATES = [
                 "accounts.context_processors.user_roles",
                 "accounts.context_processors.sign_in_notice",
                 "core.context_processors.organisation_contact",
+                "conversations.context_processors.chats",
             ],
         },
     },
@@ -800,6 +822,9 @@ ACCOUNT_DELETION_REMINDER_DAYS = (30, 7)
 ACCOUNT_DELETION_NOTICE_DAYS = 30
 AUDIT_LOG_RETENTION_DAYS = 730
 MAIL_CONTENT_RETENTION_DAYS = 365
+# A chat message (with its reactions) is deleted this long after it was written
+# (privacy.retention, the `messages` rule).
+MESSAGES_RETENTION_DAYS = 365
 # The rules whose period isn't decided yet (DATA_MODEL.md §16, "Retention
 # periods, as the code has them"): each removal is built and runs in the same
 # nightly job, but only once its period is set here. None = off.

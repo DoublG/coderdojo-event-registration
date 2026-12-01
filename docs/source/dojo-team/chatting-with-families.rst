@@ -1,0 +1,70 @@
+Chatting with families
+======================
+
+Families can write to your dojo on this site, and you answer there. Open
+**Chats** from your dojo's sidebar, from the menu under your name, or from
+**Needs attention** on the dashboard.
+
+Who reads the chats
+-------------------
+
+Every chat with a family is read by your dojo's whole team: the champion and
+every mentor (with a valid background check). Nobody on the team has a
+private line to a family: what one of you writes, all of you see, and each
+answer shows who wrote it. Youth mentors and children's own logins have no
+chats. You never see a family's email address.
+
+The inbox
+---------
+
+Under **Families writing to your dojo** you see every chat with a message in
+it. A chat whose last message is the family's says **Needs an answer** and
+comes first; when the team has answered, or nothing needs an answer, choose
+**Options**, then **Mark as done**. A family that waits more than two days
+for an answer shows up under **Needs attention** on the dashboard, and every
+new message from a family rings the notification bell.
+
+Writing to a family first
+-------------------------
+
+**Message the family** on the **Members** page and on the attendance list
+opens the chat with that child's family. A child with two parents or legal
+guardians with an account has two chats, one with each: pick who to write
+to. You can write to the families of your dojo's children and of children
+booked at one of your sessions in the last year.
+
+To keep chat for answering rather than for news, your dojo can write first
+to at most 20 families a day (a family that hasn't written or heard from you
+in the last 30 days). Answering families is never limited. News for many
+families goes on the :doc:`Mail page <mailing-your-families>`.
+
+Writing, and what the families see
+----------------------------------
+
+A message can say which child and which session it's about (the **About**
+choice above the box). Under your messages you see whether the family read
+it (✓✓ underlined) and whether they were told by mail: **Mailed at …**,
+**In tonight's summary**, **Couldn't be delivered**, or **Not notified**
+(the family switched message mail off or muted the chat). A family that
+reads within ten minutes gets no mail.
+
+The **⋯** button next to a message lets you reply, react, copy, edit your own
+message in the first 15 minutes or delete it in the first 24 hours. You can
+also remove a family's message at any time; it then says "Removed by the
+dojo".
+
+Don't ask for health details in a chat: allergies and medical notes belong on
+the child's page, where the champion sees them on the attendance list.
+
+Your own mail about chats
+-------------------------
+
+You get a mail when a family writes and nobody on the team read it within ten
+minutes. **Mail settings** in **Chats** chooses a mail per message or once a
+day; **Messages from your dojo** in your mail preferences switches it off.
+
+Reporting
+---------
+
+If a chat worries you, **Options**, then **Report to CoderDojo Belgium**, sends
+it to the organisation, which reads it and follows up.

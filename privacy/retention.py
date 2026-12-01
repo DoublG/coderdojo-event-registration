@@ -233,6 +233,7 @@ def apply_retention(today: date | None = None) -> dict[str, int]:
     done["guardian_invitations"] = remove_old_guardian_invitations()
     done["mail_content"] = clear_old_mail_content()
     done["session_notice_texts"] = clear_session_notice_texts()
+    done["chat_messages"] = remove_old_messages()
     done["sessions"] = Session.objects.filter(expire_date__lt=timezone.now()).delete()[0]
     # The rules waiting for their period: each does nothing while its setting is None.
     done["children"] = erase_old_children(today)
@@ -599,6 +600,30 @@ def remove_old_bounce_records() -> int:
         return 0
     days = max(settings.BOUNCE_RECORD_RETENTION_DAYS, settings.MAILING_SOFT_BOUNCE_WINDOW_DAYS)
     return BounceRecord.objects.filter(created_at__lt=_cutoff(days)).delete()[0]
+
+
+def remove_old_messages(now: datetime | None = None) -> int:
+    """The `messages` rule (DATA_MODEL_MESSAGES.md §32): a chat message, with
+    its reactions and deliveries, `MESSAGES_RETENTION_DAYS` after it was
+    written; then the chats with nothing left in them (no message, made more
+    than 30 days ago) and those whose family was erased. Chats are in the
+    audit log, so they go with it switched off (an erasure, not a change)."""
+    from auditlog.context import disable_auditlog
+
+    from conversations.models import Conversation, Message
+
+    now = now or timezone.now()
+    removed: int = (
+        Message.objects.filter(created_at__lt=_cutoff(settings.MESSAGES_RETENTION_DAYS, now))
+        .delete()[1]
+        .get("conversations.Message", 0)
+    )
+    empty = Conversation.objects.filter(created_at__lt=now - timedelta(days=30)).exclude(
+        Exists(Message.objects.filter(conversation=OuterRef("pk")))
+    )
+    with disable_auditlog():
+        Conversation.objects.filter(Q(pk__in=empty.values("pk")) | Q(family__isnull=True)).delete()
+    return removed
 
 
 def remove_old_notifications() -> int:

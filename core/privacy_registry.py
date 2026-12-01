@@ -117,6 +117,9 @@ RETENTION_RULES = {
     "is. The handled bounce-mailbox messages hold nothing personal and stay.",
     "consent_proof": "As long as the account exists, then as long as the consent may have to be proven.",
     "suppression": "As long as the address must not be mailed again.",
+    "messages": "Chat messages between a dojo and a family, with their reactions and who was told: deleted 12 "
+    "months after they were written; a chat with nothing left in it goes too, and a family's chats go when the "
+    "family is erased.",
     "notification": "Read notifications removed after N months."
     " Not decided yet: the removal is built but stays off until it is.",
     "published": "While shown on the site; removed on request.",

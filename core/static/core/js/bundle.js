@@ -828,6 +828,110 @@ if (typeof window.gettext !== "function") {
     if (e.target && e.target.classList && e.target.classList.contains("cd-notif")) initNotifications(e.target);
   });
 
+  // The chat app (conversations, DATA_MODEL_MESSAGES.md §32): only what htmx
+  // can't do. Keeps the view at the newest message (and keeps your place when
+  // earlier ones load above), fills "Reply" without a page load, copies a
+  // message, sends with Ctrl/⌘+Enter and grows the box with its text. One set
+  // of listeners on the chat, so bubbles and the box swapped in later (htmx,
+  // the WebSocket) need no wiring of their own.
+  function initChat(root) {
+    if (!root) return;
+    var scroller = function () { return root.querySelector("[data-chat-scroll]"); };
+    var atBottom = true;
+    var keepFrom = null;
+
+    function toBottom() {
+      var box = scroller();
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+    function grow(field) {
+      field.style.height = "auto";
+      field.style.height = Math.min(field.scrollHeight, window.innerHeight * 0.4) + "px";
+    }
+    if (!window.location.hash) toBottom();
+
+    root.addEventListener("scroll", function (e) {
+      if (e.target.matches && e.target.matches("[data-chat-scroll]")) {
+        var box = e.target;
+        atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      }
+    }, true);
+
+    root.addEventListener("htmx:beforeSwap", function (e) {
+      var box = scroller();
+      if (box && e.detail.requestConfig && /before=/.test(e.detail.requestConfig.path || "")) {
+        keepFrom = box.scrollHeight - box.scrollTop;
+      }
+    });
+    root.addEventListener("htmx:afterSwap", function (e) {
+      var box = scroller();
+      if (!box) return;
+      if (keepFrom !== null) {
+        box.scrollTop = box.scrollHeight - keepFrom;
+        keepFrom = null;
+      } else if (e.detail.target && e.detail.target.id === "chat-log") {
+        toBottom();
+      }
+    });
+    // A message pushed over the WebSocket: follow it when you were already at the bottom.
+    document.addEventListener("htmx:oobAfterSwap", function () {
+      if (atBottom) toBottom();
+    });
+
+    function compose() { return root.querySelector("[data-chat-compose]"); }
+
+    root.addEventListener("click", function (e) {
+      var reply = e.target.closest("[data-chat-reply]");
+      if (reply) {
+        var form = compose();
+        if (!form) return;
+        e.preventDefault();
+        form.querySelector("[name=reply_to]").value = reply.getAttribute("data-chat-reply");
+        var bar = form.querySelector("[data-chat-replying]");
+        bar.querySelector("[data-chat-replying-author]").textContent = reply.getAttribute("data-chat-reply-author");
+        bar.querySelector("[data-chat-replying-text]").textContent = reply.getAttribute("data-chat-reply-text");
+        bar.hidden = false;
+        var details = reply.closest("details");
+        if (details) details.open = false;
+        form.querySelector("textarea").focus();
+        return;
+      }
+      var cancel = e.target.closest("[data-chat-reply-cancel]");
+      if (cancel) {
+        var form2 = compose();
+        e.preventDefault();
+        form2.querySelector("[name=reply_to]").value = "";
+        form2.querySelector("[data-chat-replying]").hidden = true;
+        return;
+      }
+      var copy = e.target.closest("[data-chat-copy]");
+      if (copy && navigator.clipboard) {
+        var text = root.querySelector("#message-" + copy.getAttribute("data-chat-copy") + " .cd-chat__text");
+        if (text) navigator.clipboard.writeText(text.innerText);
+        var parent = copy.closest("details");
+        if (parent) parent.open = false;
+      }
+    });
+
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && e.target.matches("[data-chat-compose] textarea")) {
+        e.preventDefault();
+        e.target.form.requestSubmit();
+      }
+    });
+    root.addEventListener("input", function (e) {
+      if (e.target.matches("[data-chat-compose] textarea")) grow(e.target);
+    });
+
+    // Copy needs the clipboard API: the buttons only show where it works.
+    function showCopy(scope) {
+      if (!navigator.clipboard) return;
+      scope.querySelectorAll("[data-chat-copy]").forEach(function (button) { button.hidden = false; });
+    }
+    showCopy(root);
+    root.addEventListener("htmx:load", function (e) { showCopy(e.detail.elt); });
+  }
+
   window.CoderDojo = {
     version: 1,
     initFaq: initFaq,
@@ -841,5 +945,6 @@ if (typeof window.gettext !== "function") {
     initDojoLocationSearch: initDojoLocationSearch,
     initCarousel: initCarousel,
     initPasskey: initPasskey,
+    initChat: initChat,
   };
 })();

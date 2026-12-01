@@ -1,0 +1,97 @@
+{% load i18n lookup %}{% comment %}
+One message as a bubble (conversations.queries.Bubble): the chat page, the
+htmx answers to send/edit/delete/react and the live pushes
+(conversations.consumers) all render this. Expects `bubble`, `conversation`
+and `side` (the viewer's); `oob` swaps it in place over the WebSocket;
+`editing` (an EditMessageForm) shows the edit box; `read_only` (the
+organisation's reported chats) leaves out every action. Its forms post with
+the CSRF token the chat page sends as an htmx header (a live push has no
+request), and work without JavaScript as plain forms.
+{% endcomment %}{% with m=bubble.message %}
+<li id="message-{{ m.pk }}" class="cd-chat__msg {% if bubble.mine %}cd-chat__msg--mine{% else %}cd-chat__msg--theirs{% endif %}{% if m.is_deleted %} cd-chat__msg--deleted{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="cd-chat__bubble">
+    <p class="cd-chat__author caption">
+      {% if bubble.own %}{% translate "You" %}{% elif m.side == "team" %}{% if side == "family" %}{% blocktranslate with name=m.author_name dojo=conversation.dojo.name %}{{ name }}, {{ dojo }}{% endblocktranslate %}{% else %}{{ m.author_name }}{% endif %}{% else %}{{ m.author_name }}{% endif %}
+    </p>
+    {% if m.about_ninja or m.about_event %}
+      <p class="cd-chat__about caption">{% translate "About" %}: {% if m.about_ninja %}{{ m.about_ninja.name }}{% endif %}{% if m.about_ninja and m.about_event %} · {% endif %}{% if m.about_event %}{{ m.about_event.name }}, {{ m.about_event.start_time|date:"j F" }}{% endif %}</p>
+    {% endif %}
+    {% if m.reply_to %}
+      <a class="cd-chat__quote" href="#message-{{ m.reply_to_id }}">
+        <span class="cd-chat__quote-author caption">{{ m.reply_to.author_name }}</span>
+        <span class="cd-chat__quote-text body-sm">{% if m.reply_to.is_deleted %}{% translate "This message was deleted" %}{% else %}{{ m.reply_to.body|truncatechars:140 }}{% endif %}</span>
+      </a>
+    {% endif %}
+    {% if m.is_deleted %}
+      <p class="cd-chat__text body"><em>{% if m.deleted_by == "dojo" %}{% translate "Removed by the dojo" %}{% else %}{% translate "This message was deleted" %}{% endif %}</em></p>
+    {% elif editing %}
+      <form class="cd-chat__edit cd-form" method="post" action="{% url 'chat_message_edit' m.pk %}"
+            hx-post="{% url 'chat_message_edit' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        {{ editing.body.as_field_group }}
+        <div class="cd-chat__edit-actions">
+          <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Save" %}</button>
+          <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}#message-{{ m.pk }}">{% translate "Cancel" %}</a>
+        </div>
+      </form>
+    {% else %}
+      <p class="cd-chat__text body">{{ m.body|linebreaksbr }}</p>
+    {% endif %}
+    <p class="cd-chat__meta caption">
+      <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"H:i" }}</time>{% if m.edited_at and not m.is_deleted %} · {% translate "edited" %}{% endif %}
+      {% if bubble.tick %}
+        <span class="cd-chat__tick cd-chat__tick--{{ bubble.tick }}">
+          <span aria-hidden="true">{% if bubble.tick == "sent" %}✓{% else %}✓✓{% endif %}</span>
+          <span class="visually-hidden">{% if bubble.tick == "read" %}{% if side == "family" %}{% translate "Read by the dojo" %}{% else %}{% translate "Read" %}{% endif %}{% elif bubble.tick == "delivered" %}{% translate "Delivered" %}{% else %}{% translate "Sent" %}{% endif %}</span>
+        </span>
+      {% endif %}
+      {% if bubble.delivery %}
+        <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
+      {% endif %}
+    </p>
+    {% if bubble.reactions %}
+      <ul class="cd-chat__reactions" aria-label="{% translate 'Reactions' %}">
+        {% for emoji, count, mine in bubble.reactions %}
+          <li>
+            {% if read_only %}
+              <span class="cd-chat__reaction caption">{{ emoji }} {{ count }}</span>
+            {% else %}
+              <form method="post" action="{% url 'chat_message_react' m.pk %}"
+                    hx-post="{% url 'chat_message_react' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
+                {% csrf_token %}
+                <input type="hidden" name="emoji" value="{{ emoji }}">
+                <button type="submit" class="cd-chat__reaction caption{% if mine %} cd-chat__reaction--mine{% endif %}" aria-pressed="{% if mine %}true{% else %}false{% endif %}"{% with names=bubble.reacted_by|get_item:emoji %}{% if names %} title="{{ names|join:', ' }}"{% endif %}{% endwith %}>{{ emoji }} {{ count }}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+  {% if not read_only and not m.is_deleted and not editing %}
+    <details class="cd-chat__actions">
+      <summary class="cd-chat__actions-toggle" aria-label="{% translate 'Message options' %}"><span aria-hidden="true">⋯</span></summary>
+      <div class="cd-chat__actions-panel">
+        <a class="cd-chat__action body-sm" href="?reply={{ m.pk }}#chat-compose" data-chat-reply="{{ m.pk }}" data-chat-reply-author="{{ m.author_name }}" data-chat-reply-text="{{ m.body|truncatechars:140 }}">{% translate "Reply" %}</a>
+        <form class="cd-chat__react-row" method="post" action="{% url 'chat_message_react' m.pk %}"
+              hx-post="{% url 'chat_message_react' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
+          {% csrf_token %}
+          {% for emoji in bubble.choices %}<button type="submit" name="emoji" value="{{ emoji }}" class="cd-chat__react-choice" aria-label="{% blocktranslate %}React with {{ emoji }}{% endblocktranslate %}">{{ emoji }}</button>{% endfor %}
+        </form>
+        <button type="button" class="cd-chat__action body-sm" data-chat-copy="{{ m.pk }}" hidden>{% translate "Copy" %}</button>
+        {% if bubble.can_edit %}
+          <a class="cd-chat__action body-sm" href="{% url 'chat_message_edit' m.pk %}" hx-get="{% url 'chat_message_edit' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</a>
+        {% endif %}
+        {% if bubble.can_delete %}
+          <form method="post" action="{% url 'chat_message_delete' m.pk %}"
+                hx-post="{% url 'chat_message_delete' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML"
+                data-confirm="{% if bubble.own %}{% translate 'Delete this message for everyone?' %}{% else %}{% translate 'Remove this message for everyone? It then shows as removed by the dojo.' %}{% endif %}">
+            {% csrf_token %}
+            <button type="submit" class="cd-chat__action cd-chat__action--danger body-sm">{% if bubble.own %}{% translate "Delete" %}{% else %}{% translate "Remove" %}{% endif %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+</li>
+{% endwith %}

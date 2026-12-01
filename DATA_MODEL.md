@@ -3069,7 +3069,7 @@ still sends its reminder and counts it as missed), and raising the places promot
 `events.SessionNotice`. Design, decisions, phases and open points
 are in `DATA_MODEL_NOTICES.md`.
 
-## 32. Chat: a dojo with its families and its team (not built — written up for review)
+## 32. Chat: a dojo with its families and its team (phase 1 built: dojo chats)
 
 A chat app inside the site (`/chat/`) that works like WhatsApp or Signal for families and like Slack
 for the dojo's team: each dojo is a space with a family's **dojo chat** (the family and the whole
@@ -3087,5 +3087,6 @@ chat also shows a tile for every mail the family got about that dojo, and any of
 answered by email into the chat. Proposed: a domain app `conversations` (`Conversation`,
 `Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Poll`, `PollOption`, `PollVote`,
 `SavedMessage`, `Delivery`, `PushSubscription`, `ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
-session notices (§31) stay as they are. Design, decisions, model, phases and open points are in
+session notices (§31) stay as they are. Phase 1 is built: the `conversations` app with the dojo chat, the chat app at `/chat/`, mail
+notifications, reporting and privacy. Design, decisions, model, phases and open points are in
 `DATA_MODEL_MESSAGES.md`.

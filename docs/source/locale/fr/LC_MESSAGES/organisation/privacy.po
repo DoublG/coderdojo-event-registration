@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 08:24+0000\n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -224,6 +224,17 @@ msgstr ""
 
 #: ../../source/organisation/privacy.rst:88
 msgid ""
+"**Chats** between a dojo and a family: a message, with its reactions, is "
+"deleted a year after it was written, and a chat with nothing left in it "
+"goes too. A family's chats go when its account is deleted."
+msgstr ""
+"**Discussions** entre un dojo et une famille : un message est supprimé "
+"avec ses réactions un an après avoir été écrit, et une discussion où il "
+"ne reste rien disparaît aussi. Les discussions d'une famille "
+"disparaissent quand son compte est supprimé."
+
+#: ../../source/organisation/privacy.rst:91
+msgid ""
 "**Invitations** to the organisation are removed 30 days after they were "
 "accepted, withdrawn or ran out (an invitation is valid for 14 days)."
 msgstr ""
@@ -231,7 +242,7 @@ msgstr ""
 " été acceptées, retirées ou expirées (une invitation est valable 14 "
 "jours)."
 
-#: ../../source/organisation/privacy.rst:90
+#: ../../source/organisation/privacy.rst:93
 msgid ""
 "**Invitations to be a child's guardian** are removed the same way: 30 "
 "days after they were accepted, withdrawn or ran out (valid for 14 days)."
@@ -240,7 +251,7 @@ msgstr ""
 "même façon : 30 jours après avoir été acceptées, retirées ou expirées "
 "(valables 14 jours)."
 
-#: ../../source/organisation/privacy.rst:92
+#: ../../source/organisation/privacy.rst:95
 msgid ""
 "**Login sessions** end two weeks after they last changed, and are then "
 "removed."
@@ -248,11 +259,11 @@ msgstr ""
 "**Les sessions de connexion** expirent deux semaines après leur dernière "
 "modification, puis sont supprimées."
 
-#: ../../source/organisation/privacy.rst:95
+#: ../../source/organisation/privacy.rst:98
 msgid "Some data is removed at once, not after a period:"
 msgstr "Certaines données sont supprimées immédiatement, pas après un délai :"
 
-#: ../../source/organisation/privacy.rst:97
+#: ../../source/organisation/privacy.rst:100
 msgid ""
 "**A criminal-record extract** is deleted the moment a reviewer decides on"
 " it. Only the decision is kept."
@@ -260,7 +271,7 @@ msgstr ""
 "**Un extrait de casier judiciaire** est supprimé dès qu'un évaluateur a "
 "pris sa décision. Seule la décision est conservée."
 
-#: ../../source/organisation/privacy.rst:99
+#: ../../source/organisation/privacy.rst:102
 msgid ""
 "**Two-step login** methods (an authenticator app, passkeys, backup codes)"
 " are removed when someone turns two-step login off."
@@ -269,7 +280,7 @@ msgstr ""
 "d'authentification, des passkeys, des codes de secours) sont supprimées "
 "quand quelqu'un désactive la connexion en deux étapes."
 
-#: ../../source/organisation/privacy.rst:102
+#: ../../source/organisation/privacy.rst:105
 msgid ""
 "For some data, how long to keep it hasn't been decided yet, so the site "
 "doesn't remove it by itself: a child's details and their sessions, belts "

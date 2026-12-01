@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% load i18n static %}
+{% block title %}{% if conversation %}{% if side == "family" %}{{ conversation.dojo.name }}{% else %}{{ conversation.family.get_full_name }}{% endif %} · {% endif %}{% translate "Chats" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}
+The chat app (conversations.views, DATA_MODEL_MESSAGES.md §32): the list of
+chats and, on wide screens beside it, the open chat; on a phone one or the
+other. Live over /ws/chat/ (conversations.consumers): htmx-ext-ws swaps the
+fragments it pushes. The CSRF token goes with every htmx request as a header,
+since a bubble pushed live has none of its own.
+{% endcomment %}
+<div class="cd-chat{% if conversation %} cd-chat--open{% endif %}" data-chat
+     hx-ext="ws" ws-connect="/ws/chat/{% if conversation %}?open={{ conversation.pk }}{% endif %}"
+     hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <nav class="cd-chat__list" aria-labelledby="chats-heading">
+    <div class="cd-chat__list-head">
+      <h1 id="chats-heading" class="heading-lg">{% translate "Chats" %}</h1>
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a>
+    </div>
+    {% if messages %}
+      <div class="cd-form__notes">
+        {% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% if rows.team %}
+      <h2 class="cd-chat__section caption">{% translate "Families writing to your dojo" %}</h2>
+      <ul class="cd-chat__rows">{% for row in rows.team %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
+    {% endif %}
+    {% if rows.family %}
+      <h2 class="cd-chat__section caption">{% translate "Your dojos" %}</h2>
+      <ul class="cd-chat__rows">{% for row in rows.family %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
+    {% endif %}
+    {% if dojos_to_write %}
+      <h2 class="cd-chat__section caption">{% translate "Write to a dojo" %}</h2>
+      <ul class="cd-chat__rows">
+        {% for dojo in dojos_to_write %}
+          <li class="cd-chat__row"><a class="cd-chat__row-link" href="{% url 'chat_with_dojo' dojo.pk %}"><span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">{{ dojo.name|first|upper }}</span><span class="cd-chat__row-main"><span class="cd-chat__row-title label">{{ dojo.name }}</span><span class="cd-chat__row-preview body-sm">{% translate "Start a chat" %}</span></span></a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if not rows.team and not rows.family and not dojos_to_write %}
+      <p class="cd-chat__empty body-sm">{% translate 'No chats yet. To write to a dojo, use "Message this dojo" on its page.' %}</p>
+    {% endif %}
+  </nav>
+  <section class="cd-chat__pane"{% if conversation %} aria-labelledby="chat-title"{% else %} aria-label="{% translate 'Chat' %}"{% endif %}>
+    {% if conversation %}
+      {% include "conversations/partials/_thread.html" %}
+    {% else %}
+      <div class="cd-chat__placeholder">
+        <p class="body">{% translate "Pick a chat to read it." %}</p>
+        <p class="caption">{% translate "Chats here are between you and a dojo's whole team. Nobody else sees your name or your address." %}</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_script %}
+<script src="{% static 'core/vendor/htmx/htmx-ext-ws-2.0.1.js' %}"></script>
+<script nonce="{{ csp_nonce }}">CoderDojo.initChat(document.querySelector("[data-chat]"));</script>
+{% endblock %}

@@ -45,6 +45,7 @@ urlpatterns = [
     path("", include("reports.urls")),
     path("", include("monitoring.urls")),
     path("", include("notifications.urls")),
+    path("", include("conversations.urls")),
     # The API (DATA_MODEL.md §13): OAuth 2.0 client credentials, then /api/v1/.
     path("api/oauth/token/", oauth2_views.TokenView.as_view(), name="oauth2_token"),
     path("api/oauth/revoke/", oauth2_views.RevokeTokenView.as_view(), name="oauth2_revoke"),

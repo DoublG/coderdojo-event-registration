@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Mail about chats" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}How often someone gets mail about new messages (conversations.models.ChatSettings); whether they get it at all is the "messages" mail category, on Mail preferences.{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
+  <h1 class="heading-lg">{% translate "Mail about chats" %}</h1>
+  {% if messages %}<div class="cd-form__notes">{% for message in messages %}<p class="cd-form__note cd-form__note--success caption" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
+  <form class="cd-form" method="post">
+    {% csrf_token %}
+    {{ form }}
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Save" %}</button>
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'mail_preferences' %}">{% translate "Mail preferences" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -2281,6 +2281,134 @@ Vous voyez les responsables de {{ child_name }} sur sa page :
 """,
         },
     },
+    {
+        "key": "chat_messages",
+        "category": MailCategory.MESSAGES,
+        "description": "Unread chat messages (conversations). Variables: dojo_name, chat_title, from_team, "
+        "messages (author, text, time), chat_url, settings_url.",
+        "subject": {
+            "en-us": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: new message{{ messages|length|pluralize }}",
+            "nl-be": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
+            "fr-be": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %} : {% if messages|length == 1 %}nouveau message{% else %}nouveaux messages{% endif %}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+{% if from_team %}The team of {{ dojo_name }} wrote to you:{% else %}{{ chat_title }} wrote to {{ dojo_name }}:{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat_url }}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+{% if from_team %}Het team van {{ dojo_name }} schreef je:{% else %}{{ chat_title }} schreef aan {{ dojo_name }}:{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat_url }}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+{% if from_team %}L'équipe du {{ dojo_name }} vous a écrit :{% else %}{{ chat_title }} a écrit au {{ dojo_name }} :{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat_url }}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
+        "key": "chat_summary",
+        "category": MailCategory.MESSAGES,
+        "description": "The 18:00 summary of unread chat messages. Variables: chats (title, dojo_name, "
+        "messages, chat_url), settings_url.",
+        "subject": {
+            "en-us": "Your unread messages",
+            "nl-be": "Je ongelezen berichten",
+            "fr-be": "Vos messages non lus",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+Here's what you haven't read yet.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat.chat_url }}
+{% endfor %}
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Dit heb je nog niet gelezen.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat.chat_url }}
+{% endfor %}
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+Voici ce que vous n'avez pas encore lu.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat.chat_url }}
+{% endfor %}
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
 ]
 
 
@@ -2378,6 +2506,35 @@ SAMPLE_CONTEXT = {
         **_session_notice,
         "subject": "Bring a laptop if you can",
         "message": "Hi all,\n\nWe're short of laptops on Saturday: please bring one if you have one.",
+    },
+    "chat_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "CoderDojo Ghent",
+        "from_team": True,
+        "messages": [
+            {
+                "author": "Anna",
+                "text": "Hi! Emma can come without a laptop: we have spares.",
+                "time": datetime(2026, 12, 1, 10, 52),
+            },
+        ],
+        "chat_url": "https://coolregistration.localhost/chat/1/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+    },
+    "chat_summary": {
+        **_common,
+        "chats": [
+            {
+                "title": "CoderDojo Ghent",
+                "dojo_name": "CoderDojo Ghent",
+                "messages": [
+                    {"author": "Anna", "text": "Doors open at 13:30.", "time": datetime(2026, 12, 1, 10, 52)}
+                ],
+                "chat_url": "https://coolregistration.localhost/chat/1/",
+            }
+        ],
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
     },
     "dojo_message": {
         **_common,

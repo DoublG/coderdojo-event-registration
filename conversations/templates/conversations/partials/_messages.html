@@ -1,0 +1,3 @@
+{% load i18n %}{% for bubble in bubbles %}{% ifchanged bubble.message.created_at.date %}
+<li class="cd-chat__day caption">{% if bubble.message.created_at|date:"Y-m-d" == today %}{% translate "Today" %}{% else %}{{ bubble.message.created_at|date:"l j F" }}{% endif %}</li>
+{% endifchanged %}{% include "conversations/partials/_message.html" %}{% endfor %}

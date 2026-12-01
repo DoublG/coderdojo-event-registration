@@ -1,0 +1,21 @@
+from django.urls import path
+
+from . import manage, views
+
+urlpatterns = [
+    path("chat/", views.chat_home, name="chat_home"),
+    path("chat/settings/", views.chat_settings, name="chat_settings"),
+    path("chat/<int:conversation_id>/", views.chat_conversation, name="chat_conversation"),
+    path("chat/<int:conversation_id>/send/", views.chat_send, name="chat_send"),
+    path("chat/<int:conversation_id>/done/", views.chat_mark_done, name="chat_mark_done"),
+    path("chat/<int:conversation_id>/mute/", views.chat_mute, name="chat_mute"),
+    path("chat/<int:conversation_id>/report/", views.chat_report, name="chat_report"),
+    path("chat/dojo/<int:dojo_id>/", views.chat_with_dojo, name="chat_with_dojo"),
+    path("chat/dojo/<int:dojo_id>/family/<int:family_id>/", views.chat_with_family, name="chat_with_family"),
+    path("chat/dojo/<int:dojo_id>/child/<int:ninja_id>/", views.chat_with_child, name="chat_with_child"),
+    path("chat/message/<int:message_id>/edit/", views.chat_message_edit, name="chat_message_edit"),
+    path("chat/message/<int:message_id>/delete/", views.chat_message_delete, name="chat_message_delete"),
+    path("chat/message/<int:message_id>/react/", views.chat_message_react, name="chat_message_react"),
+    path("manage/chats/reported/", manage.reported_chats, name="manage_reported_chats"),
+    path("manage/chats/reported/<int:conversation_id>/", manage.reported_chat, name="manage_reported_chat"),
+]

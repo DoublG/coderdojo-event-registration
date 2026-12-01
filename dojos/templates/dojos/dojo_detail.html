@@ -112,6 +112,12 @@
           <a class="cd-btn cd-btn--primary label" href="{% url 'event_signup' event_id=next_events.0.id %}">{% translate "Sign up now" %}</a>
         {% endif %}
         <a class="cd-btn cd-btn--ghost label" href="{% url 'event_list' %}{% querystring dojo=dojo.id %}">{% translate "View this dojo's sessions" %}</a>
+        {# A family's chat with this dojo (conversations, DATA_MODEL_MESSAGES.md §32); logged out, the login comes first. #}
+        {% if not request.user.is_authenticated %}
+          <a class="cd-btn cd-btn--ghost label" href="{% url 'login' %}?next={% url 'chat_with_dojo' dojo.id %}">{% translate "Message this dojo" %}</a>
+        {% elif chat_unread %}
+          <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_with_dojo' dojo.id %}">{% translate "Message this dojo" %}</a>
+        {% endif %}
       </div>
     </div>
 

@@ -1,4 +1,4 @@
-# 32. Chat: a dojo with its families and its team (not built — written up for review)
+# 32. Chat: a dojo with its families and its team (phase 1 built)
 
 > Split out of [`DATA_MODEL.md`](DATA_MODEL.md) like §11, §25, §30 and §31. Written 1 December 2026
 > for review before anything is built, and revised four times the same day after review: one chat
@@ -617,6 +617,17 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 - **Bounces stay separate:** the envelope sender is still the bounce mailbox.
 
 ## Phases
+
+> **Phase 1 is built** (1 December 2026, the `conversations` app). Where an open point was still
+> open, it follows the proposal: one chat per account (open point 1), the contact form left as it
+> is (2), the message text in the mail (3), the proposed numbers (4), no organisation dojos (5),
+> champion and mentors (6). Built differently from the plan: reading and pushing a chat is one
+> socket per open page, `/ws/chat/?open=<id>`, that pushes the open chat's bubbles and the list
+> row; the mail delay is a once-a-minute beat job over `Delivery` rows, not a delayed task; the
+> audit log records a chat starting and being reported, not an admin removing a message.
+> Not yet: long-press and swipe (the ⋯ menu on each message covers them), typing, pins, search (phases 2 and 4),
+> `monitoring/capacity.py` rows.
+
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the
    `/chat/` app with the spaces, the chat list, the dojo chat and the team's *Families* inbox, live

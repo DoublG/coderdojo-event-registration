@@ -26,6 +26,9 @@ a full page reload, with the add form after it, out of band).
             </p>
           </div>
         </div>
+        {% if entry.child.home_dojo and entry.child.home_dojo.status == "active" and entry.child.home_dojo.kind == "dojo" %}
+          <a class="body-sm child-card__link" href="{% url 'chat_with_dojo' entry.child.home_dojo.id %}?ninja={{ entry.child.id }}">{% blocktranslate with dojo=entry.child.home_dojo.name %}Message {{ dojo }} →{% endblocktranslate %}</a>
+        {% endif %}
         <a class="body-sm child-card__link" href="{% url 'ninja_detail' ninja_id=entry.child.id %}">{% blocktranslate with name=entry.child.name %}View {{ name }}'s belts, badges &amp; history →{% endblocktranslate %}</a>
       </div>
       {% for registration in entry.registrations %}
@@ -51,6 +54,7 @@ a full page reload, with the add form after it, out of band).
           </div>
           <div class="action">
             <a class="cd-btn cd-btn--ghost label" href="{% url 'event_detail' event_id=registration.event.id %}">{% translate "View event" %}</a>
+            {% if registration.event.dojo.status == "active" and registration.event.dojo.kind == "dojo" %}<a class="cd-btn cd-btn--ghost label" href="{% url 'chat_with_dojo' registration.event.dojo_id %}?ninja={{ entry.child.id }}&amp;event={{ registration.event.id }}">{% translate "Ask about this session" %}</a>{% endif %}
             {% if registration.question_count %}<a class="cd-btn cd-btn--ghost label" href="{% url 'registration_answers' registration_id=registration.id %}">{% if registration.answer_count < registration.question_count %}{% translate "Answer the new question" %}{% else %}{% translate "Change answers" %}{% endif %}</a>{% endif %}
             <form method="post" action="{% url 'cancel_registration' registration_id=registration.id %}"
                   data-confirm="{{ remove_msg }}">

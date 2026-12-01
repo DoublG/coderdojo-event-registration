@@ -1,0 +1,173 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/families/chatting-with-your-dojo.rst:2
+msgid "Chatting with your dojo"
+msgstr "Chatten met je dojo"
+
+#: ../../source/families/chatting-with-your-dojo.rst:4
+msgid ""
+"You can write to your child's dojo on this site, and its team writes back"
+" there. Open **Chats** from the menu under your name, or from your "
+"account page."
+msgstr ""
+"Je kunt op deze site naar de dojo van je kind schrijven, en het team "
+"schrijft daar terug. Open **Chats** in het menu onder je naam, of vanaf "
+"je accountpagina."
+
+#: ../../source/families/chatting-with-your-dojo.rst:9
+msgid "Starting a chat"
+msgstr "Een chat beginnen"
+
+#: ../../source/families/chatting-with-your-dojo.rst:11
+msgid ""
+"Use **Message this dojo** on the dojo's page, the **Message** link on "
+"your child's card, or **Ask about this session** next to a session you "
+"booked. Each opens your chat with that dojo; from a child's card or a "
+"session, the message says which child or session it's about. You have one"
+" chat with each dojo."
+msgstr ""
+"Gebruik **Bericht aan deze dojo** op de pagina van de dojo, de link "
+"**Bericht aan …** op de kaart van je kind, of **Vraag iets over deze "
+"sessie** naast een sessie die je boekte. Elk opent je chat met die dojo; "
+"vanaf de kaart van een kind of een sessie zegt het bericht over welk kind"
+" of welke sessie het gaat. Je hebt één chat met elke dojo."
+
+#: ../../source/families/chatting-with-your-dojo.rst:17
+msgid "Who reads it"
+msgstr "Wie het leest"
+
+#: ../../source/families/chatting-with-your-dojo.rst:19
+msgid ""
+"Your chat is with the dojo's whole team: its champion and its mentors. "
+"Each answer shows who on the team wrote it. Nobody else sees your chat, "
+"and the team never sees your email address. CoderDojo Belgium only reads "
+"a chat when someone reports it (see below)."
+msgstr ""
+"Je chat is met het hele team van de dojo: de champion en de mentoren. Bij"
+" elk antwoord staat wie van het team het schreef. Niemand anders ziet je "
+"chat, en het team ziet nooit je e-mailadres. CoderDojo Belgium leest een "
+"chat alleen als iemand hem meldt (zie hieronder)."
+
+#: ../../source/families/chatting-with-your-dojo.rst:24
+msgid "Children don't have chats: a child's own login has no Chats page."
+msgstr ""
+"Kinderen hebben geen chats: de eigen login van een kind heeft geen pagina"
+" Chats."
+
+#: ../../source/families/chatting-with-your-dojo.rst:27
+msgid "Writing, and what you can do with a message"
+msgstr "Schrijven, en wat je met een bericht kunt doen"
+
+#: ../../source/families/chatting-with-your-dojo.rst:29
+msgid ""
+"Write in the box at the bottom and press **Send** (or Ctrl+Enter, ⌘+Enter"
+" on a Mac). Under a message you wrote:"
+msgstr ""
+"Schrijf in het vak onderaan en druk op **Versturen** (of Ctrl+Enter, "
+"⌘+Enter op een Mac). Onder een bericht dat je schreef:"
+
+#: ../../source/families/chatting-with-your-dojo.rst:32
+msgid "✓ means it was sent,"
+msgstr "✓ betekent dat het verstuurd is,"
+
+#: ../../source/families/chatting-with-your-dojo.rst:33
+msgid ""
+"✓✓ underlined means someone of the dojo's team read it (\"Read by the "
+"dojo\")."
+msgstr ""
+"✓✓ onderlijnd betekent dat iemand van het team van de dojo het las "
+"(\"Gelezen door de dojo\")."
+
+#: ../../source/families/chatting-with-your-dojo.rst:35
+msgid ""
+"The **⋯** button next to a message lets you **Reply** (your answer quotes"
+" the message), react with an emoji, **Copy** the text, **Edit** your own "
+"message in the first 15 minutes, or **Delete** it for everyone in the "
+"first 24 hours."
+msgstr ""
+"Met de knop **⋯** naast een bericht kun je **Antwoorden** (je antwoord "
+"citeert het bericht), reageren met een emoji, de tekst **Kopiëren**, je "
+"eigen bericht de eerste 15 minuten **Bewerken**, of het de eerste 24 uur "
+"voor iedereen **Verwijderen**."
+
+#: ../../source/families/chatting-with-your-dojo.rst:39
+msgid ""
+"Please don't write health details in a chat. Allergies and medical notes "
+"go on your child's page, where only the champion sees them."
+msgstr ""
+"Schrijf geen gezondheidsgegevens in een chat. Allergieën en medische "
+"opmerkingen horen op de pagina van je kind, waar alleen de champion ze "
+"ziet."
+
+#: ../../source/families/chatting-with-your-dojo.rst:43
+msgid "Mail about new messages"
+msgstr "Mail over nieuwe berichten"
+
+#: ../../source/families/chatting-with-your-dojo.rst:45
+msgid ""
+"When the dojo writes to you and you haven't read it on the site within "
+"ten minutes, you get a mail with the message and a link back to the chat."
+" In **Chats**, **Mail settings** lets you choose a mail for each new "
+"message or one mail a day (at 18:00) with everything you haven't read. To"
+" get no mail about messages at all, switch off **Messages from your "
+"dojo** in your :doc:`mail preferences <mail-preferences>`; the dojo's "
+"team then sees \"Not notified\" under its messages to you. **Options** in"
+" a chat can also stop mail about that one chat for 8 hours, a week or "
+"always."
+msgstr ""
+"Schrijft de dojo je en las je het niet binnen tien minuten op de site, "
+"dan krijg je een mail met het bericht en een link naar de chat. In "
+"**Chats** kies je bij **Mailinstellingen** een mail bij elk nieuw bericht"
+" of één mail per dag (om 18:00) met alles wat je nog niet las. Wil je "
+"helemaal geen mail over berichten, zet dan **Berichten van je dojo** uit "
+"in je :doc:`e-mailvoorkeuren <mail-preferences>`; het team van de dojo "
+"ziet dan \"Niet verwittigd\" onder zijn berichten aan jou. Met **Opties**"
+" in een chat kun je ook de mail over die ene chat stoppen voor 8 uur, een"
+" week of altijd."
+
+#: ../../source/families/chatting-with-your-dojo.rst:55
+msgid "Reporting a chat"
+msgstr "Een chat melden"
+
+#: ../../source/families/chatting-with-your-dojo.rst:57
+msgid ""
+"If something in a chat worries you, choose **Options**, then **Report to "
+"CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
+"organisation then reads the chat and gets back to you."
+msgstr ""
+"Baart iets in een chat je zorgen, kies dan **Opties** en daarna **Melden "
+"aan CoderDojo Belgium**, en zeg kort wat er mis is. Iemand van de "
+"organisatie leest dan de chat en neemt contact met je op."
+
+#: ../../source/families/chatting-with-your-dojo.rst:62
+msgid "How long a chat is kept"
+msgstr "Hoe lang een chat bewaard wordt"
+
+#: ../../source/families/chatting-with-your-dojo.rst:64
+msgid ""
+"A message is deleted a year after it was written. When you delete your "
+"account, your chats go with it."
+msgstr ""
+"Een bericht wordt een jaar nadat het geschreven werd verwijderd. Als je "
+"je account verwijdert, verdwijnen je chats mee."
+

@@ -498,6 +498,13 @@ class AuditLogCoverageTests(TestCase):
         "campaigns.JourneyDelivery": "written by the journeys job; itself a log",
         "mailing.ProcessedImapMessage": "bounce-mailbox bookkeeping",
         "notifications.Notification": "written by the site; marking read is no change worth recording",
+        # The chat (DATA_MODEL_MESSAGES.md §32): the conversation itself is recorded;
+        # its content is the person's own words, which the log would hold twice.
+        "conversations.Message": "chat content; kept out of the log like mail (the log would hold it twice)",
+        "conversations.Participant": "read markers and mutes, changed on every read",
+        "conversations.Reaction": "an emoji on a message, part of the chat's content",
+        "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
+        "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",
         "oauth2_provider.AccessToken": "API tokens, made every hour by the clients themselves",
         "oauth2_provider.RefreshToken": "API tokens (the client credentials grant gets none)",
@@ -873,6 +880,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
         from applications.forms import BackgroundCheckUploadForm, ChampionApplicationForm, MentorApplicationForm
         from campaigns.forms import CampaignForm, DojoMailingForm, JourneyForm, SegmentForm
         from content.forms import PromotionForm, SponsorForm
+        from conversations.forms import ChatSettingsForm, ComposeForm, EditMessageForm, ReportChatForm
         from dojos.forms import (
             AddMentorForm,
             AnnouncementForm,
@@ -936,6 +944,10 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             PromoteYouthMentorForm(candidates=Ninja.objects.none()),
             TransferChampionForm(candidates=bruges.memberships.all()),
             ApiClientForm(),
+            ComposeForm(children=[Ninja(pk=1, name="Emma")], sessions=[]),
+            EditMessageForm(),
+            ReportChatForm(),
+            ChatSettingsForm(),
             AddChildForm(guardian=User(last_name="Peeters")),
             EditChildForm(instance=Ninja(name="Emma")),
             EditAccountForm(instance=user),

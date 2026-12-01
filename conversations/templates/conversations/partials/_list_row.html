@@ -1,0 +1,24 @@
+{% load i18n %}{% comment %}
+One chat in the chat list (conversations.queries.ListRow). Pushed again out of
+band (`oob`) when something changes in that chat (conversations.consumers).
+{% endcomment %}{% with c=row.conversation %}
+<li id="chat-row-{{ c.pk }}" class="cd-chat__row{% if c.pk == open_id %} cd-chat__row--open{% endif %}{% if row.unread %} cd-chat__row--unread{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <a class="cd-chat__row-link" href="{% url 'chat_conversation' c.pk %}"{% if c.pk == open_id %} aria-current="page"{% endif %}>
+    {% if row.side == "family" and c.dojo.icon %}
+      <img class="cd-chat__avatar" src="{{ c.dojo.icon.url }}" alt="">
+    {% else %}
+      <span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">{{ row.title|first|upper }}</span>
+    {% endif %}
+    <span class="cd-chat__row-main">
+      <span class="cd-chat__row-title label">{{ row.title }}</span>
+      {% if row.side == "team" %}<span class="cd-chat__row-sub caption">{{ c.dojo.name }}</span>{% endif %}
+      <span class="cd-chat__row-preview body-sm">{% if row.preview %}{{ row.preview }}{% else %}{% translate "No messages yet" %}{% endif %}</span>
+    </span>
+    <span class="cd-chat__row-meta caption">
+      {% if row.preview_at %}<time datetime="{{ row.preview_at|date:'c' }}">{{ row.preview_at|date:"j M H:i" }}</time>{% endif %}
+      {% if row.side == "team" and c.needs_answer %}<span class="cd-badge cd-badge--warning caption">{% translate "Needs an answer" %}</span>{% endif %}
+      {% if row.unread %}<span class="cd-chat__dot"><span class="visually-hidden">{% translate "Unread" %}</span></span>{% endif %}
+    </span>
+  </a>
+</li>
+{% endwith %}

@@ -29,6 +29,8 @@ if TYPE_CHECKING:
 SOON = timedelta(days=14)
 # No session at all within this period: time to plan the next one.
 PLAN_AHEAD = timedelta(days=42)
+# A family's chat message unanswered this long shows under "Needs attention".
+UNANSWERED_HOURS = 48
 # A background check that ends within this period: getting a new extract
 # takes a while (it can only be uploaded once the old check has lapsed).
 CHECK_WARNING = timedelta(days=60)
@@ -76,6 +78,9 @@ class Attention:
     and only filled for a role that can act on it."""
 
     join_requests: int = 0
+    # Dojo chats whose family has waited more than UNANSWERED_HOURS for an
+    # answer (conversations, DATA_MODEL_MESSAGES.md §32).
+    unanswered_chats: int = 0
     unmarked_sessions: list[Event] = field(default_factory=list)
     drafts_soon: list[Event] = field(default_factory=list)
     without_team_soon: list[Event] = field(default_factory=list)
@@ -85,6 +90,7 @@ class Attention:
     def __bool__(self) -> bool:
         return bool(
             self.join_requests
+            or self.unanswered_chats
             or self.unmarked_sessions
             or self.drafts_soon
             or self.without_team_soon
@@ -178,6 +184,12 @@ def _attention(access: DojoAccess, now: datetime, dormancy_nudge: bool) -> Atten
     attention = Attention()
     if access.can_manage_team:
         attention.join_requests = dojo.memberships.filter(status=DojoMembership.REQUESTED).count()
+    if access.can_message_families:
+        from conversations.models import Conversation
+
+        attention.unanswered_chats = Conversation.objects.filter(
+            dojo=dojo, needs_answer=True, last_message_at__lt=now - timedelta(hours=UNANSWERED_HOURS)
+        ).count()
     if access.can_take_attendance:
         attention.unmarked_sessions = unmarked_sessions(dojo, now)
     if access.can_manage_events:

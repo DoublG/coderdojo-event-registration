@@ -21,6 +21,7 @@ the people using the site, not for the people building it.
    families/signing-up-for-a-session
    families/managing-your-account
    families/mail-preferences
+   families/chatting-with-your-dojo
    families/logging-in-with-a-link
    families/two-step-login
 
@@ -41,6 +42,7 @@ the people using the site, not for the people building it.
    dojo-team/api-clients
    dojo-team/planning-sessions
    dojo-team/mailing-your-families
+   dojo-team/chatting-with-families
    dojo-team/reports
 
 .. toctree::
@@ -56,6 +58,7 @@ the people using the site, not for the people building it.
    organisation/promotions
    organisation/sponsors
    organisation/awards
+   organisation/reported-chats
    organisation/reports
    organisation/volunteers
    organisation/privacy
