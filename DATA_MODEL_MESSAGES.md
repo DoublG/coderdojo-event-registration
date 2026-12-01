@@ -634,9 +634,15 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > `Participant.left_at`/`is_admin`, kept in step by signals on `DojoMembership` and `Event.team`
 > (`conversations/signals.py`), a direct message rings the bell, a channel doesn't, mail through
 > `chat_team_messages`, "read by N of M" in channels. `core.privacy_registry` now takes several
-> lookups per subject (a message is its family's and its author's). Still to come in phase 2:
-> threads, mentions and `@channel`, typing, pins, polls, scheduled sending, saved messages and
-> reminders, files, formatting and link previews.
+> lookups per subject (a message is its family's and its author's).
+>
+> **Phase 2, second part built**: threads (`Message.thread_root`, `also_to_channel`; a thread is
+> its own page, `/chat/<id>/thread/<message id>/`, with its own socket path, rather than a side
+> column), mentions (`Mention`; `@` and the team name or first name, `@channel`, the champion's
+> only in #team; a mention is mailed even in a muted chat), up to three pins per team chat
+> (`Message.pinned_at`), and "… is typing" sent over the chat's socket (never stored, chats of up
+> to 20 people). Still to come in phase 2: polls, scheduled sending, saved messages and reminders,
+> files, formatting and link previews.
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

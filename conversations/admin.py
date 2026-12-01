@@ -8,7 +8,7 @@ from django.contrib import admin
 
 from core.audit import LogAccessAdminMixin
 
-from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction
+from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Reaction
 
 
 @admin.register(Conversation)
@@ -48,3 +48,9 @@ class DeliveryAdmin(admin.ModelAdmin):
 class ChatSettingsAdmin(admin.ModelAdmin):
     list_display = ["id", "user", "mail_frequency"]
     raw_id_fields = ["user"]
+
+
+@admin.register(Mention)
+class MentionAdmin(admin.ModelAdmin):
+    list_display = ["id", "message", "user"]
+    raw_id_fields = ["message", "user"]

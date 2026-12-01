@@ -31,6 +31,21 @@ Writing to the same people again opens the chat you already have. A new
 direct message rings the notification bell; channels don't, they show their
 unread count in the chat list.
 
+Threads, mentions, pins
+-----------------------
+
+- **Reply in thread** (the **⋯** button on a message) answers in a thread
+  under that message, so a channel stays readable when several people answer
+  one question. The message shows how many replies it has; tick **Also send
+  to the chat** to put your reply in the chat too.
+- **@** and a name (a first name is enough) tells that person, even when
+  they muted the chat. **@channel** tells everyone in a channel; in #team
+  only the champion can use it.
+- **Pin** keeps up to three messages at the top of a team chat; **Unpin**
+  takes one off.
+- While someone types, the others in the chat see "… is typing" (in chats
+  of up to 20 people; nothing of it is kept).
+
 Mail
 ----
 

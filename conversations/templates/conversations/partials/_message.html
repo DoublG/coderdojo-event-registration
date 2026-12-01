@@ -1,4 +1,4 @@
-{% load i18n lookup %}{% comment %}
+{% load i18n lookup chat %}{% comment %}
 One message as a bubble (conversations.queries.Bubble): the chat page, the
 htmx answers to send/edit/delete/react and the live pushes
 (conversations.consumers) all render this. Expects `bubble`, `conversation`
@@ -35,8 +35,9 @@ request), and work without JavaScript as plain forms.
         </div>
       </form>
     {% else %}
-      <p class="cd-chat__text body">{{ m.body|linebreaksbr }}</p>
+      <p class="cd-chat__text body">{{ bubble|chat_body }}</p>
     {% endif %}
+    {% if m.pinned_at %}<p class="cd-chat__pinned-mark caption">📌 {% translate "Pinned" %}</p>{% endif %}
     <p class="cd-chat__meta caption">
       <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"H:i" }}</time>{% if m.edited_at and not m.is_deleted %} · {% translate "edited" %}{% endif %}
       {% if bubble.tick %}
@@ -52,6 +53,10 @@ request), and work without JavaScript as plain forms.
         <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
       {% endif %}
     </p>
+    {% if bubble.reply_count and not m.thread_root_id %}
+      <a class="cd-chat__thread-link caption" href="{% url 'chat_thread' conversation.pk m.pk %}">{% blocktranslate count counter=bubble.reply_count %}{{ counter }} reply{% plural %}{{ counter }} replies{% endblocktranslate %}{% if bubble.last_reply_at %} · {% blocktranslate with time=bubble.last_reply_at|date:"j M H:i" %}last at {{ time }}{% endblocktranslate %}{% endif %}</a>
+    {% endif %}
+    {% if m.thread_root_id and m.also_to_channel %}<p class="cd-chat__thread-link caption"><a href="{% url 'chat_thread' conversation.pk m.thread_root_id %}">{% translate "Answer in a thread" %}</a></p>{% endif %}
     {% if bubble.reactions %}
       <ul class="cd-chat__reactions" aria-label="{% translate 'Reactions' %}">
         {% for emoji, count, mine in bubble.reactions %}
@@ -81,7 +86,16 @@ request), and work without JavaScript as plain forms.
           {% csrf_token %}
           {% for emoji in bubble.choices %}<button type="submit" name="emoji" value="{{ emoji }}" class="cd-chat__react-choice" aria-label="{% blocktranslate %}React with {{ emoji }}{% endblocktranslate %}">{{ emoji }}</button>{% endfor %}
         </form>
+        {% if bubble.team_chat and not m.thread_root_id %}
+          <a class="cd-chat__action body-sm" href="{% url 'chat_thread' conversation.pk m.pk %}">{% translate "Reply in thread" %}</a>
+        {% endif %}
         <button type="button" class="cd-chat__action body-sm" data-chat-copy="{{ m.pk }}" hidden>{% translate "Copy" %}</button>
+        {% if bubble.team_chat %}
+          <form method="post" action="{% url 'chat_message_pin' m.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="cd-chat__action body-sm">{% if m.pinned_at %}{% translate "Unpin" %}{% else %}{% translate "Pin" %}{% endif %}</button>
+          </form>
+        {% endif %}
         {% if bubble.can_edit %}
           <a class="cd-chat__action body-sm" href="{% url 'chat_message_edit' m.pk %}" hx-get="{% url 'chat_message_edit' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</a>
         {% endif %}

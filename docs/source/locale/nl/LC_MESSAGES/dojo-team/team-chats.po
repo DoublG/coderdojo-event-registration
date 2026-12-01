@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:21+0000\n"
+"POT-Creation-Date: 2026-12-01 08:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -102,10 +102,53 @@ msgstr ""
 "berichten in de lijst met chats."
 
 #: ../../source/dojo-team/team-chats.rst:35
+msgid "Threads, mentions, pins"
+msgstr "Threads, vermeldingen, vastgezette berichten"
+
+#: ../../source/dojo-team/team-chats.rst:37
+msgid ""
+"**Reply in thread** (the **⋯** button on a message) answers in a thread "
+"under that message, so a channel stays readable when several people "
+"answer one question. The message shows how many replies it has; tick "
+"**Also send to the chat** to put your reply in the chat too."
+msgstr ""
+"**Antwoorden in een thread** (de knop **⋯** bij een bericht) antwoordt in"
+" een thread onder dat bericht, zodat een kanaal leesbaar blijft als "
+"meerdere mensen op één vraag antwoorden. Het bericht toont hoeveel "
+"antwoorden het heeft; vink **Ook naar de chat sturen** aan om je antwoord"
+" ook in de chat te zetten."
+
+#: ../../source/dojo-team/team-chats.rst:41
+msgid ""
+"**@** and a name (a first name is enough) tells that person, even when "
+"they muted the chat. **@channel** tells everyone in a channel; in #team "
+"only the champion can use it."
+msgstr ""
+"**@** en een naam (een voornaam volstaat) verwittigt die persoon, ook als"
+" die de chat stilzette. **@channel** verwittigt iedereen in een kanaal; "
+"in #team kan alleen de champion het gebruiken."
+
+#: ../../source/dojo-team/team-chats.rst:44
+msgid ""
+"**Pin** keeps up to three messages at the top of a team chat; **Unpin** "
+"takes one off."
+msgstr ""
+"**Vastzetten** houdt tot drie berichten bovenaan een teamchat; "
+"**Losmaken** haalt er een weg."
+
+#: ../../source/dojo-team/team-chats.rst:46
+msgid ""
+"While someone types, the others in the chat see \"… is typing\" (in chats"
+" of up to 20 people; nothing of it is kept)."
+msgstr ""
+"Terwijl iemand typt, zien de anderen in de chat \"… is aan het typen\" "
+"(in chats tot 20 mensen; er wordt niets van bewaard)."
+
+#: ../../source/dojo-team/team-chats.rst:50
 msgid "Mail"
 msgstr "Mail"
 
-#: ../../source/dojo-team/team-chats.rst:37
+#: ../../source/dojo-team/team-chats.rst:52
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Mail settings** in "

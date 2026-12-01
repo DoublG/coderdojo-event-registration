@@ -1801,3 +1801,15 @@ main:focus { outline: none; }
   .cd-chat__scroll, .cd-chat__compose, .cd-chat__header { padding-left: var(--space-3); padding-right: var(--space-3); }
 }
 .cd-chat__new { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) var(--space-2); }
+/* Chat phase 2: mentions, threads, pins, typing. */
+.cd-chat__mention { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.cd-chat__thread-link { display: inline-block; margin-top: var(--space-1); color: inherit; }
+.cd-chat__pinned-mark { margin: 0; }
+.cd-chat__pins { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); background: var(--surface-raised); }
+.cd-chat__pin { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-chat__typing { min-height: 1.4em; margin: 0; padding: 0 var(--space-4); color: var(--ink-muted); background: var(--surface); }
+.cd-chat__typing:not(:empty) { animation: cd-chat-typing 6s forwards; }
+@keyframes cd-chat-typing { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cd-chat__typing:not(:empty) { animation: cd-chat-typing 6s steps(1, end) forwards; } }
+@media (max-width: 760px) { .cd-chat--open .cd-chat__back--thread { display: inline-flex; } }
+.cd-chat__back--thread { display: inline-flex; gap: var(--space-1); white-space: nowrap; text-decoration: none; }

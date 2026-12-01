@@ -699,6 +699,102 @@ class TeamChatTests(ChatTestMixin, TestCase):
         self.assertTrue(Conversation.objects.filter(pk=team.pk).exists())
 
 
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, MESSAGES_MAIL_DELAY_MINUTES=10)
+class TeamToolsTests(ChatTestMixin, TestCase):
+    """Phase 2: threads, mentions and pins in team chats."""
+
+    def setUp(self):
+        super().setUp()
+        self.team = services.team_channel(self.dojo)
+
+    def test_a_thread_reply_stays_out_of_the_chat_unless_sent_there_too(self):
+        root = services.write(self.team, self.mentor, "Who brings cables?", side=Side.TEAM)
+        services.write(self.team, self.champion, "Me", side=Side.TEAM, thread_root=root)
+        also = services.write(
+            self.team, self.champion, "And the beamer", side=Side.TEAM, thread_root=root, also_to_channel=True
+        )
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        shown = [bubble.message for bubble in response.context["bubbles"]]
+        self.assertEqual(shown, [root, also])
+        self.assertEqual(response.context["bubbles"][0].reply_count, 2)
+        self.assertContains(response, "2 replies")
+        thread = self.client.get(reverse("chat_thread", args=[self.team.pk, root.pk]))
+        self.assertEqual(len(thread.context["bubbles"]), 3)
+
+    def test_answering_in_a_thread_from_the_page(self):
+        root = services.write(self.team, self.mentor, "Question", side=Side.TEAM)
+        self.client.force_login(self.champion)
+        response = self.client.post(
+            reverse("chat_send", args=[self.team.pk]), {"body": "Answer", "thread_root": root.pk}
+        )
+        self.assertRedirects(
+            response, reverse("chat_thread", args=[self.team.pk, root.pk]) + "#latest", fetch_redirect_response=False
+        )
+        self.assertEqual(Message.objects.get(body="Answer").thread_root, root)
+
+    def test_threads_are_for_team_chats_only(self):
+        chat = self.family_chat()
+        root = services.write(chat, self.parent, "Hi", side=Side.FAMILY)
+        with self.assertRaises(ConversationError):
+            services.write(chat, self.mentor, "x", side=Side.TEAM, thread_root=root)
+        team_root = services.write(self.team, self.mentor, "Root", side=Side.TEAM)
+        reply = services.write(self.team, self.mentor, "Reply", side=Side.TEAM, thread_root=team_root)
+        with self.assertRaises(ConversationError):
+            services.write(self.team, self.mentor, "Nested", side=Side.TEAM, thread_root=reply)
+
+    def test_a_mention_by_first_name_tells_them(self):
+        message = services.write(self.team, self.champion, "@bram can you open the room?", side=Side.TEAM)
+        self.assertEqual(list(message.mentions.values_list("user", flat=True)), [self.mentor.pk])
+        self.assertTrue(Notification.objects.filter(recipient=self.mentor, dojo=self.dojo).exists())
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertContains(response, '<span class="cd-chat__mention">@bram</span>')
+
+    def test_a_mention_reaches_them_in_a_muted_chat(self):
+        call_command("load_mail_templates", stdout=StringIO())
+        services.mute(self.team, self.mentor, Side.TEAM, "always")
+        services.write(self.team, self.champion, "Hello all", side=Side.TEAM)
+        services.write(self.team, self.champion, "@Bram one for you", side=Side.TEAM)
+        announce.announce_due(now=timezone.now() + timedelta(minutes=11))
+        self.assertTrue(EmailMessage.objects.filter(user=self.mentor).exists())
+
+    def test_at_channel_in_team_is_the_champions(self):
+        with self.assertRaises(ConversationError):
+            services.write(self.team, self.mentor, "@channel listen up", side=Side.TEAM)
+        message = services.write(self.team, self.champion, "@channel listen up", side=Side.TEAM)
+        self.assertEqual(list(message.mentions.values_list("user", flat=True)), [self.mentor.pk])
+        crew = services.create_channel(self.dojo, self.mentor, "crew", [self.champion])
+        self.assertEqual(
+            list(
+                services.write(crew, self.mentor, "@channel hi", side=Side.TEAM).mentions.values_list(
+                    "user", flat=True
+                )
+            ),
+            [self.champion.pk],
+        )
+
+    def test_message_text_is_escaped(self):
+        services.write(self.team, self.mentor, "<script>alert(1)</script> @Anna", side=Side.TEAM)
+        self.client.force_login(self.champion)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertContains(response, "&lt;script&gt;")
+
+    def test_pins(self):
+        messages = [services.write(self.team, self.mentor, f"Note {n}", side=Side.TEAM) for n in range(4)]
+        self.client.force_login(self.mentor)
+        for message in messages[:3]:
+            self.client.post(reverse("chat_message_pin", args=[message.pk]))
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertEqual(len(response.context["pinned"]), 3)
+        with self.assertRaises(ConversationError):
+            services.pin(messages[3], self.mentor)
+        self.assertFalse(services.pin(messages[0], self.mentor))
+        with self.assertRaises(ConversationError):
+            services.pin(services.write(self.family_chat(), self.parent, "x", side=Side.FAMILY), self.parent)
+
+
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
     """conversations.consumers.ChatConsumer, tested like the admin side's
@@ -775,3 +871,38 @@ class ChatConsumerTests(TransactionTestCase):
         )
         self.assertTrue(await communicator.receive_nothing(timeout=0.5))
         await communicator.disconnect()
+
+    async def test_typing_is_shown_to_the_others(self):
+        listener = self.communicator(self.champion, self.chat.pk)
+        typer = self.communicator(self.parent, self.chat.pk)
+        self.assertTrue((await listener.connect())[0])
+        self.assertTrue((await typer.connect())[0])
+        await typer.send_to(text_data='{"typing": 1}')
+        html = await listener.receive_from(timeout=5)
+        self.assertIn("is typing", html)
+        self.assertIn('id="chat-typing"', html)
+        self.assertTrue(await typer.receive_nothing(timeout=0.3))
+        await listener.disconnect()
+        await typer.disconnect()
+
+    async def test_a_thread_reply_goes_to_the_thread_and_updates_the_chat(self):
+        team = await sync_to_async(services.team_channel)(self.dojo)
+        mentor = await sync_to_async(make_mentor)(username="mentor2")
+        await sync_to_async(add_member)(self.dojo, mentor)
+        await sync_to_async(services.sync_members)(team)
+        root = await sync_to_async(services.write)(team, mentor, "Root", side=Side.TEAM)
+        in_thread = self.communicator(self.champion, team.pk)
+        in_thread.scope["url_route"] = {"kwargs": {"conversation_id": team.pk, "thread_id": root.pk}}
+        in_chat = self.communicator(self.champion, team.pk)
+        self.assertTrue((await in_thread.connect())[0])
+        self.assertTrue((await in_chat.connect())[0])
+        await sync_to_async(services.write)(team, mentor, "In the thread", side=Side.TEAM, thread_root=root)
+        thread_html = await in_thread.receive_from(timeout=5)
+        chat_html = await in_chat.receive_from(timeout=5)
+        self.assertIn("In the thread", thread_html)
+        self.assertIn("1 reply", chat_html)
+        # The chat shows the first message's new count, not the reply itself.
+        self.assertNotIn("beforeend:#chat-log", chat_html)
+        self.assertNotIn('<p class="cd-chat__text body">In the thread</p>', chat_html)
+        await in_thread.disconnect()
+        await in_chat.disconnect()

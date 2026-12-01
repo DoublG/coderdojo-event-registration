@@ -10,6 +10,7 @@ JavaScript in place, without it through ?reply=).
       data-chat-compose>
   {% csrf_token %}
   {{ form.reply_to }}
+  {{ form.thread_root }}
   <div class="cd-chat__replying caption" data-chat-replying{% if not reply_to %} hidden{% endif %}>
     <span>{% translate "Replying to" %} <strong data-chat-replying-author>{{ reply_to.author_name }}</strong>: <span data-chat-replying-text>{{ reply_to.body|truncatechars:80 }}</span></span>
     <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}#chat-compose" data-chat-reply-cancel>{% translate "Cancel" %}</a>
@@ -30,6 +31,12 @@ JavaScript in place, without it through ?reply=).
   </div>
   {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
   {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% if thread_root %}
+    <label class="cd-form__checkbox-row caption" for="{{ form.also_to_channel.id_for_label }}">{{ form.also_to_channel }} {{ form.also_to_channel.label }}</label>
+  {% endif %}
+  {% if conversation.is_team_chat %}
+    <p class="cd-chat__hint caption">{% translate "@ and a name tells someone, even when they muted this chat; @channel tells everyone." %}</p>
+  {% endif %}
   {% if not conversation.is_team_chat %}
     <p class="cd-chat__hint caption">{% translate "Don't write health details here: put allergies and medical notes on the child's page, where only the champion sees them." %}</p>
   {% endif %}

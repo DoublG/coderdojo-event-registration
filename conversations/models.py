@@ -168,6 +168,16 @@ class Message(models.Model):
         "accounts.Ninja", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     about_event = models.ForeignKey("events.Event", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    # Team chats: a reply in the thread under `thread_root` (Slack's threads);
+    # `also_to_channel` shows it in the chat itself too.
+    thread_root = models.ForeignKey(
+        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="thread_replies"
+    )
+    also_to_channel = models.BooleanField(default=False)
+    pinned_at = models.DateTimeField(null=True, blank=True)
+    pinned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
     first_contact = models.BooleanField(
         default=False,
         help_text="A team message to a family that hadn't heard from the team or written in the last 30 days "
@@ -205,6 +215,20 @@ class Reaction(models.Model):
 
     def __str__(self) -> str:
         return f"Reaction {self.pk}"
+
+
+class Mention(models.Model):
+    """`@name` in a team chat message: tells them even when they muted the
+    chat. `@channel` writes one per member."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="mentions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["message", "user"], name="conversations_one_mention_per_user")]
+
+    def __str__(self) -> str:
+        return f"Mention {self.pk}"
 
 
 class Delivery(models.Model):

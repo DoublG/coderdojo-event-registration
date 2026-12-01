@@ -32,7 +32,7 @@ from mailing.categories import MailCategory
 from mailing.models import EmailMessage
 from mailing.services import send
 
-from .models import ChatSettings, Conversation, Delivery, Message, Participant, Side
+from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Side
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +109,9 @@ def _announce(
     if participant is not None and participant.last_read_at is not None and participant.last_read_at >= latest:
         _decide(deliveries, Delivery.READ, now)
         return 0
-    if participant is not None and participant.is_muted(now):
+    mentioned = Mention.objects.filter(user=user, message__in=[d.message_id for d in deliveries]).exists()
+    if participant is not None and participant.is_muted(now) and not mentioned:
+        # A mention reaches them even in a muted chat.
         _decide(deliveries, Delivery.NOT_NOTIFIED, now)
         return 0
     if frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY:

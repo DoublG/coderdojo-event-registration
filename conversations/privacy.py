@@ -10,7 +10,7 @@ link goes: the team name frozen in `author_name` stays (keep_visible)."""
 
 from core.privacy_registry import Category, LegalBasis, Subject, personal, register
 
-from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction
+from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Reaction
 
 _SEEN_BY = (
     "The family; the dojo's champion and mentors; the organisation only when the chat is reported "
@@ -44,8 +44,8 @@ register(
     seen_by=_SEEN_BY,
     fields={
         ("body", "author_name", "edited_at", "deleted_at"): personal(Category.IDENTITY),
-        # The team member who wrote it is someone else for the family's export.
-        "author": personal(Category.IDENTITY, export=False),
+        # The team member who wrote it, or pinned it, is someone else for the family's export.
+        ("author", "pinned_by"): personal(Category.IDENTITY, export=False),
         "about_ninja": personal(Category.CHILD),
     },
     not_personal=[
@@ -57,6 +57,9 @@ register(
         "first_contact",
         "created_at",
         "deleted_by",
+        "thread_root",
+        "also_to_channel",
+        "pinned_at",
     ],
 )
 
@@ -102,4 +105,15 @@ register(
     seen_by="The account",
     fields={("user", "mail_frequency"): personal(Category.IDENTITY)},
     not_personal=["id"],
+)
+
+register(
+    Mention,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="Telling a team member a message in a team chat names them",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The team chat's members",
+    fields={"user": personal(Category.IDENTITY)},
+    not_personal=["id", "message"],
 )

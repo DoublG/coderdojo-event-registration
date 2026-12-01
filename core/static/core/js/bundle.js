@@ -919,8 +919,21 @@ if (typeof window.gettext !== "function") {
         e.target.form.requestSubmit();
       }
     });
+    // "… is typing" (conversations.consumers): the socket is the hidden
+    // <div ws-connect> outside the chat; send at most one signal every three
+    // seconds while typing. Nothing is stored.
+    var socket = null;
+    var lastTyping = 0;
+    document.addEventListener("htmx:wsOpen", function (e) { socket = e.detail.socketWrapper; });
+    document.addEventListener("htmx:wsClose", function () { socket = null; });
     root.addEventListener("input", function (e) {
-      if (e.target.matches("[data-chat-compose] textarea")) grow(e.target);
+      if (!e.target.matches("[data-chat-compose] textarea")) return;
+      grow(e.target);
+      var now = Date.now();
+      if (socket && root.hasAttribute("data-chat-typing") && now - lastTyping > 3000) {
+        lastTyping = now;
+        socket.send(JSON.stringify({ typing: 1 }));
+      }
     });
 
     // Copy needs the clipboard API: the buttons only show where it works.

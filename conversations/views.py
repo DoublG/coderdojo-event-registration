@@ -30,7 +30,7 @@ from .forms import (
     ReportChatForm,
 )
 from .models import Conversation, Message, Side
-from .queries import about_choices, bubbles, chat_list, chat_title, timeline
+from .queries import about_choices, bubbles, chat_list, chat_title, pinned, thread, timeline
 from .services import MUTE_CHOICES, ConversationError
 
 
@@ -60,8 +60,9 @@ def _chat_url(conversation: Conversation) -> str:
     return reverse("chat_conversation", args=[conversation.pk])
 
 
-def _page(request, *, conversation=None, side=None, form=None, before=None, status=200):
-    """The chat app: the list, and the open chat when there is one."""
+def _page(request, *, conversation=None, side=None, form=None, before=None, status=200, thread_root=None):
+    """The chat app: the list, and the open chat (or one of its threads)
+    when there is one."""
     user = request.user
     rows = chat_list(user)
     context = {
@@ -75,7 +76,10 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
     if conversation is None:
         context["dojos_to_write"] = _dojos_to_write(user, rows)
     else:
-        items, has_more = timeline(conversation, user, side, before=before)
+        if thread_root is not None:
+            items, has_more = thread(conversation, thread_root, user, side), False
+        else:
+            items, has_more = timeline(conversation, user, side, before=before)
         reply_to = None
         if (reply_id := _int(request.GET.get("reply"))) is not None:
             reply_to = conversation.messages.filter(pk=reply_id, deleted_at__isnull=True).first()
@@ -83,10 +87,13 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
             "about_ninja": _int(request.GET.get("ninja")),
             "about_event": _int(request.GET.get("event")),
             "reply_to": reply_to.pk if reply_to else None,
+            "thread_root": thread_root.pk if thread_root else None,
         }
         context.update(
             {
                 "title": chat_title(conversation, user, side),
+                "thread_root": thread_root,
+                "pinned": pinned(conversation),
                 "members": list(services.members(conversation)) if conversation.is_team_chat else [],
                 "bubbles": items,
                 "has_more": has_more,
@@ -211,11 +218,24 @@ def chat_send(request, conversation_id):
     if form.is_valid():
         data = form.cleaned_data
         reply_to = conversation.messages.filter(pk=data.get("reply_to")).first() if data.get("reply_to") else None
+        root = (
+            conversation.messages.filter(pk=data.get("thread_root"), thread_root__isnull=True).first()
+            if data.get("thread_root")
+            else None
+        )
         ninja = Ninja.objects.filter(pk=data.get("about_ninja")).first() if data.get("about_ninja") else None
         event = Event.objects.filter(pk=data.get("about_event")).first() if data.get("about_event") else None
         try:
             message = services.write(
-                conversation, user, data["body"], side=side, reply_to=reply_to, about_ninja=ninja, about_event=event
+                conversation,
+                user,
+                data["body"],
+                side=side,
+                reply_to=reply_to,
+                about_ninja=ninja,
+                about_event=event,
+                thread_root=root,
+                also_to_channel=bool(data.get("also_to_channel")),
             )
         except ConversationError as error:
             form.add_error("body", str(error))
@@ -229,10 +249,18 @@ def chat_send(request, conversation_id):
                 )
                 compose = render_to_string(
                     "conversations/partials/_compose.html",
-                    {"form": _compose_form(conversation), "conversation": conversation, "side": side, "oob": True},
+                    {
+                        "form": _compose_form(conversation, initial={"thread_root": root.pk if root else None}),
+                        "conversation": conversation,
+                        "side": side,
+                        "thread_root": root,
+                        "oob": True,
+                    },
                     request=request,
                 )
                 return HttpResponse(html + compose)
+            if root is not None:
+                return redirect(reverse("chat_thread", args=[conversation.pk, root.pk]) + "#latest")
             return redirect(_chat_url(conversation) + "#latest")
     if _htmx(request):
         response = render(
@@ -491,3 +519,26 @@ def chat_info(request, conversation_id):
             "add_form": add_form if candidates.exists() else None,
         },
     )
+
+
+@login_required
+def chat_thread(request, conversation_id, message_id):
+    """A thread under a team chat message: the message and its replies."""
+    _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    root = get_object_or_404(conversation.messages, pk=message_id, thread_root__isnull=True)
+    if not conversation.is_team_chat:
+        raise Http404
+    return _page(request, conversation=conversation, side=side, thread_root=root)
+
+
+@login_required
+@require_POST
+def chat_message_pin(request, message_id):
+    _require_chat_user(request)
+    message, conversation, side = _message_for(request, message_id)
+    try:
+        services.pin(message, request.user)
+    except ConversationError as error:
+        flash.error(request, str(error))
+    return redirect(_chat_url(conversation) + f"#message-{message.pk}")

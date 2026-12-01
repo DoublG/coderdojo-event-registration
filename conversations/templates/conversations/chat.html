@@ -12,8 +12,8 @@ never swapped by anything and only holds the socket open
 fragments it pushes. The CSRF token goes with every htmx request as a header,
 since a bubble pushed live has none of its own.
 {% endcomment %}
-<div hx-ext="ws" ws-connect="/ws/chat/{% if conversation %}{{ conversation.pk }}/{% endif %}" style="display:none"></div>
-<div class="cd-chat{% if conversation %} cd-chat--open{% endif %}" data-chat
+<div hx-ext="ws" ws-connect="/ws/chat/{% if conversation %}{{ conversation.pk }}/{% if thread_root %}thread/{{ thread_root.pk }}/{% endif %}{% endif %}" style="display:none"></div>
+<div class="cd-chat{% if conversation %} cd-chat--open{% endif %}" data-chat{% if conversation %} data-chat-typing{% endif %}
      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <nav class="cd-chat__list" aria-labelledby="chats-heading">
     <div class="cd-chat__list-head">

@@ -5,9 +5,13 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
 `reply_to`, `mute_choices`, `children` (the family's, for the team) and `today`.
 {% endcomment %}
 <header class="cd-chat__header">
-  <a class="cd-chat__back label" href="{% url 'chat_home' %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
+  {% if thread_root %}
+    <a class="cd-chat__back cd-chat__back--thread label" href="{% url 'chat_conversation' conversation.pk %}#message-{{ thread_root.pk }}"><span aria-hidden="true">←</span> {{ title }}</a>
+  {% else %}
+    <a class="cd-chat__back label" href="{% url 'chat_home' %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
+  {% endif %}
   <div class="cd-chat__heading">
-    <h2 id="chat-title" class="heading-md">{{ title }}</h2>
+    <h2 id="chat-title" class="heading-md">{% if thread_root %}{% blocktranslate with name=title %}Thread in {{ name }}{% endblocktranslate %}{% else %}{{ title }}{% endif %}</h2>
     <p class="cd-chat__subtitle caption">
       {% if conversation.is_team_chat %}{{ conversation.dojo.name }} · {% blocktranslate count counter=members|length %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}{% if conversation.description %} · {{ conversation.description }}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
       {% elif side == "family" %}{% translate "The dojo's whole team reads and answers this chat." %}{% else %}{{ conversation.dojo.name }}{% if children %} · {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endif %}
@@ -39,8 +43,15 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
   </details>
 </header>
 
+{% if pinned and not thread_root %}
+  <div class="cd-chat__pins">
+    {% for message in pinned %}
+      <a class="cd-chat__pin body-sm" href="#message-{{ message.pk }}"><span aria-hidden="true">📌</span> <span class="visually-hidden">{% translate "Pinned" %}:</span> <strong>{{ message.author_name }}</strong>: {{ message.body|truncatechars:90 }}</a>
+    {% endfor %}
+  </div>
+{% endif %}
 <div class="cd-chat__scroll" data-chat-scroll>
-  {% if has_more %}
+  {% if has_more and not thread_root %}
     <p id="chat-earlier" class="cd-chat__earlier">
       <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}"
          hx-get="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}" hx-target="#chat-log" hx-swap="afterbegin">{% translate "Show earlier messages" %}</a>
@@ -58,5 +69,6 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
 {% if conversation.is_closed %}
   <p class="cd-chat__compose caption">{% translate "This session's channel closed 30 days after the session: you can still read it." %}</p>
 {% else %}
+  <p id="chat-typing" class="cd-chat__typing caption"></p>
   {% include "conversations/partials/_compose.html" %}
 {% endif %}

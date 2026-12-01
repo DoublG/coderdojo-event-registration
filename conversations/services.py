@@ -29,7 +29,7 @@ from dojos.models import Dojo
 from events.models import Event
 
 from . import access
-from .models import ChatSettings, Conversation, Delivery, Message, Participant, Reaction, Side
+from .models import ChatSettings, Conversation, Delivery, Mention, Message, Participant, Reaction, Side
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -124,6 +124,8 @@ def write(
     reply_to: Message | None = None,
     about_ninja: Ninja | None = None,
     about_event: Event | None = None,
+    thread_root: Message | None = None,
+    also_to_channel: bool = False,
     now: datetime | None = None,
 ) -> Message:
     """`author` writes `body` in `conversation` on `side` (the caller got the
@@ -139,6 +141,12 @@ def write(
         raise ConversationError(_("You can only quote a message from this chat."))
     if conversation.is_team_chat and about_ninja is not None:
         raise ConversationError(_("A team chat can't be about a child."))
+    if thread_root is not None and (
+        not conversation.is_team_chat
+        or thread_root.conversation_id != conversation.pk
+        or thread_root.thread_root_id is not None
+    ):
+        raise ConversationError(_("You can only answer in a thread of a message in this team chat."))
     _check_about(conversation, about_ninja, about_event)
     with transaction.atomic():
         # One writer at a time per chat: the first-contact count and the
@@ -167,6 +175,8 @@ def write(
             about_ninja=about_ninja,
             about_event=about_event,
             first_contact=first_contact,
+            thread_root=thread_root,
+            also_to_channel=also_to_channel and thread_root is not None,
             created_at=now,
         )
         conversation.last_message_at = now
@@ -183,6 +193,8 @@ def write(
             _ring_the_bell(conversation)
         elif conversation.kind == Conversation.DIRECT:
             _ring_for_direct(conversation, author, recipients)
+        if conversation.is_team_chat:
+            _record_mentions(message, conversation, author, recipients)
         readers = _readers(conversation)
         transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
     return message
@@ -207,6 +219,47 @@ def _readers(conversation: Conversation) -> list[int]:
         return list(members(conversation).values_list("pk", flat=True))
     team = list(access.team_members(conversation.dojo).values_list("pk", flat=True))
     return [*([conversation.family_id] if conversation.family_id else []), *team]
+
+
+def mentioned_users(conversation: Conversation, author: User, body: str, members_: list[User]) -> list[User]:
+    """Who `body` mentions in a team chat: `@<their name>`, or everyone with
+    `@channel` (in #team only its champion may, so it stays rare)."""
+    text = body.lower()
+    if "@channel" in text and conversation.kind == Conversation.TEAM_CHANNEL:
+        may = (
+            conversation.follows != Conversation.DOJO_TEAM
+            or conversation.dojo.memberships.managers().filter(user=author, role="champion").exists()
+        )
+        if not may:
+            raise ConversationError(_("In #team only the champion can use @channel."))
+        return [user for user in members_ if user.pk != author.pk]
+    return [
+        user
+        for user in members_
+        if user.pk != author.pk and any(f"@{name}".lower() in text for name in mention_handles(user))
+    ]
+
+
+def mention_handles(user: User) -> list[str]:
+    """What `@` can be followed by to mention `user`: their team name and,
+    shorter, their first name (two members with that first name are both
+    mentioned)."""
+    return [name for name in dict.fromkeys([user.team_name, user.first_name]) if name]
+
+
+def _record_mentions(message: Message, conversation: Conversation, author: User, recipients: list[User]) -> None:
+    from notifications.services import notify
+
+    mentioned = mentioned_users(conversation, author, message.body, recipients)
+    Mention.objects.bulk_create([Mention(message=message, user=user) for user in mentioned])
+    for user in mentioned:
+        notify(
+            user,
+            gettext_lazy("%(name)s mentioned you in %(chat)s"),
+            url=reverse("chat_conversation", args=[conversation.pk]),
+            dojo=conversation.dojo,
+            params={"name": author.team_name, "chat": f"#{conversation.title}" if conversation.title else ""},
+        )
 
 
 def _ring_for_direct(conversation: Conversation, author: User, recipients: list[User]) -> None:
@@ -475,10 +528,36 @@ def delete(message: Message, user: User, side: str, now: datetime | None = None)
         raise ConversationError(_("You can only delete your own messages."))
     message.body = ""
     message.deleted_at = now
-    message.save(update_fields=["body", "deleted_at", "deleted_by"])
+    message.pinned_at = None
+    message.save(update_fields=["body", "deleted_at", "deleted_by", "pinned_at"])
     message.reactions.all().delete()
     _on_commit_update(message)
     return message
+
+
+MAX_PINS = 3
+
+
+def pin(message: Message, user: User, now: datetime | None = None) -> bool:
+    """Pin a team chat message for its members (at most `MAX_PINS` per chat),
+    or unpin it when it's pinned. Returns whether it's pinned now."""
+    conversation = message.conversation
+    message.refresh_from_db(fields=["pinned_at", "pinned_by", "deleted_at"])
+    if not conversation.is_team_chat or message.is_deleted:
+        raise ConversationError(_("Only a message in a team chat can be pinned."))
+    if message.pinned_at is not None:
+        message.pinned_at = None
+        message.pinned_by = None
+    else:
+        if conversation.messages.filter(pinned_at__isnull=False).count() >= MAX_PINS:
+            raise ConversationError(
+                _("A chat has at most %(count)s pinned messages: unpin one first.") % {"count": MAX_PINS}
+            )
+        message.pinned_at = now or timezone.now()
+        message.pinned_by = user
+    message.save(update_fields=["pinned_at", "pinned_by"])
+    _on_commit_update(message)
+    return message.pinned_at is not None
 
 
 def react(message: Message, user: User, emoji: str) -> Reaction | None:

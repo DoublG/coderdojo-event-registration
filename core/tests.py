@@ -503,6 +503,7 @@ class AuditLogCoverageTests(TestCase):
         "conversations.Message": "chat content; kept out of the log like mail (the log would hold it twice)",
         "conversations.Participant": "read markers and mutes, changed on every read",
         "conversations.Reaction": "an emoji on a message, part of the chat's content",
+        "conversations.Mention": "who a team chat message names, part of the chat's content",
         "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
         "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",

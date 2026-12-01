@@ -16,6 +16,8 @@ class ComposeForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 1, "placeholder": _("Write a message"), "autocomplete": "off"}),
     )
     reply_to = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    thread_root = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    also_to_channel = forms.BooleanField(label=_("Also send to the chat"), required=False)
     about_ninja = forms.TypedChoiceField(label=_("About a child"), required=False, coerce=int, empty_value=None)
     about_event = forms.TypedChoiceField(label=_("About a session"), required=False, coerce=int, empty_value=None)
 
