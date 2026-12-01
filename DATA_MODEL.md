@@ -3071,13 +3071,15 @@ are in `DATA_MODEL_NOTICES.md`.
 
 ## 32. Messages between a dojo and its families (not built — written up for review)
 
-Conversations on the site between a dojo (its whole team, as a shared inbox) and one family
-account, so a parent can ask the dojo something and get an answer, and the team can follow up with
-one family. Families find them in their account (*Messages*), and both sides get chat-style
-pages that update live. Today every reply leaves the site by email, and without a dojo address it reaches no
-one. Proposed: a domain app `conversations` (`Conversation`, `Message`, `ConversationRead`), every
-change through `conversations/services.py`; never a private channel between one volunteer and a
-family, never children; a new mail category `messages` that can't be switched off, limited by a
-daily cap on conversations the team starts; bulk mail stays on the Mail page (§25) and in the
-session notices (§31). Design, decisions, model, phases and open points are in
+One chat per dojo and family account, in the family's account (*Messages*) and in the dojo's admin
+area, chat-style and live. It holds the messages both sides write and every mail the family got
+about that dojo (bookings, reminders, the dojo's news, session changes) as cards in the same
+timeline, so the whole history is in one place; the team never sees a mail's body. A family (and
+the team) can answer any of those mails by email: a reply address per mail puts the answer in the
+chat. New messages are announced by mail, each new message, once a day or not at all, per
+person. Today every reply leaves the site by email, and without a dojo address it reaches no one.
+Proposed: a domain app `conversations` (`Conversation`, `Message`, `ConversationRead`,
+`MessageMailSetting`), every change through `conversations/services.py`; never a private channel
+between one volunteer and a family, never children; bulk mail stays on the Mail page (§25) and in
+the session notices (§31). Design, decisions, model, phases and open points are in
 `DATA_MODEL_MESSAGES.md`.
