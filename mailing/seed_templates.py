@@ -2343,6 +2343,67 @@ Lire et répondre : {{ chat_url }}
         },
     },
     {
+        "key": "chat_team_messages",
+        "category": MailCategory.MESSAGES,
+        "description": "Unread messages in a dojo team's channel or direct message (conversations). Variables: "
+        "dojo_name, chat_title, messages (author, text, time), chat_url, settings_url.",
+        "subject": {
+            "en-us": "{{ chat_title }} at {{ dojo_name }}: new message{{ messages|length|pluralize }}",
+            "nl-be": "{{ chat_title }} bij {{ dojo_name }}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
+            "fr-be": "{{ chat_title }} au {{ dojo_name }} : {% if messages|length == 1 %}nouveau message{% else %}nouveaux messages{% endif %}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+New in {{ chat_title }}, the team chat of {{ dojo_name }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat_url }}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Nieuw in {{ chat_title }}, de teamchat van {{ dojo_name }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat_url }}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+Nouveau dans {{ chat_title }}, la discussion d'équipe du {{ dojo_name }} :
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat_url }}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
         "key": "chat_summary",
         "category": MailCategory.MESSAGES,
         "description": "The 18:00 summary of unread chat messages. Variables: chats (title, dojo_name, "
@@ -2520,6 +2581,20 @@ SAMPLE_CONTEXT = {
             },
         ],
         "chat_url": "https://coolregistration.localhost/chat/1/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+    },
+    "chat_team_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "#team",
+        "messages": [
+            {
+                "author": "Bram",
+                "text": "Who brings the extension cords on Saturday?",
+                "time": datetime(2026, 12, 1, 9, 5),
+            },
+        ],
+        "chat_url": "https://coolregistration.localhost/chat/2/",
         "settings_url": "https://coolregistration.localhost/chat/settings/",
     },
     "chat_summary": {

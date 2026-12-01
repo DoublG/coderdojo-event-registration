@@ -50,13 +50,14 @@ def children_of(user: "User") -> QuerySet[Ninja]:
 
 def _rows(entry: ModelPrivacy, user: "User", children: list[Ninja]) -> "QuerySet[Model] | list[Model]":
     conditions = []
-    for subject, lookup in entry.subjects.items():
-        if subject == Subject.ACCOUNT:
-            conditions.append(Q(**{lookup: user.pk}))
-        elif subject == Subject.CHILD and children:
-            conditions.append(Q(**{f"{lookup}__in": [child.pk for child in children]}))
-        elif subject == Subject.EMAIL and user.email:
-            conditions.append(Q(**{f"{lookup}__iexact": user.email}))
+    for subject, lookups in entry.subjects.items():
+        for lookup in lookups:
+            if subject == Subject.ACCOUNT:
+                conditions.append(Q(**{lookup: user.pk}))
+            elif subject == Subject.CHILD and children:
+                conditions.append(Q(**{f"{lookup}__in": [child.pk for child in children]}))
+            elif subject == Subject.EMAIL and user.email:
+                conditions.append(Q(**{f"{lookup}__iexact": user.email}))
     if not conditions:
         return []
     return entry.model._base_manager.filter(reduce(or_, conditions)).distinct().order_by("pk")

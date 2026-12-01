@@ -19,9 +19,18 @@ from dojos.models import Dojo
 from events.models import Event
 
 from . import access, services
-from .forms import ChatSettingsForm, ComposeForm, EditMessageForm, ReportChatForm
+from .forms import (
+    AddMembersForm,
+    ChannelSettingsForm,
+    ChatSettingsForm,
+    ComposeForm,
+    DirectMessageForm,
+    EditMessageForm,
+    NewChannelForm,
+    ReportChatForm,
+)
 from .models import Conversation, Message, Side
-from .queries import about_choices, bubbles, chat_list, timeline
+from .queries import about_choices, bubbles, chat_list, chat_title, timeline
 from .services import MUTE_CHOICES, ConversationError
 
 
@@ -62,6 +71,7 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
         "open_id": conversation.pk if conversation else None,
         "today": timezone.localdate().isoformat(),
     }
+    context["team_dojos"] = list(Dojo.objects.filter(pk__in=access.managed_dojo_ids(user)).order_by("name"))
     if conversation is None:
         context["dojos_to_write"] = _dojos_to_write(user, rows)
     else:
@@ -76,6 +86,8 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
         }
         context.update(
             {
+                "title": chat_title(conversation, user, side),
+                "members": list(services.members(conversation)) if conversation.is_team_chat else [],
                 "bubbles": items,
                 "has_more": has_more,
                 "oldest_id": items[0].message.pk if items else None,
@@ -97,9 +109,19 @@ def _dojos_to_write(user: User, rows) -> list[Dojo]:
     return [dojo for dojo in homes if dojo.pk not in have]
 
 
+def _team_dojos(user: User) -> list[Dojo]:
+    """The dojos whose team chats `user` is in, each with its `#team` made
+    the first time it's needed."""
+    dojos = list(Dojo.objects.filter(pk__in=access.managed_dojo_ids(user)).order_by("name"))
+    for dojo in dojos:
+        services.team_channel(dojo)
+    return dojos
+
+
 @login_required
 def chat_home(request):
-    _require_chat_user(request)
+    user = _require_chat_user(request)
+    _team_dojos(user)
     return _page(request)
 
 
@@ -348,3 +370,124 @@ def chat_settings(request):
         flash.success(request, _("Saved."))
         return redirect("chat_settings")
     return render(request, "conversations/settings.html", {"form": form})
+
+
+# --- team chats ---------------------------------------------------------------------
+
+
+def _require_team_member(request, dojo: Dojo) -> None:
+    from accounts.sign_in import meets_requirement
+
+    if not access.is_team_member(request.user, dojo) or not meets_requirement(request):
+        raise Http404
+
+
+@login_required
+def chat_new(request, dojo_id):
+    """A new team channel, or a direct message to team members."""
+    user = _require_chat_user(request)
+    dojo = get_object_or_404(Dojo, pk=dojo_id)
+    _require_team_member(request, dojo)
+    team = access.team_accounts(dojo).exclude(pk=user.pk).order_by("first_name", "last_name")
+    action = request.POST.get("action")
+    channel_form = NewChannelForm(request.POST if action == "channel" else None, team=team)
+    direct_form = DirectMessageForm(request.POST if action == "direct" else None, team=team)
+    form = channel_form if action == "channel" else direct_form if action == "direct" else None
+    if form is not None and form.is_valid():
+        try:
+            if action == "channel":
+                conversation = services.create_channel(
+                    dojo,
+                    user,
+                    form.cleaned_data["title"],
+                    form.cleaned_data["members"],
+                    form.cleaned_data["description"],
+                )
+            else:
+                conversation = services.start_direct(dojo, user, form.cleaned_data["members"])
+        except ConversationError as error:
+            form.add_error(None, str(error))
+        else:
+            return redirect(_chat_url(conversation))
+    return render(
+        request,
+        "conversations/new_team_chat.html",
+        {"dojo": dojo, "channel_form": channel_form, "direct_form": direct_form},
+    )
+
+
+@login_required
+def chat_session_team(request, dojo_id, event_id):
+    """Message the session's team: its channel, made on first use."""
+    _require_chat_user(request)
+    dojo = get_object_or_404(Dojo, pk=dojo_id)
+    _require_team_member(request, dojo)
+    event = get_object_or_404(Event, pk=event_id, dojo=dojo)
+    conversation = services.session_channel(event)
+    if not access.is_joined(request.user, conversation):
+        flash.info(request, _("You're not on this session's team, so you're not in its channel."))
+        return redirect("chat_home")
+    return redirect(_chat_url(conversation))
+
+
+@login_required
+def chat_info(request, conversation_id):
+    """A team chat's members, and for a picked channel's admins: rename it,
+    add and remove members. Anyone may leave a picked channel or a direct
+    message between more than two."""
+    user = _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    if not conversation.is_team_chat:
+        raise Http404
+    current = services.members(conversation)
+    candidates = access.team_accounts(conversation.dojo).exclude(pk__in=current.values("pk"))
+    action = request.POST.get("action")
+    settings_form = ChannelSettingsForm(
+        request.POST if action == "rename" else None,
+        initial={"title": conversation.title, "description": conversation.description},
+    )
+    add_form = AddMembersForm(request.POST if action == "add" else None, candidates=candidates)
+    if request.method == "POST":
+        try:
+            if action == "rename" and settings_form.is_valid():
+                services.rename(
+                    conversation, user, settings_form.cleaned_data["title"], settings_form.cleaned_data["description"]
+                )
+                flash.success(request, _("Saved."))
+                return redirect("chat_info", conversation_id=conversation.pk)
+            if action == "add" and add_form.is_valid():
+                services.add_members(conversation, user, add_form.cleaned_data["members"])
+                flash.success(request, _("Added."))
+                return redirect("chat_info", conversation_id=conversation.pk)
+            if action == "remove":
+                member = get_object_or_404(current, pk=_int(request.POST.get("user")))
+                services.remove_member(conversation, user, member)
+                flash.success(request, _("Removed from the channel."))
+                return redirect("chat_info", conversation_id=conversation.pk)
+            if action == "leave":
+                services.leave(conversation, user)
+                flash.success(request, _("You left the chat."))
+                return redirect("chat_home")
+        except ConversationError as error:
+            flash.error(request, str(error))
+            return redirect("chat_info", conversation_id=conversation.pk)
+    is_admin = conversation.participants.filter(user=user, is_admin=True, left_at__isnull=True).exists() or (
+        conversation.dojo.memberships.managers().filter(user=user, role="champion").exists()
+    )
+    manual = conversation.kind == Conversation.TEAM_CHANNEL and conversation.follows == Conversation.MANUAL
+    return render(
+        request,
+        "conversations/info.html",
+        {
+            "conversation": conversation,
+            "title": chat_title(conversation, user, side),
+            "members": list(current),
+            "admins": set(
+                conversation.participants.filter(is_admin=True, left_at__isnull=True).values_list("user_id", flat=True)
+            ),
+            "can_manage": manual and is_admin,
+            "can_leave": services.can_leave(conversation),
+            "settings_form": settings_form,
+            "add_form": add_form if candidates.exists() else None,
+        },
+    )

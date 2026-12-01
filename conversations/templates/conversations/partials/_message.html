@@ -45,6 +45,9 @@ request), and work without JavaScript as plain forms.
           <span class="visually-hidden">{% if bubble.tick == "read" %}{% if side == "family" %}{% translate "Read by the dojo" %}{% else %}{% translate "Read" %}{% endif %}{% elif bubble.tick == "delivered" %}{% translate "Delivered" %}{% else %}{% translate "Sent" %}{% endif %}</span>
         </span>
       {% endif %}
+      {% if bubble.reader_total > 1 %}
+        <span class="cd-chat__readers">· {% blocktranslate with count=bubble.read_count total=bubble.reader_total %}read by {{ count }} of {{ total }}{% endblocktranslate %}</span>
+      {% endif %}
       {% if bubble.delivery %}
         <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
       {% endif %}

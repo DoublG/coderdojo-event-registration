@@ -1,0 +1,120 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 08:21+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/dojo-team/team-chats.rst:2
+msgid "Team chats"
+msgstr "Discussions d'équipe"
+
+#: ../../source/dojo-team/team-chats.rst:4
+msgid ""
+"Besides the chats with families, your dojo's champion and mentors have "
+"chats of their own, in **Chats** under **Team channels** and **Direct "
+"messages**. Families never see them, and neither do youth mentors."
+msgstr ""
+"En plus des discussions avec les familles, le champion et les mentors de "
+"votre dojo ont leurs propres discussions, dans **Discussions** sous "
+"**Canaux d'équipe** et **Messages directs**. Les familles ne les voient "
+"jamais, les jeunes mentors non plus."
+
+#: ../../source/dojo-team/team-chats.rst:9
+msgid "Channels"
+msgstr "Canaux"
+
+#: ../../source/dojo-team/team-chats.rst:11
+msgid ""
+"**#team** has everyone on your dojo's team in it. It follows the team: a "
+"mentor who joins is added, one who leaves is taken out."
+msgstr ""
+"**#team** réunit toute l'équipe de votre dojo. Il suit l'équipe : un "
+"mentor qui arrive y est ajouté, un mentor qui part en est retiré."
+
+#: ../../source/dojo-team/team-chats.rst:13
+msgid ""
+"**A session's channel**: **Message the session's team** on a session's "
+"page opens a channel with the champions and mentors picked for that "
+"session. It follows the session's team too. Thirty days after the session"
+" it closes (you can still read it), and ninety days after the session "
+"it's removed."
+msgstr ""
+"**Le canal d'une séance** : **Écrire à l'équipe de la session** sur la "
+"page d'une séance ouvre un canal avec les champions et mentors choisis "
+"pour cette séance. Il suit aussi l'équipe de la séance. Trente jours "
+"après la séance, il se ferme (vous pouvez encore le lire), et quatre-"
+"vingt-dix jours après la séance, il est supprimé."
+
+#: ../../source/dojo-team/team-chats.rst:17
+msgid ""
+"**Channels you make**: **New team chat**, then **A channel**, with a name"
+" and the members you pick. You're its admin: under **Options**, **Members"
+" and settings** lets you rename it and add or remove members. Anyone can "
+"leave a channel like this."
+msgstr ""
+"**Les canaux que vous créez** : **Nouvelle discussion d'équipe**, puis "
+"**Un canal**, avec un nom et les membres que vous choisissez. Vous en "
+"êtes l'administrateur : sous **Options**, **Membres et réglages** permet "
+"de le renommer et d'ajouter ou retirer des membres. Chacun peut quitter "
+"un tel canal."
+
+#: ../../source/dojo-team/team-chats.rst:22
+msgid ""
+"Only a channel's members read it, not the rest of the team. Under your "
+"messages in a channel you see how many members read them."
+msgstr ""
+"Seuls les membres d'un canal le lisent, pas le reste de l'équipe. Sous "
+"vos messages dans un canal, vous voyez combien de membres les ont lus."
+
+#: ../../source/dojo-team/team-chats.rst:26
+msgid "Direct messages"
+msgstr "Messages directs"
+
+#: ../../source/dojo-team/team-chats.rst:28
+msgid ""
+"**New team chat**, then **A direct message**, writes to one team member, "
+"or to up to seven at once. Only those people read it, not even the "
+"champion. Writing to the same people again opens the chat you already "
+"have. A new direct message rings the notification bell; channels don't, "
+"they show their unread count in the chat list."
+msgstr ""
+"**Nouvelle discussion d'équipe**, puis **Un message direct**, écrit à un "
+"membre de l'équipe, ou jusqu'à sept à la fois. Seules ces personnes le "
+"lisent, pas même le champion. Écrire à nouveau aux mêmes personnes ouvre "
+"la discussion que vous avez déjà. Un nouveau message direct fait sonner "
+"la cloche des notifications ; les canaux non, ils affichent leur nombre "
+"de messages non lus dans la liste des discussions."
+
+#: ../../source/dojo-team/team-chats.rst:35
+msgid "Mail"
+msgstr "Mails"
+
+#: ../../source/dojo-team/team-chats.rst:37
+msgid ""
+"You get a mail about messages in your team chats you haven't read within "
+"ten minutes, like for the chats with families; **Mail settings** in "
+"**Chats** chooses a mail per message or once a day, and **Options** in a "
+"chat can stop the mail about it."
+msgstr ""
+"Vous recevez un mail pour les messages de vos discussions d'équipe que "
+"vous n'avez pas lus dans les dix minutes, comme pour les discussions avec"
+" les familles ; **Réglages des mails** dans **Discussions** permet de "
+"choisir un mail par message ou une fois par jour, et **Options** dans une"
+" discussion permet d'arrêter les mails la concernant."
+

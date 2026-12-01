@@ -30,5 +30,7 @@ JavaScript in place, without it through ?reply=).
   </div>
   {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
   {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
-  <p class="cd-chat__hint caption">{% translate "Don't write health details here: put allergies and medical notes on the child's page, where only the champion sees them." %}</p>
+  {% if not conversation.is_team_chat %}
+    <p class="cd-chat__hint caption">{% translate "Don't write health details here: put allergies and medical notes on the child's page, where only the champion sees them." %}</p>
+  {% endif %}
 </form>

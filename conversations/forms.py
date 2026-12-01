@@ -58,3 +58,49 @@ class ChatSettingsForm(forms.Form):
             '"Not notified" under its messages to you.'
         ),
     )
+
+
+class _TeamMembersField(forms.ModelMultipleChoiceField):
+    widget = forms.CheckboxSelectMultiple
+
+    def label_from_instance(self, obj):
+        return obj.team_name
+
+
+class NewChannelForm(forms.Form):
+    """A team channel with the members its maker picks (`services.create_channel`)."""
+
+    title = forms.CharField(label=_("Name"), max_length=80, help_text=_('For example "saturday-crew" or "laptops".'))
+    description = forms.CharField(
+        label=_("What it's for"), required=False, max_length=500, widget=forms.Textarea(attrs={"rows": 2})
+    )
+    members = _TeamMembersField(label=_("Members"), queryset=None, required=False)
+
+    def __init__(self, *args, team, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["members"].queryset = team
+
+
+class DirectMessageForm(forms.Form):
+    """A direct message to one to seven team members (`services.start_direct`)."""
+
+    members = _TeamMembersField(label=_("Write to"), queryset=None)
+
+    def __init__(self, *args, team, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["members"].queryset = team
+
+
+class ChannelSettingsForm(forms.Form):
+    title = forms.CharField(label=_("Name"), max_length=80)
+    description = forms.CharField(
+        label=_("What it's for"), required=False, max_length=500, widget=forms.Textarea(attrs={"rows": 2})
+    )
+
+
+class AddMembersForm(forms.Form):
+    members = _TeamMembersField(label=_("Add to the channel"), queryset=None)
+
+    def __init__(self, *args, candidates, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["members"].queryset = candidates

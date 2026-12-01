@@ -7,15 +7,19 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
 <header class="cd-chat__header">
   <a class="cd-chat__back label" href="{% url 'chat_home' %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
   <div class="cd-chat__heading">
-    <h2 id="chat-title" class="heading-md">{% if side == "family" %}{{ conversation.dojo.name }}{% else %}{{ conversation.family.get_full_name|default:conversation.family.username }}{% endif %}</h2>
+    <h2 id="chat-title" class="heading-md">{{ title }}</h2>
     <p class="cd-chat__subtitle caption">
-      {% if side == "family" %}{% translate "The dojo's whole team reads and answers this chat." %}{% else %}{{ conversation.dojo.name }}{% if children %} · {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endif %}
+      {% if conversation.is_team_chat %}{{ conversation.dojo.name }} · {% blocktranslate count counter=members|length %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}{% if conversation.description %} · {{ conversation.description }}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
+      {% elif side == "family" %}{% translate "The dojo's whole team reads and answers this chat." %}{% else %}{{ conversation.dojo.name }}{% if children %} · {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endif %}
     </p>
   </div>
   <details class="cd-chat__menu">
     <summary class="cd-btn cd-btn--ghost label">{% translate "Options" %}</summary>
     <div class="cd-chat__menu-panel">
-      {% if side == "team" and conversation.needs_answer %}
+      {% if conversation.is_team_chat %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Members and settings" %}</a>
+      {% endif %}
+      {% if side == "team" and conversation.needs_answer and not conversation.is_team_chat %}
         <form method="post" action="{% url 'chat_mark_done' conversation.pk %}">
           {% csrf_token %}
           <button type="submit" class="cd-chat__action body-sm">{% translate "Mark as done" %}</button>
@@ -46,9 +50,13 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
     {% include "conversations/partials/_messages.html" %}
   </ol>
   {% if not bubbles %}
-    <p class="cd-chat__empty body-sm">{% if side == "family" %}{% translate "Ask the dojo anything: a question about a session, your child, or what to bring." %}{% else %}{% translate "Write to this family. They get a mail about it, unless they read it here first." %}{% endif %}</p>
+    <p class="cd-chat__empty body-sm">{% if conversation.is_team_chat %}{% translate "Only the members of this chat read it: no family, and nobody else on the team." %}{% elif side == "family" %}{% translate "Ask the dojo anything: a question about a session, your child, or what to bring." %}{% else %}{% translate "Write to this family. They get a mail about it, unless they read it here first." %}{% endif %}</p>
   {% endif %}
   <span id="latest"></span>
 </div>
 
-{% include "conversations/partials/_compose.html" %}
+{% if conversation.is_closed %}
+  <p class="cd-chat__compose caption">{% translate "This session's channel closed 30 days after the session: you can still read it." %}</p>
+{% else %}
+  {% include "conversations/partials/_compose.html" %}
+{% endif %}

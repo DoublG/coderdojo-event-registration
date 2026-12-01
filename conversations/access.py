@@ -5,6 +5,11 @@ champion or mentor with a valid background check whose role has
 `dojos.access.MESSAGE_FAMILIES`, on a login that meets the sign-in policy.
 Never by one volunteer alone, never by a child.
 
+A team chat (a channel, a direct message) is read by its joined members
+only, while they're an active champion or mentor of its dojo with a valid
+check: not by the rest of the team, not by the champion, never by a youth
+mentor or a family.
+
 Every view, the WebSocket consumer and the mail jobs ask here; nothing else
 decides it. A chat someone can't read is a 404, the same reasoning as
 `dojos.access.require_dojo_access`.
@@ -64,11 +69,39 @@ def team_dojo_ids(user: "User | AnonymousUser") -> list[int]:
     )
 
 
+def is_team_member(user: "User | AnonymousUser", dojo: Dojo) -> bool:
+    """`user` is on `dojo`'s team for its team chats: an active champion or
+    mentor with a valid check (never a youth mentor)."""
+    return can_chat(user) and managing_membership(user, dojo) is not None
+
+
+def managed_dojo_ids(user: "User | AnonymousUser") -> list[int]:
+    """The dojos whose team chats `user` may be in."""
+    if not can_chat(user) or not getattr(user, "background_check_valid", False):
+        return []
+    return list(
+        DojoMembership.objects.filter(
+            user=user, status=DojoMembership.ACTIVE, role__in=DojoMembership.MANAGER_ROLES
+        ).values_list("dojo_id", flat=True)
+    )
+
+
+def is_joined(user: "User | AnonymousUser", conversation: Conversation) -> bool:
+    if user.pk is None:
+        return False
+    return conversation.participants.filter(user_id=user.pk, left_at__isnull=True).exists()
+
+
 def side_in(user: "User | AnonymousUser", conversation: Conversation) -> str | None:
     """Which side `user` is on in `conversation`, or None when they can't
     read it. The family first: a mentor who is also the family of their own
-    dojo's chat is the family there and can't answer it as the team."""
+    dojo's chat is the family there and can't answer it as the team. A team
+    chat is its joined members' only."""
     if not can_chat(user):
+        return None
+    if conversation.is_team_chat:
+        if is_team_member(user, conversation.dojo) and is_joined(user, conversation):
+            return Side.TEAM
         return None
     if conversation.family_id is not None and conversation.family_id == user.pk:
         return Side.FAMILY
@@ -139,6 +172,17 @@ def is_reachable_family(dojo: Dojo, family: User) -> bool:
         relation__in=Guardianship.RESPONSIBLE_RELATIONS,
         ninja__in=reachable_children(dojo),
     ).exists()
+
+
+def team_accounts(dojo: Dojo) -> QuerySet[User]:
+    """Everyone who may be in `dojo`'s team chats: active champions and
+    mentors with a valid check (never youth mentors)."""
+    return User.objects.filter(
+        _valid_check(),
+        pk__in=dojo.memberships.managers().values("user_id"),
+        is_active=True,
+        account_type=User.ADULT,
+    )
 
 
 def team_members(dojo: Dojo) -> QuerySet[User]:

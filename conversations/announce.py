@@ -43,7 +43,11 @@ def _chat_url(conversation: Conversation) -> str:
 
 def _title_for(conversation: Conversation, user: User) -> str:
     """The chat's name for `user`: the dojo for the family, the family for
-    the team."""
+    the team, `#channel` or the other members for a team chat."""
+    if conversation.is_team_chat:
+        from .queries import chat_title
+
+        return chat_title(conversation, user, Side.TEAM)
     if conversation.family_id == user.pk:
         return conversation.dojo.name
     family = conversation.family
@@ -119,7 +123,7 @@ def _announce(
     mail = send(
         user,
         MailCategory.MESSAGES,
-        "chat_messages",
+        "chat_team_messages" if conversation.is_team_chat else "chat_messages",
         {
             "dojo_name": conversation.dojo.name,
             "chat_title": _title_for(conversation, user),

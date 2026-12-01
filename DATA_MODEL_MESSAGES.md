@@ -627,6 +627,16 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > audit log records a chat starting and being reported, not an admin removing a message.
 > Not yet: long-press and swipe (the ⋯ menu on each message covers them), typing, pins, search (phases 2 and 4),
 > `monitoring/capacity.py` rows.
+>
+> **Phase 2, first part built** (1 December 2026): the team space's chats. `Conversation.kind`
+> `team_channel` (`#team` following the whole team, a session's channel following `Event.team`,
+> channels the team picks) and `direct` (two to eight team members, not readable by the champion),
+> `Participant.left_at`/`is_admin`, kept in step by signals on `DojoMembership` and `Event.team`
+> (`conversations/signals.py`), a direct message rings the bell, a channel doesn't, mail through
+> `chat_team_messages`, "read by N of M" in channels. `core.privacy_registry` now takes several
+> lookups per subject (a message is its family's and its author's). Still to come in phase 2:
+> threads, mentions and `@channel`, typing, pins, polls, scheduled sending, saved messages and
+> reminders, files, formatting and link previews.
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

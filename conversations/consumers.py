@@ -67,7 +67,7 @@ def render_change(user, session, language: str, open_id: int | None, event: dict
     parts = []
     with translation.override(language):
         rows = chat_list(user)
-        for row in [*rows["family"], *rows["team"]]:
+        for row in [row for section in rows.values() for row in section]:
             if row.conversation.pk == conversation.pk:
                 parts.append(
                     render_to_string(

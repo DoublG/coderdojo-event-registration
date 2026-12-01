@@ -43,6 +43,7 @@ the people using the site, not for the people building it.
    dojo-team/planning-sessions
    dojo-team/mailing-your-families
    dojo-team/chatting-with-families
+   dojo-team/team-chats
    dojo-team/reports
 
 .. toctree::

@@ -34,6 +34,8 @@ from .models import ChatSettings, Conversation, Delivery, Message, Participant, 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from django.db.models import QuerySet
+
 logger = logging.getLogger(__name__)
 
 MAX_LENGTH = 5000
@@ -131,10 +133,12 @@ def write(
     everyone (see `conversations.announce`)."""
     now = now or timezone.now()
     body = _clean_body(body)
-    if conversation.family_id is None:
+    if (not conversation.is_team_chat and conversation.family_id is None) or conversation.is_closed:
         raise ConversationError(_("This chat is closed."))
     if reply_to is not None and reply_to.conversation_id != conversation.pk:
         raise ConversationError(_("You can only quote a message from this chat."))
+    if conversation.is_team_chat and about_ninja is not None:
+        raise ConversationError(_("A team chat can't be about a child."))
     _check_about(conversation, about_ninja, about_event)
     with transaction.atomic():
         # One writer at a time per chat: the first-contact count and the
@@ -143,7 +147,7 @@ def write(
             Conversation.objects.select_for_update().select_related("dojo", "family").get(pk=conversation.pk)
         )
         first_contact = False
-        if side == Side.TEAM and _is_first_contact(conversation, now):
+        if side == Side.TEAM and not conversation.is_team_chat and _is_first_contact(conversation, now):
             if _first_contacts_today(conversation.dojo, now) >= settings.MESSAGES_TEAM_FIRST_PER_DAY:
                 raise ConversationError(
                     _(
@@ -166,7 +170,7 @@ def write(
             created_at=now,
         )
         conversation.last_message_at = now
-        conversation.needs_answer = side == Side.FAMILY
+        conversation.needs_answer = side == Side.FAMILY and not conversation.is_team_chat
         conversation.save(update_fields=["last_message_at", "needs_answer"])
         Participant.objects.update_or_create(
             conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
@@ -177,6 +181,8 @@ def write(
         )
         if side == Side.FAMILY:
             _ring_the_bell(conversation)
+        elif conversation.kind == Conversation.DIRECT:
+            _ring_for_direct(conversation, author, recipients)
         readers = _readers(conversation)
         transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
     return message
@@ -184,7 +190,10 @@ def write(
 
 def _recipients(conversation: Conversation, side: str) -> list[User]:
     """Who must be told about a message written on `side`: the family for the
-    team's, every team member for the family's."""
+    team's, every team member for the family's, the other members in a team
+    chat."""
+    if conversation.is_team_chat:
+        return list(members(conversation))
     if side == Side.TEAM:
         family = conversation.family
         return [family] if family is not None else []
@@ -192,9 +201,28 @@ def _recipients(conversation: Conversation, side: str) -> list[User]:
 
 
 def _readers(conversation: Conversation) -> list[int]:
-    """Everyone who reads `conversation`: its family and the dojo's team."""
+    """Everyone who reads `conversation`: its family and the dojo's team, or a
+    team chat's members."""
+    if conversation.is_team_chat:
+        return list(members(conversation).values_list("pk", flat=True))
     team = list(access.team_members(conversation.dojo).values_list("pk", flat=True))
     return [*([conversation.family_id] if conversation.family_id else []), *team]
+
+
+def _ring_for_direct(conversation: Conversation, author: User, recipients: list[User]) -> None:
+    """A direct message rings each member's bell (once until it's read);
+    channels don't, they show their unread count in the chat list."""
+    from notifications.services import notify
+
+    for recipient in recipients:
+        notify(
+            recipient,
+            gettext_lazy("New message from %(name)s"),
+            url=reverse("chat_conversation", args=[conversation.pk]),
+            dojo=conversation.dojo,
+            params={"name": author.team_name},
+            once_unread=True,
+        )
 
 
 def _ring_the_bell(conversation: Conversation) -> None:
@@ -209,6 +237,204 @@ def _ring_the_bell(conversation: Conversation) -> None:
         params={"family": (family.get_full_name() or family.get_username()) if family else ""},
         once_unread=True,
     )
+
+
+# --- team chats: channels and direct messages ------------------------------------------
+
+TEAM_CHANNEL_TITLE = "team"
+MAX_DIRECT_MEMBERS = 8
+MAX_TITLE = 80
+
+
+def members(conversation: Conversation) -> "QuerySet[User]":
+    """A team chat's joined members."""
+    return User.objects.filter(
+        chat_participations__conversation=conversation, chat_participations__left_at__isnull=True
+    ).order_by("first_name", "last_name", "pk")
+
+
+def _join(conversation: Conversation, user: User, *, admin: bool = False, now: datetime | None = None) -> None:
+    participant, created = Participant.objects.get_or_create(
+        conversation=conversation, user=user, defaults={"side": Side.TEAM, "is_admin": admin}
+    )
+    if not created and (participant.left_at is not None or (admin and not participant.is_admin)):
+        participant.left_at = None
+        participant.is_admin = participant.is_admin or admin
+        participant.joined_at = now or timezone.now()
+        participant.save(update_fields=["left_at", "is_admin", "joined_at"])
+
+
+def _leave(conversation: Conversation, user_ids: "Iterable[int]", now: datetime | None = None) -> None:
+    Participant.objects.filter(conversation=conversation, user_id__in=list(user_ids), left_at__isnull=True).update(
+        left_at=now or timezone.now()
+    )
+
+
+def _team_or_error(dojo: Dojo, users: "Iterable[User]") -> list[User]:
+    allowed = set(access.team_accounts(dojo).values_list("pk", flat=True))
+    users = list(users)
+    if any(user.pk not in allowed for user in users):
+        raise ConversationError(_("Only champions and mentors of this dojo can be in its team chats."))
+    return users
+
+
+def team_channel(dojo: Dojo) -> Conversation:
+    """The dojo's `#team`: the whole team, kept in step (`sync_members`)."""
+    conversation, created = Conversation.objects.get_or_create(
+        dojo=dojo,
+        kind=Conversation.TEAM_CHANNEL,
+        follows=Conversation.DOJO_TEAM,
+        defaults={"title": TEAM_CHANNEL_TITLE},
+    )
+    if created:
+        sync_members(conversation)
+    return conversation
+
+
+def session_channel(event: Event) -> Conversation:
+    """A session's team channel: its team (`Event.team`, champions and
+    mentors), kept in step."""
+    conversation, created = Conversation.objects.get_or_create(
+        dojo=event.dojo,
+        kind=Conversation.TEAM_CHANNEL,
+        follows=Conversation.SESSION_TEAM,
+        event=event,
+        defaults={"title": event.name[:MAX_TITLE]},
+    )
+    if created:
+        sync_members(conversation)
+    return conversation
+
+
+def create_channel(
+    dojo: Dojo, creator: User, title: str, members_: "Iterable[User]", description: str = ""
+) -> Conversation:
+    """A channel the team makes, with the members it picks; its maker is its
+    admin."""
+    if not access.is_team_member(creator, dojo):
+        raise ConversationError(_("Only the dojo's champion and mentors can make a team channel."))
+    title = " ".join((title or "").split()).lstrip("#")[:MAX_TITLE]
+    if not title:
+        raise ConversationError(_("Give the channel a name."))
+    picked = _team_or_error(dojo, members_)
+    with transaction.atomic():
+        conversation = Conversation.objects.create(
+            dojo=dojo,
+            kind=Conversation.TEAM_CHANNEL,
+            follows=Conversation.MANUAL,
+            title=title,
+            description=(description or "").strip()[:500],
+            created_by=creator,
+        )
+        _join(conversation, creator, admin=True)
+        for user in picked:
+            if user.pk != creator.pk:
+                _join(conversation, user)
+    return conversation
+
+
+def start_direct(dojo: Dojo, creator: User, others: "Iterable[User]") -> Conversation:
+    """A direct message between `creator` and one to seven other team
+    members. The same people again open the chat they already have."""
+    if not access.is_team_member(creator, dojo):
+        raise ConversationError(_("Only the dojo's champion and mentors can send direct messages."))
+    others = [user for user in _team_or_error(dojo, others) if user.pk != creator.pk]
+    if not others:
+        raise ConversationError(_("Pick who to write to."))
+    if len(others) + 1 > MAX_DIRECT_MEMBERS:
+        raise ConversationError(
+            _("A direct message is for at most %(count)s people; for more, make a channel.")
+            % {"count": MAX_DIRECT_MEMBERS}
+        )
+    wanted = {creator.pk, *(user.pk for user in others)}
+    for existing in Conversation.objects.filter(dojo=dojo, kind=Conversation.DIRECT):
+        if set(members(existing).values_list("pk", flat=True)) == wanted:
+            return existing
+    with transaction.atomic():
+        conversation = Conversation.objects.create(dojo=dojo, kind=Conversation.DIRECT, created_by=creator)
+        for user in [creator, *others]:
+            _join(conversation, user)
+    return conversation
+
+
+def _require_admin(conversation: Conversation, user: User) -> None:
+    if conversation.kind != Conversation.TEAM_CHANNEL or conversation.follows != Conversation.MANUAL:
+        raise ConversationError(_("The members of this channel follow the team; nobody picks them."))
+    is_admin = conversation.participants.filter(user=user, left_at__isnull=True, is_admin=True).exists()
+    is_champion = conversation.dojo.memberships.managers().filter(user=user, role="champion").exists()
+    if not (is_admin or is_champion):
+        raise ConversationError(_("Only the channel's admins can change it."))
+
+
+def add_members(conversation: Conversation, by: User, users: "Iterable[User]") -> None:
+    _require_admin(conversation, by)
+    for user in _team_or_error(conversation.dojo, users):
+        _join(conversation, user)
+    _after_membership(conversation)
+
+
+def remove_member(conversation: Conversation, by: User, user: User) -> None:
+    _require_admin(conversation, by)
+    _leave(conversation, [user.pk])
+    _after_membership(conversation)
+
+
+def rename(conversation: Conversation, by: User, title: str, description: str = "") -> None:
+    _require_admin(conversation, by)
+    title = " ".join((title or "").split()).lstrip("#")[:MAX_TITLE]
+    if not title:
+        raise ConversationError(_("Give the channel a name."))
+    conversation.title = title
+    conversation.description = (description or "").strip()[:500]
+    conversation.save(update_fields=["title", "description"])
+
+
+def can_leave(conversation: Conversation) -> bool:
+    """A picked channel, or a direct message between more than two."""
+    if conversation.kind == Conversation.TEAM_CHANNEL:
+        return conversation.follows == Conversation.MANUAL
+    return conversation.kind == Conversation.DIRECT and members(conversation).count() > 2
+
+
+def leave(conversation: Conversation, user: User) -> None:
+    if not can_leave(conversation):
+        raise ConversationError(_("You can't leave this chat: it follows the team, or it's between two people."))
+    _leave(conversation, [user.pk])
+    _after_membership(conversation)
+
+
+def sync_members(conversation: Conversation, now: datetime | None = None) -> None:
+    """Keep a team chat's members in step: `#team` with the whole team, a
+    session's channel with its team; in every team chat, someone no longer
+    on the dojo's team leaves it (their messages stay)."""
+    if not conversation.is_team_chat:
+        return
+    team = set(access.team_accounts(conversation.dojo).values_list("pk", flat=True))
+    joined = set(members(conversation).values_list("pk", flat=True))
+    if conversation.follows == Conversation.DOJO_TEAM:
+        wanted = team
+    elif conversation.follows == Conversation.SESSION_TEAM and conversation.event is not None:
+        wanted = team & set(conversation.event.team.values_list("user_id", flat=True))
+    else:
+        wanted = joined & team
+    for user in User.objects.filter(pk__in=wanted - joined):
+        _join(conversation, user, now=now)
+    _leave(conversation, joined - wanted, now=now)
+    if wanted != joined:
+        _after_membership(conversation)
+
+
+def sync_dojo(dojo_id: int) -> None:
+    """Every team chat of a dojo, after its team changed."""
+    for conversation in Conversation.objects.filter(dojo_id=dojo_id, kind__in=Conversation.TEAM_KINDS).select_related(
+        "dojo", "event"
+    ):
+        sync_members(conversation)
+
+
+def _after_membership(conversation: Conversation) -> None:
+    readers = list(conversation.participants.values_list("user_id", flat=True))
+    transaction.on_commit(lambda: clear_unread(*readers))
 
 
 # --- changing a message ---------------------------------------------------------
@@ -367,14 +593,18 @@ def clear_unread(*user_ids: int) -> None:
 
 def unread_counts(user: User) -> dict[str, int]:
     """{"family": chats of the family with unread messages, "team": the
-    team's chats with families that need an answer}, cached per account."""
+    team's chats with families that need an answer plus its unread team
+    chats}, cached per account."""
     key = _unread_key(user.pk)
     cached: dict[str, int] | None = cache.get(key)
     if cached is not None:
         return cached
-    from .queries import family_unread_count, team_waiting_count
+    from .queries import family_unread_count, team_space_unread_count, team_waiting_count
 
-    counts = {"family": family_unread_count(user), "team": team_waiting_count(user)}
+    counts = {
+        "family": family_unread_count(user),
+        "team": team_waiting_count(user) + team_space_unread_count(user),
+    }
     cache.set(key, counts, UNREAD_CACHE_SECONDS)
     return counts
 

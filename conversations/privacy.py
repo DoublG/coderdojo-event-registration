@@ -25,16 +25,19 @@ register(
     retention="messages",
     seen_by=_SEEN_BY,
     fields={
-        ("family", "reported_at", "report_reason"): personal(Category.IDENTITY),
-        # Someone else (a team member or the family itself) who reported it.
-        "reported_by": personal(Category.IDENTITY, export=False),
+        # A team channel's name and purpose are the team's words, which can name people.
+        ("family", "reported_at", "report_reason", "title", "description"): personal(Category.IDENTITY),
+        # Someone else (a team member or the family itself) who reported it, or made the channel.
+        ("reported_by", "created_by"): personal(Category.IDENTITY, export=False),
     },
-    not_personal=["id", "dojo", "kind", "needs_answer", "created_at", "last_message_at"],
+    not_personal=["id", "dojo", "kind", "follows", "event", "needs_answer", "created_at", "last_message_at"],
 )
 
 register(
     Message,
-    subjects={Subject.ACCOUNT: "conversation__family"},
+    # The family's in its dojo chat (the team's answers too), and its author's
+    # wherever they wrote it (a team member's own messages in team chats).
+    subjects={Subject.ACCOUNT: ("conversation__family", "author")},
     purpose="A chat between a dojo's team and a family",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
@@ -64,7 +67,7 @@ register(
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
     seen_by="The account; the other side sees only that a message was read",
-    fields={("user", "last_read_at", "muted_until", "joined_at"): personal(Category.IDENTITY)},
+    fields={("user", "last_read_at", "muted_until", "joined_at", "left_at", "is_admin"): personal(Category.IDENTITY)},
     not_personal=["id", "conversation", "side"],
 )
 

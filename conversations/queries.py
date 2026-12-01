@@ -28,15 +28,14 @@ def _read_at(user: User) -> Subquery:
     return Subquery(Participant.objects.filter(conversation=OuterRef("pk"), user=user).values("last_read_at")[:1])
 
 
-def _unread_from(other_side: str) -> Exists:
-    """A message of `other_side` after the annotated `read_at`."""
+def _unread_for(user: User) -> Exists:
+    """A message by someone else after the aliased `read_at`."""
     return Exists(
         Message.objects.filter(
             conversation=OuterRef("pk"),
-            side=other_side,
             deleted_at__isnull=True,
             created_at__gt=OuterRef("read_at"),
-        )
+        ).exclude(author=user)
     )
 
 
@@ -46,7 +45,7 @@ def family_chats(user: User) -> QuerySet[Conversation]:
         Conversation.objects.filter(family=user, kind=Conversation.DOJO_CHAT)
         .select_related("dojo")
         .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
-        .annotate(unread=_unread_from(Side.TEAM))
+        .annotate(unread=_unread_for(user))
     )
 
 
@@ -59,7 +58,24 @@ def team_chats(user: User, dojo_ids: list[int] | None = None) -> QuerySet[Conver
         .exclude(family=user)
         .select_related("dojo", "family")
         .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
-        .annotate(unread=_unread_from(Side.FAMILY))
+        .annotate(unread=_unread_for(user))
+    )
+
+
+def team_space_chats(user: User, dojo_ids: list[int] | None = None) -> QuerySet[Conversation]:
+    """The team chats (channels, direct messages) `user` is a joined member
+    of, in the dojos whose team they're on."""
+    ids = access.managed_dojo_ids(user) if dojo_ids is None else dojo_ids
+    return (
+        Conversation.objects.filter(
+            dojo_id__in=ids,
+            kind__in=Conversation.TEAM_KINDS,
+            participants__user=user,
+            participants__left_at__isnull=True,
+        )
+        .select_related("dojo", "event")
+        .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
+        .annotate(unread=_unread_for(user))
     )
 
 
@@ -84,20 +100,37 @@ class ListRow:
     unread: bool
 
 
+def team_space_unread_count(user: User) -> int:
+    return team_space_chats(user).filter(Q(unread=True)).count()
+
+
 def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]]:
     """The chat list: {"family": the account's own dojo chats, "team": the
-    dojo chats it reads as a team member, needing an answer first}."""
+    dojo chats it reads as a team member, needing an answer first,
+    "channels" and "direct": its team chats}."""
     family = list(family_chats(user).order_by(F("last_message_at").desc(nulls_last=True), "-pk"))
     team_ids = access.team_dojo_ids(user)
+    space_ids = access.managed_dojo_ids(user)
     if dojo_id is not None:
         family = [c for c in family if c.dojo_id == dojo_id]
         team_ids = [d for d in team_ids if d == dojo_id]
+        space_ids = [d for d in space_ids if d == dojo_id]
     team = list(team_chats(user, team_ids).order_by("-needs_answer", "-last_message_at", "-pk"))
-    last = _last_messages([c.pk for c in family + team])
+    space = list(
+        team_space_chats(user, space_ids).order_by(F("last_message_at").desc(nulls_last=True), "title", "-pk")
+    )
+    channels = [c for c in space if c.kind == Conversation.TEAM_CHANNEL]
+    direct = [c for c in space if c.kind == Conversation.DIRECT]
+    names = direct_names([c.pk for c in direct], user)
+    last = _last_messages([c.pk for c in family + team + space])
 
     def row(conversation: Conversation, side: str) -> ListRow:
         message = last.get(conversation.pk)
-        if side == Side.FAMILY:
+        if conversation.kind == Conversation.TEAM_CHANNEL:
+            title = f"#{conversation.title}"
+        elif conversation.kind == Conversation.DIRECT:
+            title = names.get(conversation.pk, "")
+        elif side == Side.FAMILY:
             title = conversation.dojo.name
         else:
             family_account = conversation.family
@@ -114,7 +147,35 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
     return {
         "family": [row(c, Side.FAMILY) for c in family],
         "team": [row(c, Side.TEAM) for c in team],
+        "channels": [row(c, Side.TEAM) for c in channels],
+        "direct": [row(c, Side.TEAM) for c in direct],
     }
+
+
+def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
+    """A direct message's name: the other members' names."""
+    names: dict[int, list[str]] = defaultdict(list)
+    rows = (
+        Participant.objects.filter(conversation_id__in=conversation_ids, left_at__isnull=True)
+        .exclude(user=viewer)
+        .select_related("user")
+        .order_by("user__first_name", "user__last_name")
+    )
+    for participant in rows:
+        names[participant.conversation_id].append(participant.user.team_name)
+    return {conversation_id: ", ".join(items) for conversation_id, items in names.items()}
+
+
+def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
+    """The open chat's name for `viewer`."""
+    if conversation.kind == Conversation.TEAM_CHANNEL:
+        return f"#{conversation.title}"
+    if conversation.kind == Conversation.DIRECT:
+        return direct_names([conversation.pk], viewer).get(conversation.pk, "")
+    if side == Side.FAMILY:
+        return conversation.dojo.name
+    family = conversation.family
+    return (family.get_full_name() or family.get_username()) if family else ""
 
 
 def _last_messages(conversation_ids: list[int]) -> dict[int, Message]:
@@ -142,6 +203,8 @@ class Bubble:
     message: Message
     mine: bool  # on the viewer's side (the right)
     own: bool = False  # written by the viewer themselves ("You")
+    read_count: int = 0  # team channels: how many other members read it
+    reader_total: int = 0
     reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
     reacted_by: dict[str, list[str]] = field(default_factory=dict)  # team only: emoji -> names
     tick: str = ""  # "sent", "delivered" or "read", on the viewer's own side
@@ -176,7 +239,8 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
     for reaction in Reaction.objects.filter(message_id__in=ids).select_related("user"):
         reactions[reaction.message_id].append(reaction)
     reads = _other_side_reads(conversation, side)
-    deliveries = _family_deliveries(conversation, ids) if side == Side.TEAM else {}
+    deliveries = _family_deliveries(conversation, ids) if side == Side.TEAM and not conversation.is_team_chat else {}
+    team_reads = _member_reads(conversation) if conversation.is_team_chat else {}
     now = timezone.now()
     from .services import DELETE_HOURS, EDIT_MINUTES
 
@@ -199,7 +263,13 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
             }
         if mine and not message.is_deleted:
             delivery = deliveries.get(message.pk)
-            read = any(read_at >= message.created_at for read_at in reads)
+            if conversation.is_team_chat:
+                others = [read_at for user_id, read_at in team_reads.items() if user_id != message.author_id]
+                bubble.read_count = sum(1 for read_at in others if read_at >= message.created_at)
+                bubble.reader_total = len(team_reads) - (1 if message.author_id in team_reads else 0)
+                read = bubble.read_count > 0
+            else:
+                read = any(read_at >= message.created_at for read_at in reads)
             if read:
                 bubble.tick = "read"
             elif delivery is not None and delivery.outcome == Delivery.MAILED and _arrived(delivery):
@@ -218,6 +288,17 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         )
         result.append(bubble)
     return result
+
+
+def _member_reads(conversation: Conversation) -> dict[int, datetime]:
+    """A team chat's joined members and when each last read it."""
+    epoch = _epoch()
+    return {
+        user_id: read_at or epoch
+        for user_id, read_at in conversation.participants.filter(left_at__isnull=True).values_list(
+            "user_id", "last_read_at"
+        )
+    }
 
 
 def _other_side_reads(conversation: Conversation, side: str) -> list[datetime]:

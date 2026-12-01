@@ -1,20 +1,30 @@
 """Chat between a dojo and its families (DATA_MODEL_MESSAGES.md, §32).
 
-Phase 1 builds the **dojo chat**: one chat per dojo and family account,
-read by the family and by the dojo's whole team (its active champion and
-mentors with `dojos.access.MESSAGE_FAMILIES`), never by one volunteer alone.
-Later phases add the other kinds of chat (Announcements, announcement groups,
-team channels, direct messages between team members) with their own
-migrations.
+- **Dojo chat** (phase 1): one chat per dojo and family account, read by the
+  family and by the dojo's whole team (its active champion and mentors with
+  `dojos.access.MESSAGE_FAMILIES`), never by one volunteer alone.
+- **Team channel** (phase 2): adults on the dojo's team only, read by its
+  joined members. `#team` follows the whole team, a session's channel its
+  team (`follows`); the others are picked by whoever made them.
+- **Direct message** (phase 2): two to eight team members, read by them
+  only (not even the champion). Never a family, never a youth mentor.
+Announcements and announcement groups come in phase 3.
 
 Every change goes through `conversations.services`; who may read or write is
 `conversations.access`.
 """
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+# A session's team channel turns read-only this long after the session, and
+# goes (with its messages) after REMOVE_AFTER_DAYS.
+CLOSE_AFTER_DAYS = 30
+REMOVE_AFTER_DAYS = 90
 
 
 class Side(models.TextChoices):
@@ -27,7 +37,24 @@ class Conversation(models.Model):
     `family`, one per pair."""
 
     DOJO_CHAT = "dojo_chat"
-    KIND_CHOICES = [(DOJO_CHAT, _("Dojo chat"))]
+    TEAM_CHANNEL = "team_channel"
+    DIRECT = "direct"
+    KIND_CHOICES = [
+        (DOJO_CHAT, _("Dojo chat")),
+        (TEAM_CHANNEL, _("Team channel")),
+        (DIRECT, _("Direct message")),
+    ]
+    TEAM_KINDS = (TEAM_CHANNEL, DIRECT)
+
+    # What a team channel keeps its members in step with.
+    MANUAL = "manual"
+    DOJO_TEAM = "dojo_team"
+    SESSION_TEAM = "session_team"
+    FOLLOWS_CHOICES = [
+        (MANUAL, _("Picked members")),
+        (DOJO_TEAM, _("The whole team")),
+        (SESSION_TEAM, _("A session's team")),
+    ]
 
     dojo = models.ForeignKey("dojos.Dojo", on_delete=models.CASCADE, related_name="conversations")
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default=DOJO_CHAT)
@@ -39,6 +66,20 @@ class Conversation(models.Model):
         related_name="dojo_chats",
         help_text="The family account of a dojo chat. Emptied when that account is erased; the nightly "
         "retention job then removes the chat.",
+    )
+    title = models.CharField(max_length=80, blank=True, help_text="A team channel's name.")
+    description = models.TextField(blank=True)
+    follows = models.CharField(max_length=20, choices=FOLLOWS_CHOICES, default=MANUAL)
+    event = models.ForeignKey(
+        "events.Event",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="team_chats",
+        help_text="The session whose team a session channel follows.",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     needs_answer = models.BooleanField(
         default=False, help_text="A dojo chat whose last message is the family's, until the team answers."
@@ -63,6 +104,19 @@ class Conversation(models.Model):
     def __str__(self) -> str:
         return f"Chat {self.pk}"
 
+    @property
+    def is_team_chat(self) -> bool:
+        return self.kind in self.TEAM_KINDS
+
+    @property
+    def is_closed(self) -> bool:
+        """A session's channel is read-only from 30 days after the session."""
+        return bool(
+            self.follows == self.SESSION_TEAM
+            and self.event_id
+            and self.event.end_time < timezone.now() - timedelta(days=CLOSE_AFTER_DAYS)
+        )
+
 
 class Participant(models.Model):
     """Someone's own state in a chat: when they last read it and whether
@@ -73,6 +127,9 @@ class Participant(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="participants")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chat_participations")
     side = models.CharField(max_length=10, choices=Side.choices)
+    # Team chats: a member who left (or was taken off the team); their messages stay.
+    left_at = models.DateTimeField(null=True, blank=True)
+    is_admin = models.BooleanField(default=False, help_text="May rename a team channel and pick its members.")
     last_read_at = models.DateTimeField(null=True, blank=True)
     muted_until = models.DateTimeField(null=True, blank=True, help_text="No mail about this chat until then.")
     joined_at = models.DateTimeField(default=timezone.now)

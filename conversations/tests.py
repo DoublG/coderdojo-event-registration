@@ -513,6 +513,192 @@ class PrivacyTests(ChatTestMixin, TestCase):
         self.assertFalse(Conversation.objects.filter(pk=chat.pk).exists())
 
 
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, MESSAGES_MAIL_DELAY_MINUTES=10)
+class TeamChatTests(ChatTestMixin, TestCase):
+    """Phase 2: the dojo's team space (DATA_MODEL_MESSAGES.md §32, decision
+    20). Team chats are their joined members' only."""
+
+    def setUp(self):
+        super().setUp()
+        self.third = make_mentor(username="third", first_name="Cas", email="cas@example.com")
+        self.third_membership = add_member(self.dojo, self.third)
+
+    def test_team_follows_the_whole_team(self):
+        team = services.team_channel(self.dojo)
+        self.assertEqual(set(services.members(team)), {self.champion, self.mentor, self.third})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.third_membership.status = "dormant"
+            self.third_membership.save()
+        self.assertEqual(set(services.members(team)), {self.champion, self.mentor})
+        self.client.force_login(self.third)
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[team.pk])).status_code, 404)
+
+    def test_a_youth_mentor_is_never_in_a_team_chat(self):
+        kid = User.objects.create_user(username="youth", password="pw", account_type=User.NINJA)
+        add_member(self.dojo, kid, role="youth_mentor")
+        team = services.team_channel(self.dojo)
+        self.assertNotIn(kid, services.members(team))
+        with self.assertRaises(ConversationError):
+            services.start_direct(self.dojo, self.mentor, [kid])
+
+    def test_a_sessions_channel_follows_its_team(self):
+        event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+        event.team.add(self.dojo.memberships.get(user=self.mentor))
+        channel = services.session_channel(event)
+        self.assertEqual(set(services.members(channel)), {self.mentor})
+        with self.captureOnCommitCallbacks(execute=True):
+            event.team.add(self.third_membership)
+        self.assertEqual(set(services.members(channel)), {self.mentor, self.third})
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_session_team", args=[self.dojo.pk, event.pk]))
+        self.assertRedirects(response, reverse("chat_conversation", args=[channel.pk]))
+
+    def test_a_closed_sessions_channel_is_read_only(self):
+        event = Event.objects.create(
+            name="Long ago",
+            dojo=self.dojo,
+            status=Event.CLOSED,
+            places=10,
+            start_time=timezone.now() - timedelta(days=40),
+            end_time=timezone.now() - timedelta(days=40, hours=-2),
+        )
+        event.team.add(self.dojo.memberships.get(user=self.mentor))
+        channel = services.session_channel(event)
+        with self.assertRaises(ConversationError):
+            services.write(channel, self.mentor, "Late", side=Side.TEAM)
+
+    def test_a_direct_message_is_its_members_only_not_even_the_champions(self):
+        direct = services.start_direct(self.dojo, self.mentor, [self.third])
+        self.assertEqual(services.start_direct(self.dojo, self.third, [self.mentor]), direct)
+        url = reverse("chat_conversation", args=[direct.pk])
+        for user, status in ((self.mentor, 200), (self.third, 200), (self.champion, 404), (self.parent, 404)):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(url).status_code, status, user)
+
+    def test_a_family_is_never_in_a_team_chat(self):
+        with self.assertRaises(ConversationError):
+            services.start_direct(self.dojo, self.mentor, [self.parent])
+        with self.assertRaises(ConversationError):
+            services.create_channel(self.dojo, self.mentor, "crew", [self.parent])
+        with self.assertRaises(ConversationError):
+            services.start_direct(self.dojo, self.parent, [self.mentor])
+
+    def test_a_direct_message_has_at_most_eight_people(self):
+        others = [make_mentor(username=f"m{i}", email=f"m{i}@example.com") for i in range(8)]
+        for other in others:
+            add_member(self.dojo, other)
+        with self.assertRaises(ConversationError):
+            services.start_direct(self.dojo, self.mentor, others)
+
+    def test_make_a_channel_and_manage_it(self):
+        self.client.force_login(self.mentor)
+        response = self.client.post(
+            reverse("chat_new", args=[self.dojo.pk]),
+            {
+                "action": "channel",
+                "title": "#Saturday crew",
+                "description": "Who does what",
+                "members": [self.third.pk],
+            },
+        )
+        channel = Conversation.objects.get(kind=Conversation.TEAM_CHANNEL, follows=Conversation.MANUAL)
+        self.assertRedirects(response, reverse("chat_conversation", args=[channel.pk]))
+        self.assertEqual(channel.title, "Saturday crew")
+        self.assertEqual(set(services.members(channel)), {self.mentor, self.third})
+        info = reverse("chat_info", args=[channel.pk])
+        self.client.post(info, {"action": "add", "members": [self.champion.pk]})
+        self.assertIn(self.champion, services.members(channel))
+        # A member who isn't its admin can't change it, but can leave.
+        self.client.force_login(self.third)
+        self.client.post(info, {"action": "remove", "user": self.champion.pk})
+        self.assertIn(self.champion, services.members(channel))
+        self.client.post(info, {"action": "leave"})
+        self.assertNotIn(self.third, services.members(channel))
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[channel.pk])).status_code, 404)
+
+    def test_team_cant_be_left(self):
+        team = services.team_channel(self.dojo)
+        with self.assertRaises(ConversationError):
+            services.leave(team, self.mentor)
+
+    def test_writing_in_a_team_chat(self):
+        direct = services.start_direct(self.dojo, self.mentor, [self.third])
+        message = services.write(direct, self.mentor, "Can you bring the cables?", side=Side.TEAM)
+        self.assertFalse(message.first_contact)
+        direct.refresh_from_db()
+        self.assertFalse(direct.needs_answer)
+        self.assertEqual(list(Delivery.objects.values_list("user", flat=True)), [self.third.pk])
+        self.assertTrue(Notification.objects.filter(recipient=self.third, dojo=self.dojo).exists())
+        with self.assertRaises(ConversationError):
+            services.write(direct, self.mentor, "x", side=Side.TEAM, about_ninja=self.ninja)
+
+    def test_a_channel_doesnt_ring_the_bell_but_mails(self):
+        call_command("load_mail_templates", stdout=StringIO())
+        team = services.team_channel(self.dojo)
+        services.write(team, self.mentor, "Who brings the cords?", side=Side.TEAM)
+        self.assertFalse(Notification.objects.exists())
+        self.assertEqual(announce.announce_due(now=timezone.now() + timedelta(minutes=11)), 2)
+        mail = EmailMessage.objects.filter(user=self.third).get()
+        self.assertEqual(mail.template_key, "chat_team_messages")
+        self.assertIn("#team", mail.subject)
+
+    def test_the_list_shows_channels_and_direct_messages(self):
+        direct = services.start_direct(self.dojo, self.mentor, [self.third])
+        services.write(direct, self.third, "Hi", side=Side.TEAM)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_home"))
+        rows = response.context["rows"]
+        self.assertEqual([row.title for row in rows["channels"]], ["#team"])
+        self.assertEqual([row.title for row in rows["direct"]], ["Cas"])
+        self.assertTrue(rows["direct"][0].unread)
+        self.assertEqual(services.unread_counts(self.mentor)["team"], 1)
+        self.client.force_login(self.parent)
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual((rows["channels"], rows["direct"]), ([], []))
+
+    def test_read_by_counts_in_a_channel(self):
+        team = services.team_channel(self.dojo)
+        message = services.write(team, self.mentor, "Hello team", side=Side.TEAM)
+        services.mark_read(team, self.third, Side.TEAM)
+        self.client.force_login(self.mentor)
+        bubble = self.client.get(reverse("chat_conversation", args=[team.pk])).context["bubbles"][-1]
+        self.assertEqual(
+            (bubble.message, bubble.read_count, bubble.reader_total, bubble.tick), (message, 1, 2, "read")
+        )
+
+    def test_the_authors_export_holds_their_team_messages(self):
+        from privacy.export import export_person
+
+        direct = services.start_direct(self.dojo, self.mentor, [self.third])
+        services.write(direct, self.mentor, "My own words", side=Side.TEAM)
+        self.assertIn("My own words", str(export_person(self.mentor)))
+        self.assertNotIn("My own words", str(export_person(self.parent)))
+
+    def test_retention_removes_a_past_sessions_channel(self):
+        from privacy.retention import remove_old_messages
+
+        event = Event.objects.create(
+            name="Ages ago",
+            dojo=self.dojo,
+            status=Event.CLOSED,
+            places=10,
+            start_time=timezone.now() - timedelta(days=100),
+            end_time=timezone.now() - timedelta(days=100, hours=-2),
+        )
+        channel = services.session_channel(event)
+        team = services.team_channel(self.dojo)
+        remove_old_messages()
+        self.assertFalse(Conversation.objects.filter(pk=channel.pk).exists())
+        self.assertTrue(Conversation.objects.filter(pk=team.pk).exists())
+
+
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
     """conversations.consumers.ChatConsumer, tested like the admin side's

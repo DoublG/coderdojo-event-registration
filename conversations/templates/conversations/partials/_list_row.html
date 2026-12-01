@@ -4,14 +4,16 @@ band (`oob`) when something changes in that chat (conversations.consumers).
 {% endcomment %}{% with c=row.conversation %}
 <li id="chat-row-{{ c.pk }}" class="cd-chat__row{% if c.pk == open_id %} cd-chat__row--open{% endif %}{% if row.unread %} cd-chat__row--unread{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>
   <a class="cd-chat__row-link" href="{% url 'chat_conversation' c.pk %}"{% if c.pk == open_id %} aria-current="page"{% endif %}>
-    {% if row.side == "family" and c.dojo.icon %}
+    {% if c.kind == "team_channel" %}
+      <span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">#</span>
+    {% elif row.side == "family" and c.dojo.icon %}
       <img class="cd-chat__avatar" src="{{ c.dojo.icon.url }}" alt="">
     {% else %}
       <span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">{{ row.title|first|upper }}</span>
     {% endif %}
     <span class="cd-chat__row-main">
       <span class="cd-chat__row-title label">{{ row.title }}</span>
-      {% if row.side == "team" %}<span class="cd-chat__row-sub caption">{{ c.dojo.name }}</span>{% endif %}
+      {% if row.side == "team" %}<span class="cd-chat__row-sub caption">{{ c.dojo.name }}{% if c.kind == "direct" %} · {% translate "Direct message" %}{% endif %}</span>{% endif %}
       <span class="cd-chat__row-preview body-sm">{% if row.preview %}{{ row.preview }}{% else %}{% translate "No messages yet" %}{% endif %}</span>
     </span>
     <span class="cd-chat__row-meta caption">

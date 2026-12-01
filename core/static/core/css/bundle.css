@@ -1800,3 +1800,4 @@ main:focus { outline: none; }
   .cd-chat__msg { max-width: 92%; }
   .cd-chat__scroll, .cd-chat__compose, .cd-chat__header { padding-left: var(--space-3); padding-right: var(--space-3); }
 }
+.cd-chat__new { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) var(--space-2); }
