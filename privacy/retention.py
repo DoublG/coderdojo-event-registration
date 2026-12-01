@@ -626,7 +626,10 @@ def remove_old_messages(now: datetime | None = None) -> int:
     ).exclude(Exists(Message.objects.filter(conversation=OuterRef("pk"))))
     erased_family = Q(kind=Conversation.DOJO_CHAT, family__isnull=True)
     # A session's team channel goes REMOVE_AFTER_DAYS after the session.
-    past_session = Q(follows=Conversation.SESSION_TEAM, event__end_time__lt=now - timedelta(days=REMOVE_AFTER_DAYS))
+    past_session = Q(
+        follows__in=[Conversation.SESSION_TEAM, Conversation.SESSION_FAMILIES],
+        event__end_time__lt=now - timedelta(days=REMOVE_AFTER_DAYS),
+    )
     with disable_auditlog():
         Conversation.objects.filter(Q(pk__in=empty.values("pk")) | erased_family | past_session).delete()
     return removed

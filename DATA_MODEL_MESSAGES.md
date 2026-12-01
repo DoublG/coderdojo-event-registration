@@ -664,6 +664,22 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > families the site's own pages, other sites through "You're leaving the site", `chat_leaving`) and
 > previews of the site's own session and dojo pages (`queries.link_previews`). Not built in phase
 > 2: a separate *Threads* view of followed threads, and threads as a side column.
+>
+> **Phase 3 built** (Announcements and announcement groups; family groups were dropped earlier:
+> families never see each other). `Conversation.kind` `announcements` (one per dojo, following its
+> families: parents and legal guardians of its reachable children, `access.dojo_families`) and
+> `announcement_group` (a session's families, `include_waiting` for its waiting list, or families
+> of children the team picked, at most 60). The team posts (the team first in `access.side_in`, so a
+> champion who's a parent there still posts), families read, react (counts only) and answer with
+> *Reply privately*: a message in their own dojo chat with `Message.answers`. Members are kept in
+> step when someone opens their chats or the team posts (`services._sync_families`), never adding
+> back a family that left (`Participant.opted_out`). Announcements mail as `dojo_news`
+> (`chat_announcements`; the news choice and dojo mute apply, no daily summary, at most
+> `MESSAGES_ANNOUNCEMENTS_PER_DAY` = 3), groups as `messages` (`chat_group_messages`); in a
+> picked group families the dojo hadn't been in touch with for 30 days count towards the daily
+> first-contact limit (`Delivery.first_contact`). The team sees under each message "told N of M ·
+> read by … · N private answers" and *Info* per family. A family's export holds its deliveries for
+> these, not the team's text (it's to many families, not about one).
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

@@ -12,6 +12,7 @@ from django.db.models import DateTimeField, Exists, F, OuterRef, Q, QuerySet, Su
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from accounts.models import User
 from mailing.models import EmailMessage
@@ -95,9 +96,35 @@ def team_space_chats(user: User, dojo_ids: list[int] | None = None) -> QuerySet[
     )
 
 
+def family_groups(user: User) -> QuerySet[Conversation]:
+    """Announcements and groups `user` is in as a family."""
+    return (
+        Conversation.objects.filter(
+            kind__in=Conversation.GROUP_KINDS,
+            participants__user=user,
+            participants__side=Side.FAMILY,
+            participants__left_at__isnull=True,
+        )
+        .select_related("dojo", "event")
+        .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
+        .annotate(unread=_unread_for(user))
+    )
+
+
+def team_groups(user: User, dojo_ids: list[int] | None = None) -> QuerySet[Conversation]:
+    """The Announcements and groups of the dojos `user` writes to families for."""
+    ids = access.team_dojo_ids(user) if dojo_ids is None else dojo_ids
+    return (
+        Conversation.objects.filter(dojo_id__in=ids, kind__in=Conversation.GROUP_KINDS)
+        .select_related("dojo", "event")
+        .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
+        .annotate(unread=_unread_for(user))
+    )
+
+
 def family_unread_count(user: User) -> int:
     # A Q: the annotation is lost on the queryset's declared type, not in the query.
-    return family_chats(user).filter(Q(unread=True)).count()
+    return family_chats(user).filter(Q(unread=True)).count() + family_groups(user).filter(Q(unread=True)).count()
 
 
 def team_waiting_count(user: User, dojo_id: int | None = None) -> int:
@@ -135,14 +162,22 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
     space = list(
         team_space_chats(user, space_ids).order_by(F("last_message_at").desc(nulls_last=True), "title", "-pk")
     )
+    groups_as_family = list(family_groups(user).order_by("kind", F("last_message_at").desc(nulls_last=True)))
+    groups_as_team = list(team_groups(user, team_ids).order_by("kind", F("last_message_at").desc(nulls_last=True)))
+    if dojo_id is not None:
+        groups_as_family = [c for c in groups_as_family if c.dojo_id == dojo_id]
     channels = [c for c in space if c.kind == Conversation.TEAM_CHANNEL]
     direct = [c for c in space if c.kind == Conversation.DIRECT]
     names = direct_names([c.pk for c in direct], user)
-    last = _last_messages([c.pk for c in family + team + space])
+    last = _last_messages([c.pk for c in family + team + space + groups_as_family + groups_as_team])
 
     def row(conversation: Conversation, side: str) -> ListRow:
         message = last.get(conversation.pk)
-        if conversation.kind == Conversation.TEAM_CHANNEL:
+        if conversation.kind == Conversation.ANNOUNCEMENTS:
+            title = str(_("Announcements"))
+        elif conversation.kind == Conversation.ANNOUNCEMENT_GROUP:
+            title = conversation.title
+        elif conversation.kind == Conversation.TEAM_CHANNEL:
             title = f"#{conversation.title}"
         elif conversation.kind == Conversation.DIRECT:
             title = names.get(conversation.pk, "")
@@ -165,6 +200,8 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
         "team": [row(c, Side.TEAM) for c in team],
         "channels": [row(c, Side.TEAM) for c in channels],
         "direct": [row(c, Side.TEAM) for c in direct],
+        "family_groups": [row(c, Side.FAMILY) for c in groups_as_family],
+        "team_groups": [row(c, Side.TEAM) for c in groups_as_team],
     }
 
 
@@ -184,6 +221,10 @@ def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
 
 def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
     """The open chat's name for `viewer`."""
+    if conversation.kind == Conversation.ANNOUNCEMENTS:
+        return str(_("Announcements"))
+    if conversation.kind == Conversation.ANNOUNCEMENT_GROUP:
+        return conversation.title
     if conversation.kind == Conversation.TEAM_CHANNEL:
         return f"#{conversation.title}"
     if conversation.kind == Conversation.DIRECT:
@@ -251,6 +292,8 @@ class Bubble:
     poll: PollView | None = None
     saved: bool = False
     remind_at: datetime | None = None
+    group: dict[str, int] = field(default_factory=dict)  # team's view of a group message: told, read, ...
+    answers_count: int = 0  # families' private answers to a group message
     attachments: list["Attachment"] = field(default_factory=list)
     previews: list[dict[str, Any]] = field(default_factory=list)  # the site's own pages it links to
     reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
@@ -319,6 +362,7 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         for attachment in Attachment.objects.filter(message_id__in=ids).order_by("pk"):
             attachments[attachment.message_id].append(attachment)
     previews = link_previews([m for m in messages if not m.is_deleted])
+    groups = _group_summaries(conversation, ids) if conversation.is_group and side == Side.TEAM else {}
     saved = (
         dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
         if conversation.is_team_chat
@@ -375,6 +419,8 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         bubble.team_chat = conversation.is_team_chat
         bubble.poll = polls.get(message.pk)
         bubble.attachments = attachments.get(message.pk, [])
+        if message.pk in groups:
+            bubble.group, bubble.answers_count = groups[message.pk]
         bubble.previews = previews.get(message.pk, [])
         bubble.saved = message.pk in saved
         bubble.remind_at = saved.get(message.pk)
@@ -488,6 +534,42 @@ def link_previews(messages: list[Message]) -> dict[int, list[dict[str, Any]]]:
                 )
         if cards:
             result[message_id] = cards
+    return result
+
+
+def _group_summaries(conversation: Conversation, ids: list[int]) -> dict[int, tuple[dict[str, int], int]]:
+    """For the team: how many families each group message reached, how, and
+    how many read it or answered privately."""
+    from django.db.models import Count
+
+    reads = [
+        read_at
+        for read_at in conversation.participants.filter(side=Side.FAMILY).values_list("last_read_at", flat=True)
+        if read_at is not None
+    ]
+    summary: dict[int, dict[str, int]] = defaultdict(
+        lambda: {"total": 0, "told": 0, "not_notified": 0, "undeliverable": 0}
+    )
+    for delivery in Delivery.objects.filter(message_id__in=ids).select_related("mail"):
+        line = summary[delivery.message_id]
+        line["total"] += 1
+        key, _when = _delivery_line(delivery)
+        if key == "mailed":
+            line["told"] += 1
+        elif key in ("not_notified", "undeliverable"):
+            line[key] += 1
+    answers = dict(
+        Message.objects.filter(answers_id__in=ids)
+        .values("answers_id")
+        .annotate(n=Count("pk"))
+        .values_list("answers_id", "n")
+    )
+    created = dict(Message.objects.filter(pk__in=ids).values_list("pk", "created_at"))
+    result = {}
+    for message_id in ids:
+        line = dict(summary[message_id])
+        line["read"] = sum(1 for read_at in reads if read_at >= created[message_id])
+        result[message_id] = (line, answers.get(message_id, 0))
     return result
 
 

@@ -32,6 +32,10 @@ since a bubble pushed live has none of its own.
       <h2 class="cd-chat__section caption">{% translate "Families writing to your dojo" %}</h2>
       <ul class="cd-chat__rows">{% for row in rows.team %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
     {% endif %}
+    {% if rows.team_groups %}
+      <h2 class="cd-chat__section caption">{% translate "Announcements and groups" %}</h2>
+      <ul class="cd-chat__rows">{% for row in rows.team_groups %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
+    {% endif %}
     {% if rows.channels %}
       <h2 class="cd-chat__section caption">{% translate "Team channels" %}</h2>
       <ul class="cd-chat__rows">{% for row in rows.channels %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
@@ -43,9 +47,13 @@ since a bubble pushed live has none of its own.
     {% if team_dojos %}
       <p class="cd-chat__new">
         {% for dojo in team_dojos %}
-          <a class="cd-btn cd-btn--secondary label" href="{% url 'chat_new' dojo.pk %}">{% if team_dojos|length == 1 %}{% translate "New team chat" %}{% else %}{% blocktranslate with dojo=dojo.name %}New team chat at {{ dojo }}{% endblocktranslate %}{% endif %}</a>
+          <a class="cd-btn cd-btn--secondary label" href="{% url 'chat_new' dojo.pk %}">{% if team_dojos|length == 1 %}{% translate "New chat" %}{% else %}{% blocktranslate with dojo=dojo.name %}New chat at {{ dojo }}{% endblocktranslate %}{% endif %}</a>
         {% endfor %}
       </p>
+    {% endif %}
+    {% if rows.family_groups %}
+      <h2 class="cd-chat__section caption">{% translate "Announcements" %}</h2>
+      <ul class="cd-chat__rows">{% for row in rows.family_groups %}{% include "conversations/partials/_list_row.html" %}{% endfor %}</ul>
     {% endif %}
     {% if rows.family %}
       <h2 class="cd-chat__section caption">{% translate "Your dojos" %}</h2>
@@ -59,7 +67,7 @@ since a bubble pushed live has none of its own.
         {% endfor %}
       </ul>
     {% endif %}
-    {% if not rows.team and not rows.family and not rows.channels and not rows.direct and not dojos_to_write %}
+    {% if not rows.team and not rows.family and not rows.channels and not rows.direct and not rows.family_groups and not rows.team_groups and not dojos_to_write %}
       <p class="cd-chat__empty body-sm">{% translate 'No chats yet. To write to a dojo, use "Message this dojo" on its page.' %}</p>
     {% endif %}
   </nav>

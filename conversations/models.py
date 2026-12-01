@@ -8,7 +8,13 @@
   team (`follows`); the others are picked by whoever made them.
 - **Direct message** (phase 2): two to eight team members, read by them
   only (not even the champion). Never a family, never a youth mentor.
-Announcements and announcement groups come in phase 3.
+- **Announcements** (phase 3): every family of the dojo, kept in step;
+  only the team posts, families read and answer privately in their own
+  dojo chat (`Message.answers`). One per dojo.
+- **Announcement group** (phase 3): a session's families (kept in step with
+  its bookings, `include_waiting` for the waiting list) or families the team
+  picked. The same rules as Announcements.
+Families never see each other: no member list, no answers of others.
 
 Every change goes through `conversations.services`; who may read or write is
 `conversations.access`.
@@ -39,21 +45,30 @@ class Conversation(models.Model):
     DOJO_CHAT = "dojo_chat"
     TEAM_CHANNEL = "team_channel"
     DIRECT = "direct"
+    ANNOUNCEMENTS = "announcements"
+    ANNOUNCEMENT_GROUP = "announcement_group"
     KIND_CHOICES = [
         (DOJO_CHAT, _("Dojo chat")),
         (TEAM_CHANNEL, _("Team channel")),
         (DIRECT, _("Direct message")),
+        (ANNOUNCEMENTS, _("Announcements")),
+        (ANNOUNCEMENT_GROUP, _("Announcement group")),
     ]
     TEAM_KINDS = (TEAM_CHANNEL, DIRECT)
+    GROUP_KINDS = (ANNOUNCEMENTS, ANNOUNCEMENT_GROUP)
 
     # What a team channel keeps its members in step with.
     MANUAL = "manual"
     DOJO_TEAM = "dojo_team"
     SESSION_TEAM = "session_team"
+    DOJO_FAMILIES = "dojo_families"
+    SESSION_FAMILIES = "session_families"
     FOLLOWS_CHOICES = [
         (MANUAL, _("Picked members")),
         (DOJO_TEAM, _("The whole team")),
         (SESSION_TEAM, _("A session's team")),
+        (DOJO_FAMILIES, _("Every family of the dojo")),
+        (SESSION_FAMILIES, _("A session's families")),
     ]
 
     dojo = models.ForeignKey("dojos.Dojo", on_delete=models.CASCADE, related_name="conversations")
@@ -70,6 +85,9 @@ class Conversation(models.Model):
     title = models.CharField(max_length=80, blank=True, help_text="A team channel's name.")
     description = models.TextField(blank=True)
     follows = models.CharField(max_length=20, choices=FOLLOWS_CHOICES, default=MANUAL)
+    include_waiting = models.BooleanField(
+        default=False, help_text="A session's families group: the families on its waiting list too."
+    )
     event = models.ForeignKey(
         "events.Event",
         on_delete=models.CASCADE,
@@ -109,10 +127,15 @@ class Conversation(models.Model):
         return self.kind in self.TEAM_KINDS
 
     @property
+    def is_group(self) -> bool:
+        """Announcements or an announcement group: the team posts, families read."""
+        return self.kind in self.GROUP_KINDS
+
+    @property
     def is_closed(self) -> bool:
-        """A session's channel is read-only from 30 days after the session."""
+        """A session's channel or families group is read-only from 30 days after the session."""
         return bool(
-            self.follows == self.SESSION_TEAM
+            self.follows in (self.SESSION_TEAM, self.SESSION_FAMILIES)
             and self.event_id
             and self.event.end_time < timezone.now() - timedelta(days=CLOSE_AFTER_DAYS)
         )
@@ -130,6 +153,9 @@ class Participant(models.Model):
     # Team chats: a member who left (or was taken off the team); their messages stay.
     left_at = models.DateTimeField(null=True, blank=True)
     is_admin = models.BooleanField(default=False, help_text="May rename a team channel and pick its members.")
+    opted_out = models.BooleanField(
+        default=False, help_text="A family that left Announcements or a group itself: never added back."
+    )
     last_read_at = models.DateTimeField(null=True, blank=True)
     muted_until = models.DateTimeField(null=True, blank=True, help_text="No mail about this chat until then.")
     joined_at = models.DateTimeField(default=timezone.now)
@@ -174,6 +200,11 @@ class Message(models.Model):
         "self", on_delete=models.CASCADE, null=True, blank=True, related_name="thread_replies"
     )
     also_to_channel = models.BooleanField(default=False)
+    # A family's private answer in its dojo chat to a message of Announcements
+    # or an announcement group (shown quoted).
+    answers = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="private_answers"
+    )
     # Team chats: sent later. Until then only its author sees it (`services.publish_due`).
     send_at = models.DateTimeField(null=True, blank=True, db_index=True)
     pinned_at = models.DateTimeField(null=True, blank=True)
@@ -254,6 +285,9 @@ class Delivery(models.Model):
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="deliveries")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     outcome = models.CharField(max_length=20, choices=OUTCOME_CHOICES, default=PENDING)
+    # A picked announcement group's message to a family that hadn't heard from
+    # the dojo in 30 days: counts towards MESSAGES_TEAM_FIRST_PER_DAY.
+    first_contact = models.BooleanField(default=False)
     mail = models.ForeignKey(
         "mailing.EmailMessage", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )

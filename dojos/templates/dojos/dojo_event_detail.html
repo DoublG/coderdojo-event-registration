@@ -6,6 +6,10 @@
 {% block admin_topbar_extra %}
   {# The session's team channel (conversations, DATA_MODEL_MESSAGES.md §32): its champions and mentors. #}
   <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_team' dojo_id=dojo.id event_id=event.id %}">{% translate "Message the session's team" %}</a>
+  {% if dojo_access.can_message_families %}
+    <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}">{% translate "Message the session's families" %}</a>
+    <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}?waiting=1">{% translate "…and its waiting list" %}</a>
+  {% endif %}
   {% if dojo_access.can_take_attendance %}
     <a class="cd-btn cd-btn--primary label" href="{% url 'dojo_event_attendance' dojo_id=dojo.id event_id=event.id %}">{% translate "Take attendance" %}</a>
   {% endif %}

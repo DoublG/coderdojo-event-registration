@@ -25,7 +25,7 @@ from django.utils import timezone
 from accounts.models import Guardianship, Ninja, User
 from dojos.access import MESSAGE_FAMILIES, ROLE_CAPABILITIES, managing_membership
 from dojos.models import Dojo, DojoMembership
-from events.models import Registration
+from events.models import Event, Registration
 
 from .models import Conversation, Side
 
@@ -103,6 +103,17 @@ def side_in(user: "User | AnonymousUser", conversation: Conversation) -> str | N
         if is_team_member(user, conversation.dojo) and is_joined(user, conversation):
             return Side.TEAM
         return None
+    if conversation.is_group:
+        # The team first here: a champion who's also a parent at their own
+        # dojo still posts its Announcements.
+        if is_team(user, conversation.dojo):
+            return Side.TEAM
+        if (
+            user.pk is not None
+            and conversation.participants.filter(user_id=user.pk, side=Side.FAMILY, left_at__isnull=True).exists()
+        ):
+            return Side.FAMILY
+        return None
     if conversation.family_id is not None and conversation.family_id == user.pk:
         return Side.FAMILY
     if is_team(user, conversation.dojo):
@@ -158,6 +169,50 @@ def family_accounts_of(ninja: Ninja) -> QuerySet[User]:
         is_active=True,
         account_type=User.ADULT,
     ).order_by("first_name", "last_name", "pk")
+
+
+def families_of(ninjas: "QuerySet[Ninja]") -> QuerySet[User]:
+    """The family accounts of these children: every parent and legal guardian
+    with an active adult account."""
+    return User.objects.filter(
+        pk__in=Guardianship.objects.filter(ninja__in=ninjas, relation__in=Guardianship.RESPONSIBLE_RELATIONS).values(
+            "guardian_id"
+        ),
+        is_active=True,
+        account_type=User.ADULT,
+    )
+
+
+def dojo_families(dojo: Dojo) -> QuerySet[User]:
+    """Every family of `dojo`, for its Announcements: the parents and legal
+    guardians of the children it may reach (`reachable_children`)."""
+    return families_of(reachable_children(dojo))
+
+
+def session_families(event: Event, include_waiting: bool = False) -> QuerySet[User]:
+    """The families with a place at `event` (and on its waiting list)."""
+    registrations = Registration.objects.filter(event=event)
+    if not include_waiting:
+        registrations = registrations.filter(waiting_list=False)
+    return families_of(Ninja.objects.filter(pk__in=registrations.values("ninja_id")))
+
+
+def reachable_children_of(family: User) -> QuerySet[Ninja]:
+    """A family's own children (as parent or legal guardian)."""
+    return Ninja.objects.filter(
+        guardianships__guardian=family, guardianships__relation__in=Guardianship.RESPONSIBLE_RELATIONS
+    )
+
+
+def booked_dojo_ids(family: User, now: datetime | None = None) -> list[int]:
+    """The dojos a family's children had a place or a waiting-list spot at in
+    the last `REACHABLE_DAYS` days (or upcoming)."""
+    since = (now or timezone.now()) - timedelta(days=REACHABLE_DAYS)
+    return list(
+        Registration.objects.filter(ninja__in=reachable_children_of(family), event__start_time__gte=since)
+        .values_list("event__dojo_id", flat=True)
+        .distinct()
+    )
 
 
 def is_reachable_family(dojo: Dojo, family: User) -> bool:

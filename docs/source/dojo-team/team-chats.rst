@@ -14,7 +14,7 @@ Channels
   opens a channel with the champions and mentors picked for that session. It
   follows the session's team too. Thirty days after the session it closes
   (you can still read it), and ninety days after the session it's removed.
-- **Channels you make**: **New team chat**, then **A channel**, with a name
+- **Channels you make**: **New chat**, then **A channel**, with a name
   and the members you pick. You're its admin: under **Options**, **Members
   and settings** lets you rename it and add or remove members. Anyone can
   leave a channel like this.
@@ -25,7 +25,7 @@ messages in a channel you see how many members read them.
 Direct messages
 ---------------
 
-**New team chat**, then **A direct message**, writes to one team member, or
+**New chat**, then **A direct message**, writes to one team member, or
 to up to seven at once. Only those people read it, not even the champion.
 Writing to the same people again opens the chat you already have. A new
 direct message rings the notification bell; channels don't, they show their

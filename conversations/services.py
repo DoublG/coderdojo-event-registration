@@ -127,10 +127,71 @@ def _is_first_contact(conversation: Conversation, now: datetime) -> bool:
 
 
 def _first_contacts_today(dojo: Dojo, now: datetime) -> int:
+    """Families the team wrote to first today: in their dojo chat, or through
+    a picked announcement group."""
     start = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
-    return Message.objects.filter(
+    in_chats = Message.objects.filter(
         conversation__dojo=dojo, side=Side.TEAM, first_contact=True, created_at__gte=start
     ).count()
+    in_groups = Delivery.objects.filter(
+        message__conversation__dojo=dojo, first_contact=True, created_at__gte=start
+    ).count()
+    return in_chats + in_groups
+
+
+def _not_heard_recently(dojo: Dojo, user_ids: list[int], now: datetime) -> set[int]:
+    """Of `user_ids`, the families that haven't heard from the dojo (or
+    written to it) in FIRST_CONTACT_DAYS."""
+    since = now - timedelta(days=FIRST_CONTACT_DAYS)
+    heard = set(
+        Delivery.objects.filter(
+            user_id__in=user_ids, message__conversation__dojo=dojo, created_at__gte=since
+        ).values_list("user_id", flat=True)
+    ) | set(
+        Message.objects.filter(author_id__in=user_ids, conversation__dojo=dojo, created_at__gte=since).values_list(
+            "author_id", flat=True
+        )
+    )
+    return set(user_ids) - heard
+
+
+def _check_first_contacts(conversation: Conversation, now: datetime) -> None:
+    sync_members(conversation, now=now)
+    new = _not_heard_recently(conversation.dojo, list(group_families(conversation).values_list("pk", flat=True)), now)
+    if new and _first_contacts_today(conversation.dojo, now) + len(new) > settings.MESSAGES_TEAM_FIRST_PER_DAY:
+        raise ConversationError(
+            _(
+                "This would make your dojo write first to more than %(count)s families today, the most for one "
+                "day. Answering families is never limited; for news to many families, use the Mail page."
+            )
+            % {"count": settings.MESSAGES_TEAM_FIRST_PER_DAY}
+        )
+
+
+def _check_announcements_today(conversation: Conversation, when: datetime) -> None:
+    day = timezone.localtime(when).replace(hour=0, minute=0, second=0, microsecond=0)
+    posted = conversation.messages.filter(
+        created_at__gte=day, created_at__lt=day + timedelta(days=1), deleted_at__isnull=True
+    ).count()
+    if posted >= settings.MESSAGES_ANNOUNCEMENTS_PER_DAY:
+        raise ConversationError(
+            _("Announcements take at most %(count)s messages a day. For more news, use the Mail page.")
+            % {"count": settings.MESSAGES_ANNOUNCEMENTS_PER_DAY}
+        )
+
+
+def _check_answers(conversation: Conversation, answers: Message, author: User) -> None:
+    """A family's private answer: from its own dojo chat, to a message of
+    Announcements or a group of the same dojo that it reads."""
+    group = answers.conversation
+    if (
+        conversation.kind != Conversation.DOJO_CHAT
+        or conversation.family_id != author.pk
+        or not group.is_group
+        or group.dojo_id != conversation.dojo_id
+        or not group.participants.filter(user=author, side=Side.FAMILY).exists()
+    ):
+        raise ConversationError(_("You can only answer a message from this dojo's announcements."))
 
 
 def write(
@@ -146,6 +207,7 @@ def write(
     also_to_channel: bool = False,
     send_at: datetime | None = None,
     attachment: "UploadedFile | None" = None,
+    answers: Message | None = None,
     now: datetime | None = None,
 ) -> Message:
     """`author` writes `body` in `conversation` on `side` (the caller got the
@@ -154,6 +216,82 @@ def write(
     other side: the team's bell for a family's message, a mail job for
     everyone (see `conversations.announce`)."""
     now = now or timezone.now()
+    body = _checked_body(
+        conversation,
+        author,
+        body,
+        side=side,
+        reply_to=reply_to,
+        about_ninja=about_ninja,
+        about_event=about_event,
+        thread_root=thread_root,
+        send_at=send_at,
+        attachment=attachment,
+        answers=answers,
+        now=now,
+    )
+    with transaction.atomic():
+        # One writer at a time per chat: the first-contact count and the
+        # needs-answer flag stay right when two people send at once.
+        conversation = (
+            Conversation.objects.select_for_update().select_related("dojo", "family").get(pk=conversation.pk)
+        )
+        first_contact = False
+        if side == Side.TEAM and conversation.kind == Conversation.DOJO_CHAT and _is_first_contact(conversation, now):
+            if _first_contacts_today(conversation.dojo, now) >= settings.MESSAGES_TEAM_FIRST_PER_DAY:
+                raise ConversationError(
+                    _(
+                        "Your dojo already wrote first to %(count)s families today, the most for one day. "
+                        "Answering families is never limited; for news to many families, use the Mail page."
+                    )
+                    % {"count": settings.MESSAGES_TEAM_FIRST_PER_DAY}
+                )
+            first_contact = True
+        if conversation.kind == Conversation.ANNOUNCEMENTS:
+            _check_announcements_today(conversation, send_at or now)
+        if conversation.kind == Conversation.ANNOUNCEMENT_GROUP and conversation.follows == Conversation.MANUAL:
+            _check_first_contacts(conversation, now)
+        message = Message.objects.create(
+            conversation=conversation,
+            author=author,
+            side=side,
+            author_name=author.team_name if side == Side.TEAM else author.get_full_name() or author.get_username(),
+            body=body,
+            reply_to=reply_to,
+            about_ninja=about_ninja,
+            about_event=about_event,
+            first_contact=first_contact,
+            thread_root=thread_root,
+            answers=answers,
+            also_to_channel=also_to_channel and thread_root is not None,
+            send_at=send_at,
+            created_at=send_at or now,
+        )
+        if attachment is not None:
+            _attach(message, attachment)
+        if send_at is not None:
+            # Only its author sees it until publish_due sends it.
+            return message
+        _deliver(conversation, message, author, side, now)
+    return message
+
+
+def _checked_body(
+    conversation: Conversation,
+    author: User,
+    body: str,
+    *,
+    side: str,
+    reply_to: Message | None,
+    about_ninja: Ninja | None,
+    about_event: Event | None,
+    thread_root: Message | None,
+    send_at: datetime | None,
+    attachment: "UploadedFile | None",
+    answers: Message | None,
+    now: datetime,
+) -> str:
+    """Every rule a new message meets before it's stored; the cleaned text."""
     if attachment is not None:
         if not conversation.is_team_chat:
             raise ConversationError(_("Files can only be shared in team chats."))
@@ -162,8 +300,15 @@ def write(
             body = _clean_body(body)
     else:
         body = _clean_body(body)
-    if (not conversation.is_team_chat and conversation.family_id is None) or conversation.is_closed:
+    if (conversation.kind == Conversation.DOJO_CHAT and conversation.family_id is None) or conversation.is_closed:
         raise ConversationError(_("This chat is closed."))
+    if conversation.is_group:
+        if side != Side.TEAM:
+            raise ConversationError(_("Only the dojo's team posts here. Answer privately: it goes to your own chat."))
+        if about_ninja is not None:
+            raise ConversationError(_("A message to many families can't be about one child."))
+    if answers is not None:
+        _check_answers(conversation, answers, author)
     if reply_to is not None and reply_to.conversation_id != conversation.pk:
         raise ConversationError(_("You can only quote a message from this chat."))
     if conversation.is_team_chat and about_ninja is not None:
@@ -179,51 +324,13 @@ def write(
         # Checked now, also for a message sent later: @channel where it isn't allowed.
         mentioned_users(conversation, author, body, list(members(conversation)))
     if send_at is not None:
-        if not conversation.is_team_chat:
+        if not (conversation.is_team_chat or conversation.is_group):
             raise ConversationError(_("Only a team chat message can be sent later."))
         if not now + timedelta(minutes=1) <= send_at <= now + timedelta(days=SCHEDULE_MAX_DAYS):
             raise ConversationError(
                 _("Pick a time between a minute and %(days)s days from now.") % {"days": SCHEDULE_MAX_DAYS}
             )
-    with transaction.atomic():
-        # One writer at a time per chat: the first-contact count and the
-        # needs-answer flag stay right when two people send at once.
-        conversation = (
-            Conversation.objects.select_for_update().select_related("dojo", "family").get(pk=conversation.pk)
-        )
-        first_contact = False
-        if side == Side.TEAM and not conversation.is_team_chat and _is_first_contact(conversation, now):
-            if _first_contacts_today(conversation.dojo, now) >= settings.MESSAGES_TEAM_FIRST_PER_DAY:
-                raise ConversationError(
-                    _(
-                        "Your dojo already wrote first to %(count)s families today, the most for one day. "
-                        "Answering families is never limited; for news to many families, use the Mail page."
-                    )
-                    % {"count": settings.MESSAGES_TEAM_FIRST_PER_DAY}
-                )
-            first_contact = True
-        message = Message.objects.create(
-            conversation=conversation,
-            author=author,
-            side=side,
-            author_name=author.team_name if side == Side.TEAM else author.get_full_name() or author.get_username(),
-            body=body,
-            reply_to=reply_to,
-            about_ninja=about_ninja,
-            about_event=about_event,
-            first_contact=first_contact,
-            thread_root=thread_root,
-            also_to_channel=also_to_channel and thread_root is not None,
-            send_at=send_at,
-            created_at=send_at or now,
-        )
-        if attachment is not None:
-            _attach(message, attachment)
-        if send_at is not None:
-            # Only its author sees it until publish_due sends it.
-            return message
-        _deliver(conversation, message, author, side, now)
-    return message
+    return body
 
 
 def _deliver(conversation: Conversation, message: Message, author: User, side: str, now: datetime) -> None:
@@ -231,14 +338,24 @@ def _deliver(conversation: Conversation, message: Message, author: User, side: s
     state, the author's read marker, who must be told (`Delivery`), the bell,
     mentions, and the live update on commit."""
     conversation.last_message_at = now
-    conversation.needs_answer = side == Side.FAMILY and not conversation.is_team_chat
+    conversation.needs_answer = side == Side.FAMILY and conversation.kind == Conversation.DOJO_CHAT
     conversation.save(update_fields=["last_message_at", "needs_answer"])
     Participant.objects.update_or_create(
         conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
     )
+    if conversation.is_group:
+        sync_members(conversation, now=now)
     recipients = [r for r in _recipients(conversation, side) if r.pk != author.pk]
+    first = (
+        _not_heard_recently(conversation.dojo, [r.pk for r in recipients], now)
+        if conversation.kind == Conversation.ANNOUNCEMENT_GROUP and conversation.follows == Conversation.MANUAL
+        else set()
+    )
     Delivery.objects.bulk_create(
-        [Delivery(message=message, user=recipient, created_at=now) for recipient in recipients]
+        [
+            Delivery(message=message, user=recipient, created_at=now, first_contact=recipient.pk in first)
+            for recipient in recipients
+        ]
     )
     if side == Side.FAMILY:
         _ring_the_bell(conversation)
@@ -338,6 +455,8 @@ def _recipients(conversation: Conversation, side: str) -> list[User]:
     chat."""
     if conversation.is_team_chat:
         return list(members(conversation))
+    if conversation.is_group:
+        return list(group_families(conversation))
     if side == Side.TEAM:
         family = conversation.family
         return [family] if family is not None else []
@@ -350,6 +469,8 @@ def _readers(conversation: Conversation) -> list[int]:
     if conversation.is_team_chat:
         return list(members(conversation).values_list("pk", flat=True))
     team = list(access.team_members(conversation.dojo).values_list("pk", flat=True))
+    if conversation.is_group:
+        return [*group_families(conversation).values_list("pk", flat=True), *team]
     return [*([conversation.family_id] if conversation.family_id else []), *team]
 
 
@@ -574,17 +695,24 @@ def rename(conversation: Conversation, by: User, title: str, description: str = 
     conversation.save(update_fields=["title", "description"])
 
 
-def can_leave(conversation: Conversation) -> bool:
-    """A picked channel, or a direct message between more than two."""
+def can_leave(conversation: Conversation, side: str = Side.TEAM) -> bool:
+    """A picked channel, or a direct message between more than two; a family
+    leaves Announcements or any group."""
+    if conversation.is_group:
+        return side == Side.FAMILY
     if conversation.kind == Conversation.TEAM_CHANNEL:
         return conversation.follows == Conversation.MANUAL
     return conversation.kind == Conversation.DIRECT and members(conversation).count() > 2
 
 
-def leave(conversation: Conversation, user: User) -> None:
-    if not can_leave(conversation):
+def leave(conversation: Conversation, user: User, side: str = Side.TEAM) -> None:
+    if not can_leave(conversation, side):
         raise ConversationError(_("You can't leave this chat: it follows the team, or it's between two people."))
-    _leave(conversation, [user.pk])
+    if conversation.is_group:
+        # By their own choice: keeping the group in step never adds them back.
+        Participant.objects.filter(conversation=conversation, user=user).update(left_at=timezone.now(), opted_out=True)
+    else:
+        _leave(conversation, [user.pk])
     _after_membership(conversation)
 
 
@@ -592,6 +720,9 @@ def sync_members(conversation: Conversation, now: datetime | None = None) -> Non
     """Keep a team chat's members in step: `#team` with the whole team, a
     session's channel with its team; in every team chat, someone no longer
     on the dojo's team leaves it (their messages stay)."""
+    if conversation.is_group:
+        _sync_families(conversation, now)
+        return
     if not conversation.is_team_chat:
         return
     team = set(access.team_accounts(conversation.dojo).values_list("pk", flat=True))
@@ -607,6 +738,159 @@ def sync_members(conversation: Conversation, now: datetime | None = None) -> Non
     _leave(conversation, joined - wanted, now=now)
     if wanted != joined:
         _after_membership(conversation)
+
+
+def _sync_families(conversation: Conversation, now: datetime | None = None) -> None:
+    """Announcements follow the dojo's families, a session's group its
+    bookings; a picked group keeps its families while they're families of
+    the dojo. A family that left by itself (`opted_out`) is never added back."""
+    now = now or timezone.now()
+    if conversation.follows == Conversation.DOJO_FAMILIES:
+        wanted = set(access.dojo_families(conversation.dojo).values_list("pk", flat=True))
+    elif conversation.follows == Conversation.SESSION_FAMILIES and conversation.event is not None:
+        wanted = set(
+            access.session_families(conversation.event, conversation.include_waiting).values_list("pk", flat=True)
+        )
+    else:
+        wanted = set(group_families(conversation).values_list("pk", flat=True)) & set(
+            access.dojo_families(conversation.dojo).values_list("pk", flat=True)
+        )
+    rows = {p.user_id: p for p in conversation.participants.filter(side=Side.FAMILY)}
+    changed = False
+    for user_id in wanted:
+        row = rows.get(user_id)
+        if row is None:
+            Participant.objects.create(conversation=conversation, user_id=user_id, side=Side.FAMILY, joined_at=now)
+            changed = True
+        elif row.left_at is not None and not row.opted_out:
+            row.left_at = None
+            row.joined_at = now
+            row.save(update_fields=["left_at", "joined_at"])
+            changed = True
+    gone = [uid for uid, row in rows.items() if uid not in wanted and row.left_at is None]
+    if gone:
+        Participant.objects.filter(conversation=conversation, user_id__in=gone).update(left_at=now)
+        changed = True
+    if changed:
+        _after_membership(conversation)
+
+
+def group_families(conversation: Conversation) -> "QuerySet[User]":
+    """The families in Announcements or a group right now."""
+    return User.objects.filter(
+        chat_participations__conversation=conversation,
+        chat_participations__side=Side.FAMILY,
+        chat_participations__left_at__isnull=True,
+    ).order_by("first_name", "last_name", "pk")
+
+
+def announcements(dojo: Dojo) -> Conversation:
+    """The dojo's Announcements, made the first time it's needed."""
+    conversation, created = Conversation.objects.get_or_create(
+        dojo=dojo, kind=Conversation.ANNOUNCEMENTS, follows=Conversation.DOJO_FAMILIES
+    )
+    if created:
+        sync_members(conversation)
+    return conversation
+
+
+def join_family_announcements(family: User) -> None:
+    """Put a family in the Announcements of every dojo it belongs to (unless
+    it left them): when it opens its chats, so a new family sees them at once."""
+    dojo_ids = set(access.reachable_children_of(family).values_list("home_dojo_id", flat=True)) | set(
+        access.booked_dojo_ids(family)
+    )
+    for dojo in Dojo.objects.public().filter(pk__in=dojo_ids):
+        conversation = announcements(dojo)
+        if not conversation.participants.filter(user=family).exists():
+            Participant.objects.create(conversation=conversation, user=family, side=Side.FAMILY)
+
+
+def session_families_group(event: Event, include_waiting: bool = False) -> Conversation:
+    """A session's families (and, with `include_waiting`, its waiting list),
+    kept in step with its bookings."""
+    conversation, created = Conversation.objects.get_or_create(
+        dojo=event.dojo,
+        kind=Conversation.ANNOUNCEMENT_GROUP,
+        follows=Conversation.SESSION_FAMILIES,
+        event=event,
+        include_waiting=include_waiting,
+        defaults={"title": event.name[:MAX_TITLE]},
+    )
+    if created:
+        sync_members(conversation)
+    return conversation
+
+
+MAX_GROUP_FAMILIES = 60
+
+
+def _families_of_children(dojo: Dojo, children: "Iterable[Ninja]") -> list[User]:
+    reachable = set(access.reachable_children(dojo).values_list("pk", flat=True))
+    picked = [child.pk for child in children]
+    if any(pk not in reachable for pk in picked):
+        raise ConversationError(_("Pick children of your own dojo."))
+    return list(access.families_of(Ninja.objects.filter(pk__in=picked)))
+
+
+def create_group(dojo: Dojo, creator: User, title: str, children: "Iterable[Ninja]") -> Conversation:
+    """An announcement group of the families of the children the team
+    picked: at most MAX_GROUP_FAMILIES families."""
+    if not access.is_team(creator, dojo):
+        raise ConversationError(_("You can't write to families for this dojo."))
+    title = " ".join((title or "").split())[:MAX_TITLE]
+    if not title:
+        raise ConversationError(_("Give the group a name."))
+    families = _families_of_children(dojo, children)
+    if not families:
+        raise ConversationError(_("Pick at least one child with a parent or guardian to write to."))
+    if len(families) > MAX_GROUP_FAMILIES:
+        raise ConversationError(
+            _("A group has at most %(count)s families; for more, use Announcements or the Mail page.")
+            % {"count": MAX_GROUP_FAMILIES}
+        )
+    with transaction.atomic():
+        conversation = Conversation.objects.create(
+            dojo=dojo,
+            kind=Conversation.ANNOUNCEMENT_GROUP,
+            follows=Conversation.MANUAL,
+            title=title,
+            created_by=creator,
+        )
+        Participant.objects.bulk_create(
+            [Participant(conversation=conversation, user=family, side=Side.FAMILY) for family in families]
+        )
+    return conversation
+
+
+def add_children(conversation: Conversation, by: User, children: "Iterable[Ninja]") -> None:
+    if conversation.kind != Conversation.ANNOUNCEMENT_GROUP or conversation.follows != Conversation.MANUAL:
+        raise ConversationError(_("The families of this group follow the session; nobody picks them."))
+    if not access.is_team(by, conversation.dojo):
+        raise ConversationError(_("You can't write to families for this dojo."))
+    families = _families_of_children(conversation.dojo, children)
+    rows = {p.user_id: p for p in conversation.participants.filter(side=Side.FAMILY)}
+    current = {uid for uid, row in rows.items() if row.left_at is None}
+    new = [f for f in families if f.pk not in current and not (f.pk in rows and rows[f.pk].opted_out)]
+    if len(current) + len(new) > MAX_GROUP_FAMILIES:
+        raise ConversationError(
+            _("A group has at most %(count)s families; for more, use Announcements or the Mail page.")
+            % {"count": MAX_GROUP_FAMILIES}
+        )
+    for family in new:
+        Participant.objects.update_or_create(
+            conversation=conversation, user=family, defaults={"side": Side.FAMILY, "left_at": None}
+        )
+    _after_membership(conversation)
+
+
+def remove_family(conversation: Conversation, by: User, family: User) -> None:
+    if conversation.kind != Conversation.ANNOUNCEMENT_GROUP or conversation.follows != Conversation.MANUAL:
+        raise ConversationError(_("The families of this group follow the session; nobody picks them."))
+    if not access.is_team(by, conversation.dojo):
+        raise ConversationError(_("You can't write to families for this dojo."))
+    _leave(conversation, [family.pk])
+    _after_membership(conversation)
 
 
 def sync_dojo(dojo_id: int) -> None:

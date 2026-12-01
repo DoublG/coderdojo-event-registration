@@ -24,6 +24,7 @@ from events.models import Event
 
 from . import access, services
 from .forms import (
+    AddChildrenForm,
     AddMembersForm,
     AvailabilityPollForm,
     ChannelSettingsForm,
@@ -32,6 +33,7 @@ from .forms import (
     DirectMessageForm,
     EditMessageForm,
     NewChannelForm,
+    NewGroupForm,
     PollForm,
     ReportChatForm,
 )
@@ -101,11 +103,24 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
             "about_event": _int(request.GET.get("event")),
             "reply_to": reply_to.pk if reply_to else None,
             "thread_root": thread_root.pk if thread_root else None,
+            "answers": _int(request.GET.get("answers")),
         }
+        answering = None
+        if initial["answers"] is not None and conversation.kind == Conversation.DOJO_CHAT and side == Side.FAMILY:
+            answering = Message.objects.filter(
+                pk=initial["answers"],
+                conversation__dojo=conversation.dojo,
+                conversation__kind__in=Conversation.GROUP_KINDS,
+                conversation__participants__user=user,
+            ).first()
         context.update(
             {
                 "title": chat_title(conversation, user, side),
-                "scheduled": list(services.scheduled_for(conversation, user)) if conversation.is_team_chat else [],
+                "scheduled": list(services.scheduled_for(conversation, user))
+                if conversation.is_team_chat or (conversation.is_group and side == Side.TEAM)
+                else [],
+                "can_post": not (conversation.is_group and side == Side.FAMILY),
+                "answering": answering,
                 "thread_root": thread_root,
                 "pinned": pinned(conversation),
                 "members": list(services.members(conversation)) if conversation.is_team_chat else [],
@@ -143,6 +158,9 @@ def _team_dojos(user: User) -> list[Dojo]:
 def chat_home(request):
     user = _require_chat_user(request)
     _team_dojos(user)
+    services.join_family_announcements(user)
+    for dojo in Dojo.objects.filter(pk__in=access.team_dojo_ids(user)):
+        services.announcements(dojo)
     return _page(request)
 
 
@@ -217,7 +235,7 @@ def _require_team(request, dojo: Dojo) -> None:
 
 
 def _with_query(url: str, request) -> str:
-    keep = {key: request.GET[key] for key in ("ninja", "event") if _int(request.GET.get(key)) is not None}
+    keep = {key: request.GET[key] for key in ("ninja", "event", "answers") if _int(request.GET.get(key)) is not None}
     if not keep:
         return url
     return url + "?" + "&".join(f"{key}={value}" for key, value in keep.items())
@@ -237,6 +255,7 @@ def chat_send(request, conversation_id):
             if data.get("thread_root")
             else None
         )
+        answers = Message.objects.filter(pk=data.get("answers")).first() if data.get("answers") else None
         ninja = Ninja.objects.filter(pk=data.get("about_ninja")).first() if data.get("about_ninja") else None
         event = Event.objects.filter(pk=data.get("about_event")).first() if data.get("about_event") else None
         try:
@@ -252,6 +271,7 @@ def chat_send(request, conversation_id):
                 also_to_channel=bool(data.get("also_to_channel")),
                 send_at=data.get("send_at"),
                 attachment=data.get("attachment"),
+                answers=answers,
             )
         except ConversationError as error:
             form.add_error("body", str(error))
@@ -447,10 +467,22 @@ def chat_new(request, dojo_id):
     action = request.POST.get("action")
     channel_form = NewChannelForm(request.POST if action == "channel" else None, team=team)
     direct_form = DirectMessageForm(request.POST if action == "direct" else None, team=team)
-    form = channel_form if action == "channel" else direct_form if action == "direct" else None
+    group_form = (
+        NewGroupForm(
+            request.POST if action == "group" else None,
+            children=access.reachable_children(dojo).order_by("name", "family_name"),
+        )
+        if access.is_team(user, dojo)
+        else None
+    )
+    form = {"channel": channel_form, "direct": direct_form, "group": group_form}.get(action or "")
     if form is not None and form.is_valid():
         try:
-            if action == "channel":
+            if action == "group":
+                conversation = services.create_group(
+                    dojo, user, form.cleaned_data["title"], form.cleaned_data["children"]
+                )
+            elif action == "channel":
                 conversation = services.create_channel(
                     dojo,
                     user,
@@ -467,7 +499,7 @@ def chat_new(request, dojo_id):
     return render(
         request,
         "conversations/new_team_chat.html",
-        {"dojo": dojo, "channel_form": channel_form, "direct_form": direct_form},
+        {"dojo": dojo, "channel_form": channel_form, "direct_form": direct_form, "group_form": group_form},
     )
 
 
@@ -492,6 +524,10 @@ def chat_info(request, conversation_id):
     message between more than two."""
     user = _require_chat_user(request)
     conversation, side = access.readable_conversation(request, conversation_id)
+    if conversation.is_group:
+        if side != Side.TEAM:
+            raise Http404
+        return _group_info(request, conversation, side)
     if not conversation.is_team_chat:
         raise Http404
     current = services.members(conversation)
@@ -751,3 +787,113 @@ def chat_leaving(request):
     if parts.scheme not in {"http", "https"} or not parts.netloc:
         raise Http404
     return render(request, "conversations/leaving.html", {"target": target, "host": parts.netloc})
+
+
+# --- Announcements and announcement groups --------------------------------------------
+
+
+@login_required
+@require_POST
+def chat_leave(request, conversation_id):
+    """A family leaves Announcements or a group (and isn't added back)."""
+    user = _require_chat_user(request)
+    conversation, side = access.readable_conversation(request, conversation_id)
+    try:
+        services.leave(conversation, user, side)
+    except ConversationError as error:
+        flash.error(request, str(error))
+        return redirect(_chat_url(conversation))
+    flash.success(request, _("You left it. You won't get its messages any more."))
+    return redirect("chat_home")
+
+
+@login_required
+def chat_session_families(request, dojo_id, event_id):
+    """Message the session's families: its group, made on first use (with
+    the waiting list when ?waiting=1)."""
+    _require_chat_user(request)
+    dojo = get_object_or_404(Dojo, pk=dojo_id)
+    _require_team(request, dojo)
+    event = get_object_or_404(Event, pk=event_id, dojo=dojo)
+    conversation = services.session_families_group(event, include_waiting=request.GET.get("waiting") == "1")
+    return redirect(_chat_url(conversation))
+
+
+@login_required
+def chat_message_info(request, message_id):
+    """For the team: which families a group message reached, how, and who
+    read it."""
+    from .models import Delivery
+    from .queries import _delivery_line
+
+    _require_chat_user(request)
+    message, conversation, side = _message_for(request, message_id)
+    if side != Side.TEAM or not conversation.is_group:
+        raise Http404
+    reads = dict(conversation.participants.values_list("user_id", "last_read_at"))
+    rows = []
+    for delivery in (
+        Delivery.objects.filter(message=message)
+        .select_related("user", "mail")
+        .order_by("user__first_name", "user__last_name")
+    ):
+        key, when = _delivery_line(delivery)
+        read_at = reads.get(delivery.user_id)
+        rows.append(
+            {
+                "name": delivery.user.get_full_name() or delivery.user.get_username(),
+                "how": key,
+                "when": when,
+                "read": read_at is not None and read_at >= message.created_at,
+            }
+        )
+    return render(
+        request,
+        "conversations/message_info.html",
+        {
+            "message": message,
+            "conversation": conversation,
+            "rows": rows,
+            "title": chat_title(conversation, request.user, side),
+        },
+    )
+
+
+def _group_info(request, conversation: Conversation, side: str):
+    """A group's families, for the team: in a picked group it adds the
+    families of more children or takes one out."""
+    picked = conversation.kind == Conversation.ANNOUNCEMENT_GROUP and conversation.follows == Conversation.MANUAL
+    if conversation.is_group:
+        services.sync_members(conversation)
+    families = list(services.group_families(conversation))
+    add_form = (
+        AddChildrenForm(
+            request.POST if request.POST.get("action") == "add" else None,
+            children=access.reachable_children(conversation.dojo).order_by("name", "family_name"),
+        )
+        if picked
+        else None
+    )
+    if request.method == "POST" and picked:
+        try:
+            if request.POST.get("action") == "add" and add_form is not None and add_form.is_valid():
+                services.add_children(conversation, request.user, add_form.cleaned_data["children"])
+                flash.success(request, _("Added."))
+            elif request.POST.get("action") == "remove":
+                family = get_object_or_404(User, pk=_int(request.POST.get("user")))
+                services.remove_family(conversation, request.user, family)
+                flash.success(request, _("Taken out of the group."))
+        except ConversationError as error:
+            flash.error(request, str(error))
+        return redirect("chat_info", conversation_id=conversation.pk)
+    return render(
+        request,
+        "conversations/group_info.html",
+        {
+            "conversation": conversation,
+            "title": chat_title(conversation, request.user, side),
+            "families": families,
+            "picked": picked,
+            "add_form": add_form,
+        },
+    )

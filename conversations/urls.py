@@ -19,6 +19,13 @@ urlpatterns = [
     path("chat/dojo/<int:dojo_id>/new/", views.chat_new, name="chat_new"),
     path("chat/dojo/<int:dojo_id>/session/<int:event_id>/team/", views.chat_session_team, name="chat_session_team"),
     path("chat/<int:conversation_id>/info/", views.chat_info, name="chat_info"),
+    path("chat/<int:conversation_id>/leave/", views.chat_leave, name="chat_leave"),
+    path("chat/message/<int:message_id>/info/", views.chat_message_info, name="chat_message_info"),
+    path(
+        "chat/dojo/<int:dojo_id>/session/<int:event_id>/families/",
+        views.chat_session_families,
+        name="chat_session_families",
+    ),
     path("chat/<int:conversation_id>/thread/<int:message_id>/", views.chat_thread, name="chat_thread"),
     path("chat/message/<int:message_id>/pin/", views.chat_message_pin, name="chat_message_pin"),
     path("chat/message/<int:message_id>/cancel/", views.chat_message_cancel, name="chat_message_cancel"),

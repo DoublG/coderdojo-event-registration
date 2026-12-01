@@ -16,6 +16,12 @@ request), and work without JavaScript as plain forms.
     {% if m.about_ninja or m.about_event %}
       <p class="cd-chat__about caption">{% translate "About" %}: {% if m.about_ninja %}{{ m.about_ninja.name }}{% endif %}{% if m.about_ninja and m.about_event %} · {% endif %}{% if m.about_event %}{{ m.about_event.name }}, {{ m.about_event.start_time|date:"j F" }}{% endif %}</p>
     {% endif %}
+    {% if m.answers %}
+      <p class="cd-chat__quote">
+        <span class="cd-chat__quote-author caption">{% translate "Answer to an announcement" %}</span>
+        <span class="cd-chat__quote-text body-sm">{% if m.answers.is_deleted %}{% translate "This message was deleted" %}{% else %}{{ m.answers.body|truncatechars:140 }}{% endif %}</span>
+      </p>
+    {% endif %}
     {% if m.reply_to %}
       <a class="cd-chat__quote" href="#message-{{ m.reply_to_id }}">
         <span class="cd-chat__quote-author caption">{{ m.reply_to.author_name }}</span>
@@ -65,6 +71,10 @@ request), and work without JavaScript as plain forms.
       {% if bubble.reader_total > 1 %}
         <span class="cd-chat__readers">· {% blocktranslate with count=bubble.read_count total=bubble.reader_total %}read by {{ count }} of {{ total }}{% endblocktranslate %}</span>
       {% endif %}
+      {% if bubble.group %}
+        <span class="cd-chat__delivery">· {% blocktranslate with told=bubble.group.told total=bubble.group.total read=bubble.group.read %}told {{ told }} of {{ total }} · read by {{ read }}{% endblocktranslate %}{% if bubble.group.not_notified %} · {% blocktranslate with count=bubble.group.not_notified %}{{ count }} not notified{% endblocktranslate %}{% endif %}{% if bubble.group.undeliverable %} · {% blocktranslate with count=bubble.group.undeliverable %}{{ count }} couldn't be delivered{% endblocktranslate %}{% endif %}{% if bubble.answers_count %} · {% blocktranslate count counter=bubble.answers_count %}{{ counter }} private answer{% plural %}{{ counter }} private answers{% endblocktranslate %}{% endif %}
+          · <a href="{% url 'chat_message_info' m.pk %}">{% translate "Info" %}</a></span>
+      {% endif %}
       {% if bubble.delivery %}
         <span class="cd-chat__delivery">· {% if bubble.delivery == "mailed" %}{% blocktranslate with time=bubble.delivery_at|date:"H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif bubble.delivery == "summary" %}{% translate "In tonight's summary" %}{% elif bubble.delivery == "undeliverable" %}{% translate "Couldn't be delivered" %}{% else %}{% translate "Not notified" %}{% endif %}</span>
       {% endif %}
@@ -96,7 +106,11 @@ request), and work without JavaScript as plain forms.
     <details class="cd-chat__actions">
       <summary class="cd-chat__actions-toggle" aria-label="{% translate 'Message options' %}"><span aria-hidden="true">⋯</span></summary>
       <div class="cd-chat__actions-panel">
+        {% if conversation.is_group and side == "family" %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_with_dojo' conversation.dojo_id %}?answers={{ m.pk }}">{% translate "Reply privately" %}</a>
+        {% else %}
         <a class="cd-chat__action body-sm" href="?reply={{ m.pk }}#chat-compose" data-chat-reply="{{ m.pk }}" data-chat-reply-author="{{ m.author_name }}" data-chat-reply-text="{{ m.body|truncatechars:140 }}">{% translate "Reply" %}</a>
+        {% endif %}
         <form class="cd-chat__react-row" method="post" action="{% url 'chat_message_react' m.pk %}"
               hx-post="{% url 'chat_message_react' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
           {% csrf_token %}

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:53+0000\n"
+"POT-Creation-Date: 2026-12-01 17:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -122,10 +122,45 @@ msgstr ""
 " les voit."
 
 #: ../../source/families/chatting-with-your-dojo.rst:43
+msgid "Announcements"
+msgstr "Annonces"
+
+#: ../../source/families/chatting-with-your-dojo.rst:45
+msgid ""
+"Under **Announcements** in **Chats** you find what your dojo posts for "
+"all its families, and groups it made for some of them (for example the "
+"families of Saturday's session). Only the dojo's team posts there, and "
+"families don't see each other: you don't know who else reads it, and "
+"nobody sees your name. To answer, use **Reply privately** in a message's "
+"**⋯** menu: your answer goes to your own chat with the dojo, quoting the "
+"message."
+msgstr ""
+"Sous **Annonces** dans **Discussions**, vous trouvez ce que votre dojo "
+"publie pour toutes ses familles, et les groupes qu'il a créés pour "
+"certaines d'entre elles (par exemple les familles de la séance de "
+"samedi). Seule l'équipe du dojo y publie, et les familles ne se voient "
+"pas entre elles : vous ne savez pas qui d'autre le lit, et personne ne "
+"voit votre nom. Pour répondre, utilisez **Répondre en privé** dans le "
+"menu **⋯** d'un message : votre réponse va dans votre propre discussion "
+"avec le dojo, avec le message cité."
+
+#: ../../source/families/chatting-with-your-dojo.rst:52
+msgid ""
+"The mail about the dojo's Announcements follows your choice for **News "
+"from your dojo** in your mail preferences, and muting the dojo there "
+"mutes them too. **Options**, then **Leave**, takes you out of "
+"Announcements or a group for good."
+msgstr ""
+"Le mail sur les annonces du dojo suit votre choix pour **Nouvelles de "
+"votre dojo** dans vos préférences e-mail, et couper ce dojo y coupe aussi"
+" les annonces. **Options**, puis **Quitter**, vous retire définitivement "
+"des annonces ou d'un groupe."
+
+#: ../../source/families/chatting-with-your-dojo.rst:58
 msgid "Links in a chat"
 msgstr "Liens dans une discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:45
+#: ../../source/families/chatting-with-your-dojo.rst:60
 msgid ""
 "A link to a page of this site (a session, a dojo) opens straight away. A "
 "link to any other website first shows \"You're leaving the site\" with "
@@ -136,11 +171,11 @@ msgstr ""
 " site » avec le nom du site, pour que vous puissiez le vérifier avant de "
 "l'ouvrir."
 
-#: ../../source/families/chatting-with-your-dojo.rst:50
+#: ../../source/families/chatting-with-your-dojo.rst:65
 msgid "Mail about new messages"
 msgstr "Mails pour les nouveaux messages"
 
-#: ../../source/families/chatting-with-your-dojo.rst:52
+#: ../../source/families/chatting-with-your-dojo.rst:67
 msgid ""
 "When the dojo writes to you and you haven't read it on the site within "
 "ten minutes, you get a mail with the message and a link back to the chat."
@@ -163,11 +198,11 @@ msgstr ""
 "permet aussi d'arrêter les mails pour cette discussion pendant 8 heures, "
 "une semaine ou toujours."
 
-#: ../../source/families/chatting-with-your-dojo.rst:62
+#: ../../source/families/chatting-with-your-dojo.rst:77
 msgid "Reporting a chat"
 msgstr "Signaler une discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:64
+#: ../../source/families/chatting-with-your-dojo.rst:79
 msgid ""
 "If something in a chat worries you, choose **Options**, then **Report to "
 "CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
@@ -178,11 +213,11 @@ msgstr ""
 "ce qui ne va pas. Quelqu'un de l'organisation lit alors la discussion et "
 "revient vers vous."
 
-#: ../../source/families/chatting-with-your-dojo.rst:69
+#: ../../source/families/chatting-with-your-dojo.rst:84
 msgid "How long a chat is kept"
 msgstr "Combien de temps une discussion est conservée"
 
-#: ../../source/families/chatting-with-your-dojo.rst:71
+#: ../../source/families/chatting-with-your-dojo.rst:86
 msgid ""
 "A message is deleted a year after it was written. When you delete your "
 "account, your chats go with it."

@@ -20,6 +20,7 @@ class ComposeForm(forms.Form):
     )
     reply_to = forms.IntegerField(required=False, widget=forms.HiddenInput)
     thread_root = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    answers = forms.IntegerField(required=False, widget=forms.HiddenInput)
     also_to_channel = forms.BooleanField(label=_("Also send to the chat"), required=False)
     attachment = forms.FileField(
         label=_("File"),
@@ -161,3 +162,36 @@ class AvailabilityPollForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["event"].queryset = sessions
         self.fields["event"].label_from_instance = lambda event: f"{event.name} · {event.start_time:%d/%m %H:%M}"
+
+
+class _ChildrenField(forms.ModelMultipleChoiceField):
+    widget = forms.CheckboxSelectMultiple
+
+    def label_from_instance(self, obj):
+        return obj.full_name
+
+
+class NewGroupForm(forms.Form):
+    """An announcement group of the families of the children the team picks
+    (`services.create_group`)."""
+
+    title = forms.CharField(
+        label=_("Name"), max_length=80, help_text=_('For example "Scratch group" or "Robot club".')
+    )
+    children = _ChildrenField(
+        label=_("Children whose families are in it"),
+        queryset=None,
+        help_text=_("Each child's parents and legal guardians get it. Families never see who else is in the group."),
+    )
+
+    def __init__(self, *args, children, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["children"].queryset = children
+
+
+class AddChildrenForm(forms.Form):
+    children = _ChildrenField(label=_("Add the families of"), queryset=None)
+
+    def __init__(self, *args, children, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["children"].queryset = children

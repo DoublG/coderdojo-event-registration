@@ -12,6 +12,13 @@ JavaScript in place, without it through ?reply=).
   {% csrf_token %}
   {{ form.reply_to }}
   {{ form.thread_root }}
+  {{ form.answers }}
+  {% if answering %}
+    <div class="cd-chat__replying caption">
+      <span>{% blocktranslate with title=answering.conversation.title|default:_("Announcements") %}Answering privately to {{ title }}{% endblocktranslate %}: <span>{{ answering.body|truncatechars:80 }}</span></span>
+      <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}">{% translate "Cancel" %}</a>
+    </div>
+  {% endif %}
   <div class="cd-chat__replying caption" data-chat-replying{% if not reply_to %} hidden{% endif %}>
     <span>{% translate "Replying to" %} <strong data-chat-replying-author>{{ reply_to.author_name }}</strong>: <span data-chat-replying-text>{{ reply_to.body|truncatechars:80 }}</span></span>
     <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}#chat-compose" data-chat-reply-cancel>{% translate "Cancel" %}</a>

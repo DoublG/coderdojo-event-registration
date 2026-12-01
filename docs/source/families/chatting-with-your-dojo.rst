@@ -39,6 +39,21 @@ the first 15 minutes, or **Delete** it for everyone in the first 24 hours.
 Please don't write health details in a chat. Allergies and medical notes go
 on your child's page, where only the champion sees them.
 
+Announcements
+-------------
+
+Under **Announcements** in **Chats** you find what your dojo posts for all
+its families, and groups it made for some of them (for example the families
+of Saturday's session). Only the dojo's team posts there, and families don't
+see each other: you don't know who else reads it, and nobody sees your
+name. To answer, use **Reply privately** in a message's **⋯** menu: your
+answer goes to your own chat with the dojo, quoting the message.
+
+The mail about the dojo's Announcements follows your choice for **News from
+your dojo** in your mail preferences, and muting the dojo there mutes them
+too. **Options**, then **Leave**, takes you out of Announcements or a group
+for good.
+
 Links in a chat
 ---------------
 

@@ -1135,6 +1135,165 @@ class FilesAndTextTests(ChatTestMixin, TestCase):
         self.assertEqual(self.client.get(reverse("chat_leaving") + "?to=javascript%3Aalert(1)").status_code, 404)
 
 
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, MESSAGES_MAIL_DELAY_MINUTES=10)
+class AnnouncementTests(ChatTestMixin, TestCase):
+    """Phase 3: Announcements and announcement groups. Only the team posts;
+    families read, answer privately in their own chat, and never see each
+    other."""
+
+    def setUp(self):
+        super().setUp()
+        self.other_parent, self.other_child = make_family("other", dojo=self.dojo, child="Lou")
+        self.event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+
+    def test_a_family_finds_its_dojos_announcements(self):
+        self.client.force_login(self.parent)
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual([row.title for row in rows["family_groups"]], ["Announcements"])
+        announcements = rows["family_groups"][0].conversation
+        self.assertIn(self.parent, services.group_families(announcements))
+
+    def test_only_the_team_posts_and_families_get_it_as_dojo_news(self):
+        call_command("load_mail_templates", stdout=StringIO())
+        announcements = services.announcements(self.dojo)
+        self.assertEqual(set(services.group_families(announcements)), {self.parent, self.other_parent})
+        with self.assertRaises(ConversationError):
+            services.write(announcements, self.parent, "Hi all", side=Side.FAMILY)
+        from mailing.preferences import set_dojo_mute
+
+        set_dojo_mute(self.other_parent, self.dojo, True, source="preferences")
+        services.write(announcements, self.mentor, "Doors open at 13:30", side=Side.TEAM)
+        announce.announce_due(now=timezone.now() + timedelta(minutes=11))
+        mails = {m.user: m for m in EmailMessage.objects.filter(template_key="chat_announcements")}
+        self.assertEqual(mails[self.parent].category, MailCategory.DOJO_NEWS)
+        self.assertEqual(mails[self.parent].status, EmailMessage.Status.PENDING)
+        self.assertEqual(mails[self.other_parent].status, EmailMessage.Status.SUPPRESSED)
+
+    @override_settings(MESSAGES_ANNOUNCEMENTS_PER_DAY=2)
+    def test_announcements_a_day_are_limited(self):
+        announcements = services.announcements(self.dojo)
+        services.write(announcements, self.mentor, "One", side=Side.TEAM)
+        services.write(announcements, self.mentor, "Two", side=Side.TEAM)
+        with self.assertRaises(ConversationError):
+            services.write(announcements, self.mentor, "Three", side=Side.TEAM)
+
+    def test_the_family_page_has_no_box_and_no_names(self):
+        announcements = services.announcements(self.dojo)
+        message = services.write(announcements, self.mentor, "News", side=Side.TEAM)
+        services.react(message, self.other_parent, "👍")
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_conversation", args=[announcements.pk]))
+        self.assertFalse(response.context["can_post"])
+        self.assertNotContains(response, 'id="chat-compose"')
+        bubble = response.context["bubbles"][-1]
+        self.assertEqual((bubble.reactions[0][1], bubble.reacted_by), (1, {}))
+        self.assertNotContains(response, "Other Peeters")
+        self.assertEqual(self.client.get(reverse("chat_info", args=[announcements.pk])).status_code, 404)
+
+    def test_reply_privately(self):
+        announcements = services.announcements(self.dojo)
+        message = services.write(announcements, self.mentor, "Who needs a laptop?", side=Side.TEAM)
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_with_dojo", args=[self.dojo.pk]) + f"?answers={message.pk}")
+        chat = Conversation.objects.get(dojo=self.dojo, family=self.parent, kind=Conversation.DOJO_CHAT)
+        self.assertRedirects(
+            response,
+            reverse("chat_conversation", args=[chat.pk]) + f"?answers={message.pk}",
+            fetch_redirect_response=False,
+        )
+        self.client.post(reverse("chat_send", args=[chat.pk]), {"body": "We do!", "answers": message.pk})
+        answer = Message.objects.get(body="We do!")
+        self.assertEqual((answer.conversation, answer.answers), (chat, message))
+        self.client.force_login(self.mentor)
+        bubble = self.client.get(reverse("chat_conversation", args=[announcements.pk])).context["bubbles"][-1]
+        self.assertEqual(bubble.answers_count, 1)
+        with self.assertRaises(ConversationError):
+            services.write(chat, self.other_parent, "Not mine", side=Side.FAMILY, answers=message)
+
+    def test_leaving_keeps_a_family_out(self):
+        announcements = services.announcements(self.dojo)
+        self.client.force_login(self.parent)
+        self.client.post(reverse("chat_leave", args=[announcements.pk]))
+        services.sync_members(announcements)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[announcements.pk])).status_code, 404)
+
+    def test_a_sessions_families_follow_its_bookings(self):
+        Registration.objects.create(event=self.event, ninja=self.ninja, waiting_list=False, position=1)
+        Registration.objects.create(event=self.event, ninja=self.other_child, waiting_list=True, position=2)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_session_families", args=[self.dojo.pk, self.event.pk]))
+        group = Conversation.objects.get(follows=Conversation.SESSION_FAMILIES, include_waiting=False)
+        self.assertRedirects(response, reverse("chat_conversation", args=[group.pk]))
+        self.assertEqual(set(services.group_families(group)), {self.parent})
+        with_waiting = services.session_families_group(self.event, include_waiting=True)
+        self.assertEqual(set(services.group_families(with_waiting)), {self.parent, self.other_parent})
+        services.write(group, self.mentor, "See you Saturday", side=Side.TEAM)
+        self.assertEqual(list(Delivery.objects.values_list("user", flat=True)), [self.parent.pk])
+
+    def test_a_picked_group_and_its_limits(self):
+        self.client.force_login(self.mentor)
+        self.client.post(
+            reverse("chat_new", args=[self.dojo.pk]),
+            {"action": "group", "title": "Scratch group", "children": [self.ninja.pk, self.other_child.pk]},
+        )
+        group = Conversation.objects.get(kind=Conversation.ANNOUNCEMENT_GROUP, follows=Conversation.MANUAL)
+        self.assertEqual(set(services.group_families(group)), {self.parent, self.other_parent})
+        with patch.object(services, "MAX_GROUP_FAMILIES", 1):
+            with self.assertRaises(ConversationError):
+                services.create_group(self.dojo, self.mentor, "Too big", [self.ninja, self.other_child])
+        stranger, stranger_child = make_family("stranger")
+        with self.assertRaises(ConversationError):
+            services.create_group(self.dojo, self.mentor, "Not ours", [stranger_child])
+        with self.assertRaises(ConversationError):
+            services.write(group, self.mentor, "About Emma", side=Side.TEAM, about_ninja=self.ninja)
+
+    @override_settings(MESSAGES_TEAM_FIRST_PER_DAY=1)
+    def test_a_picked_group_counts_families_written_to_first(self):
+        group = services.create_group(self.dojo, self.mentor, "Both", [self.ninja, self.other_child])
+        with self.assertRaises(ConversationError):
+            services.write(group, self.mentor, "Hello both", side=Side.TEAM)
+        services.write(services.announcements(self.dojo), self.mentor, "News", side=Side.TEAM)
+        # Both heard from the dojo now (Announcements): no longer a first contact.
+        services.write(group, self.mentor, "Hello both", side=Side.TEAM)
+
+    def test_the_team_sees_who_was_told(self):
+        call_command("load_mail_templates", stdout=StringIO())
+        group = services.create_group(self.dojo, self.mentor, "Both", [self.ninja, self.other_child])
+        message = services.write(group, self.mentor, "Hello both", side=Side.TEAM)
+        announce.announce_due(now=timezone.now() + timedelta(minutes=11))
+        services.mark_read(group, self.parent, Side.FAMILY)
+        self.client.force_login(self.mentor)
+        bubble = self.client.get(reverse("chat_conversation", args=[group.pk])).context["bubbles"][-1]
+        self.assertEqual((bubble.group["told"], bubble.group["total"], bubble.group["read"]), (2, 2, 1))
+        info = self.client.get(reverse("chat_message_info", args=[message.pk]))
+        self.assertEqual(len(info.context["rows"]), 2)
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.get(reverse("chat_message_info", args=[message.pk])).status_code, 404)
+
+    def test_retention_removes_a_past_sessions_families_group(self):
+        from privacy.retention import remove_old_messages
+
+        past = Event.objects.create(
+            name="Ages ago",
+            dojo=self.dojo,
+            status=Event.CLOSED,
+            places=10,
+            start_time=timezone.now() - timedelta(days=100),
+            end_time=timezone.now() - timedelta(days=100, hours=-2),
+        )
+        group = services.session_families_group(past)
+        remove_old_messages()
+        self.assertFalse(Conversation.objects.filter(pk=group.pk).exists())
+
+
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatConsumerTests(TransactionTestCase):
     """conversations.consumers.ChatConsumer, tested like the admin side's

@@ -43,13 +43,25 @@ register(
         # Someone else (a team member or the family itself) who reported it, or made the channel.
         ("reported_by", "created_by"): personal(Category.IDENTITY, export=False),
     },
-    not_personal=["id", "dojo", "kind", "follows", "event", "needs_answer", "created_at", "last_message_at"],
+    not_personal=[
+        "id",
+        "dojo",
+        "kind",
+        "follows",
+        "event",
+        "include_waiting",
+        "needs_answer",
+        "created_at",
+        "last_message_at",
+    ],
 )
 
 register(
     Message,
     # The family's in its dojo chat (the team's answers too), and its author's
-    # wherever they wrote it (a team member's own messages in team chats).
+    # wherever they wrote it (a team member's own messages in team chats). The
+    # team's posts to Announcements and groups go to many families and aren't
+    # about one: a family's export has its Delivery rows for them, not the text.
     subjects={Subject.ACCOUNT: ("conversation__family", "author")},
     purpose="A chat between a dojo's team and a family",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
@@ -74,6 +86,7 @@ register(
         "also_to_channel",
         "pinned_at",
         "send_at",
+        "answers",
     ],
 )
 
@@ -84,7 +97,11 @@ register(
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
     seen_by="The account; the other side sees only that a message was read",
-    fields={("user", "last_read_at", "muted_until", "joined_at", "left_at", "is_admin"): personal(Category.IDENTITY)},
+    fields={
+        ("user", "last_read_at", "muted_until", "joined_at", "left_at", "is_admin", "opted_out"): personal(
+            Category.IDENTITY
+        )
+    },
     not_personal=["id", "conversation", "side"],
 )
 
@@ -107,7 +124,7 @@ register(
     retention="messages",
     seen_by="The dojo's champion and mentors (under their own messages)",
     fields={("user", "outcome", "decided_at"): personal(Category.IDENTITY)},
-    not_personal=["id", "message", "mail", "created_at"],
+    not_personal=["id", "message", "mail", "created_at", "first_contact"],
 )
 
 register(

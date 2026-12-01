@@ -38,6 +38,26 @@ to at most 20 families a day (a family that hasn't written or heard from you
 in the last 30 days). Answering families is never limited. News for many
 families goes on the :doc:`Mail page <mailing-your-families>`.
 
+Announcements and groups
+------------------------
+
+- **Announcements** reaches every family of your dojo: the parents and legal
+  guardians of its children and of children booked at its sessions in the
+  last year. Use it for short, everyday news ("doors open at 13:30"); at most
+  three a day. Families get it by mail like your dojo's news, so their
+  choices for that apply. The real newsletter stays on the Mail page.
+- **Message the session's families** on a session's page writes to the
+  families with a place (**…and its waiting list** includes those waiting).
+  It follows the bookings.
+- **New chat**, then **An announcement group**, writes to the families of
+  the children you pick (at most 60 families).
+
+Only your team posts in these, and families never see each other. A family
+answers with **Reply privately**: its answer arrives in its own chat with
+your dojo, quoting your message. Under each message you see how many
+families were told, how many read it and how many answered; **Info** lists
+them. A family can leave any of these for good.
+
 Writing, and what the families see
 ----------------------------------
 

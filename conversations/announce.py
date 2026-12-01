@@ -44,7 +44,7 @@ def _chat_url(conversation: Conversation) -> str:
 def _title_for(conversation: Conversation, user: User) -> str:
     """The chat's name for `user`: the dojo for the family, the family for
     the team, `#channel` or the other members for a team chat."""
-    if conversation.is_team_chat:
+    if conversation.is_team_chat or conversation.is_group:
         from .queries import chat_title
 
         return chat_title(conversation, user, Side.TEAM)
@@ -114,7 +114,9 @@ def _announce(
         # A mention reaches them even in a muted chat.
         _decide(deliveries, Delivery.NOT_NOTIFIED, now)
         return 0
-    if frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY:
+    announcements = conversation.kind == Conversation.ANNOUNCEMENTS
+    # Announcements are the dojo's news: no summary, the news choice and dojo mute apply.
+    if not announcements and frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY:
         _decide(deliveries, Delivery.SUMMARY, now)
         return 0
     messages = [d.message for d in deliveries if not d.message.is_deleted]
@@ -122,10 +124,18 @@ def _announce(
         _decide(deliveries, Delivery.READ, now)
         return 0
     from_team = messages[0].side == Side.TEAM
+    if announcements:
+        category, template = MailCategory.DOJO_NEWS, "chat_announcements"
+    elif conversation.is_group:
+        category, template = MailCategory.MESSAGES, "chat_group_messages"
+    elif conversation.is_team_chat:
+        category, template = MailCategory.MESSAGES, "chat_team_messages"
+    else:
+        category, template = MailCategory.MESSAGES, "chat_messages"
     mail = send(
         user,
-        MailCategory.MESSAGES,
-        "chat_team_messages" if conversation.is_team_chat else "chat_messages",
+        category,
+        template,
         {
             "dojo_name": conversation.dojo.name,
             "chat_title": _title_for(conversation, user),

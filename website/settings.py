@@ -250,6 +250,8 @@ MESSAGES_MAIL_DELAY_MINUTES = 10
 # Families a dojo's team may write to first in one day (one that hasn't heard
 # from the team, or written, in 30 days); answering is never limited.
 MESSAGES_TEAM_FIRST_PER_DAY = 20
+# Messages a dojo's team may post to its Announcements in one day.
+MESSAGES_ANNOUNCEMENTS_PER_DAY = 3
 MAILING_DOJO_MESSAGE_MAX_LENGTH = 5000
 # Telling a session's families about a change (DATA_MODEL_NOTICES.md, events.notices):
 # at most this many notices per session in any 24 hours, a text at most this long,
