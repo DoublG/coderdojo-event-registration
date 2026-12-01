@@ -1,0 +1,3 @@
+{% load i18n %}{% comment %}"Show earlier messages" over htmx: the older bubbles go at the top of
+#chat-log, and the link moves on (or goes) out of band.{% endcomment %}{% include "conversations/partials/_messages.html" %}
+{% if has_more %}<p id="chat-earlier" class="cd-chat__earlier" hx-swap-oob="true"><a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}" hx-get="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}" hx-target="#chat-log" hx-swap="afterbegin">{% translate "Show earlier messages" %}</a></p>{% else %}<p id="chat-earlier" hx-swap-oob="delete"></p>{% endif %}

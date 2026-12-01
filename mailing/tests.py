@@ -340,6 +340,7 @@ class MailPreferencesViewTests(TestCase):
                 "category_newsletter": "on",
                 "category_dojo_news": "on",
                 "category_volunteer": "on",
+                "category_messages": "on",
                 "preferred_language": "fr-be",
                 # The postcode moved to the account page's details (accounts.views.edit_account).
                 "postal_code": "9000",

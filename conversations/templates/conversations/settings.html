@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Notifications about chats" %} · CoderDojo Belgium{% endblock %}
+{% block head_scripts %}{% include "conversations/partials/_app_head.html" %}{% endblock %}
+{% block content %}
+{% comment %}
+How someone hears about new messages (DATA_MODEL_MESSAGES.md §32, decision 15):
+notifications on their devices (push, conversations.push; the browser side is
+CoderDojo.initPush in bundle.js), and mail as the fallback: how often
+(conversations.models.ChatSettings), whether at all is the "messages" mail
+category on Mail preferences.
+{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
+  <h1 class="heading-lg">{% translate "Notifications about chats" %}</h1>
+  {% if messages %}<div class="cd-form__notes">{% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
+
+  {% if push_key %}
+  <section class="cd-chat-settings__section" aria-labelledby="push-heading">
+    <h2 id="push-heading" class="heading-md">{% translate "On your phone or computer" %}</h2>
+    <p class="body">{% translate "Turn notifications on and a new message pops up on this device, even when the site isn't open. You then get no mail about the messages a notification told you about." %}</p>
+    <div class="cd-chat-push" data-push data-push-key="{{ push_key }}" data-push-subscribe="{% url 'chat_push_subscribe' %}" data-push-unsubscribe="{% url 'chat_push_unsubscribe' %}" data-push-worker="{% url 'chat_service_worker' %}" data-push-scope="{% url 'chat_home' %}">
+      {% csrf_token %}
+      <p class="body-sm" data-push-unsupported>{% translate "This browser can't show notifications from the site, or JavaScript is off." %}</p>
+      <p class="body-sm" data-push-ios hidden>{% translate "On an iPhone or iPad: first add this site to your home screen (Share, then Add to Home Screen), open it from there, and turn notifications on here." %}</p>
+      <p class="body-sm" data-push-denied hidden>{% translate "Notifications are blocked for this site in your browser's settings. Allow them there, then come back." %}</p>
+      <div class="cd-form__actions">
+        <button type="button" class="cd-btn cd-btn--primary label" data-push-on hidden>{% translate "Turn on notifications on this device" %}</button>
+        <button type="button" class="cd-btn cd-btn--ghost label" data-push-off hidden>{% translate "Turn off notifications on this device" %}</button>
+      </div>
+      <p class="caption" data-push-status role="status"></p>
+    </div>
+    <h3 class="heading-sm">{% translate "Devices with notifications" %}</h3>
+    {% if devices %}
+      <ul class="cd-chat-settings__devices">
+        {% for device in devices %}
+          <li class="cd-chat-settings__device">
+            <span class="body">{{ device.device_label|default:_("A browser") }}</span>
+            <span class="caption">{% blocktranslate with date=device.created_at|date:"j F Y" %}Since {{ date }}{% endblocktranslate %}{% if device.last_used_at %} · {% blocktranslate with date=device.last_used_at|date:"j F Y H:i" %}last notification {{ date }}{% endblocktranslate %}{% endif %}</span>
+            <form method="post" action="{% url 'chat_push_remove' device.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Remove" %}<span class="visually-hidden"> {{ device.device_label }}</span></button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'chat_push_test' %}">
+        {% csrf_token %}
+        <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Send a test notification" %}</button>
+      </form>
+    {% else %}
+      <p class="body-sm">{% translate "None yet." %}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="cd-chat-settings__section" aria-labelledby="mail-heading">
+    <h2 id="mail-heading" class="heading-md">{% translate "Mail" %}</h2>
+    <form class="cd-form" method="post">
+      {% csrf_token %}
+      {{ form }}
+      <div class="cd-form__actions">
+        <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Save" %}</button>
+        <a class="cd-btn cd-btn--ghost label" href="{% url 'mail_preferences' %}">{% translate "Mail preferences" %}</a>
+      </div>
+    </form>
+  </section>
+</div>
+<script nonce="{{ csp_nonce }}">CoderDojo.initPush(document.querySelector("[data-push]"));</script>
+{% endblock %}

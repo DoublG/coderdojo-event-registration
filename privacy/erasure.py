@@ -202,7 +202,12 @@ class _Erasure:
     def _collect_own_rows(self, entry: ModelPrivacy, found_by: dict[str, Callable[[str], Q | None]]) -> set[int]:
         """The rows of `entry`'s model that are about the person (its
         `subjects`); returns their ids."""
-        conditions = [q for subject, lookup in entry.subjects.items() if (q := found_by[subject](lookup)) is not None]
+        conditions = [
+            q
+            for subject, lookups in entry.subjects.items()
+            for lookup in lookups
+            if (q := found_by[subject](lookup)) is not None
+        ]
         own: set[int] = set()
         if conditions:
             for obj in entry.model._base_manager.filter(reduce(or_, conditions)).distinct().order_by("pk"):

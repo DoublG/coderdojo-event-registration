@@ -1,0 +1,109 @@
+{% load i18n %}{% comment %}
+The open chat: its header and menu, the messages (oldest first, newest at the
+bottom, a line per day) and the box to write in. Expects `conversation`,
+`side` (the viewer's), `bubbles`, `has_more`/`oldest_id`, `form`,
+`reply_to`, `mute_choices`, `children` (the family's, for the team) and `today`.
+{% endcomment %}
+<header class="cd-chat__header">
+  {% if thread_root %}
+    <a class="cd-chat__back cd-chat__back--thread label" href="{% url 'chat_conversation' conversation.pk %}#message-{{ thread_root.pk }}"><span aria-hidden="true">←</span> {{ title }}</a>
+  {% else %}
+    <a class="cd-chat__back label" href="{% url 'chat_home' %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
+  {% endif %}
+  <div class="cd-chat__heading">
+    <h2 id="chat-title" class="heading-md">{% if thread_root %}{% blocktranslate with name=title %}Thread in {{ name }}{% endblocktranslate %}{% else %}{{ title }}{% endif %}</h2>
+    <p class="cd-chat__subtitle caption">
+      {% if conversation.is_group %}{{ conversation.dojo.name }} · {% if side == "family" %}{% translate "Only the dojo's team posts here; families don't see each other." %}{% else %}{% translate "To families: they read it and answer privately." %}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
+      {% elif conversation.is_team_chat %}{{ conversation.dojo.name }} · {% blocktranslate count counter=members|length %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}{% if conversation.description %} · {{ conversation.description }}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
+      {% elif side == "family" %}{% translate "The dojo's whole team reads and answers this chat." %}{% else %}{{ conversation.dojo.name }}{% if children %} · {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endif %}
+    </p>
+  </div>
+  <details class="cd-chat__menu">
+    <summary class="cd-btn cd-btn--ghost label">{% translate "Options" %}</summary>
+    <div class="cd-chat__menu-panel">
+      {% if conversation.is_team_chat %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Members and settings" %}</a>
+      {% elif conversation.is_group and side == "team" %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Families" %}</a>
+      {% elif conversation.kind == "dojo_chat" %}
+        <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Chat info" %}</a>
+      {% endif %}
+      <a class="cd-chat__action body-sm" href="{% url 'chat_search' %}?chat={{ conversation.pk }}">{% translate "Search in this chat" %}</a>
+      <form method="post" action="{% url 'chat_pin_chat' conversation.pk %}">
+        {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.pinned %}{% translate "Unpin this chat" %}{% else %}{% translate "Pin this chat on top" %}{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'chat_archive' conversation.pk %}">
+        {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.archived %}{% translate "Back to my chats" %}{% else %}{% translate "Archive" %}{% endif %}</button>
+      </form>
+      {% if conversation.is_group and side == "family" %}
+        <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
+          {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>
+        </form>
+      {% endif %}
+      {% if side == "team" and conversation.needs_answer and conversation.kind == "dojo_chat" %}
+        <form method="post" action="{% url 'chat_mark_done' conversation.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="cd-chat__action body-sm">{% translate "Mark as done" %}</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'chat_mute' conversation.pk %}" class="cd-chat__mute">
+        {% csrf_token %}
+        <p class="caption">{% translate "No mail about this chat for" %}</p>
+        <button type="submit" name="until" value="8h" class="cd-chat__action body-sm">{% translate "8 hours" %}</button>
+        <button type="submit" name="until" value="week" class="cd-chat__action body-sm">{% translate "A week" %}</button>
+        <button type="submit" name="until" value="always" class="cd-chat__action body-sm">{% translate "Always" %}</button>
+        <button type="submit" name="until" value="off" class="cd-chat__action body-sm">{% translate "Mail me again" %}</button>
+      </form>
+      <a class="cd-chat__action body-sm" href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a>
+      <a class="cd-chat__action body-sm" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
+    </div>
+  </details>
+</header>
+
+{% if pinned and not thread_root %}
+  <div class="cd-chat__pins">
+    {% for message in pinned %}
+      <a class="cd-chat__pin body-sm" href="#message-{{ message.pk }}"><span aria-hidden="true">📌</span> <span class="visually-hidden">{% translate "Pinned" %}:</span> <strong>{{ message.author_name }}</strong>: {{ message.body|truncatechars:90 }}</a>
+    {% endfor %}
+  </div>
+{% endif %}
+<div class="cd-chat__scroll" data-chat-scroll>
+  {% if has_more and not thread_root %}
+    <p id="chat-earlier" class="cd-chat__earlier">
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}"
+         hx-get="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}" hx-target="#chat-log" hx-swap="afterbegin">{% translate "Show earlier messages" %}</a>
+    </p>
+  {% endif %}
+  <ol id="chat-log" class="cd-chat__log" role="log" aria-live="polite" aria-labelledby="chat-title">
+    {% include "conversations/partials/_messages.html" %}
+  </ol>
+  {% if not bubbles %}
+    <p class="cd-chat__empty body-sm">{% if conversation.is_group %}{% if side == "team" %}{% translate "Write to these families. Each one reads it and can answer privately, in its own chat with your dojo." %}{% else %}{% translate "Nothing here yet." %}{% endif %}{% elif conversation.is_team_chat %}{% translate "Only the members of this chat read it: no family, and nobody else on the team." %}{% elif side == "family" %}{% translate "Ask the dojo anything: a question about a session, your child, or what to bring." %}{% else %}{% translate "Write to this family. They get a mail about it, unless they read it here first." %}{% endif %}</p>
+  {% endif %}
+  <span id="latest"></span>
+</div>
+
+{% if not can_post %}
+  <p class="cd-chat__compose caption">{% translate 'Only the dojo’s team posts here. To answer a message, use "Reply privately" in its ⋯ menu: it goes to your own chat with the dojo.' %}</p>
+{% elif conversation.is_closed %}
+  <p class="cd-chat__compose caption">{% translate "This session's channel closed 30 days after the session: you can still read it." %}</p>
+{% else %}
+  <p id="chat-typing" class="cd-chat__typing caption"></p>
+  {% if scheduled %}
+    <div class="cd-chat__scheduled">
+      <p class="caption"><strong>{% translate "Waiting to be sent" %}</strong></p>
+      <ul class="cd-chat__scheduled-list">
+        {% for message in scheduled %}
+          <li class="body-sm">
+            <span>{{ message.send_at|date:"D j M H:i" }} · {{ message.body|truncatechars:80 }}</span>
+            <a class="label" href="{% url 'chat_message_edit' message.pk %}">{% translate "Edit" %}</a>
+            <form method="post" action="{% url 'chat_message_cancel' message.pk %}" data-confirm="{% translate "Cancel this message? It won't be sent." as cancel_msg %}{{ cancel_msg }}">
+              {% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Cancel" %}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  {% include "conversations/partials/_compose.html" %}
+{% endif %}

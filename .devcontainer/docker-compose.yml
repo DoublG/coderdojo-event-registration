@@ -70,6 +70,25 @@ services:
       MAILING_BOUNCE_IMAP_USER: bounces
       MAILING_BOUNCE_IMAP_PASSWORD: bounces
 
+      # Answering a chat by email (conversations.replies): every chat mail gets
+      # a reply+<token>@ address, and process_replies reads Mailpit too (its own
+      # log of handled mail, so the bounce reader's never gets in the way).
+      # Mailpit adds no Authentication-Results, so that check is off here only.
+      # `manage.py simulate_reply` answers a mail into Mailpit.
+      MESSAGES_REPLY_ADDRESS: "reply+{token}@coolregistration.localhost"
+      MESSAGES_REPLY_PROTOCOL: pop3
+      MESSAGES_REPLY_IMAP_HOST: mailpit
+      MESSAGES_REPLY_IMAP_PORT: 1110
+      MESSAGES_REPLY_IMAP_SSL: "false"
+      MESSAGES_REPLY_IMAP_USER: bounces
+      MESSAGES_REPLY_IMAP_PASSWORD: bounces
+      MESSAGES_REPLY_REQUIRE_AUTHENTICATION: "false"
+
+      # Push on phones (conversations.push): a development-only VAPID key, made
+      # with `manage.py vapid_keys` (production has its own in its .env). The
+      # pushes go through the browser's real push service.
+      WEB_PUSH_VAPID_PRIVATE_KEY: "Bb1rkiClNAI3PDhlPFfSGuXwdb8yzPsWiHHmPJIUiN4"
+
       # Claude Code keeps its login, settings, memory and session history
       # under this dir. Setting it explicitly also moves its global config
       # file (normally ~/.claude.json, outside ~/.claude) into the same dir,

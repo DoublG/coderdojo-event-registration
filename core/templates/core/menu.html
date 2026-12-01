@@ -45,6 +45,12 @@
           {% if not request.user.is_ninja %}
             <a class="cd-nav__account-link body-sm" href="{% url 'account_home' %}">{% translate "My Account" %}</a>
           {% endif %}
+          {% if chat_unread %}
+            {# The chat app (conversations, DATA_MODEL_MESSAGES.md §32): unread chats, and for a dojo's team the families waiting for an answer. #}
+            {% with waiting=chat_unread.family|add:chat_unread.team %}
+              <a class="cd-nav__account-link body-sm" href="{% url 'chat_home' %}">{% translate "Chats" %}{% if waiting %} <span class="cd-badge cd-badge--accent caption">{{ waiting }}<span class="visually-hidden"> {% translate "waiting" %}</span></span>{% endif %}</a>
+            {% endwith %}
+          {% endif %}
           {% if user_can_manage %}
             {# The management area (/manage/, accounts.manage_nav): the organisation's dashboard and the dojos' admin areas, one sidebar with a switcher. #}
             <a class="cd-nav__account-link body-sm" href="{% url 'manage_home' %}">{% translate "Manage" %}</a>

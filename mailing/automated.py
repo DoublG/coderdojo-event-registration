@@ -81,15 +81,22 @@ def _queue(user: User, category: str, template_key: str, context: Context, key: 
 
 
 def _send_to_family(
-    ninja: Ninja, category: str, template_key: str, context: Context | Callable[[User], Context], key_prefix: str
+    ninja: Ninja,
+    category: str,
+    template_key: str,
+    context: Context | Callable[[User], Context],
+    key_prefix: str,
+    dojo: "Dojo | None" = None,
 ) -> int:
     """`context` is a dict, or a function of the recipient (for texts in
-    their own language)."""
+    their own language). `dojo` is the dojo the mail is about: recorded on
+    the row, so the family's chat with that dojo shows it as a tile
+    (conversations); it only mutes `dojo_news`, never these."""
     sent = 0
     for user in family_of(ninja):
         try:
             user_context = context(user) if callable(context) else context
-            sent += _queue(user, category, template_key, user_context, f"{key_prefix}:{user.pk}")
+            sent += _queue(user, category, template_key, user_context, f"{key_prefix}:{user.pk}", dojo=dojo)
         except TemplateMissing:
             logger.exception("mail template %s is missing: nothing sent", template_key)
             return sent
@@ -129,6 +136,7 @@ def booking_mail(registration: Registration) -> int:
         template,
         partial(_session_and_answers, registration),
         f"booking:{registration.pk}",
+        dojo=registration.event.dojo,
     )
 
 
@@ -141,6 +149,7 @@ def waitlist_promoted_mail(registration: Registration) -> int:
         "waitlist_promoted",
         partial(_session_and_answers, registration),
         f"promoted:{registration.pk}",
+        dojo=registration.event.dojo,
     )
 
 
@@ -182,6 +191,7 @@ def send_session_reminders(today: date | None = None) -> int:
             "session_reminder",
             partial(_session_and_answers, r),
             f"reminder:{r.event_id}:{r.ninja_id}",
+            dojo=r.event.dojo,
         )
         for r in registrations
     )

@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Change your message" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}Editing a message without JavaScript (with it, the bubble turns into this form in place).{% endcomment %}
+<div class="shell cd-chat-page">
+  <h1 class="heading-lg">{% translate "Change your message" %}</h1>
+  <form class="cd-form" method="post" action="{% url 'chat_message_edit' message.pk %}">
+    {% csrf_token %}
+    {{ form }}
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Save" %}</button>
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}#message-{{ message.pk }}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

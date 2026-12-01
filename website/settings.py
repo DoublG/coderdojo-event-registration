@@ -94,6 +94,9 @@ CONTENT_SECURITY_POLICY = {
     "img-src": [CSP.SELF, "data:", "blob:", "https://tile.openstreetmap.org"],
     "font-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
+    # The chat's service worker (/sw.js) and the web-app manifest (conversations.pwa).
+    "worker-src": [CSP.SELF],
+    "manifest-src": [CSP.SELF],
     "object-src": [CSP.NONE],
     "base-uri": [CSP.SELF],
     "form-action": [CSP.SELF],
@@ -243,6 +246,45 @@ MAILING_DOJO_NEWS_ACTIVE_DAYS = 365  # a family belongs to a dojo that long afte
 # A dojo's own mailings to its families (DATA_MODEL.md §25): at most this many
 # launched per dojo in any 30 days, and a message at most this long.
 MAILING_DOJO_MAILINGS_PER_30_DAYS = 4
+
+# Chat between a dojo and its families (conversations, DATA_MODEL_MESSAGES.md §32).
+# How long a new message waits before it's mailed (read in time: no mail).
+MESSAGES_MAIL_DELAY_MINUTES = 10
+# Families a dojo's team may write to first in one day (one that hasn't heard
+# from the team, or written, in 30 days); answering is never limited.
+MESSAGES_TEAM_FIRST_PER_DAY = 20
+# Messages a dojo's team may post to its Announcements in one day.
+MESSAGES_ANNOUNCEMENTS_PER_DAY = 3
+# Push on phones (conversations.push, §32 decision 15): the site's VAPID key,
+# the raw P-256 private key in base64url (`manage.py vapid_keys` makes one);
+# empty = no push (mail only). Never change it in production without reason:
+# every device then has to turn notifications on again. WEB_PUSH_CONTACT is
+# where a push service can reach us ("mailto:"), in every request.
+WEB_PUSH_VAPID_PRIVATE_KEY = env("WEB_PUSH_VAPID_PRIVATE_KEY", default="")
+WEB_PUSH_CONTACT = env("WEB_PUSH_CONTACT", default="mailto:info@coderdojobelgium.be")
+# Answering a chat's mail by email (conversations.replies, §32 decision 17):
+# every chat mail and every mail shown as a tile in a family's dojo chat gets
+# its own Reply-To, this address with "{token}" filled in, e.g.
+# "reply+{token}@replies.example.org" (the mailbox must take plus-addressing).
+# Empty = the feature is off. process_replies reads that mailbox with the
+# bounce reader (mailing.bounce): IMAP in production, POP3 (Mailpit) in the
+# devcontainer.
+MESSAGES_REPLY_ADDRESS = env("MESSAGES_REPLY_ADDRESS", default="")
+MESSAGES_REPLY_PROTOCOL = env("MESSAGES_REPLY_PROTOCOL", default="imap")
+MESSAGES_REPLY_IMAP_HOST = env("MESSAGES_REPLY_IMAP_HOST", default="")
+MESSAGES_REPLY_IMAP_PORT = env.int("MESSAGES_REPLY_IMAP_PORT", default=993)
+MESSAGES_REPLY_IMAP_SSL = env.bool("MESSAGES_REPLY_IMAP_SSL", default=True)
+MESSAGES_REPLY_IMAP_USER = env("MESSAGES_REPLY_IMAP_USER", default="")
+MESSAGES_REPLY_IMAP_PASSWORD = env("MESSAGES_REPLY_IMAP_PASSWORD", default="")
+MESSAGES_REPLY_IMAP_MAILBOX = env("MESSAGES_REPLY_IMAP_MAILBOX", default="INBOX")
+MESSAGES_REPLY_BATCH = 100  # replies per run
+# Only a reply whose sender passed DMARC (or SPF and DKIM) at our mail server
+# is posted: its Authentication-Results header. MESSAGES_REPLY_AUTHSERV_ID is
+# that server's name in the header (only its headers count, a sender can
+# write its own); empty = the topmost header. Off only in the devcontainer,
+# where Mailpit adds no such header.
+MESSAGES_REPLY_REQUIRE_AUTHENTICATION = env.bool("MESSAGES_REPLY_REQUIRE_AUTHENTICATION", default=True)
+MESSAGES_REPLY_AUTHSERV_ID = env("MESSAGES_REPLY_AUTHSERV_ID", default="")
 MAILING_DOJO_MESSAGE_MAX_LENGTH = 5000
 # Telling a session's families about a change (DATA_MODEL_NOTICES.md, events.notices):
 # at most this many notices per session in any 24 hours, a text at most this long,
@@ -359,6 +401,30 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(hour=17, minute=0),
         "options": {"queue": "celery", "expires": 6 * 3600},
     },
+    # Chat (conversations.announce): mail about messages that waited
+    # MESSAGES_MAIL_DELAY_MINUTES, and the daily summary for those who chose it.
+    "chat-announce": {
+        "task": "conversations.tasks.announce_due_messages",
+        "schedule": 60.0,
+        "options": {"expires": 60},
+    },
+    # Chat: answers by email from the replies mailbox (conversations.replies).
+    "chat-replies": {
+        "task": "conversations.tasks.process_replies",
+        "schedule": 120.0,
+        "options": {"expires": 120},
+    },
+    # Chat: the team's messages sent later, and reminders on saved messages.
+    "chat-scheduled": {
+        "task": "conversations.tasks.send_scheduled_messages",
+        "schedule": 60.0,
+        "options": {"expires": 60},
+    },
+    "chat-daily-summary": {
+        "task": "conversations.tasks.send_message_summaries",
+        "schedule": crontab(hour=18, minute=0),
+        "options": {"queue": "celery", "expires": 6 * 3600},
+    },
     # Reminder mails and deletions for accounts unused for two years, the
     # audit log and expired sessions (privacy.retention). Daytime, since it
     # mails families.
@@ -426,6 +492,8 @@ INSTALLED_APPS = [
     # Campaigns, segments, journeys and a dojo's own mail, on top of the mail
     # engine above (CODING_STANDARDS.md, "Layers").
     "campaigns",
+    # Chat between a dojo and its families (DATA_MODEL_MESSAGES.md §32).
+    "conversations",
     "django_celery_beat",
     "ninja",
     "oauth2_provider",
@@ -521,6 +589,7 @@ TEMPLATES = [
                 "accounts.context_processors.user_roles",
                 "accounts.context_processors.sign_in_notice",
                 "core.context_processors.organisation_contact",
+                "conversations.context_processors.chats",
             ],
         },
     },
@@ -800,6 +869,9 @@ ACCOUNT_DELETION_REMINDER_DAYS = (30, 7)
 ACCOUNT_DELETION_NOTICE_DAYS = 30
 AUDIT_LOG_RETENTION_DAYS = 730
 MAIL_CONTENT_RETENTION_DAYS = 365
+# A chat message (with its reactions) is deleted this long after it was written
+# (privacy.retention, the `messages` rule).
+MESSAGES_RETENTION_DAYS = 365
 # The rules whose period isn't decided yet (DATA_MODEL.md §16, "Retention
 # periods, as the code has them"): each removal is built and runs in the same
 # nightly job, but only once its period is set here. None = off.

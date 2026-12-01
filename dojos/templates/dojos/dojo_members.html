@@ -80,6 +80,9 @@ session's attendance list instead. "Promote" posts to dojo_team_action
               {% elif not row.has_login %}
                 <span class="caption muted" title="{% translate "A youth mentor needs their own login; their parent can create one on the child's page." %}">{% translate "Needs own login" %}</span>
               {% else %}—{% endif %}
+              {% if dojo_access.can_message_families %}
+                <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_with_child' dojo_id=dojo.id ninja_id=ninja.id %}">{% translate "Message the family" %}</a>
+              {% endif %}
             </td>
           </tr>
           {% endwith %}

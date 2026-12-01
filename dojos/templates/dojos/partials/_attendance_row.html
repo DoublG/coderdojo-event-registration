@@ -15,6 +15,10 @@ is tri-state). htmx swaps just this row; without JS it's a plain form post.
       {% if ninja.home_dojo_id and ninja.home_dojo_id != event.dojo_id %}
         <span class="cd-badge cd-badge--outline caption" title="{% blocktranslate with name=ninja.home_dojo.name %}Home dojo: {{ name }}{% endblocktranslate %}">{% translate "Visiting" %}</span>
       {% endif %}
+      {% if dojo_access.can_message_families %}
+        {# The family's chat with the dojo (conversations, DATA_MODEL_MESSAGES.md §32), about this child and session. #}
+        <a class="cd-attendance__message caption" href="{% url 'chat_with_child' dojo_id=event.dojo_id ninja_id=ninja.id %}">{% translate "Message the family" %}</a>
+      {% endif %}
     </span>
     {% with age=ninja.age pathways=registration.pathways.all current_belt=ninja.current_belt %}
       {% if age is not None or pathways or current_belt %}

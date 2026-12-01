@@ -828,6 +828,213 @@ if (typeof window.gettext !== "function") {
     if (e.target && e.target.classList && e.target.classList.contains("cd-notif")) initNotifications(e.target);
   });
 
+  // The chat app (conversations, DATA_MODEL_MESSAGES.md §32): only what htmx
+  // can't do. Keeps the view at the newest message (and keeps your place when
+  // earlier ones load above), fills "Reply" without a page load, copies a
+  // message, sends with Ctrl/⌘+Enter and grows the box with its text. One set
+  // of listeners on the chat, so bubbles and the box swapped in later (htmx,
+  // the WebSocket) need no wiring of their own.
+  function initChat(root) {
+    if (!root) return;
+    var scroller = function () { return root.querySelector("[data-chat-scroll]"); };
+    var atBottom = true;
+    var keepFrom = null;
+
+    function toBottom() {
+      var box = scroller();
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+    function grow(field) {
+      field.style.height = "auto";
+      field.style.height = Math.min(field.scrollHeight, window.innerHeight * 0.4) + "px";
+    }
+    if (!window.location.hash) toBottom();
+
+    root.addEventListener("scroll", function (e) {
+      if (e.target.matches && e.target.matches("[data-chat-scroll]")) {
+        var box = e.target;
+        atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      }
+    }, true);
+
+    root.addEventListener("htmx:beforeSwap", function (e) {
+      var box = scroller();
+      if (box && e.detail.requestConfig && /before=/.test(e.detail.requestConfig.path || "")) {
+        keepFrom = box.scrollHeight - box.scrollTop;
+      }
+    });
+    root.addEventListener("htmx:afterSwap", function (e) {
+      var box = scroller();
+      if (!box) return;
+      if (keepFrom !== null) {
+        box.scrollTop = box.scrollHeight - keepFrom;
+        keepFrom = null;
+      } else if (e.detail.target && e.detail.target.id === "chat-log") {
+        toBottom();
+      }
+    });
+    // A message pushed over the WebSocket: follow it when you were already at the bottom.
+    document.addEventListener("htmx:oobAfterSwap", function () {
+      if (atBottom) toBottom();
+    });
+
+    function compose() { return root.querySelector("[data-chat-compose]"); }
+
+    root.addEventListener("click", function (e) {
+      var reply = e.target.closest("[data-chat-reply]");
+      if (reply) {
+        var form = compose();
+        if (!form) return;
+        e.preventDefault();
+        form.querySelector("[name=reply_to]").value = reply.getAttribute("data-chat-reply");
+        var bar = form.querySelector("[data-chat-replying]");
+        bar.querySelector("[data-chat-replying-author]").textContent = reply.getAttribute("data-chat-reply-author");
+        bar.querySelector("[data-chat-replying-text]").textContent = reply.getAttribute("data-chat-reply-text");
+        bar.hidden = false;
+        var details = reply.closest("details");
+        if (details) details.open = false;
+        form.querySelector("textarea").focus();
+        return;
+      }
+      var cancel = e.target.closest("[data-chat-reply-cancel]");
+      if (cancel) {
+        var form2 = compose();
+        e.preventDefault();
+        form2.querySelector("[name=reply_to]").value = "";
+        form2.querySelector("[data-chat-replying]").hidden = true;
+        return;
+      }
+      var copy = e.target.closest("[data-chat-copy]");
+      if (copy && navigator.clipboard) {
+        var text = root.querySelector("#message-" + copy.getAttribute("data-chat-copy") + " .cd-chat__text");
+        if (text) navigator.clipboard.writeText(text.innerText);
+        var parent = copy.closest("details");
+        if (parent) parent.open = false;
+      }
+    });
+
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && e.target.matches("[data-chat-compose] textarea")) {
+        e.preventDefault();
+        e.target.form.requestSubmit();
+      }
+    });
+    // "… is typing" (conversations.consumers): the socket is the hidden
+    // <div ws-connect> outside the chat; send at most one signal every three
+    // seconds while typing. Nothing is stored.
+    var socket = null;
+    var lastTyping = 0;
+    document.addEventListener("htmx:wsOpen", function (e) { socket = e.detail.socketWrapper; });
+    document.addEventListener("htmx:wsClose", function () { socket = null; });
+    root.addEventListener("input", function (e) {
+      if (!e.target.matches("[data-chat-compose] textarea")) return;
+      grow(e.target);
+      var now = Date.now();
+      if (socket && root.hasAttribute("data-chat-typing") && now - lastTyping > 3000) {
+        lastTyping = now;
+        socket.send(JSON.stringify({ typing: 1 }));
+      }
+    });
+
+    // Copy needs the clipboard API: the buttons only show where it works.
+    function showCopy(scope) {
+      if (!navigator.clipboard) return;
+      scope.querySelectorAll("[data-chat-copy]").forEach(function (button) { button.hidden = false; });
+    }
+    showCopy(root);
+    root.addEventListener("htmx:load", function (e) { showCopy(e.detail.elt); });
+  }
+
+  // Notifications on this device for the chat (conversations.push, the
+  // chat's settings page): registers the service worker (/sw.js, for /chat/),
+  // asks the browser for permission and hands its push address and keys to
+  // the site. Without support (or on an iPhone outside the home-screen app)
+  // the page says so and shows no button.
+  function initPush(root) {
+    if (!root) return;
+    function find(selector) { return root.querySelector(selector); }
+    var supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!supported) {
+      if (ios) {
+        find("[data-push-unsupported]").hidden = true;
+        find("[data-push-ios]").hidden = false;
+      }
+      return;
+    }
+    find("[data-push-unsupported]").hidden = true;
+    var on = find("[data-push-on]");
+    var off = find("[data-push-off]");
+    var status = find("[data-push-status]");
+    var csrf = find("input[name=csrfmiddlewaretoken]").value;
+    function post(url, body) {
+      return fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify(body),
+      });
+    }
+    function serverKey(text) {
+      var padded = (text + "===".slice((text.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+      var raw = window.atob(padded);
+      var bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return bytes;
+    }
+    function show(subscribed) {
+      on.hidden = subscribed;
+      off.hidden = !subscribed;
+      on.disabled = off.disabled = false;
+      find("[data-push-denied]").hidden = Notification.permission !== "denied";
+    }
+    function failed() {
+      status.textContent = gettext("Notifications couldn't be turned on. Try again later.");
+      show(false);
+    }
+    var registration = navigator.serviceWorker.register(root.dataset.pushWorker, { scope: root.dataset.pushScope });
+    registration
+      .then(function (reg) { return reg.pushManager.getSubscription(); })
+      .then(function (subscription) {
+        // Keep the site in step with this browser (its address can change).
+        if (subscription && Notification.permission === "granted") post(root.dataset.pushSubscribe, subscription.toJSON());
+        show(Boolean(subscription));
+      })
+      .catch(function () { show(false); });
+    on.addEventListener("click", function () {
+      on.disabled = true;
+      Notification.requestPermission()
+        .then(function (permission) {
+          if (permission !== "granted") throw new Error(permission);
+          return registration;
+        })
+        .then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey(root.dataset.pushKey) });
+        })
+        .then(function (subscription) { return post(root.dataset.pushSubscribe, subscription.toJSON()); })
+        .then(function (response) {
+          if (!response.ok) throw new Error("refused");
+          window.location.reload();
+        })
+        .catch(failed);
+    });
+    off.addEventListener("click", function () {
+      off.disabled = true;
+      registration
+        .then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(function (subscription) {
+          if (!subscription) return null;
+          var endpoint = subscription.endpoint;
+          return subscription.unsubscribe().then(function () {
+            return post(root.dataset.pushUnsubscribe, { endpoint: endpoint });
+          });
+        })
+        .then(function () { window.location.reload(); })
+        .catch(function () { show(true); });
+    });
+  }
+
   window.CoderDojo = {
     version: 1,
     initFaq: initFaq,
@@ -841,5 +1048,7 @@ if (typeof window.gettext !== "function") {
     initDojoLocationSearch: initDojoLocationSearch,
     initCarousel: initCarousel,
     initPasskey: initPasskey,
+    initChat: initChat,
+    initPush: initPush,
   };
 })();

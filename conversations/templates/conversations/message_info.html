@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Info" %} · {{ title }} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}For the dojo's team: which families a group message reached and how (conversations.views.chat_message_info).{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}#message-{{ message.pk }}">← {{ title }}</a></p>
+  <h1 class="heading-lg">{% translate "Who it reached" %}</h1>
+  <p class="body-sm">{{ message.body|truncatechars:200 }}</p>
+  <div class="cd-table-wrap">
+    <table class="cd-table cd-table--zebra">
+      <thead><tr><th class="label" scope="col">{% translate "Family" %}</th><th class="label" scope="col">{% translate "Mail" %}</th><th class="label" scope="col">{% translate "Read" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="body-sm">{{ row.name }}</td>
+            <td class="body-sm">{% if row.how == "mailed" %}{% blocktranslate with time=row.when|date:"j M H:i" %}Mailed at {{ time }}{% endblocktranslate %}{% elif row.how == "summary" %}{% translate "In tonight's summary" %}{% elif row.how == "undeliverable" %}{% translate "Couldn't be delivered" %}{% elif row.how == "not_notified" %}{% translate "Not notified" %}{% else %}—{% endif %}</td>
+            <td class="body-sm">{% if row.read %}{% translate "Yes" %}{% else %}{% translate "Not yet" %}{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="body-sm" colspan="3">{% translate "No family got it yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -18,6 +18,8 @@ class MailCategory(models.TextChoices):
     REMINDER = "reminder", _("Reminders")
     DOJO_NEWS = "dojo_news", _("News from your dojo")
     VOLUNTEER = "volunteer", _("Volunteering")
+    # A new message in a chat with a dojo (conversations, DATA_MODEL_MESSAGES.md §32).
+    MESSAGES = "messages", _("Messages from your dojo")
     NEWSLETTER = "newsletter", _("Newsletter and campaigns")
 
 
@@ -29,6 +31,7 @@ CAN_OPT_OUT: dict[str, bool] = {
     MailCategory.REMINDER: True,
     MailCategory.DOJO_NEWS: True,
     MailCategory.VOLUNTEER: True,
+    MailCategory.MESSAGES: True,
     MailCategory.NEWSLETTER: True,
 }
 
@@ -41,6 +44,7 @@ DEFAULT_SUBSCRIBED: dict[str, bool] = {
     MailCategory.REMINDER: True,
     MailCategory.DOJO_NEWS: True,
     MailCategory.VOLUNTEER: True,
+    MailCategory.MESSAGES: True,
     MailCategory.NEWSLETTER: False,
 }
 
@@ -59,6 +63,8 @@ ALLOWED_FOR_NINJA_ACCOUNTS = {
 PRIORITY: dict[str, int] = {
     MailCategory.SERVICE: 0,
     MailCategory.REGISTRATION: 1,
+    # Someone wrote to you: soon after the booking mail.
+    MailCategory.MESSAGES: 2,
     MailCategory.REMINDER: 5,
     MailCategory.DOJO_NEWS: 5,
     MailCategory.VOLUNTEER: 5,
@@ -88,6 +94,10 @@ DESCRIPTIONS = {
     MailCategory.DOJO_NEWS: _("New sessions and news from the dojos your family goes to."),
     MailCategory.VOLUNTEER: _(
         "News for champions and mentors, mail from your dojo's champion, and calls for volunteers."
+    ),
+    MailCategory.MESSAGES: _(
+        "A mail when a dojo (or, for its team, a family) writes to you in a chat. How often is up to you, "
+        "in the chat's settings."
     ),
     MailCategory.NEWSLETTER: _(
         "The CoderDojo Belgium newsletter and events like Coolest Projects and CoderDojo Girlz."

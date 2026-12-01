@@ -3,7 +3,8 @@ ASGI config for website project.
 
 Routes plain HTTP through Django as usual and WebSocket connections through
 Django Channels — see notifications/consumers.py and notifications/routing.py
-for what actually lives behind ws://.../ws/dojos/<id>/notifications/.
+for what actually lives behind ws://.../ws/dojos/<id>/notifications/, and
+conversations/consumers.py for the chat's ws://.../ws/chat/.
 """
 
 import os
@@ -19,7 +20,10 @@ django.setup()
 
 # Imported after django.setup(): notifications.routing (and the consumer it
 # imports) touches Django models, which aren't ready until setup() has run.
-from notifications.routing import websocket_urlpatterns  # noqa: E402
+from conversations.routing import websocket_urlpatterns as chat_patterns  # noqa: E402
+from notifications.routing import websocket_urlpatterns as notification_patterns  # noqa: E402
+
+websocket_urlpatterns = [*notification_patterns, *chat_patterns]
 
 application = ProtocolTypeRouter(
     {

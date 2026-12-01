@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New poll" %} · {{ title }} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}A poll, or "who's available?" for a session, in a team chat (conversations.views.chat_poll_new).{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>
+  <h1 class="heading-lg">{% translate "New poll" %}</h1>
+  {% if availability_form %}
+    <section class="cd-card" style="padding: var(--space-5); margin-top: var(--space-5);">
+      <h2 class="heading-md">{% translate "Who's available?" %}</h2>
+      <p class="body-sm">{% translate "Asks who can come to a session: Yes, Maybe or No. The yes answers can then go on the session's team in one click." %}</p>
+      <form class="cd-form" method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="availability">
+        {{ availability_form }}
+        <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Ask" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+  <section class="cd-card" style="padding: var(--space-5); margin-top: var(--space-5);">
+    <h2 class="heading-md">{% translate "A poll" %}</h2>
+    <form class="cd-form" method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="poll">
+      {{ poll_form }}
+      <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Post the poll" %}</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

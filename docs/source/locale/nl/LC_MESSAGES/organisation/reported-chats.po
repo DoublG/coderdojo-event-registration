@@ -1,0 +1,59 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/organisation/reported-chats.rst:2
+msgid "Reported chats"
+msgstr "Gemelde chats"
+
+#: ../../source/organisation/reported-chats.rst:4
+msgid ""
+"Families and dojo teams chat on the site (see *Chatting with families* "
+"for dojo teams). Those chats are between a family and a dojo's whole "
+"team; the organisation doesn't read them, unless someone reports one."
+msgstr ""
+"Gezinnen en dojoteams chatten op de site (zie *Chatten met gezinnen* voor"
+" dojoteams). Die chats zijn tussen een gezin en het hele team van een "
+"dojo; de organisatie leest ze niet, tenzij iemand er een meldt."
+
+#: ../../source/organisation/reported-chats.rst:8
+msgid ""
+"When a family or a team member reports a chat, every organisation admin "
+"gets a notification. **Reported chats** in the **Ninjas** group of the "
+"sidebar lists them with the reason, who reported it and when. Opening one"
+" shows the whole chat, read-only, and is recorded in the audit log."
+msgstr ""
+"Als een gezin of een teamlid een chat meldt, krijgt elke beheerder van de"
+" organisatie een melding. **Gemelde chats** in de groep **Ninja's** van "
+"de zijbalk toont ze met de reden, wie ze meldde en wanneer. Een chat "
+"openen toont hem helemaal, alleen-lezen, en komt in het auditlog."
+
+#: ../../source/organisation/reported-chats.rst:13
+msgid ""
+"Follow up with the people involved by mail or phone; the page has no way "
+"to write in the chat or change it. To remove a message for good, use the "
+"Django admin, which also records that you opened it."
+msgstr ""
+"Volg het op met de betrokkenen per mail of telefoon; op de pagina kun je "
+"niet in de chat schrijven of hem aanpassen. Om een bericht definitief weg"
+" te halen, gebruik je de Django-admin, die ook bijhoudt dat je hem "
+"opende."
+

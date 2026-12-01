@@ -77,6 +77,12 @@ work; nothing is edited here.
             <a class="cd-btn cd-btn--secondary label" href="{% url 'dojo_team_manage' dojo_id=dojo.id %}">{% translate "Open the Team page" %}</a>
           </li>
         {% endif %}
+        {% if attention.unanswered_chats %}
+          <li class="dash__item">
+            <p class="body-sm">{% blocktranslate count counter=attention.unanswered_chats %}{{ counter }} family has waited more than two days for an answer.{% plural %}{{ counter }} families have waited more than two days for an answer.{% endblocktranslate %}</p>
+            <a class="cd-btn cd-btn--secondary label" href="{% url 'chat_home' %}">{% translate "Open the chats" %}</a>
+          </li>
+        {% endif %}
         {% for event in attention.unmarked_sessions %}
           <li class="dash__item">
             <p class="body-sm">{% blocktranslate trimmed with name=event.name date=event.start_time|date:"D j M" count counter=event.unmarked_count %}
