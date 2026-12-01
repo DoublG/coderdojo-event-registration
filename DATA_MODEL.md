@@ -3071,16 +3071,19 @@ are in `DATA_MODEL_NOTICES.md`.
 
 ## 32. Chat: a dojo with its families and its team (not built — written up for review)
 
-Chat is how a dojo talks to specific people: one family (a family chat), a group of families (an
-announcement group where each family answers privately, or an open group families join by
-invitation), and its own team (the whole team, a session's team, picked members, two members
-directly). Families find their chats in their account, the team in the dojo's admin area, chat-style
-and live. Every chat with a family is read by the whole team (never one volunteer alone), children
-are never in a chat, and families never see each other unless they joined an open group. A family
-chat also shows a tile for every mail the family got about that dojo (kind, subject, time,
-delivered or not, never the text), and under each team message whether the family was told by mail;
-any of those mails can be answered by email into the chat. Message mail is per person: each
-message, a daily summary or none. Proposed: a domain app `conversations` (`Conversation`,
-`Participant`, `Message`, `Delivery`, `MessageMailSetting`), every change through
-`conversations/services.py`; the dojo's news (§25) and the session notices (§31) stay as they are.
-Design, decisions, model, phases and open points are in `DATA_MODEL_MESSAGES.md`.
+A chat app inside the site (`/chat/`) that works like WhatsApp or Signal for families and like Slack
+for the dojo's team: each dojo is a space with a family's **dojo chat** (the family and the whole
+team), **Announcements** to every family, announcement groups (a session's families, picked
+families; families answer privately), family groups joined by invitation, team channels (`#team`, a
+session's team, picked members) and direct messages between team members. Ticks, quoted replies,
+reactions, edit and delete, @mentions, typing, mute, pin, archive and search; Web Push on the phone
+once the site is installed as an app, with mail as the fallback. Different from WhatsApp on purpose:
+no phone numbers, every chat with a family is the whole team's (never one volunteer alone), no
+children, families see each other only in a group they joined, no photos in chats with families, and
+not end-to-end encrypted (the team, reporting and the data export need to read messages). A dojo
+chat also shows a tile for every mail the family got about that dojo, and any of those mails can be
+answered by email into the chat. Proposed: a domain app `conversations` (`Conversation`,
+`Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Delivery`, `PushSubscription`,
+`ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
+session notices (§31) stay as they are. Design, decisions, model, phases and open points are in
+`DATA_MODEL_MESSAGES.md`.
