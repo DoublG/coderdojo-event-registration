@@ -3074,9 +3074,10 @@ are in `DATA_MODEL_NOTICES.md`.
 A chat app inside the site (`/chat/`) that works like WhatsApp or Signal for families and like Slack
 for the dojo's team: each dojo is a space with a family's **dojo chat** (the family and the whole
 team), **Announcements** to every family, announcement groups (a session's families, picked
-families; families answer privately) and team channels (`#team`, a session's team, picked members).
-Everyone talks with the dojo, never with each other: no direct messages, no groups where families
-post or see each other. Ticks, quoted replies,
+families; families answer privately), team channels (`#team`, a session's team, picked members) and
+direct messages between team members. Families talk only with the dojo, never with each other or with
+one volunteer; the team gets every tool of a team chat (direct messages, threads, polls with an
+availability poll per session, files, scheduled sending, saved messages and reminders). Ticks, quoted replies,
 reactions, edit and delete, @mentions, typing, mute, pin, archive and search; Web Push on the phone
 once the site is installed as an app, with mail as the fallback. Different from WhatsApp on purpose:
 no phone numbers, every chat with a family is the whole team's (never one volunteer alone), no
@@ -3084,7 +3085,7 @@ children, families never see each other, no photos in chats with families, and
 not end-to-end encrypted (the team, reporting and the data export need to read messages). A dojo
 chat also shows a tile for every mail the family got about that dojo, and any of those mails can be
 answered by email into the chat. Proposed: a domain app `conversations` (`Conversation`,
-`Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Delivery`, `PushSubscription`,
-`ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
+`Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Poll`, `PollOption`, `PollVote`,
+`SavedMessage`, `Delivery`, `PushSubscription`, `ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
 session notices (§31) stay as they are. Design, decisions, model, phases and open points are in
 `DATA_MODEL_MESSAGES.md`.
