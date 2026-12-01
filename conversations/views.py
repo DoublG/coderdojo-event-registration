@@ -57,10 +57,11 @@ def _int(value) -> int | None:
         return None
 
 
-def _compose_form(conversation: Conversation, data=None, initial=None) -> ComposeForm:
+def _compose_form(conversation: Conversation, data=None, initial=None, files=None) -> ComposeForm:
     choices = about_choices(conversation)
     return ComposeForm(
         data,
+        files,
         initial=initial,
         children=choices["children"],
         sessions=choices["sessions"],
@@ -227,7 +228,7 @@ def _with_query(url: str, request) -> str:
 def chat_send(request, conversation_id):
     user = _require_chat_user(request)
     conversation, side = access.readable_conversation(request, conversation_id)
-    form = _compose_form(conversation, request.POST)
+    form = _compose_form(conversation, request.POST, files=request.FILES)
     if form.is_valid():
         data = form.cleaned_data
         reply_to = conversation.messages.filter(pk=data.get("reply_to")).first() if data.get("reply_to") else None
@@ -250,6 +251,7 @@ def chat_send(request, conversation_id):
                 thread_root=root,
                 also_to_channel=bool(data.get("also_to_channel")),
                 send_at=data.get("send_at"),
+                attachment=data.get("attachment"),
             )
         except ConversationError as error:
             form.add_error("body", str(error))
@@ -709,3 +711,43 @@ def chat_saved(request):
         if not saved.message.is_deleted and access.side_in(user, saved.message.conversation) == Side.TEAM
     ]
     return render(request, "conversations/saved.html", {"saved": rows})
+
+
+# --- files and links --------------------------------------------------------------------
+
+
+@login_required
+def chat_file(request, attachment_id):
+    """A team chat file, to whoever may read the chat, from private storage
+    (never a media URL). Images shown in the page, a PDF downloaded."""
+    from django.http import FileResponse
+
+    from .models import Attachment
+
+    _require_chat_user(request)
+    attachment = get_object_or_404(Attachment.objects.select_related("message"), pk=attachment_id)
+    access.readable_conversation(request, attachment.message.conversation_id)
+    if attachment.message.is_deleted:
+        raise Http404
+    response = FileResponse(
+        attachment.file.open("rb"),
+        content_type=attachment.content_type,
+        as_attachment=not attachment.is_image,
+        filename=attachment.name,
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, max-age=3600"
+    return response
+
+
+@login_required
+def chat_leaving(request):
+    """ "You're leaving the site": a link from a chat with a family to another
+    website, so a phishing link can't pose as the dojo."""
+    from urllib.parse import urlsplit
+
+    target = request.GET.get("to", "")
+    parts = urlsplit(target)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise Http404
+    return render(request, "conversations/leaving.html", {"target": target, "host": parts.netloc})

@@ -6,9 +6,11 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.db.models import DateTimeField, Exists, F, OuterRef, Q, QuerySet, Subquery
 from django.db.models.functions import Coalesce
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
@@ -16,6 +18,7 @@ from mailing.models import EmailMessage
 
 from . import access
 from .models import (
+    Attachment,
     Conversation,
     Delivery,
     Mention,
@@ -248,6 +251,8 @@ class Bubble:
     poll: PollView | None = None
     saved: bool = False
     remind_at: datetime | None = None
+    attachments: list["Attachment"] = field(default_factory=list)
+    previews: list[dict[str, Any]] = field(default_factory=list)  # the site's own pages it links to
     reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
     reacted_by: dict[str, list[str]] = field(default_factory=dict)  # team only: emoji -> names
     tick: str = ""  # "sent", "delivered" or "read", on the viewer's own side
@@ -309,6 +314,11 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
     team_reads = _member_reads(conversation) if conversation.is_team_chat else {}
     replies = _reply_counts(ids) if conversation.is_team_chat else {}
     polls = _polls(ids, viewer) if conversation.is_team_chat else {}
+    attachments: dict[int, list[Attachment]] = defaultdict(list)
+    if conversation.is_team_chat:
+        for attachment in Attachment.objects.filter(message_id__in=ids).order_by("pk"):
+            attachments[attachment.message_id].append(attachment)
+    previews = link_previews([m for m in messages if not m.is_deleted])
     saved = (
         dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
         if conversation.is_team_chat
@@ -364,6 +374,8 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         bubble.mention_names = mention_names.get(message.pk, [])
         bubble.team_chat = conversation.is_team_chat
         bubble.poll = polls.get(message.pk)
+        bubble.attachments = attachments.get(message.pk, [])
+        bubble.previews = previews.get(message.pk, [])
         bubble.saved = message.pk in saved
         bubble.remind_at = saved.get(message.pk)
         bubble.can_edit = (
@@ -416,6 +428,66 @@ def _polls(ids: list[int], viewer: User) -> dict[int, PollView]:
             voted=viewer.pk in voters,
             yes_not_on_team=len(yes_users - on_team.get(poll.pk, set())) if poll.event is not None else 0,
         )
+    return result
+
+
+def link_previews(messages: list[Message]) -> dict[int, list[dict[str, Any]]]:
+    """A card for each of the site's own public pages a message links to: a
+    session (its date) or a dojo. Two queries for the whole page."""
+    from django.urls import Resolver404, resolve
+
+    from dojos.models import Dojo
+    from events.models import Event
+
+    from .templatetags.chat import URL_RE, is_own_url
+
+    wanted: dict[int, list[tuple[str, int]]] = defaultdict(list)
+    for message in messages:
+        for url in URL_RE.findall(message.body):
+            url = url.rstrip(".,;:!?)]}'\"")
+            if not is_own_url(url):
+                continue
+            try:
+                match = resolve(urlsplit(url).path)
+            except Resolver404:
+                continue
+            if match.url_name == "event_detail":
+                wanted[message.pk].append(("event", int(match.kwargs["event_id"])))
+            elif match.url_name == "dojo_detail":
+                wanted[message.pk].append(("dojo", int(match.kwargs["dojo_id"])))
+    if not wanted:
+        return {}
+    event_ids = {pk for items in wanted.values() for kind, pk in items if kind == "event"}
+    dojo_ids = {pk for items in wanted.values() for kind, pk in items if kind == "dojo"}
+    events = {e.pk: e for e in Event.objects.visible().filter(pk__in=event_ids)} if event_ids else {}
+    dojos = {d.pk: d for d in Dojo.objects.public().filter(pk__in=dojo_ids)} if dojo_ids else {}
+    result: dict[int, list[dict[str, Any]]] = {}
+    for message_id, items in wanted.items():
+        cards = []
+        for kind, pk in dict.fromkeys(items):
+            if kind == "event" and pk in events:
+                event = events[pk]
+                cards.append(
+                    {
+                        "kind": kind,
+                        "title": event.name,
+                        "when": event.start_time,
+                        "place": event.dojo.name,
+                        "url": reverse("event_detail", args=[pk]),
+                    }
+                )
+            elif kind == "dojo" and pk in dojos:
+                cards.append(
+                    {
+                        "kind": kind,
+                        "title": dojos[pk].name,
+                        "when": None,
+                        "place": "",
+                        "url": reverse("dojo_detail", args=[pk]),
+                    }
+                )
+        if cards:
+            result[message_id] = cards
     return result
 
 

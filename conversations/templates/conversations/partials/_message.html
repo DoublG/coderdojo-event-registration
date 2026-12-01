@@ -37,6 +37,20 @@ request), and work without JavaScript as plain forms.
     {% else %}
       <p class="cd-chat__text body">{{ bubble|chat_body }}</p>
       {% if bubble.poll %}{% include "conversations/partials/_poll.html" %}{% endif %}
+      {% for file in bubble.attachments %}
+        {% if file.is_image %}
+          <a class="cd-chat__image" href="{% url 'chat_file' file.pk %}"><img src="{% url 'chat_file' file.pk %}" alt="{{ file.name }}" loading="lazy"></a>
+        {% else %}
+          <a class="cd-chat__file body-sm" href="{% url 'chat_file' file.pk %}"><span aria-hidden="true">📄</span> {{ file.name }} <span class="caption">({{ file.size|filesizeformat }})</span></a>
+        {% endif %}
+      {% endfor %}
+      {% for card in bubble.previews %}
+        <a class="cd-chat__preview" href="{{ card.url }}">
+          <span class="caption">{% if card.kind == "event" %}{% translate "Session" %}{% else %}{% translate "Dojo" %}{% endif %}</span>
+          <span class="label">{{ card.title }}</span>
+          {% if card.when %}<span class="caption">{{ card.when|date:"l j F H:i" }} · {{ card.place }}</span>{% endif %}
+        </a>
+      {% endfor %}
     {% endif %}
     {% if m.pinned_at %}<p class="cd-chat__pinned-mark caption">📌 {% translate "Pinned" %}</p>{% endif %}
     {% if bubble.saved %}<p class="cd-chat__pinned-mark caption">🔖 {% if bubble.remind_at %}{% blocktranslate with when=bubble.remind_at|date:"j M H:i" %}Saved, reminder {{ when }}{% endblocktranslate %}{% else %}{% translate "Saved" %}{% endif %}</p>{% endif %}

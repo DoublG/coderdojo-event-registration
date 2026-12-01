@@ -39,6 +39,13 @@ the first 15 minutes, or **Delete** it for everyone in the first 24 hours.
 Please don't write health details in a chat. Allergies and medical notes go
 on your child's page, where only the champion sees them.
 
+Links in a chat
+---------------
+
+A link to a page of this site (a session, a dojo) opens straight away. A
+link to any other website first shows "You're leaving the site" with the
+website's name, so you can check it before you open it.
+
 Mail about new messages
 -----------------------
 

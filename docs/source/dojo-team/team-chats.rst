@@ -73,6 +73,17 @@ Sending later, saving, reminders
   it back in your notification bell in an hour, tomorrow at 9:00 or in a
   week.
 
+Files, formatting, links
+------------------------
+
+- **Add a file (optional)** under the box shares a PDF, JPEG or PNG of at
+  most 10 MB with the chat's members only. A photo is stored without its
+  hidden details (like where it was taken). Never share photos of children
+  here: the site doesn't record whether their parents agreed.
+- Write ``*bold*``, ``_italic_`` or ```code``` to format a word or two.
+- Links are clickable. A link to a session or a dojo on this site shows a
+  small card with its name (and a session's date).
+
 Mail
 ----
 

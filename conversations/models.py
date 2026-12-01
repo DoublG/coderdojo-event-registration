@@ -355,3 +355,44 @@ class SavedMessage(models.Model):
 
     def __str__(self) -> str:
         return f"Saved message {self.pk}"
+
+
+def _private_storage():
+    from applications.storage import get_private_storage
+
+    return get_private_storage()
+
+
+class Attachment(models.Model):
+    """A file in a team chat message (phase 2): a PDF, JPEG or PNG of at most
+    10 MB (`core.uploads.validate_document_upload`), images rebuilt without
+    their metadata. In private storage, served only by
+    `conversations.views.chat_file` to whoever may read the chat; never in a
+    chat with a family. The file goes with its row."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(storage=_private_storage, upload_to="chat/%Y/%m/")
+    name = models.CharField(max_length=200)
+    size = models.PositiveIntegerField(default=0)
+    content_type = models.CharField(max_length=50)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self) -> str:
+        return f"Attachment {self.pk}"
+
+    @property
+    def is_image(self) -> bool:
+        return self.content_type in {"image/jpeg", "image/png"}
+
+
+def _delete_attachment_file(sender, instance, **kwargs):
+    if instance.file:
+        name, storage = instance.file.name, instance.file.storage
+        from django.db import transaction
+
+        transaction.on_commit(lambda: storage.delete(name))
+
+
+models.signals.post_delete.connect(
+    _delete_attachment_file, sender=Attachment, dispatch_uid="conversations-attachment-file"
+)

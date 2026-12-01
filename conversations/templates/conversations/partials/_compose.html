@@ -6,7 +6,8 @@ JavaScript it's a plain POST. "Reply" on a bubble fills reply_to (with
 JavaScript in place, without it through ?reply=).
 {% endcomment %}
 <form id="chat-compose" class="cd-chat__compose cd-form" method="post" action="{% url 'chat_send' conversation.pk %}"
-      hx-post="{% url 'chat_send' conversation.pk %}" hx-target="#chat-log" hx-swap="beforeend"{% if oob %} hx-swap-oob="true"{% endif %}
+      hx-post="{% url 'chat_send' conversation.pk %}" hx-target="#chat-log" hx-swap="beforeend"
+      enctype="multipart/form-data" hx-encoding="multipart/form-data"{% if oob %} hx-swap-oob="true"{% endif %}
       data-chat-compose>
   {% csrf_token %}
   {{ form.reply_to }}
@@ -31,6 +32,12 @@ JavaScript in place, without it through ?reply=).
   </div>
   {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
   {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% if form.attachment %}
+    <details class="cd-chat__about-picker"{% if form.attachment.errors %} open{% endif %}>
+      <summary class="caption">{% translate "Add a file (optional)" %}</summary>
+      {{ form.attachment.as_field_group }}
+    </details>
+  {% endif %}
   {% if form.send_at %}
     <details class="cd-chat__about-picker"{% if form.send_at.value or form.send_at.errors %} open{% endif %}>
       <summary class="caption">{% translate "Send later (optional)" %}</summary>

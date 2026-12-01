@@ -1,5 +1,5 @@
 from datetime import timedelta
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from asgiref.sync import sync_to_async
@@ -21,6 +21,7 @@ from notifications.models import Notification
 
 from . import announce, services
 from .models import (
+    Attachment,
     ChatSettings,
     Conversation,
     Delivery,
@@ -1009,6 +1010,129 @@ class ScheduledAndSavedTests(ChatTestMixin, TestCase):
             services.delete(message, self.mentor, Side.TEAM)
         family_message = services.write(self.family_chat(), self.parent, "Hi", side=Side.FAMILY)
         self.assertEqual(services.delete(family_message, self.mentor, Side.TEAM).deleted_by, Message.DOJO)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, SITE_URL="https://coolregistration.localhost")
+class FilesAndTextTests(ChatTestMixin, TestCase):
+    """Phase 2: files in team chats, formatting, links and previews."""
+
+    def setUp(self):
+        super().setUp()
+        import tempfile
+
+        from django.core.files.storage import FileSystemStorage
+
+        self.team = services.team_channel(self.dojo)
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        field = Attachment._meta.get_field("file")
+        original = field.storage
+        field.storage = FileSystemStorage(location=self.folder.name, base_url=None)
+        self.addCleanup(setattr, field, "storage", original)
+
+    def jpeg_with_gps(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        exif = Image.Exif()
+        exif[0x8825] = {2: (51.0, 3.0, 0.0)}  # GPSInfo: a latitude
+        out = BytesIO()
+        Image.new("RGB", (40, 30), "red").save(out, "JPEG", exif=exif)
+        return SimpleUploadedFile("photo.jpg", out.getvalue(), content_type="image/jpeg")
+
+    def test_an_image_is_kept_without_its_metadata(self):
+        from PIL import Image
+
+        message = services.write(self.team, self.mentor, "", side=Side.TEAM, attachment=self.jpeg_with_gps())
+        attachment = message.attachments.get()
+        self.assertEqual((attachment.content_type, attachment.name), ("image/jpeg", "photo.jpg"))
+        with attachment.file.open("rb") as stored, Image.open(stored) as image:
+            self.assertEqual(dict(image.getexif()), {})
+
+    def test_a_pdf_from_the_page_and_who_may_open_it(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        direct = services.start_direct(self.dojo, self.mentor, [self.champion])
+        self.client.force_login(self.mentor)
+        self.client.post(
+            reverse("chat_send", args=[direct.pk]),
+            {
+                "body": "The floor plan",
+                "attachment": SimpleUploadedFile("plan.pdf", b"%PDF-1.4 test", "application/pdf"),
+            },
+        )
+        attachment = Attachment.objects.get()
+        url = reverse("chat_file", args=[attachment.pk])
+        response = self.client.get(url)
+        self.assertEqual((response.status_code, response["Content-Type"]), (200, "application/pdf"))
+        self.assertIn("attachment", response["Content-Disposition"])
+        other = make_mentor(username="other", email="o@example.com")
+        add_member(self.dojo, other)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_files_only_in_team_chats_and_only_pdf_jpeg_png(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        with self.assertRaises(ConversationError):
+            services.write(
+                self.family_chat(),
+                self.mentor,
+                "x",
+                side=Side.TEAM,
+                attachment=SimpleUploadedFile("a.pdf", b"%PDF-1.4", "application/pdf"),
+            )
+        self.client.force_login(self.mentor)
+        response = self.client.post(
+            reverse("chat_send", args=[self.team.pk]),
+            {"body": "", "attachment": SimpleUploadedFile("evil.html", b"<script>", "text/html")},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Attachment.objects.exists())
+
+    def test_deleting_the_message_deletes_its_file(self):
+        message = services.write(self.team, self.mentor, "", side=Side.TEAM, attachment=self.jpeg_with_gps())
+        attachment = message.attachments.get()
+        storage, name = attachment.file.storage, attachment.file.name
+        with self.captureOnCommitCallbacks(execute=True):
+            services.delete(message, self.mentor, Side.TEAM)
+        self.assertFalse(Attachment.objects.exists())
+        self.assertFalse(storage.exists(name))
+
+    def test_formatting_and_links_in_a_team_chat(self):
+        services.write(
+            self.team, self.mentor, "*Bold* and _soft_ and `code` at https://example.com/a_b.", side=Side.TEAM
+        )
+        self.client.force_login(self.champion)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertContains(response, "<strong>Bold</strong>")
+        self.assertContains(response, "<em>soft</em>")
+        self.assertContains(response, "<code>code</code>")
+        self.assertContains(
+            response, '<a href="https://example.com/a_b" target="_blank" rel="noopener noreferrer nofollow">'
+        )
+
+    def test_in_a_chat_with_a_family_other_sites_go_through_a_warning(self):
+        chat = self.family_chat()
+        event = Event.objects.create(
+            name="Saturday",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+        )
+        own = f"https://coolregistration.localhost/events/{event.pk}/"
+        services.write(chat, self.mentor, f"See {own} or https://evil.example/login *not bold*", side=Side.TEAM)
+        self.client.force_login(self.parent)
+        response = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertContains(response, f'<a href="{own}">')
+        self.assertContains(response, reverse("chat_leaving") + "?to=https%3A%2F%2Fevil.example%2Flogin")
+        self.assertNotContains(response, "<strong>not bold</strong>")
+        self.assertEqual(response.context["bubbles"][-1].previews[0]["title"], "Saturday")
+        leaving = self.client.get(reverse("chat_leaving") + "?to=https%3A%2F%2Fevil.example%2Flogin")
+        self.assertContains(leaving, "evil.example")
+        self.assertEqual(self.client.get(reverse("chat_leaving") + "?to=javascript%3Aalert(1)").status_code, 404)
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)

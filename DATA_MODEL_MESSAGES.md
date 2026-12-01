@@ -654,8 +654,16 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > minute, sends it as a normal message; dropped when its author can no longer write there; not yet
 > for chats with families, which come with Announcements in phase 3), saved messages and reminders
 > (`SavedMessage`; in an hour, tomorrow 9:00 or a week; a bell notification from the same job). A
-> fix along the way: in a team chat only your own messages can be deleted. Still to come in phase 2:
-> files, formatting and link previews.
+> fix along the way: in a team chat only your own messages can be deleted.
+>
+> **Phase 2 built** with its last part: files in team chats (`Attachment`; PDF, JPEG or PNG of at
+> most 10 MB through `core.uploads.validate_document_upload`, images rebuilt by `shrink_image`
+> without metadata and refused when unreadable, private storage, served by `chat_file` to the
+> chat's readers only, deleted with their row; office documents not yet), formatting in team chats
+> (`*bold*`, `_italic_`, `` `code` ``), clickable links (every link in team chats; in chats with
+> families the site's own pages, other sites through "You're leaving the site", `chat_leaving`) and
+> previews of the site's own session and dojo pages (`queries.link_previews`). Not built in phase
+> 2: a separate *Threads* view of followed threads, and threads as a side column.
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

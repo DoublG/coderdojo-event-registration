@@ -9,6 +9,7 @@ from django.contrib import admin
 from core.audit import LogAccessAdminMixin
 
 from .models import (
+    Attachment,
     ChatSettings,
     Conversation,
     Delivery,
@@ -90,3 +91,9 @@ class PollVoteAdmin(admin.ModelAdmin):
 class SavedMessageAdmin(admin.ModelAdmin):
     list_display = ["id", "user", "message", "remind_at", "reminded_at"]
     raw_id_fields = ["user", "message"]
+
+
+@admin.register(Attachment)
+class AttachmentAdmin(admin.ModelAdmin):
+    list_display = ["id", "message", "name", "content_type", "size", "created_at"]
+    raw_id_fields = ["message"]

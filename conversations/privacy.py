@@ -11,6 +11,7 @@ link goes: the team name frozen in `author_name` stays (keep_visible)."""
 from core.privacy_registry import Category, LegalBasis, Subject, personal, register
 
 from .models import (
+    Attachment,
     ChatSettings,
     Conversation,
     Delivery,
@@ -173,4 +174,15 @@ register(
     seen_by="The account",
     fields={("user", "remind_at", "reminded_at"): personal(Category.IDENTITY)},
     not_personal=["id", "message", "created_at"],
+)
+
+register(
+    Attachment,
+    subjects={Subject.ACCOUNT: "message__author"},
+    purpose="A file shared in a team chat",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The team chat's members",
+    fields={("file", "name"): personal(Category.IDENTITY)},
+    not_personal=["id", "message", "size", "content_type", "created_at"],
 )

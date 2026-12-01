@@ -508,6 +508,7 @@ class AuditLogCoverageTests(TestCase):
         "conversations.PollOption": "a poll's answer, part of the chat's content",
         "conversations.PollVote": "someone's answer to a poll, part of the chat's content",
         "conversations.SavedMessage": "a person's own bookmark on a message, with a reminder",
+        "conversations.Attachment": "a file in a team chat message, part of the chat's content",
         "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
         "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",

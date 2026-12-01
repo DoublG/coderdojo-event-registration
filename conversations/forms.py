@@ -1,6 +1,8 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from core.uploads import DOCUMENT_UPLOAD_HELP, validate_document_upload
+
 from .models import ChatSettings
 from .services import MAX_LENGTH
 
@@ -12,12 +14,19 @@ class ComposeForm(forms.Form):
 
     body = forms.CharField(
         label=_("Message"),
+        required=False,
         max_length=MAX_LENGTH,
         widget=forms.Textarea(attrs={"rows": 1, "placeholder": _("Write a message"), "autocomplete": "off"}),
     )
     reply_to = forms.IntegerField(required=False, widget=forms.HiddenInput)
     thread_root = forms.IntegerField(required=False, widget=forms.HiddenInput)
     also_to_channel = forms.BooleanField(label=_("Also send to the chat"), required=False)
+    attachment = forms.FileField(
+        label=_("File"),
+        required=False,
+        validators=[validate_document_upload],
+        help_text=DOCUMENT_UPLOAD_HELP,
+    )
     send_at = forms.DateTimeField(
         label=_("Send later"),
         required=False,
@@ -32,6 +41,7 @@ class ComposeForm(forms.Form):
         super().__init__(*args, **kwargs)
         if not team_chat:
             del self.fields["send_at"]
+            del self.fields["attachment"]
         self.fields["about_ninja"].choices = [("", _("No child"))] + [(c.pk, c.name) for c in children]
         self.fields["about_event"].choices = [("", _("No session"))] + [
             (e.pk, f"{e.name} · {e.start_time:%d/%m}") for e in sessions
@@ -40,6 +50,12 @@ class ComposeForm(forms.Form):
             del self.fields["about_ninja"]
         if not sessions:
             del self.fields["about_event"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if not (cleaned.get("body") or "").strip() and not cleaned.get("attachment"):
+            self.add_error("body", _("Write a message first."))
+        return cleaned
 
 
 class EditMessageForm(forms.Form):

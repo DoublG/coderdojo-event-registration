@@ -11,6 +11,7 @@ the cache; both on commit, so a rolled-back message never shows up.
 """
 
 import logging
+import os
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -31,6 +32,7 @@ from events.models import Event
 
 from . import access
 from .models import (
+    Attachment,
     ChatSettings,
     Conversation,
     Delivery,
@@ -48,6 +50,8 @@ from .models import (
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from django.core.files import File
+    from django.core.files.uploadedfile import UploadedFile
     from django.db.models import QuerySet
 
 logger = logging.getLogger(__name__)
@@ -141,6 +145,7 @@ def write(
     thread_root: Message | None = None,
     also_to_channel: bool = False,
     send_at: datetime | None = None,
+    attachment: "UploadedFile | None" = None,
     now: datetime | None = None,
 ) -> Message:
     """`author` writes `body` in `conversation` on `side` (the caller got the
@@ -149,7 +154,14 @@ def write(
     other side: the team's bell for a family's message, a mail job for
     everyone (see `conversations.announce`)."""
     now = now or timezone.now()
-    body = _clean_body(body)
+    if attachment is not None:
+        if not conversation.is_team_chat:
+            raise ConversationError(_("Files can only be shared in team chats."))
+        body = (body or "").strip()
+        if len(body) > MAX_LENGTH:
+            body = _clean_body(body)
+    else:
+        body = _clean_body(body)
     if (not conversation.is_team_chat and conversation.family_id is None) or conversation.is_closed:
         raise ConversationError(_("This chat is closed."))
     if reply_to is not None and reply_to.conversation_id != conversation.pk:
@@ -205,6 +217,8 @@ def write(
             send_at=send_at,
             created_at=send_at or now,
         )
+        if attachment is not None:
+            _attach(message, attachment)
         if send_at is not None:
             # Only its author sees it until publish_due sends it.
             return message
@@ -237,6 +251,37 @@ def _deliver(conversation: Conversation, message: Message, author: User, side: s
 
 
 SCHEDULE_MAX_DAYS = 60
+_IMAGE_TYPES = {b"\xff\xd8\xff": "image/jpeg", b"\x89PNG\r\n\x1a\n": "image/png"}
+
+
+def _attach(message: Message, upload: "UploadedFile") -> Attachment:
+    """Store a team chat file: a PDF as it is, an image rebuilt from its
+    pixels alone (no EXIF, GPS position or other metadata). The upload was
+    checked by `core.uploads.validate_document_upload` in the form."""
+    from core.uploads import BANNER_SIDE, shrink_image
+
+    upload.seek(0)
+    head = upload.read(8)
+    upload.seek(0)
+    name = os.path.basename(upload.name or "file")[:200]
+    content_type = next((kind for signature, kind in _IMAGE_TYPES.items() if head.startswith(signature)), "")
+    content: File[bytes]
+    if content_type:
+        shrunk = shrink_image(upload, BANNER_SIDE)
+        if shrunk is None:
+            raise ConversationError(_("This image couldn't be read. Try another file."))
+        content, extension = shrunk
+        content_type = "image/png" if extension == "png" else "image/jpeg"
+        name = f"{os.path.splitext(name)[0]}.{extension}"
+    elif head.startswith(b"%PDF-"):
+        content, content_type = upload, "application/pdf"
+    else:
+        raise ConversationError(_("Only a PDF, JPEG or PNG file can be shared."))
+    attachment = Attachment(message=message, name=name, content_type=content_type)
+    attachment.file.save(name, content, save=False)
+    attachment.size = attachment.file.size
+    attachment.save()
+    return attachment
 
 
 def publish_due(now: datetime | None = None) -> int:
@@ -776,6 +821,7 @@ def delete(message: Message, user: User, side: str, now: datetime | None = None)
     message.pinned_at = None
     message.save(update_fields=["body", "deleted_at", "deleted_by", "pinned_at"])
     message.reactions.all().delete()
+    message.attachments.all().delete()
     _on_commit_update(message)
     return message
 
