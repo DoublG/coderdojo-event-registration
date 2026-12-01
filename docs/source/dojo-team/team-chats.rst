@@ -62,6 +62,17 @@ Polls
 
 Everyone can change their answer until the poll closes.
 
+Sending later, saving, reminders
+--------------------------------
+
+- **Send later (optional)** under the box in a team chat sends your message
+  at the time you pick, up to 60 days ahead. Until then only you see it,
+  above the box, where you can still **Edit** or **Cancel** it.
+- **Save for later** (the **⋯** button on a message in a team chat) puts the
+  message on your **Saved** list, at the top of **Chats**. **Remind me** brings
+  it back in your notification bell in an hour, tomorrow at 9:00 or in a
+  week.
+
 Mail
 ----
 

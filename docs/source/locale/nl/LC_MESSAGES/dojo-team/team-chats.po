@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:32+0000\n"
+"POT-Creation-Date: 2026-12-01 16:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -183,10 +183,37 @@ msgid "Everyone can change their answer until the poll closes."
 msgstr "Iedereen kan zijn antwoord wijzigen tot de peiling sluit."
 
 #: ../../source/dojo-team/team-chats.rst:66
+msgid "Sending later, saving, reminders"
+msgstr "Later versturen, bewaren, herinneringen"
+
+#: ../../source/dojo-team/team-chats.rst:68
+msgid ""
+"**Send later (optional)** under the box in a team chat sends your message"
+" at the time you pick, up to 60 days ahead. Until then only you see it, "
+"above the box, where you can still **Edit** or **Cancel** it."
+msgstr ""
+"**Later versturen (optioneel)** onder het tekstvak in een teamchat "
+"verstuurt je bericht op het tijdstip dat je kiest, tot 60 dagen vooruit. "
+"Tot dan zie alleen jij het, boven het tekstvak, waar je het nog kunt "
+"**Bewerken** of **Annuleren**."
+
+#: ../../source/dojo-team/team-chats.rst:71
+msgid ""
+"**Save for later** (the **⋯** button on a message in a team chat) puts "
+"the message on your **Saved** list, at the top of **Chats**. **Remind "
+"me** brings it back in your notification bell in an hour, tomorrow at "
+"9:00 or in a week."
+msgstr ""
+"**Bewaren voor later** (de knop **⋯** bij een bericht in een teamchat) "
+"zet het bericht in je lijst **Bewaard**, bovenaan **Chats**. **Herinner "
+"me** laat het terugkomen in je meldingenbel over een uur, morgen om 9:00 "
+"of over een week."
+
+#: ../../source/dojo-team/team-chats.rst:77
 msgid "Mail"
 msgstr "Mail"
 
-#: ../../source/dojo-team/team-chats.rst:68
+#: ../../source/dojo-team/team-chats.rst:79
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Mail settings** in "

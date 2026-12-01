@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:32+0000\n"
+"POT-Creation-Date: 2026-12-01 16:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -184,10 +184,37 @@ msgid "Everyone can change their answer until the poll closes."
 msgstr "Chacun peut modifier sa réponse jusqu'à la fermeture du sondage."
 
 #: ../../source/dojo-team/team-chats.rst:66
+msgid "Sending later, saving, reminders"
+msgstr "Envoyer plus tard, enregistrer, rappels"
+
+#: ../../source/dojo-team/team-chats.rst:68
+msgid ""
+"**Send later (optional)** under the box in a team chat sends your message"
+" at the time you pick, up to 60 days ahead. Until then only you see it, "
+"above the box, where you can still **Edit** or **Cancel** it."
+msgstr ""
+"**Envoyer plus tard (facultatif)** sous la zone de texte d'une discussion"
+" d'équipe envoie votre message au moment choisi, jusqu'à 60 jours à "
+"l'avance. D'ici là, vous seul le voyez, au-dessus de la zone de texte, où"
+" vous pouvez encore le **Modifier** ou l'**Annuler**."
+
+#: ../../source/dojo-team/team-chats.rst:71
+msgid ""
+"**Save for later** (the **⋯** button on a message in a team chat) puts "
+"the message on your **Saved** list, at the top of **Chats**. **Remind "
+"me** brings it back in your notification bell in an hour, tomorrow at "
+"9:00 or in a week."
+msgstr ""
+"**Enregistrer pour plus tard** (le bouton **⋯** d'un message d'une "
+"discussion d'équipe) met le message dans votre liste **Enregistrés**, en "
+"haut de **Discussions**. **Me le rappeler** le fait revenir dans votre "
+"cloche de notifications dans une heure, demain à 9 h ou dans une semaine."
+
+#: ../../source/dojo-team/team-chats.rst:77
 msgid "Mail"
 msgstr "Mails"
 
-#: ../../source/dojo-team/team-chats.rst:68
+#: ../../source/dojo-team/team-chats.rst:79
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Mail settings** in "

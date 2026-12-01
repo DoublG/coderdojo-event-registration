@@ -373,6 +373,12 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 60.0,
         "options": {"expires": 60},
     },
+    # Chat: the team's messages sent later, and reminders on saved messages.
+    "chat-scheduled": {
+        "task": "conversations.tasks.send_scheduled_messages",
+        "schedule": 60.0,
+        "options": {"expires": 60},
+    },
     "chat-daily-summary": {
         "task": "conversations.tasks.send_message_summaries",
         "schedule": crontab(hour=18, minute=0),

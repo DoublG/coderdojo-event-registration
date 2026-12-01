@@ -174,6 +174,8 @@ class Message(models.Model):
         "self", on_delete=models.CASCADE, null=True, blank=True, related_name="thread_replies"
     )
     also_to_channel = models.BooleanField(default=False)
+    # Team chats: sent later. Until then only its author sees it (`services.publish_due`).
+    send_at = models.DateTimeField(null=True, blank=True, db_index=True)
     pinned_at = models.DateTimeField(null=True, blank=True)
     pinned_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
@@ -335,3 +337,21 @@ class PollVote(models.Model):
 
     def __str__(self) -> str:
         return f"Poll vote {self.pk}"
+
+
+class SavedMessage(models.Model):
+    """A team chat message someone saved for later, with an optional
+    reminder that brings it back as a notification (phase 2)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_messages")
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="+")
+    remind_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "message"], name="conversations_one_save_per_user")]
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"Saved message {self.pk}"

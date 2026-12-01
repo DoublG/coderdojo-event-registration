@@ -18,11 +18,20 @@ class ComposeForm(forms.Form):
     reply_to = forms.IntegerField(required=False, widget=forms.HiddenInput)
     thread_root = forms.IntegerField(required=False, widget=forms.HiddenInput)
     also_to_channel = forms.BooleanField(label=_("Also send to the chat"), required=False)
+    send_at = forms.DateTimeField(
+        label=_("Send later"),
+        required=False,
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        help_text=_("Leave empty to send now."),
+    )
     about_ninja = forms.TypedChoiceField(label=_("About a child"), required=False, coerce=int, empty_value=None)
     about_event = forms.TypedChoiceField(label=_("About a session"), required=False, coerce=int, empty_value=None)
 
-    def __init__(self, *args, children=(), sessions=(), **kwargs):
+    def __init__(self, *args, children=(), sessions=(), team_chat=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if not team_chat:
+            del self.fields["send_at"]
         self.fields["about_ninja"].choices = [("", _("No child"))] + [(c.pk, c.name) for c in children]
         self.fields["about_event"].choices = [("", _("No session"))] + [
             (e.pk, f"{e.name} · {e.start_time:%d/%m}") for e in sessions

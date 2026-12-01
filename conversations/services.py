@@ -41,6 +41,7 @@ from .models import (
     PollOption,
     PollVote,
     Reaction,
+    SavedMessage,
     Side,
 )
 
@@ -139,6 +140,7 @@ def write(
     about_event: Event | None = None,
     thread_root: Message | None = None,
     also_to_channel: bool = False,
+    send_at: datetime | None = None,
     now: datetime | None = None,
 ) -> Message:
     """`author` writes `body` in `conversation` on `side` (the caller got the
@@ -161,6 +163,16 @@ def write(
     ):
         raise ConversationError(_("You can only answer in a thread of a message in this team chat."))
     _check_about(conversation, about_ninja, about_event)
+    if conversation.is_team_chat:
+        # Checked now, also for a message sent later: @channel where it isn't allowed.
+        mentioned_users(conversation, author, body, list(members(conversation)))
+    if send_at is not None:
+        if not conversation.is_team_chat:
+            raise ConversationError(_("Only a team chat message can be sent later."))
+        if not now + timedelta(minutes=1) <= send_at <= now + timedelta(days=SCHEDULE_MAX_DAYS):
+            raise ConversationError(
+                _("Pick a time between a minute and %(days)s days from now.") % {"days": SCHEDULE_MAX_DAYS}
+            )
     with transaction.atomic():
         # One writer at a time per chat: the first-contact count and the
         # needs-answer flag stay right when two people send at once.
@@ -190,27 +202,89 @@ def write(
             first_contact=first_contact,
             thread_root=thread_root,
             also_to_channel=also_to_channel and thread_root is not None,
-            created_at=now,
+            send_at=send_at,
+            created_at=send_at or now,
         )
-        conversation.last_message_at = now
-        conversation.needs_answer = side == Side.FAMILY and not conversation.is_team_chat
-        conversation.save(update_fields=["last_message_at", "needs_answer"])
-        Participant.objects.update_or_create(
-            conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
-        )
-        recipients = [r for r in _recipients(conversation, side) if r.pk != author.pk]
-        Delivery.objects.bulk_create(
-            [Delivery(message=message, user=recipient, created_at=now) for recipient in recipients]
-        )
-        if side == Side.FAMILY:
-            _ring_the_bell(conversation)
-        elif conversation.kind == Conversation.DIRECT:
-            _ring_for_direct(conversation, author, recipients)
-        if conversation.is_team_chat:
-            _record_mentions(message, conversation, author, recipients)
-        readers = _readers(conversation)
-        transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
+        if send_at is not None:
+            # Only its author sees it until publish_due sends it.
+            return message
+        _deliver(conversation, message, author, side, now)
     return message
+
+
+def _deliver(conversation: Conversation, message: Message, author: User, side: str, now: datetime) -> None:
+    """What sending a message does: the chat's last-message time and answer
+    state, the author's read marker, who must be told (`Delivery`), the bell,
+    mentions, and the live update on commit."""
+    conversation.last_message_at = now
+    conversation.needs_answer = side == Side.FAMILY and not conversation.is_team_chat
+    conversation.save(update_fields=["last_message_at", "needs_answer"])
+    Participant.objects.update_or_create(
+        conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
+    )
+    recipients = [r for r in _recipients(conversation, side) if r.pk != author.pk]
+    Delivery.objects.bulk_create(
+        [Delivery(message=message, user=recipient, created_at=now) for recipient in recipients]
+    )
+    if side == Side.FAMILY:
+        _ring_the_bell(conversation)
+    elif conversation.kind == Conversation.DIRECT:
+        _ring_for_direct(conversation, author, recipients)
+    if conversation.is_team_chat:
+        _record_mentions(message, conversation, author, recipients)
+    readers = _readers(conversation)
+    transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
+
+
+SCHEDULE_MAX_DAYS = 60
+
+
+def publish_due(now: datetime | None = None) -> int:
+    """Send the scheduled messages whose time has come (beat, every minute):
+    from then on they're a normal message, written now. A message whose
+    author can no longer write in the chat (left the team, the session's
+    channel closed) is dropped. Returns how many were sent."""
+    now = now or timezone.now()
+    sent = 0
+    for message_id in Message.objects.filter(send_at__lte=now).values_list("pk", flat=True):
+        try:
+            with transaction.atomic():
+                message = (
+                    Message.objects.select_for_update()
+                    .select_related("conversation__dojo", "author")
+                    .filter(pk=message_id, send_at__isnull=False)
+                    .first()
+                )
+                if message is None:
+                    continue
+                conversation = (
+                    Conversation.objects.select_for_update()
+                    .select_related("dojo", "event")
+                    .get(pk=message.conversation_id)
+                )
+                author = message.author
+                if author is None or conversation.is_closed or access.side_in(author, conversation) != Side.TEAM:
+                    message.delete()
+                    continue
+                message.send_at = None
+                message.created_at = now
+                message.save(update_fields=["send_at", "created_at"])
+                _deliver(conversation, message, author, Side.TEAM, now)
+                sent += 1
+        except Exception:
+            logger.exception("conversations: sending scheduled message %s failed", message_id)
+    return sent
+
+
+def cancel_scheduled(message: Message, user: User) -> None:
+    if message.send_at is None or message.author_id != user.pk:
+        raise ConversationError(_("You can only cancel your own messages that haven't been sent yet."))
+    message.delete()
+
+
+def scheduled_for(conversation: Conversation, user: User) -> "QuerySet[Message]":
+    """`user`'s own messages waiting to be sent in `conversation`."""
+    return conversation.messages.filter(author=user, send_at__isnull=False).order_by("send_at")
 
 
 def _recipients(conversation: Conversation, side: str) -> list[User]:
@@ -503,6 +577,70 @@ def _after_membership(conversation: Conversation) -> None:
     transaction.on_commit(lambda: clear_unread(*readers))
 
 
+# --- saved messages and reminders (team chats) ------------------------------------------------
+
+REMINDER_CHOICES = ("hour", "tomorrow", "week")
+
+
+def toggle_save(message: Message, user: User) -> bool:
+    """Save a team chat message for later, or take it off the saved list.
+    Returns whether it's saved now."""
+    if not message.conversation.is_team_chat or message.is_deleted:
+        raise ConversationError(_("Only a message in a team chat can be saved."))
+    deleted, _rows = SavedMessage.objects.filter(user=user, message=message).delete()
+    if deleted:
+        return False
+    SavedMessage.objects.create(user=user, message=message)
+    return True
+
+
+def remind(message: Message, user: User, choice: str, now: datetime | None = None) -> SavedMessage:
+    """Bring a team chat message back as a notification in an hour, tomorrow
+    at 9:00 or in a week; it's saved too."""
+    if not message.conversation.is_team_chat or message.is_deleted:
+        raise ConversationError(_("Only a message in a team chat can come back as a reminder."))
+    now = now or timezone.now()
+    if choice == "hour":
+        when = now + timedelta(hours=1)
+    elif choice == "tomorrow":
+        when = timezone.localtime(now).replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    elif choice == "week":
+        when = now + timedelta(days=7)
+    else:
+        raise ConversationError(_("Pick when to be reminded."))
+    saved, _created = SavedMessage.objects.update_or_create(
+        user=user, message=message, defaults={"remind_at": when, "reminded_at": None}
+    )
+    return saved
+
+
+def send_reminders(now: datetime | None = None) -> int:
+    """The reminders that are due (beat, every minute): a notification in the
+    dojo's bell, as long as the person can still read the chat."""
+    from notifications.services import notify
+
+    now = now or timezone.now()
+    sent = 0
+    due = SavedMessage.objects.filter(remind_at__lte=now, reminded_at__isnull=True).select_related(
+        "user", "message__conversation__dojo"
+    )
+    for saved in due:
+        message = saved.message
+        conversation = message.conversation
+        if not message.is_deleted and access.side_in(saved.user, conversation) == Side.TEAM:
+            notify(
+                saved.user,
+                gettext_lazy("Reminder: %(text)s"),
+                url=reverse("chat_conversation", args=[conversation.pk]) + f"#message-{message.pk}",
+                dojo=conversation.dojo,
+                params={"text": " ".join(message.body.split())[:80]},
+            )
+            sent += 1
+        saved.reminded_at = now
+        saved.save(update_fields=["reminded_at"])
+    return sent
+
+
 # --- polls (team chats) -----------------------------------------------------------------
 
 MAX_POLL_OPTIONS = 10
@@ -621,7 +759,9 @@ def delete(message: Message, user: User, side: str, now: datetime | None = None)
     now = now or timezone.now()
     if message.is_deleted:
         return message
-    if side == Side.TEAM and message.author_id != user.pk:
+    if side == Side.TEAM and message.author_id != user.pk and not message.conversation.is_team_chat:
+        # In a chat with a family the team removes anything; in a team chat
+        # everyone deletes only their own.
         message.deleted_by = Message.DOJO
     elif message.author_id == user.pk:
         if now - message.created_at > timedelta(hours=DELETE_HOURS):
@@ -705,7 +845,7 @@ def mark_read(conversation: Conversation, user: User, side: str, now: datetime |
     clear_unread(user.pk)
     # The other side's ticks turn blue.
     others = [p.user_id for p in conversation.participants.exclude(user=user)]
-    last = conversation.messages.order_by("-created_at", "-pk").first()
+    last = conversation.messages.filter(send_at__isnull=True).order_by("-created_at", "-pk").first()
     if last is not None and others:
         transaction.on_commit(lambda: _broadcast(conversation.pk, last.pk, others, new=False))
 

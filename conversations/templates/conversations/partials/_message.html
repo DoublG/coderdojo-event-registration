@@ -39,6 +39,7 @@ request), and work without JavaScript as plain forms.
       {% if bubble.poll %}{% include "conversations/partials/_poll.html" %}{% endif %}
     {% endif %}
     {% if m.pinned_at %}<p class="cd-chat__pinned-mark caption">📌 {% translate "Pinned" %}</p>{% endif %}
+    {% if bubble.saved %}<p class="cd-chat__pinned-mark caption">🔖 {% if bubble.remind_at %}{% blocktranslate with when=bubble.remind_at|date:"j M H:i" %}Saved, reminder {{ when }}{% endblocktranslate %}{% else %}{% translate "Saved" %}{% endif %}</p>{% endif %}
     <p class="cd-chat__meta caption">
       <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"H:i" }}</time>{% if m.edited_at and not m.is_deleted %} · {% translate "edited" %}{% endif %}
       {% if bubble.tick %}
@@ -92,6 +93,18 @@ request), and work without JavaScript as plain forms.
         {% endif %}
         <button type="button" class="cd-chat__action body-sm" data-chat-copy="{{ m.pk }}" hidden>{% translate "Copy" %}</button>
         {% if bubble.team_chat %}
+          <form method="post" action="{% url 'chat_message_save' m.pk %}"
+                hx-post="{% url 'chat_message_save' m.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit" class="cd-chat__action body-sm">{% if bubble.saved %}{% translate "Remove from saved" %}{% else %}{% translate "Save for later" %}{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'chat_message_save' m.pk %}" class="cd-chat__remind">
+            {% csrf_token %}
+            <p class="caption">{% translate "Remind me" %}</p>
+            <button type="submit" name="remind" value="hour" class="cd-chat__action body-sm">{% translate "In an hour" %}</button>
+            <button type="submit" name="remind" value="tomorrow" class="cd-chat__action body-sm">{% translate "Tomorrow at 9:00" %}</button>
+            <button type="submit" name="remind" value="week" class="cd-chat__action body-sm">{% translate "In a week" %}</button>
+          </form>
           <form method="post" action="{% url 'chat_message_pin' m.pk %}">
             {% csrf_token %}
             <button type="submit" class="cd-chat__action body-sm">{% if m.pinned_at %}{% translate "Unpin" %}{% else %}{% translate "Pin" %}{% endif %}</button>

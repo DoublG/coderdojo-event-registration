@@ -1823,3 +1823,11 @@ main:focus { outline: none; }
 .cd-chat__poll-voters { grid-column: 2 / -1; position: relative; }
 .cd-chat__poll-meta { margin: var(--space-1) 0; }
 .cd-chat__tools { margin: var(--space-1) 0 0; }
+.cd-chat__list-links { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.cd-chat__remind { display: flex; flex-direction: column; gap: var(--space-1); }
+.cd-chat__remind p { margin: var(--space-1) var(--space-2) 0; color: var(--ink-muted); }
+.cd-chat__scheduled { padding: var(--space-2) var(--space-4); border-top: 1px solid var(--border); background: var(--surface-raised); }
+.cd-chat__scheduled p { margin: 0 0 var(--space-1); }
+.cd-chat__scheduled-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.cd-chat__scheduled-list li { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.cd-chat__scheduled-list form { margin: 0; }

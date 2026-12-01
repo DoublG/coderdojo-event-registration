@@ -31,6 +31,12 @@ JavaScript in place, without it through ?reply=).
   </div>
   {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
   {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% if form.send_at %}
+    <details class="cd-chat__about-picker"{% if form.send_at.value or form.send_at.errors %} open{% endif %}>
+      <summary class="caption">{% translate "Send later (optional)" %}</summary>
+      {{ form.send_at.as_field_group }}
+    </details>
+  {% endif %}
   {% if thread_root %}
     <label class="cd-form__checkbox-row caption" for="{{ form.also_to_channel.id_for_label }}">{{ form.also_to_channel }} {{ form.also_to_channel.label }}</label>
   {% endif %}

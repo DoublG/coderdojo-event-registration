@@ -70,5 +70,21 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
   <p class="cd-chat__compose caption">{% translate "This session's channel closed 30 days after the session: you can still read it." %}</p>
 {% else %}
   <p id="chat-typing" class="cd-chat__typing caption"></p>
+  {% if scheduled %}
+    <div class="cd-chat__scheduled">
+      <p class="caption"><strong>{% translate "Waiting to be sent" %}</strong></p>
+      <ul class="cd-chat__scheduled-list">
+        {% for message in scheduled %}
+          <li class="body-sm">
+            <span>{{ message.send_at|date:"D j M H:i" }} · {{ message.body|truncatechars:80 }}</span>
+            <a class="label" href="{% url 'chat_message_edit' message.pk %}">{% translate "Edit" %}</a>
+            <form method="post" action="{% url 'chat_message_cancel' message.pk %}" data-confirm="{% translate "Cancel this message? It won't be sent." as cancel_msg %}{{ cancel_msg }}">
+              {% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Cancel" %}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
   {% include "conversations/partials/_compose.html" %}
 {% endif %}

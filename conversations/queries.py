@@ -15,7 +15,19 @@ from accounts.models import User
 from mailing.models import EmailMessage
 
 from . import access
-from .models import Conversation, Delivery, Mention, Message, Participant, Poll, PollOption, PollVote, Reaction, Side
+from .models import (
+    Conversation,
+    Delivery,
+    Mention,
+    Message,
+    Participant,
+    Poll,
+    PollOption,
+    PollVote,
+    Reaction,
+    SavedMessage,
+    Side,
+)
 
 PAGE_SIZE = 50
 
@@ -34,6 +46,7 @@ def _unread_for(user: User) -> Exists:
         Message.objects.filter(
             conversation=OuterRef("pk"),
             deleted_at__isnull=True,
+            send_at__isnull=True,
             created_at__gt=OuterRef("read_at"),
         ).exclude(author=user)
     )
@@ -181,8 +194,12 @@ def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
 def _last_messages(conversation_ids: list[int]) -> dict[int, Message]:
     if not conversation_ids:
         return {}
-    latest = Message.objects.filter(conversation=OuterRef("conversation")).order_by("-created_at", "-pk")
-    rows = Message.objects.filter(conversation_id__in=conversation_ids).filter(pk=Subquery(latest.values("pk")[:1]))
+    latest = Message.objects.filter(conversation=OuterRef("conversation"), send_at__isnull=True).order_by(
+        "-created_at", "-pk"
+    )
+    rows = Message.objects.filter(conversation_id__in=conversation_ids, send_at__isnull=True).filter(
+        pk=Subquery(latest.values("pk")[:1])
+    )
     return {message.conversation_id: message for message in rows}
 
 
@@ -229,6 +246,8 @@ class Bubble:
     mention_names: list[str] = field(default_factory=list)
     team_chat: bool = False
     poll: PollView | None = None
+    saved: bool = False
+    remind_at: datetime | None = None
     reactions: list[tuple[str, int, bool]] = field(default_factory=list)  # (emoji, count, mine)
     reacted_by: dict[str, list[str]] = field(default_factory=dict)  # team only: emoji -> names
     tick: str = ""  # "sent", "delivered" or "read", on the viewer's own side
@@ -249,7 +268,7 @@ def timeline(
     """The newest `PAGE_SIZE` messages before message id `before` (oldest
     first), as bubbles for `viewer` on `side`, and whether older ones exist."""
     messages = conversation.messages.select_related("reply_to", "about_ninja", "about_event").filter(
-        Q(thread_root__isnull=True) | Q(also_to_channel=True)
+        Q(thread_root__isnull=True) | Q(also_to_channel=True), send_at__isnull=True
     )
     if before is not None:
         messages = messages.filter(pk__lt=before)
@@ -261,7 +280,11 @@ def timeline(
 
 def thread(conversation: Conversation, root: Message, viewer: User, side: str) -> list[Bubble]:
     """A thread: its first message, then every reply, oldest first."""
-    replies = list(root.thread_replies.select_related("reply_to", "about_event").order_by("created_at", "pk"))
+    replies = list(
+        root.thread_replies.filter(send_at__isnull=True)
+        .select_related("reply_to", "about_event")
+        .order_by("created_at", "pk")
+    )
     return bubbles(conversation, [root, *replies], viewer, side)
 
 
@@ -269,7 +292,11 @@ def pinned(conversation: Conversation) -> list[Message]:
     """A team chat's pinned messages, newest pin first."""
     if not conversation.is_team_chat:
         return []
-    return list(conversation.messages.filter(pinned_at__isnull=False, deleted_at__isnull=True).order_by("-pinned_at"))
+    return list(
+        conversation.messages.filter(pinned_at__isnull=False, deleted_at__isnull=True, send_at__isnull=True).order_by(
+            "-pinned_at"
+        )
+    )
 
 
 def bubbles(conversation: Conversation, messages: list[Message], viewer: User, side: str) -> list[Bubble]:
@@ -282,6 +309,11 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
     team_reads = _member_reads(conversation) if conversation.is_team_chat else {}
     replies = _reply_counts(ids) if conversation.is_team_chat else {}
     polls = _polls(ids, viewer) if conversation.is_team_chat else {}
+    saved = (
+        dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
+        if conversation.is_team_chat
+        else {}
+    )
     mention_names: dict[int, list[str]] = defaultdict(list)
     if conversation.is_team_chat:
         from .services import mention_handles
@@ -332,11 +364,14 @@ def bubbles(conversation: Conversation, messages: list[Message], viewer: User, s
         bubble.mention_names = mention_names.get(message.pk, [])
         bubble.team_chat = conversation.is_team_chat
         bubble.poll = polls.get(message.pk)
+        bubble.saved = message.pk in saved
+        bubble.remind_at = saved.get(message.pk)
         bubble.can_edit = (
             own and not message.is_deleted and (now - message.created_at).total_seconds() < (EDIT_MINUTES * 60)
         )
         bubble.can_delete = not message.is_deleted and (
-            (own and (now - message.created_at).total_seconds() < DELETE_HOURS * 3600) or side == Side.TEAM
+            (own and (now - message.created_at).total_seconds() < DELETE_HOURS * 3600)
+            or (side == Side.TEAM and not conversation.is_team_chat)
         )
         result.append(bubble)
     return result
@@ -388,7 +423,7 @@ def _reply_counts(ids: list[int]) -> dict[int, tuple[int, datetime | None]]:
     from django.db.models import Count, Max
 
     rows = (
-        Message.objects.filter(thread_root_id__in=ids, deleted_at__isnull=True)
+        Message.objects.filter(thread_root_id__in=ids, deleted_at__isnull=True, send_at__isnull=True)
         .values("thread_root_id")
         .annotate(count=Count("pk"), last=Max("created_at"))
     )

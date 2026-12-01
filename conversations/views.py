@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
@@ -58,7 +59,13 @@ def _int(value) -> int | None:
 
 def _compose_form(conversation: Conversation, data=None, initial=None) -> ComposeForm:
     choices = about_choices(conversation)
-    return ComposeForm(data, initial=initial, children=choices["children"], sessions=choices["sessions"])
+    return ComposeForm(
+        data,
+        initial=initial,
+        children=choices["children"],
+        sessions=choices["sessions"],
+        team_chat=conversation.is_team_chat,
+    )
 
 
 def _chat_url(conversation: Conversation) -> str:
@@ -97,6 +104,7 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
         context.update(
             {
                 "title": chat_title(conversation, user, side),
+                "scheduled": list(services.scheduled_for(conversation, user)) if conversation.is_team_chat else [],
                 "thread_root": thread_root,
                 "pinned": pinned(conversation),
                 "members": list(services.members(conversation)) if conversation.is_team_chat else [],
@@ -241,10 +249,22 @@ def chat_send(request, conversation_id):
                 about_event=event,
                 thread_root=root,
                 also_to_channel=bool(data.get("also_to_channel")),
+                send_at=data.get("send_at"),
             )
         except ConversationError as error:
             form.add_error("body", str(error))
         else:
+            if message.send_at is not None:
+                flash.success(
+                    request,
+                    _("Your message goes out on %(when)s.") % {"when": date_format(message.send_at, "j F H:i")},
+                )
+                target = reverse("chat_thread", args=[conversation.pk, root.pk]) if root else _chat_url(conversation)
+                if _htmx(request):
+                    response = HttpResponse(status=204)
+                    response["HX-Redirect"] = target
+                    return response
+                return redirect(target)
             if _htmx(request):
                 bubble = bubbles(conversation, [message], user, side)[0]
                 html = render_to_string(
@@ -637,3 +657,55 @@ def chat_poll_add_team(request, poll_id):
             % {"count": added},
         )
     return redirect(_chat_url(conversation) + f"#message-{poll.message_id}")
+
+
+# --- scheduled and saved messages (team chats) ----------------------------------------
+
+
+@login_required
+@require_POST
+def chat_message_cancel(request, message_id):
+    """Cancel a message of your own that hasn't been sent yet."""
+    _require_chat_user(request)
+    message, conversation, _side = _message_for(request, message_id)
+    try:
+        services.cancel_scheduled(message, request.user)
+    except ConversationError as error:
+        flash.error(request, str(error))
+    else:
+        flash.success(request, _("Cancelled: it won't be sent."))
+    return redirect(_chat_url(conversation))
+
+
+@login_required
+@require_POST
+def chat_message_save(request, message_id):
+    _require_chat_user(request)
+    message, conversation, side = _message_for(request, message_id)
+    try:
+        if request.POST.get("remind"):
+            services.remind(message, request.user, request.POST["remind"])
+            flash.success(request, _("We'll remind you of this message."))
+        else:
+            services.toggle_save(message, request.user)
+    except ConversationError as error:
+        flash.error(request, str(error))
+    if _htmx(request):
+        return _bubble_response(request, message, conversation, side)
+    return redirect(_chat_url(conversation) + f"#message-{message.pk}")
+
+
+@login_required
+def chat_saved(request):
+    """The team chat messages you saved, and their reminders."""
+    from .models import SavedMessage
+
+    user = _require_chat_user(request)
+    rows = [
+        saved
+        for saved in SavedMessage.objects.filter(user=user)
+        .select_related("message__conversation__dojo")
+        .order_by("-created_at")
+        if not saved.message.is_deleted and access.side_in(user, saved.message.conversation) == Side.TEAM
+    ]
+    return render(request, "conversations/saved.html", {"saved": rows})

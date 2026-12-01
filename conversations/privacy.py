@@ -21,6 +21,7 @@ from .models import (
     PollOption,
     PollVote,
     Reaction,
+    SavedMessage,
 )
 
 _SEEN_BY = (
@@ -71,6 +72,7 @@ register(
         "thread_root",
         "also_to_channel",
         "pinned_at",
+        "send_at",
     ],
 )
 
@@ -160,4 +162,15 @@ register(
     seen_by="The team chat's members (only the counts for an anonymous poll)",
     fields={"user": personal(Category.IDENTITY)},
     not_personal=["id", "option", "created_at"],
+)
+
+register(
+    SavedMessage,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="A team chat message someone saved for later, with their reminder",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="messages",
+    seen_by="The account",
+    fields={("user", "remind_at", "reminded_at"): personal(Category.IDENTITY)},
+    not_personal=["id", "message", "created_at"],
 )

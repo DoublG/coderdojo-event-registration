@@ -5,6 +5,7 @@ from . import manage, views
 urlpatterns = [
     path("chat/", views.chat_home, name="chat_home"),
     path("chat/settings/", views.chat_settings, name="chat_settings"),
+    path("chat/saved/", views.chat_saved, name="chat_saved"),
     path("chat/<int:conversation_id>/", views.chat_conversation, name="chat_conversation"),
     path("chat/<int:conversation_id>/send/", views.chat_send, name="chat_send"),
     path("chat/<int:conversation_id>/done/", views.chat_mark_done, name="chat_mark_done"),
@@ -18,6 +19,8 @@ urlpatterns = [
     path("chat/<int:conversation_id>/info/", views.chat_info, name="chat_info"),
     path("chat/<int:conversation_id>/thread/<int:message_id>/", views.chat_thread, name="chat_thread"),
     path("chat/message/<int:message_id>/pin/", views.chat_message_pin, name="chat_message_pin"),
+    path("chat/message/<int:message_id>/cancel/", views.chat_message_cancel, name="chat_message_cancel"),
+    path("chat/message/<int:message_id>/save/", views.chat_message_save, name="chat_message_save"),
     path("chat/<int:conversation_id>/poll/new/", views.chat_poll_new, name="chat_poll_new"),
     path("chat/poll/<int:poll_id>/vote/", views.chat_poll_vote, name="chat_poll_vote"),
     path("chat/poll/<int:poll_id>/add-to-team/", views.chat_poll_add_team, name="chat_poll_add_team"),

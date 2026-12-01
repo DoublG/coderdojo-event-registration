@@ -18,7 +18,10 @@ since a bubble pushed live has none of its own.
   <nav class="cd-chat__list" aria-labelledby="chats-heading">
     <div class="cd-chat__list-head">
       <h1 id="chats-heading" class="heading-lg">{% translate "Chats" %}</h1>
-      <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a>
+      <span class="cd-chat__list-links">
+        {% if team_dojos %}<a class="cd-btn cd-btn--ghost label" href="{% url 'chat_saved' %}">{% translate "Saved" %}</a>{% endif %}
+        <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Mail settings" %}</a>
+      </span>
     </div>
     {% if messages %}
       <div class="cd-form__notes">

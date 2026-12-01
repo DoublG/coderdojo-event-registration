@@ -30,6 +30,7 @@ from .models import (
     PollOption,
     PollVote,
     Reaction,
+    SavedMessage,
     Side,
 )
 from .services import ConversationError
@@ -919,6 +920,95 @@ class PollTests(ChatTestMixin, TestCase):
         )
         with self.assertRaises(ConversationError):
             services.create_availability_poll(self.team, self.champion, past)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ScheduledAndSavedTests(ChatTestMixin, TestCase):
+    """Phase 2: sending later, saving messages and reminders, in team chats."""
+
+    def setUp(self):
+        super().setUp()
+        self.team = services.team_channel(self.dojo)
+        self.later = timezone.now() + timedelta(hours=2)
+
+    def test_a_scheduled_message_stays_hidden_until_it_goes_out(self):
+        message = services.write(self.team, self.mentor, "Doors open soon", side=Side.TEAM, send_at=self.later)
+        self.assertFalse(Delivery.objects.exists())
+        self.client.force_login(self.champion)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertNotContains(response, "Doors open soon")
+        self.assertEqual(services.unread_counts(self.champion)["team"], 0)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[self.team.pk]))
+        self.assertEqual(response.context["scheduled"], [message])
+        self.assertEqual(services.publish_due(), 0)
+        self.assertEqual(services.publish_due(now=self.later + timedelta(minutes=1)), 1)
+        message.refresh_from_db()
+        self.assertIsNone(message.send_at)
+        self.assertEqual(list(Delivery.objects.values_list("user", flat=True)), [self.champion.pk])
+        self.client.force_login(self.champion)
+        self.assertContains(self.client.get(reverse("chat_conversation", args=[self.team.pk])), "Doors open soon")
+
+    def test_send_later_from_the_page_and_cancel(self):
+        self.client.force_login(self.mentor)
+        response = self.client.post(
+            reverse("chat_send", args=[self.team.pk]),
+            {"body": "Later", "send_at": self.later.strftime("%Y-%m-%dT%H:%M")},
+        )
+        self.assertRedirects(
+            response, reverse("chat_conversation", args=[self.team.pk]), fetch_redirect_response=False
+        )
+        message = Message.objects.get(body="Later")
+        self.assertIsNotNone(message.send_at)
+        self.client.force_login(self.champion)
+        self.client.post(reverse("chat_message_cancel", args=[message.pk]))
+        self.assertTrue(Message.objects.filter(pk=message.pk).exists())
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_message_cancel", args=[message.pk]))
+        self.assertFalse(Message.objects.filter(pk=message.pk).exists())
+
+    def test_sending_later_is_for_team_chats_and_within_sixty_days(self):
+        with self.assertRaises(ConversationError):
+            services.write(self.family_chat(), self.mentor, "x", side=Side.TEAM, send_at=self.later)
+        with self.assertRaises(ConversationError):
+            services.write(self.team, self.mentor, "x", side=Side.TEAM, send_at=timezone.now() + timedelta(days=61))
+        with self.assertRaises(ConversationError):
+            services.write(self.team, self.mentor, "x", side=Side.TEAM, send_at=timezone.now())
+
+    def test_a_scheduled_message_of_someone_who_left_is_dropped(self):
+        message = services.write(self.team, self.mentor, "Bye", side=Side.TEAM, send_at=self.later)
+        with self.captureOnCommitCallbacks(execute=True):
+            membership = self.dojo.memberships.get(user=self.mentor)
+            membership.status = "dormant"
+            membership.save()
+        services.publish_due(now=self.later + timedelta(minutes=1))
+        self.assertFalse(Message.objects.filter(pk=message.pk).exists())
+
+    def test_save_and_remind(self):
+        message = services.write(self.team, self.champion, "Buy stickers", side=Side.TEAM)
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_message_save", args=[message.pk]))
+        self.assertTrue(SavedMessage.objects.filter(user=self.mentor, message=message).exists())
+        self.assertContains(self.client.get(reverse("chat_saved")), "Buy stickers")
+        self.client.post(reverse("chat_message_save", args=[message.pk]), {"remind": "hour"})
+        saved = SavedMessage.objects.get(user=self.mentor, message=message)
+        self.assertIsNotNone(saved.remind_at)
+        self.assertEqual(services.send_reminders(), 0)
+        self.assertEqual(services.send_reminders(now=timezone.now() + timedelta(hours=2)), 1)
+        self.assertTrue(Notification.objects.filter(recipient=self.mentor, dojo=self.dojo).exists())
+        self.assertEqual(services.send_reminders(now=timezone.now() + timedelta(hours=3)), 0)
+
+    def test_saving_is_for_team_chats(self):
+        message = services.write(self.family_chat(), self.parent, "Hi", side=Side.FAMILY)
+        with self.assertRaises(ConversationError):
+            services.toggle_save(message, self.mentor)
+
+    def test_in_a_team_chat_only_your_own_messages_can_be_deleted(self):
+        message = services.write(self.team, self.champion, "Mine", side=Side.TEAM)
+        with self.assertRaises(ConversationError):
+            services.delete(message, self.mentor, Side.TEAM)
+        family_message = services.write(self.family_chat(), self.parent, "Hi", side=Side.FAMILY)
+        self.assertEqual(services.delete(family_message, self.mentor, Side.TEAM).deleted_by, Message.DOJO)
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)

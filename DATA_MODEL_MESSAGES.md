@@ -647,8 +647,15 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > answers, one or several, anonymous or not, closing after a day, three days or a week) and the
 > availability poll for a coming session (Yes / Maybe / No, `PollOption.availability`), whose yes
 > answers go on the session's team in one click (`services.add_yes_to_team`: active memberships of
-> the session's dojo, by someone with `MANAGE_EVENTS`, the session form's own rule). Still to come
-> in phase 2: scheduled sending, saved messages and reminders, files, formatting and link previews.
+> the session's dojo, by someone with `MANAGE_EVENTS`, the session form's own rule).
+>
+> **Phase 2, fourth part built**: sending later in team chats (`Message.send_at`, up to 60 days;
+> hidden from everyone but its author until `services.publish_due`, beat `chat-scheduled` every
+> minute, sends it as a normal message; dropped when its author can no longer write there; not yet
+> for chats with families, which come with Announcements in phase 3), saved messages and reminders
+> (`SavedMessage`; in an hour, tomorrow 9:00 or a week; a bell notification from the same job). A
+> fix along the way: in a team chat only your own messages can be deleted. Still to come in phase 2:
+> files, formatting and link previews.
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the

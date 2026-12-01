@@ -19,6 +19,7 @@ from .models import (
     PollOption,
     PollVote,
     Reaction,
+    SavedMessage,
 )
 
 
@@ -83,3 +84,9 @@ class PollOptionAdmin(admin.ModelAdmin):
 class PollVoteAdmin(admin.ModelAdmin):
     list_display = ["id", "option", "user", "created_at"]
     raw_id_fields = ["option", "user"]
+
+
+@admin.register(SavedMessage)
+class SavedMessageAdmin(admin.ModelAdmin):
+    list_display = ["id", "user", "message", "remind_at", "reminded_at"]
+    raw_id_fields = ["user", "message"]
