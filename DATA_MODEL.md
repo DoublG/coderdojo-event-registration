@@ -3068,3 +3068,15 @@ still sends its reminder and counts it as missed), and raising the places promot
 (built first). Proposed: `registration` mail through `send()` (not a §25 campaign) and an append-only
 `events.SessionNotice`. Design, decisions, phases and open points
 are in `DATA_MODEL_NOTICES.md`.
+
+## 32. Messages between a dojo and its families (not built — written up for review)
+
+Conversations on the site between a dojo (its whole team, as a shared inbox) and one family
+account, so a parent can ask the dojo something and get an answer, and the team can follow up with
+one family. Today every reply leaves the site by email, and without a dojo address it reaches no
+one. Proposed: a domain app `conversations` (`Conversation`, `Message`, `ConversationRead`), every
+change through `conversations/services.py`; never a private channel between one volunteer and a
+family, never children; a new mail category `messages` that can't be switched off, limited by a
+daily cap on conversations the team starts; bulk mail stays on the Mail page (§25) and in the
+session notices (§31). Design, decisions, model, phases and open points are in
+`DATA_MODEL_MESSAGES.md`.
