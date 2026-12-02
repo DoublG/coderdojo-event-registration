@@ -715,7 +715,9 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > `attachments_dropped`. `MESSAGES_REPLY_*` settings; `MESSAGES_REPLY_AUTHSERV_ID` is our mail
 > server's name in `Authentication-Results` (only its header counts); the check is off only in the
 > devcontainer (Mailpit adds none). Open point 7 follows the proposal (refused when the role asks
-> for more than a password). A refused reply is only logged, not counted on `/metrics/` yet.
+> for more than a password). A refused reply is logged with its reason and counted on `/metrics/`
+> (`coderdojo_events_total{event="chat_reply"}` by outcome code; pushes as `chat_push`, plus
+> `coderdojo_chat_push_devices` and `coderdojo_chat_deliveries_pending`, `conversations/metrics.py`).
 > Production still needs the replies mailbox at Level27 and open point 8 confirmed before
 > `MESSAGES_REPLY_ADDRESS` is set.
 >

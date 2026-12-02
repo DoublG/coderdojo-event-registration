@@ -38,7 +38,7 @@ from dojos.models import Dojo
 from mailing.bounce import MAILBOX_CLASSES, Mailbox, MailboxConfig, Uid
 from mailing.models import EmailMessage, ProcessedImapMessage
 
-from . import access, reply_tokens, services
+from . import access, metrics, reply_tokens, services
 from .models import Conversation, Message, Side
 from .queries import TILE_CATEGORIES
 from .quotes import attachment_count, reply_text
@@ -66,8 +66,26 @@ def is_on() -> bool:
     return reply_tokens.enabled() and bool(settings.MESSAGES_REPLY_IMAP_HOST)
 
 
+# Why a reply wasn't posted, as counted on /metrics/ (conversations.metrics,
+# `coderdojo_events_total{event="chat_reply"}`); the log has the details.
+AUTO_REPLY = "auto_reply"
+NO_REPLY_ADDRESS = "no_reply_address"
+NO_ACCOUNT = "no_account"
+WRONG_SENDER = "wrong_sender"
+NOT_AUTHENTICATED = "not_authenticated"
+NO_ACCESS = "no_access"
+SIGN_IN_POLICY = "sign_in_policy"
+REFUSED = "refused"  # the chat's own rules (services.ConversationError)
+EMPTY = "empty"  # nothing left once the quote was cut
+
+
 class ReplyError(Exception):
-    """Why a reply isn't posted (logged, never shown to anyone)."""
+    """Why a reply isn't posted (logged, never shown to anyone): `code`
+    for /metrics/, the message for the log."""
+
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code = code
 
 
 class ReplyProcessor:
@@ -83,38 +101,40 @@ class ReplyProcessor:
                     _row, new = ProcessedImapMessage.objects.get_or_create(mailbox=mailbox.key, uid=str(uid))
                     if not new:
                         continue
-                    outcome = self.handle(mail)
+                    outcome, detail = self.handle(mail)
+                metrics.count_reply(outcome)
                 if outcome == POSTED:
                     posted += 1
                 else:
-                    logger.info("conversations: reply %s in %s not posted: %s", uid, mailbox.key, outcome)
+                    logger.info("conversations: reply %s in %s not posted: %s", uid, mailbox.key, detail)
         return posted
 
     def get_new_messages(self, mailbox: Mailbox) -> Iterator[tuple[Uid, Mail]]:
         for uid in mailbox.unprocessed_uids()[: settings.MESSAGES_REPLY_BATCH]:
             yield uid, mailbox.fetch(uid)
 
-    def handle(self, mail: Mail) -> str:
-        """Posts `mail` in its chat: POSTED, or the reason it isn't."""
+    def handle(self, mail: Mail) -> tuple[str, str]:
+        """Posts `mail` in its chat: (POSTED or the reason's code, details
+        for the log)."""
         try:
             message = self.post(mail)
         except ReplyError as error:
-            return str(error)
+            return error.code, str(error)
         except services.ConversationError as error:
-            return f"refused: {error}"
-        return POSTED if message else "empty"
+            return REFUSED, f"refused: {error}"
+        return (POSTED, "") if message else (EMPTY, "no text once the quote was cut")
 
     def post(self, mail: Mail) -> Message | None:
         if is_auto_reply(mail):
-            raise ReplyError("an auto-reply")
+            raise ReplyError(AUTO_REPLY, "an auto-reply")
         target = self.target(mail)
         user = User.objects.filter(pk=target.user_id, is_active=True).first()
         if user is None:
-            raise ReplyError("no such account")
+            raise ReplyError(NO_ACCOUNT, "no such account")
         if not same_address(parseaddr(str(mail.get("From") or ""))[1], user.email):
-            raise ReplyError("sent from another address than the account's")
+            raise ReplyError(WRONG_SENDER, "sent from another address than the account's")
         if settings.MESSAGES_REPLY_REQUIRE_AUTHENTICATION and not passed_authentication(mail):
-            raise ReplyError("the sender wasn't authenticated")
+            raise ReplyError(NOT_AUTHENTICATED, "the sender wasn't authenticated")
         conversation, side = self.chat(target, user)
         text = reply_text(mail)[: services.MAX_LENGTH].strip()
         if not text:
@@ -133,25 +153,25 @@ class ReplyProcessor:
             for _name, address in getaddresses([str(value) for value in mail.get_all(header) or []]):
                 if (target := reply_tokens.token_in(address)) is not None:
                     return target
-        raise ReplyError("no valid reply address")
+        raise ReplyError(NO_REPLY_ADDRESS, "no valid reply address")
 
     def chat(self, target: reply_tokens.ReplyTarget, user: User) -> tuple[Conversation, str]:
         """The chat the reply goes to, and `user`'s side in it."""
         if target.kind == reply_tokens.DOJO:
             dojo = Dojo.objects.filter(pk=target.target_id).first()
             if dojo is None or not access.can_open_with(user, dojo):
-                raise ReplyError("the family can't write to this dojo")
+                raise ReplyError(NO_ACCESS, "the family can't write to this dojo")
             conversation = services.dojo_chat(dojo, user)
         else:
             found = Conversation.objects.select_related("dojo", "family").filter(pk=target.target_id).first()
             if found is None or found.is_group:
-                raise ReplyError("no chat to answer in")
+                raise ReplyError(NO_ACCESS, "no chat to answer in")
             conversation = found
         side = access.side_in(user, conversation)
         if side is None:
-            raise ReplyError("the account can't read this chat any more")
+            raise ReplyError(NO_ACCESS, "the account can't read this chat any more")
         if side == Side.TEAM and requirements_for(user)[0].level != PASSWORD:
-            raise ReplyError("the account's role asks for more than a password at login")
+            raise ReplyError(SIGN_IN_POLICY, "the account's role asks for more than a password at login")
         return conversation, side
 
 

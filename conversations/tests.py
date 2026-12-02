@@ -1616,6 +1616,9 @@ class ReplyByEmailTests(ChatTestMixin, TestCase):
         chat, mail = self.chat_mail()
         posted = self.process(self.reply(self.parent, mail.reply_to, in_reply_to=mail.message_id, attachments=2))
         self.assertEqual(posted, 1)
+        from monitoring import recorder
+
+        self.assertEqual(recorder.events()["chat_reply"], {"posted": 1})
         message = chat.messages.latest("pk")
         self.assertEqual(
             (message.body, message.side, message.author, message.by_email, message.in_reply_to_mail),
@@ -1650,6 +1653,18 @@ class ReplyByEmailTests(ChatTestMixin, TestCase):
         before = chat.messages.count()
         self.assertEqual(self.process(*refused), 0)
         self.assertEqual(chat.messages.count(), before)
+        from monitoring import recorder
+
+        self.assertEqual(
+            recorder.events()["chat_reply"],
+            {
+                "wrong_sender": 1,
+                "not_authenticated": 2,
+                "auto_reply": 1,
+                "no_reply_address": 2,
+                "empty": 1,
+            },
+        )
 
     def test_spf_and_dkim_without_dmarc_and_the_devcontainer_switch(self):
         chat, mail = self.chat_mail()
@@ -1836,6 +1851,12 @@ class PushTests(ChatTestMixin, TestCase):
         self.assertEqual(headers["Content-Encoding"], "aes128gcm")
         delivery = Delivery.objects.get(message=message, user=self.parent)
         self.assertIsNotNone(delivery.pushed_at)
+        from monitoring import recorder
+
+        self.assertEqual(recorder.events()["chat_push"], {"sent": 1})
+        from .metrics import figures
+
+        self.assertEqual(figures(), {"push_devices": 1, "deliveries_pending": 1})
         announce.announce_due(now=self.later)
         self.assertFalse(EmailMessage.objects.filter(user=self.parent).exists())
         delivery.refresh_from_db()
@@ -1859,6 +1880,9 @@ class PushTests(ChatTestMixin, TestCase):
         self.subscribe(self.parent)
         message, _sent = self.write_and_push(status_code=410)
         self.assertFalse(PushSubscription.objects.exists())
+        from monitoring import recorder
+
+        self.assertEqual(recorder.events()["chat_push"], {"gone": 1})
         self.assertIsNone(Delivery.objects.get(message=message, user=self.parent).pushed_at)
         self.subscribe(self.parent)
         PushSubscription.objects.update(failures=PushSubscription.FAILURE_LIMIT - 1)
