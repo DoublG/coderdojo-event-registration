@@ -35,6 +35,7 @@ from py_vapid import Vapid02
 
 from accounts.models import User
 
+from . import metrics
 from .models import Delivery, Message, Participant, PushSubscription, Side
 
 logger = logging.getLogger(__name__)
@@ -115,15 +116,19 @@ def send(subscription: PushSubscription, payload: dict[str, str]) -> bool:
         )
     except requests.RequestException as error:
         logger.info("conversations: push to subscription %s failed: %s", subscription.pk, error)
+        metrics.count_push("error")
         _failed(subscription)
         return False
     if response.status_code in (404, 410):
+        metrics.count_push("gone")
         subscription.delete()
         return False
     if not 200 <= response.status_code < 300:
         logger.info("conversations: push to subscription %s refused: %s", subscription.pk, response.status_code)
+        metrics.count_push("refused")
         _failed(subscription)
         return False
+    metrics.count_push("sent")
     PushSubscription.objects.filter(pk=subscription.pk).update(last_used_at=timezone.now(), failures=0)
     return True
 

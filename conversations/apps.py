@@ -9,10 +9,12 @@ class ConversationsConfig(AppConfig):
 
     def ready(self) -> None:
         from mailing import reply_addresses
+        from monitoring.collect import register_source
 
-        from . import signals
+        from . import metrics, signals
         from .replies import reply_address_for_mail
 
         signals.connect()
         # A tile mail's answer lands in the family's dojo chat (replies.py).
         reply_addresses.register(reply_address_for_mail)
+        register_source("chat", metrics.figures)  # /metrics/' chat gauges

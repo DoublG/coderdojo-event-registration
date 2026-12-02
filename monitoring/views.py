@@ -204,6 +204,30 @@ def _cache(out):
         )
 
 
+def _events(out):
+    events = recorder.events()
+    out.metric(
+        "coderdojo_events_total",
+        "counter",
+        "Outcomes of what the apps count themselves (recorder.count_event): chat replies by email, pushes.",
+        [
+            ({"event": event, "outcome": outcome}, int(count))
+            for event, outcomes in sorted(events.items())
+            for outcome, count in sorted(outcomes.items())
+        ],
+    )
+
+
+def _chat(out):
+    figures = collect.chat()
+    for key, help_text in (
+        ("push_devices", "Devices with push notifications on for the chat."),
+        ("deliveries_pending", "Chat messages whose recipients wait for the mail decision (the 10-minute delay)."),
+    ):
+        if key in figures:
+            out.metric(f"coderdojo_chat_{key}", "gauge", help_text, [({}, figures[key])])
+
+
 SECTIONS = {
     "database": _database,
     "redis": _redis,
@@ -212,6 +236,8 @@ SECTIONS = {
     "requests": _requests,
     "tasks": _tasks,
     "cache": _cache,
+    "events": _events,
+    "chat": _chat,
 }
 
 

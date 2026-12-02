@@ -168,6 +168,7 @@ files = [
     "content/cache.py",
     "conversations/access.py",
     "conversations/announce.py",
+    "conversations/metrics.py",
     "conversations/push.py",
     "conversations/pwa.py",
     "conversations/queries.py",
