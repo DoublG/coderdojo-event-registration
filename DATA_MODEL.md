@@ -393,6 +393,9 @@ erDiagram
         datetime start_time "same day as end_time"
         datetime end_time
         int places
+        string waitlist_mode "auto, manual: copied from the dojo"
+        datetime registration_opens_at "optional: sign-up not there before"
+        datetime registration_closes_at "optional: sign-up closed from"
         point location
         string venue_name
         int min_age
@@ -419,6 +422,43 @@ erDiagram
   `Event.location`, so a session keeps its venue when the location is removed
   or changed. Only the dojo's own locations are accepted. A dojo with none gets
   no picker (the typed venue and the dojo's address, as before).
+- **Adding a child to the attendance list:** `registrations.add_by_team`
+  (`dojo_event_attendance_add`, `TAKE_ATTENDANCE`, POST): a child whose home
+  dojo is the session's dojo and who has no confirmed place gets one, under
+  the session's lock and even when it's full (the team decides, the child is
+  there); a child on the waiting list moves off it (the promotion mail while
+  the session hasn't started), a new one gets no mail; marked present when
+  the session has started. Not for a cancelled session or one that signs up
+  elsewhere. The audit log records who did it.
+- **Registration window:** `registration_opens_at` / `registration_closes_at`
+  (both optional) narrow an *open* session: `Event.registration_open` is
+  `status == open` and now inside the window, so `sign_up`, the public page
+  and the list all agree; a draft or closed session is never opened by a
+  date. `events.services.session_problems` refuses a close before the open.
+- **Waiting-list mode** (`Event.waitlist_mode`, on the session's form;
+  `Dojo.waitlist_mode`, the dojo's Settings page, is only the default that
+  `Event.save()` copies into a new session, so changing it leaves planned
+  sessions alone; switching a session to `auto` in the form fills its free
+  places): `auto` (default) = a freed place goes to the child waiting longest
+  (`events.registrations._promote`); `manual` = `_promote` does nothing, so
+  nobody moves up by itself, `cancel` notifies the dojo's managers once while
+  children wait (not the one who removed the place), and the team gives a
+  place with `registrations.give_place` (the session's *Registrations* page,
+  `dojo_event_give_place`, `MANAGE_REGISTRATIONS`, POST, until the session
+  ends; in either mode): under the session's lock, refused when the child
+  isn't waiting or no place is free, mails the family like an automatic
+  promotion. The same page lists the places and the waiting list and removes
+  a place for a family that phoned or mailed (`cancel(..., tell_family=True)`,
+  the `place_removed` mail).
+- **CSV of a session's registrations:** `dojo_event_registrations_csv`
+  (the Registrations page, `MANAGE_EVENTS`, not for sessions registering
+  elsewhere), built by `events/export.py`: name, age on the day, home dojo,
+  status, waiting position, presence, signed-up time, one column per sign-up
+  question. No health notes, no date of birth, no parent contact
+  (minimisation); a cell that could run as a spreadsheet formula is prefixed
+  with `'`; every download is an audit-log access entry
+  (`core.audit.log_access`). Nothing is stored: the file is generated per
+  request.
 - **Places:** `Event.places_left` = `places` − confirmed registrations
   (those with `waiting_list=False`). When a confirmed place is cancelled,
   the next person on the waiting list is promoted and the dojo's team (its
@@ -3074,3 +3114,25 @@ still sends its reminder and counts it as missed), and raising the places promot
 (built first). Proposed: `registration` mail through `send()` (not a §25 campaign) and an append-only
 `events.SessionNotice`. Design, decisions, phases and open points
 are in `DATA_MODEL_NOTICES.md`.
+
+## 32. Chat: a dojo with its families and its team (phase 1 built: dojo chats)
+
+A chat app inside the site (`/chat/`) that works like WhatsApp or Signal for families and like Slack
+for the dojo's team: each dojo is a space with a family's **dojo chat** (the family and the whole
+team), **Announcements** to every family, announcement groups (a session's families, picked
+families; families answer privately), team channels (`#team`, a session's team, picked members) and
+direct messages between team members. Families talk only with the dojo, never with each other or with
+one volunteer; the team gets every tool of a team chat (direct messages, threads, polls with an
+availability poll per session, files, scheduled sending, saved messages and reminders). Ticks, quoted replies,
+reactions, edit and delete, @mentions, typing, mute, pin, archive and search; Web Push on the phone
+once the site is installed as an app, with mail as the fallback. Different from WhatsApp on purpose:
+no phone numbers, every chat with a family is the whole team's (never one volunteer alone), no
+children, families never see each other, no photos in chats with families, and
+not end-to-end encrypted (the team, reporting and the data export need to read messages). A dojo
+chat also shows a tile for every mail the family got about that dojo, and any of those mails can be
+answered by email into the chat. Proposed: a domain app `conversations` (`Conversation`,
+`Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Poll`, `PollOption`, `PollVote`,
+`SavedMessage`, `Delivery`, `PushSubscription`, `ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
+session notices (§31) stay as they are. Phase 1 is built: the `conversations` app with the dojo chat, the chat app at `/chat/`, mail
+notifications, reporting and privacy. Design, decisions, model, phases and open points are in
+`DATA_MODEL_MESSAGES.md`.

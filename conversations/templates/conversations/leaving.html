@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "You're leaving the site" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}A link from a chat with a family to another website (conversations.views.chat_leaving).{% endcomment %}
+<div class="shell cd-chat-page">
+  <h1 class="heading-lg">{% translate "You're leaving the site" %}</h1>
+  <p class="body">{% blocktranslate %}This link in a chat goes to <strong>{{ host }}</strong>, another website than CoderDojo Belgium. Only open it if you trust it.{% endblocktranslate %}</p>
+  <p class="body-sm" style="overflow-wrap: anywhere;">{{ target }}</p>
+  <div class="cd-form__actions" style="justify-content: flex-start;">
+    <a class="cd-btn cd-btn--primary label" href="{{ target }}" rel="noopener noreferrer nofollow">{% translate "Open the link" %}</a>
+    <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_home' %}">{% translate "Back to the chats" %}</a>
+  </div>
+</div>
+{% endblock %}

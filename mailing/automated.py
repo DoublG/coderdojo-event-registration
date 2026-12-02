@@ -6,7 +6,7 @@ A ninja's mail goes to the family: every guardian, plus the ninja's own
 login when it has an email address (decided: a child with an account gets
 mail about their own bookings).
 
-The views call booking_mail() and waitlist_promoted_mail(); beat runs
+The views call booking_mail(), waitlist_promoted_mail() and place_removed_mail(); beat runs
 send_session_reminders() and announce_new_sessions() daily (mailing.tasks).
 A missing template never breaks a sign-up or a cancellation: it's logged
 and the mail is skipped.
@@ -81,15 +81,22 @@ def _queue(user: User, category: str, template_key: str, context: Context, key: 
 
 
 def _send_to_family(
-    ninja: Ninja, category: str, template_key: str, context: Context | Callable[[User], Context], key_prefix: str
+    ninja: Ninja,
+    category: str,
+    template_key: str,
+    context: Context | Callable[[User], Context],
+    key_prefix: str,
+    dojo: "Dojo | None" = None,
 ) -> int:
     """`context` is a dict, or a function of the recipient (for texts in
-    their own language)."""
+    their own language). `dojo` is the dojo the mail is about: recorded on
+    the row, so the family's chat with that dojo shows it as a tile
+    (conversations); it only mutes `dojo_news`, never these."""
     sent = 0
     for user in family_of(ninja):
         try:
             user_context = context(user) if callable(context) else context
-            sent += _queue(user, category, template_key, user_context, f"{key_prefix}:{user.pk}")
+            sent += _queue(user, category, template_key, user_context, f"{key_prefix}:{user.pk}", dojo=dojo)
         except TemplateMissing:
             logger.exception("mail template %s is missing: nothing sent", template_key)
             return sent
@@ -129,6 +136,7 @@ def booking_mail(registration: Registration) -> int:
         template,
         partial(_session_and_answers, registration),
         f"booking:{registration.pk}",
+        dojo=registration.event.dojo,
     )
 
 
@@ -141,6 +149,20 @@ def waitlist_promoted_mail(registration: Registration) -> int:
         "waitlist_promoted",
         partial(_session_and_answers, registration),
         f"promoted:{registration.pk}",
+        dojo=registration.event.dojo,
+    )
+
+
+def place_removed_mail(registration: Registration) -> int:
+    """The dojo team cancelled a child's place (or took them off the waiting
+    list) for the family, e.g. after a phone call (events.registrations.cancel)."""
+    return _send_to_family(
+        registration.ninja,
+        MailCategory.REGISTRATION,
+        "place_removed",
+        lambda user: {**_session_context(registration, user), "was_waiting": registration.waiting_list},
+        f"place_removed:{registration.pk}",
+        dojo=registration.event.dojo,
     )
 
 
@@ -182,6 +204,7 @@ def send_session_reminders(today: date | None = None) -> int:
             "session_reminder",
             partial(_session_and_answers, r),
             f"reminder:{r.event_id}:{r.ninja_id}",
+            dojo=r.event.dojo,
         )
         for r in registrations
     )

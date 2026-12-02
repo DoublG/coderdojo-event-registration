@@ -1,0 +1,34 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% translate "Reported chats" %}{% endblock %}
+{% block manage_heading %}{% translate "Reported chats" %}{% endblock %}
+{% block manage_content %}
+  {% comment %}conversations.manage (DATA_MODEL_MESSAGES.md §32, decision 13): the chats someone reported, and only those.{% endcomment %}
+  <p class="body-sm">{% translate "Chats between a dojo and a family that someone reported. The organisation reads a chat only when it was reported; opening one is recorded in the audit log." %}</p>
+  <div class="cd-table-wrap">
+    <table class="cd-table cd-table--zebra">
+      <thead>
+        <tr>
+          <th class="label" scope="col">{% translate "Reported" %}</th>
+          <th class="label" scope="col">{% translate "Dojo" %}</th>
+          <th class="label" scope="col">{% translate "Family" %}</th>
+          <th class="label" scope="col">{% translate "Reported by" %}</th>
+          <th class="label" scope="col">{% translate "Reason" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chat in chats %}
+          <tr>
+            <td class="body-sm"><a href="{% url 'manage_reported_chat' chat.pk %}">{{ chat.reported_at|date:"j M Y H:i" }}</a></td>
+            <td class="body-sm">{{ chat.dojo.name }}</td>
+            <td class="body-sm">{{ chat.family.get_full_name|default:"—" }}</td>
+            <td class="body-sm">{{ chat.reported_by.get_full_name|default:"—" }}</td>
+            <td class="body-sm">{{ chat.report_reason|truncatechars:120 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="body-sm" colspan="5">{% translate "No chat has been reported." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

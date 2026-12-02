@@ -20,6 +20,11 @@ person using the dashboard).
   so a campaign never holds up booking mail for long. `queued_up_to` is
   where it got; idempotency keys make it safe to run again after a crash.
 
+While it's a draft, people can be added to a campaign's audience or taken
+off it by hand (CampaignRecipient, add_recipient/remove_recipient, the
+Recipients step); audience() always applies their mail preferences after
+that, so adding someone never overrides their choice.
+
 A dojo mailing (DATA_MODEL.md §25, `campaign.dojo` set) takes the same
 path, with its own checks: always `dojo_news`, one of the prepared
 audiences (campaigns.dojo_audiences) instead of a segment, the dojo's text in
@@ -40,7 +45,8 @@ from django.utils.translation import gettext as _
 
 from campaigns import dojo_audiences
 from campaigns.models import Campaign
-from campaigns.segmentation.resolver import SegmentResolver, serialize_segment
+from campaigns.models import CampaignRecipient as Recipient
+from campaigns.segmentation.resolver import SegmentDefinition, SegmentResolver, serialize_segment
 from core.content_languages import language_name_in_sentence
 from mailing.categories import CAN_OPT_OUT, MailCategory
 from mailing.models import ConsentEvent, DojoMailMute, EmailMessage, EmailTemplate
@@ -102,16 +108,15 @@ def _dojo_launch_problems(campaign: Campaign) -> list[str]:
     problems = []
     if campaign.status != Status.DRAFT:
         problems.append(_("Only a draft can be sent."))
-    audience = dojo_audiences.BY_KEY.get(campaign.audience)
-    if audience and (campaign.category, campaign.template_key) != (audience.category, audience.template):
+    prepared = dojo_audiences.BY_KEY.get(campaign.audience)
+    if prepared and (campaign.category, campaign.template_key) != (prepared.category, prepared.template):
         problems.append(_("A dojo's mail is news for its families, or mail for its team."))
     try:
         definition = dojo_audiences.definition(campaign.audience, _dojo_of(campaign), campaign.audience_params)
     except dojo_audiences.DojoAudienceError as error:
         problems.append(str(error))
     else:
-        accounts = SegmentResolver().resolve_definition(definition)
-        if not wanting(accounts, _dojo_of(campaign), campaign.category).exists():
+        if not audience(campaign, definition).exists():
             problems.append(_("Nobody would get it: nobody in this audience wants this kind of mail from your dojo."))
     if not campaign.subject.strip() or not campaign.message.strip():
         problems.append(
@@ -171,33 +176,146 @@ def launch_problems(campaign: Campaign) -> list[str]:
         problems.append("A campaign must be a kind of mail people can switch off (e.g. the newsletter).")
     if not EmailTemplate.objects.filter(key=campaign.template_key, language=FALLBACK_LANGUAGE).exists():
         problems.append(f"There's no English template “{campaign.template_key}” (the fallback for every language).")
-    if campaign.segment is None:
+    if campaign.segment is None and not _changes(campaign, Recipient.Kind.ADDED).exists():
         problems.append("Pick a segment: who should get it?")
-    elif not SegmentResolver().resolve(campaign.segment).exists():
-        problems.append("The segment matches nobody.")
+    elif not audience(campaign).exists():
+        problems.append("Nobody would get it: the segment matches nobody who wants this kind of mail.")
     return problems
 
 
-def audience(campaign: Campaign) -> "QuerySet[User]":
-    """Who the campaign reaches (or reached): the frozen snapshot once
-    launched, the live segment while it's a draft; only accounts who want
-    this kind of mail."""
+def _resolved(campaign: Campaign, definition: "SegmentDefinition | None" = None) -> "QuerySet[User]":
+    """Whom the campaign's audience picks, before anyone's preferences and
+    before the hand-made changes: the frozen snapshot once launched, the
+    live segment (or the dojo's prepared audience) while it's a draft."""
     resolver = SegmentResolver()
-    if campaign.is_dojo_mailing:
+    if definition is None:
         definition = campaign.segment_snapshot
-        if not definition:
-            try:
-                definition = dojo_audiences.definition(campaign.audience, _dojo_of(campaign), campaign.audience_params)
-            except dojo_audiences.DojoAudienceError:
-                definition = None
-        return wanting(resolver.resolve_definition(definition), _dojo_of(campaign), campaign.category)
-    if campaign.segment_snapshot:
-        accounts = resolver.resolve_definition(campaign.segment_snapshot)
-    elif campaign.segment is not None:
-        accounts = resolver.resolve(campaign.segment)
-    else:
-        accounts = resolver.resolve_definition(None)  # nobody
+    if definition is None and campaign.is_dojo_mailing:
+        try:
+            definition = dojo_audiences.definition(campaign.audience, _dojo_of(campaign), campaign.audience_params)
+        except dojo_audiences.DojoAudienceError:
+            definition = None
+    if definition is None and not campaign.is_dojo_mailing and campaign.segment is not None:
+        return resolver.resolve(campaign.segment)
+    return resolver.resolve_definition(definition)  # nobody without a definition
+
+
+def _wanting(campaign: Campaign, accounts: "QuerySet[User]") -> "QuerySet[User]":
+    """The accounts among `accounts` who want this campaign's kind of mail."""
+    if campaign.is_dojo_mailing:
+        return wanting(accounts, _dojo_of(campaign), campaign.category)
     return accounts.filter(subscribed_q(campaign.category))
+
+
+def _changes(campaign: Campaign, kind: str) -> "QuerySet[Recipient]":
+    """The hand-made changes of one kind (none for an unsaved stand-in, as
+    campaigns.journeys uses)."""
+    if campaign.pk is None:
+        return Recipient.objects.none()
+    return Recipient.objects.filter(campaign=campaign, kind=kind)
+
+
+def candidates(campaign: Campaign, definition: "SegmentDefinition | None" = None) -> "QuerySet[User]":
+    """Everyone the campaign is meant for, whether or not they want this kind
+    of mail: the audience, plus the accounts added by hand (still only
+    active adults with an address), minus those taken off by hand."""
+    from accounts.models import User
+
+    added = _eligible().filter(pk__in=_changes(campaign, Recipient.Kind.ADDED).values("user_id"))
+    picked = _resolved(campaign, definition)
+    return User.objects.filter(Q(pk__in=picked.values("pk")) | Q(pk__in=added.values("pk"))).exclude(
+        pk__in=_changes(campaign, Recipient.Kind.REMOVED).values("user_id")
+    )
+
+
+def audience(campaign: Campaign, definition: "SegmentDefinition | None" = None) -> "QuerySet[User]":
+    """Who the campaign reaches (or reached): its candidates, only the
+    accounts who want this kind of mail (and, for a dojo's news, didn't mute
+    the dojo). An account added by hand is no exception."""
+    return _wanting(campaign, candidates(campaign, definition))
+
+
+# --- the Recipients step: changing a draft's audience by hand ---------------------------
+
+
+def _eligible() -> "QuerySet[User]":
+    """Who a campaign can ever go to, as SegmentResolver: active adult
+    accounts with an email address."""
+    from accounts.models import User
+
+    return User.objects.filter(is_active=True, account_type=User.ADULT).exclude(email="")
+
+
+def addable(campaign: Campaign) -> "QuerySet[User]":
+    """The accounts that can be added to `campaign` by hand. The
+    organisation can add any account a campaign can go to; a dojo only its
+    own families (mailing.dojo_families) and its managing team, never an
+    account it has nothing to do with."""
+    accounts = _eligible()
+    if campaign.is_dojo_mailing:
+        from mailing.dojo_families import active_since, family_accounts
+
+        dojo = _dojo_of(campaign)
+        accounts = accounts.filter(
+            Q(pk__in=family_accounts(dojo, active_since()).values("pk"))
+            | Q(pk__in=dojo.memberships.managers().values("user_id"))
+        )
+    return accounts
+
+
+def _check_draft(campaign: Campaign) -> None:
+    if not campaign.is_editable:
+        raise CampaignError(_("Only a draft's recipients can be changed."))
+
+
+def add_recipient(campaign: Campaign, user: "User", by: "User | None") -> None:
+    """Put `user` on the draft's list: undoes a removal when the audience
+    picks them anyway, otherwise adds them by hand."""
+    _check_draft(campaign)
+    if not addable(campaign).filter(pk=user.pk).exists():
+        raise CampaignError(_("This account can't be added to this mail."))
+    change = Recipient.objects.filter(campaign=campaign, user=user).first()
+    if _resolved(campaign).filter(pk=user.pk).exists():
+        if change is not None:
+            change.delete()
+        return
+    if change is None:
+        Recipient.objects.create(campaign=campaign, user=user, kind=Recipient.Kind.ADDED, changed_by=by)
+    elif change.kind != Recipient.Kind.ADDED:
+        change.kind, change.changed_by = Recipient.Kind.ADDED, by
+        change.save(update_fields=["kind", "changed_by"])
+
+
+def remove_recipient(campaign: Campaign, user: "User", by: "User | None") -> None:
+    """Take `user` off the draft's list: undoes an addition, or keeps the
+    audience from picking them."""
+    _check_draft(campaign)
+    change = Recipient.objects.filter(campaign=campaign, user=user).first()
+    if change is not None and change.kind == Recipient.Kind.ADDED:
+        change.delete()
+        return
+    if change is None and _resolved(campaign).filter(pk=user.pk).exists():
+        Recipient.objects.create(campaign=campaign, user=user, kind=Recipient.Kind.REMOVED, changed_by=by)
+
+
+def added_ids(campaign: Campaign) -> set[int]:
+    return set(_changes(campaign, Recipient.Kind.ADDED).values_list("user_id", flat=True))
+
+
+def removed(campaign: Campaign) -> "QuerySet[User]":
+    """The accounts taken off by hand (to put them back)."""
+    from accounts.models import User
+
+    return User.objects.filter(pk__in=_changes(campaign, Recipient.Kind.REMOVED).values("user_id"))
+
+
+def held_back(campaign: Campaign) -> "QuerySet[User]":
+    """The accounts added by hand who won't get it: they don't want this
+    kind of mail (or muted the dojo), or can no longer get mail at all."""
+    from accounts.models import User
+
+    added = User.objects.filter(pk__in=_changes(campaign, Recipient.Kind.ADDED).values("user_id"))
+    return added.exclude(pk__in=audience(campaign).values("pk"))
 
 
 def launch(campaign: Campaign, user: "User") -> None:
@@ -348,8 +466,7 @@ def stats(campaign: Campaign) -> dict[str, int]:
     counts = dict(campaign.emailmessage_set.filter(is_test=False).values_list("status").annotate(n=Count("id")))
     result = {status: counts.get(status, 0) for status in EmailMessage.Status.values}
     result["queued"] = sum(counts.values())
-    has_audience = campaign.segment_id or campaign.segment_snapshot or campaign.is_dojo_mailing
-    result["audience"] = audience(campaign).count() if has_audience else 0
+    result["audience"] = audience(campaign).count()
     if campaign.launched_at:
         recipients = campaign.emailmessage_set.filter(is_test=False).values("user_id")
         result["unsubscribed"] = (

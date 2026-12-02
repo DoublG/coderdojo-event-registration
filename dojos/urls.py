@@ -42,9 +42,34 @@ urlpatterns = [
         name="dojo_event_cancel",
     ),
     path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/registrations/",
+        views.dojo_event_registrations,
+        name="dojo_event_registrations",
+    ),
+    path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/registrations/<int:registration_id>/remove/",
+        views.dojo_event_registration_remove,
+        name="dojo_event_registration_remove",
+    ),
+    path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/registrations/<int:registration_id>/give-place/",
+        views.dojo_event_give_place,
+        name="dojo_event_give_place",
+    ),
+    path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/registrations.csv",
+        views.dojo_event_registrations_csv,
+        name="dojo_event_registrations_csv",
+    ),
+    path(
         "dojos/<int:dojo_id>/events/<int:event_id>/attendance/",
         views.dojo_event_attendance,
         name="dojo_event_attendance",
+    ),
+    path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/attendance/add/",
+        views.dojo_event_attendance_add,
+        name="dojo_event_attendance_add",
     ),
     path(
         "dojos/<int:dojo_id>/events/<int:event_id>/attendance/mark-all/",

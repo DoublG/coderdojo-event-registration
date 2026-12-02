@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html_join
 
-from campaigns.models import Campaign, Journey, JourneyDelivery, Segment, SegmentGroup, SegmentRule
+from campaigns.models import Campaign, CampaignRecipient, Journey, JourneyDelivery, Segment, SegmentGroup, SegmentRule
 from campaigns.segmentation.resolver import SegmentResolver
 from mailing.preferences import subscribed_q
 
@@ -48,6 +48,18 @@ class CampaignAdmin(admin.ModelAdmin):
     @admin.display(description="Audience (active adults with an email who want this kind of mail)")
     def audience(self, obj):
         return _audience(obj.segment, obj.category)
+
+
+@admin.register(CampaignRecipient)
+class CampaignRecipientAdmin(admin.ModelAdmin):
+    """The hand-made changes to campaigns' recipients (the *Recipients* step).
+    An edit here bypasses the rules in campaigns.services (only drafts, only
+    accounts the campaign may reach)."""
+
+    list_display = ["campaign", "user", "kind", "changed_by", "created_at"]
+    list_filter = ["kind"]
+    search_fields = ["user__email", "campaign__name"]
+    raw_id_fields = ["campaign", "user", "changed_by"]
 
 
 @admin.register(Journey)

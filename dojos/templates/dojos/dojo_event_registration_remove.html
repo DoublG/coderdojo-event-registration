@@ -1,0 +1,37 @@
+{% extends "dojos/_admin_base.html" %}
+{% load i18n %}
+{% block admin_page_title %}{% translate "Remove a registration" %} · {{ event.name }}{% endblock %}
+{% block admin_heading %}{% translate "Remove a registration" %}{% endblock %}
+
+{% block admin_content %}
+{% comment %}
+dojos.views.registrations.dojo_event_registration_remove: confirms removing a
+child's place or waiting-list spot for the family, through
+events.registrations.cancel; the family gets the place_removed mail if ticked.
+{% endcomment %}
+{% with ninja=registration.ninja %}
+<div style="max-width: 720px;">
+  <p class="body-sm"><a href="{% url 'dojo_event_registrations' dojo_id=dojo.id event_id=event.id %}">← {% translate "Registrations" %}</a></p>
+  <form method="post" class="cd-card cd-form" style="padding: var(--space-5);" novalidate>
+    {% csrf_token %}
+    <h2 class="heading-md" style="margin-top: 0;">{{ ninja.full_name }}</h2>
+    <p class="body">
+      {% if registration.waiting_list %}
+        {% blocktranslate with name=ninja.full_name event=event.name date=event.start_time|date:"l j F" %}Take {{ name }} off the waiting list for {{ event }} on {{ date }}?{% endblocktranslate %}
+      {% else %}
+        {% if manual %}
+          {% blocktranslate with name=ninja.full_name event=event.name date=event.start_time|date:"l j F" %}Cancel {{ name }}'s place at {{ event }} on {{ date }}? The place stays free until you give it to a child on the waiting list.{% endblocktranslate %}
+        {% else %}
+          {% blocktranslate with name=ninja.full_name event=event.name date=event.start_time|date:"l j F" %}Cancel {{ name }}'s place at {{ event }} on {{ date }}? The child waiting longest gets the place, and their family is mailed.{% endblocktranslate %}
+        {% endif %}
+      {% endif %}
+    </p>
+    {{ form }}
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--danger label">{% if registration.waiting_list %}{% translate "Take off the waiting list" %}{% else %}{% translate "Cancel the place" %}{% endif %}</button>
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_registrations' dojo_id=dojo.id event_id=event.id %}">{% translate "Keep it" %}</a>
+    </div>
+  </form>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,123 @@
+{% load i18n %}{% comment %}
+The Recipients step (campaigns.recipient_views.recipients_page), inside the
+organisation's or a dojo's page: who gets the mail, searchable and in pages;
+while it's a draft (`can_edit`), add someone or take someone off. The page
+around it passes its launch card as `send_template`.
+`show_email` is the organisation's only: a dojo's champion sees names.
+Every form works without JavaScript.
+{% endcomment %}
+<div class="recipients-grid">
+  <section class="cd-card" aria-labelledby="recipients-heading">
+    <h2 id="recipients-heading" class="heading-md">{% blocktranslate count counter=total %}{{ counter }} person gets it{% plural %}{{ counter }} people get it{% endblocktranslate %}</h2>
+    <p class="caption muted">{% translate "Only people who want this kind of mail are on the list; the others never get it, also when you add them." %}</p>
+    <form method="get" action="{{ recipients_url }}" class="cd-form recipients-search" role="search">
+      <div>
+        <label class="label" for="recipients-q">{% translate "Search the list" %}</label>
+        <input id="recipients-q" type="search" name="q" value="{{ q }}" class="cd-form__input body">
+      </div>
+      <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Search" %}</button>
+      {% if q %}<a class="body-sm" href="{{ recipients_url }}">{% translate "Show everyone" %}</a>{% endif %}
+    </form>
+    <ul class="recipients-list">
+      {% for account in page %}
+        <li>
+          <span class="body-sm">
+            {{ account.get_full_name|default:account.get_username }}{% if show_email %} · {{ account.email }}{% endif %}
+            {% if account.pk in added_ids %}<span class="cd-badge cd-badge--accent caption">{% translate "added by hand" %}</span>{% endif %}
+          </span>
+          {% if can_edit %}
+            <form method="post" action="{{ recipients_url }}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove"><input type="hidden" name="user" value="{{ account.pk }}">
+              {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if page.number > 1 %}<input type="hidden" name="page" value="{{ page.number }}">{% endif %}
+              <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Remove" %}<span class="visually-hidden"> {{ account.get_full_name|default:account.get_username }}</span></button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="body-sm">{% if q %}{% translate "Nobody on the list matches." %}{% else %}{% translate "Nobody gets it yet." %}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav class="recipients-pages body-sm" aria-label="{% translate "Pages" %}">
+        {% if page.has_previous %}<a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}
+        <span>{% blocktranslate with number=page.number pages=page.paginator.num_pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  <div>
+    {% if send_template %}{% include send_template %}{% endif %}
+    {% if can_edit %}
+      <section class="cd-card" aria-labelledby="recipients-add-heading">
+        <h2 id="recipients-add-heading" class="heading-md">{% translate "Add someone" %}</h2>
+        <form method="get" action="{{ recipients_url }}" class="cd-form recipients-search" role="search">
+          <div>
+            <label class="label" for="recipients-find">{% if show_email %}{% translate "Name or email address" %}{% else %}{% translate "Name" %}{% endif %}</label>
+            <input id="recipients-find" type="search" name="find" value="{{ find }}" class="cd-form__input body">
+          </div>
+          <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Find" %}</button>
+        </form>
+        {% if not show_email %}<p class="caption muted">{% translate "You can add your dojo's own families and team members." %}</p>{% endif %}
+        {% if find_too_short %}
+          <p class="caption">{% translate "Type at least two letters." %}</p>
+        {% elif matches is not None %}
+          <ul class="recipients-list">
+            {% for account in matches %}
+              <li>
+                <span class="body-sm">{{ account.get_full_name|default:account.get_username }}{% if show_email %} · {{ account.email }}{% endif %}</span>
+                <form method="post" action="{{ recipients_url }}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="add"><input type="hidden" name="user" value="{{ account.pk }}"><input type="hidden" name="find" value="{{ find }}">
+                  <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Add" %}<span class="visually-hidden"> {{ account.get_full_name|default:account.get_username }}</span></button>
+                </form>
+              </li>
+            {% empty %}
+              <li class="body-sm">{% translate "Nobody found who isn't on the list already." %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if held_back %}
+      <section class="cd-card" aria-labelledby="recipients-held-heading">
+        <h2 id="recipients-held-heading" class="heading-md">{% translate "Added, but won't get it" %}</h2>
+        <p class="caption muted">{% translate "They don't want this kind of mail (or can't get mail at the moment). Their choice comes first." %}</p>
+        <ul class="recipients-list">
+          {% for account in held_back %}
+            <li>
+              <span class="body-sm">{{ account.get_full_name|default:account.get_username }}{% if show_email %} · {{ account.email }}{% endif %}</span>
+              {% if can_edit %}
+                <form method="post" action="{{ recipients_url }}">
+                  {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="user" value="{{ account.pk }}">
+                  <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Remove" %}<span class="visually-hidden"> {{ account.get_full_name|default:account.get_username }}</span></button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if removed %}
+      <section class="cd-card" aria-labelledby="recipients-removed-heading">
+        <h2 id="recipients-removed-heading" class="heading-md">{% translate "Taken off the list" %}</h2>
+        <ul class="recipients-list">
+          {% for account in removed %}
+            <li>
+              <span class="body-sm">{{ account.get_full_name|default:account.get_username }}{% if show_email %} · {{ account.email }}{% endif %}</span>
+              {% if can_edit %}
+                <form method="post" action="{{ recipients_url }}">
+                  {% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="user" value="{{ account.pk }}">
+                  <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Put back" %}<span class="visually-hidden"> {{ account.get_full_name|default:account.get_username }}</span></button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+</div>

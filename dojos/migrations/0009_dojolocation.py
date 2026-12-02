@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("dojos", "0006_default_questions"),
+        ("dojos", "0008_dojo_waitlist_mode_help"),
     ]
 
     operations = [

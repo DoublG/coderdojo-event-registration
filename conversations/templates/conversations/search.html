@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Search the chats" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}Search every chat you may read (conversations.views.chat_search).{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% if chat %}{% url 'chat_conversation' chat.pk %}{% else %}{% url 'chat_home' %}{% endif %}">← {% translate "Chats" %}</a></p>
+  <h1 class="heading-lg">{% if chat %}{% translate "Search in this chat" %}{% else %}{% translate "Search the chats" %}{% endif %}</h1>
+  <form class="cd-form" method="get" role="search">
+    {{ form }}
+    <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Search" %}</button></div>
+  </form>
+  {% if searched %}
+    <h2 class="heading-md" style="margin-top: var(--space-5);">{% blocktranslate count counter=results|length %}{{ counter }} message found{% plural %}{{ counter }} messages found{% endblocktranslate %}</h2>
+    <ul class="cd-chat__rows">
+      {% for result in results %}
+        <li class="cd-chat__row">
+          <a class="cd-chat__row-link" href="{{ result.url }}">
+            <span class="cd-chat__row-main">
+              <span class="cd-chat__row-title label">{{ result.title }}</span>
+              <span class="cd-chat__row-sub caption">{{ result.message.author_name }} · {{ result.message.created_at|date:"j M Y H:i" }}</span>
+              <span class="cd-chat__row-preview body-sm">{{ result.message.body|truncatechars:140 }}</span>
+            </span>
+          </a>
+        </li>
+      {% empty %}
+        <li class="body-sm">{% translate "Nothing found." %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

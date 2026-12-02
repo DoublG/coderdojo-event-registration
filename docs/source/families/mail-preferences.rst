@@ -18,6 +18,11 @@ The team of the dojo your child goes to can also write to you through this
 site, without seeing your email address. If you reply, your reply goes to
 the dojo.
 
+**Messages from your dojo** is the mail you get when a dojo writes to you in
+a :doc:`chat <chatting-with-your-dojo>` and you haven't read it on the site
+yet. You can switch it off here, or choose a daily summary instead in the
+chat's mail settings.
+
 Your children's details
 -----------------------
 

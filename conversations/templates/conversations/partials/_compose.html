@@ -1,0 +1,66 @@
+{% load i18n %}{% comment %}
+The box at the bottom of a chat (conversations.forms.ComposeForm). htmx posts
+it and adds the new bubble at the bottom of #chat-log; this form comes back
+out of band, empty (or, after an error, in its place with the error). Without
+JavaScript it's a plain POST. "Reply" on a bubble fills reply_to (with
+JavaScript in place, without it through ?reply=).
+{% endcomment %}
+<form id="chat-compose" class="cd-chat__compose cd-form" method="post" action="{% url 'chat_send' conversation.pk %}"
+      hx-post="{% url 'chat_send' conversation.pk %}" hx-target="#chat-log" hx-swap="beforeend"
+      enctype="multipart/form-data" hx-encoding="multipart/form-data"{% if oob %} hx-swap-oob="true"{% endif %}
+      data-chat-compose>
+  {% csrf_token %}
+  {{ form.reply_to }}
+  {{ form.thread_root }}
+  {{ form.answers }}
+  {% if answering %}
+    <div class="cd-chat__replying caption">
+      <span>{% blocktranslate with title=answering.conversation.title|default:_("Announcements") %}Answering privately to {{ title }}{% endblocktranslate %}: <span>{{ answering.body|truncatechars:80 }}</span></span>
+      <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}">{% translate "Cancel" %}</a>
+    </div>
+  {% endif %}
+  <div class="cd-chat__replying caption" data-chat-replying{% if not reply_to %} hidden{% endif %}>
+    <span>{% translate "Replying to" %} <strong data-chat-replying-author>{{ reply_to.author_name }}</strong>: <span data-chat-replying-text>{{ reply_to.body|truncatechars:80 }}</span></span>
+    <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}#chat-compose" data-chat-reply-cancel>{% translate "Cancel" %}</a>
+  </div>
+  {% if form.about_ninja or form.about_event %}
+    <details class="cd-chat__about-picker"{% if form.about_ninja.value or form.about_event.value %} open{% endif %}>
+      <summary class="caption">{% translate "About a child or a session (optional)" %}</summary>
+      <div class="cd-form__row">
+        {% if form.about_ninja %}{{ form.about_ninja.as_field_group }}{% endif %}
+        {% if form.about_event %}{{ form.about_event.as_field_group }}{% endif %}
+      </div>
+    </details>
+  {% endif %}
+  <div class="cd-chat__compose-row">
+    <label class="visually-hidden" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+    {{ form.body }}
+    <button type="submit" class="cd-btn cd-btn--primary label cd-chat__send">{% translate "Send" %}</button>
+  </div>
+  {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% if form.attachment %}
+    <details class="cd-chat__about-picker"{% if form.attachment.errors %} open{% endif %}>
+      <summary class="caption">{% translate "Add a file (optional)" %}</summary>
+      {{ form.attachment.as_field_group }}
+    </details>
+  {% endif %}
+  {% if form.send_at %}
+    <details class="cd-chat__about-picker"{% if form.send_at.value or form.send_at.errors %} open{% endif %}>
+      <summary class="caption">{% translate "Send later (optional)" %}</summary>
+      {{ form.send_at.as_field_group }}
+    </details>
+  {% endif %}
+  {% if thread_root %}
+    <label class="cd-form__checkbox-row caption" for="{{ form.also_to_channel.id_for_label }}">{{ form.also_to_channel }} {{ form.also_to_channel.label }}</label>
+  {% endif %}
+  {% if conversation.is_team_chat and not thread_root %}
+    <p class="cd-chat__tools caption"><a href="{% url 'chat_poll_new' conversation.pk %}">{% translate "Poll or who's available?" %}</a></p>
+  {% endif %}
+  {% if conversation.is_team_chat %}
+    <p class="cd-chat__hint caption">{% translate "@ and a name tells someone, even when they muted this chat; @channel tells everyone." %}</p>
+  {% endif %}
+  {% if not conversation.is_team_chat %}
+    <p class="cd-chat__hint caption">{% translate "Don't write health details here: put allergies and medical notes on the child's page, where only the champion sees them." %}</p>
+  {% endif %}
+</form>

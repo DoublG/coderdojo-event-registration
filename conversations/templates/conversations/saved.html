@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Saved messages" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}The team chat messages you saved (conversations.models.SavedMessage), with their reminders; only the ones you can still read.{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
+  <h1 class="heading-lg">{% translate "Saved messages" %}</h1>
+  <ul class="cd-chat__rows">
+    {% for item in saved %}
+      <li class="cd-chat__row">
+        <a class="cd-chat__row-link" href="{% url 'chat_conversation' item.message.conversation_id %}#message-{{ item.message.pk }}">
+          <span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">🔖</span>
+          <span class="cd-chat__row-main">
+            <span class="cd-chat__row-title label">{{ item.message.author_name }}</span>
+            <span class="cd-chat__row-sub caption">{{ item.message.conversation.dojo.name }}{% if item.remind_at and not item.reminded_at %} · {% blocktranslate with when=item.remind_at|date:"j M H:i" %}reminder {{ when }}{% endblocktranslate %}{% endif %}</span>
+            <span class="cd-chat__row-preview body-sm">{{ item.message.body|truncatechars:120 }}</span>
+          </span>
+        </a>
+      </li>
+    {% empty %}
+      <li class="body-sm">{% translate 'Nothing saved yet. Use "Save for later" in the ⋯ menu of a message in a team chat.' %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

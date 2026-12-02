@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-27 03:47+0000\n"
+"POT-Creation-Date: 2026-12-01 18:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: nl_BE <LL@li.org>\n"
@@ -26,27 +26,27 @@ msgstr "Versturen…"
 msgid "Link resent."
 msgstr "Link opnieuw verstuurd."
 
-#: core/static/core/js/bundle.js:374 core/static/core/js/bundle.js:375
+#: core/static/core/js/bundle.js:376 core/static/core/js/bundle.js:377
 msgid "Unpin sidebar"
 msgstr "Zijbalk losmaken"
 
-#: core/static/core/js/bundle.js:374 core/static/core/js/bundle.js:375
+#: core/static/core/js/bundle.js:376 core/static/core/js/bundle.js:377
 msgid "Pin sidebar open"
 msgstr "Zijbalk vastzetten"
 
-#: core/static/core/js/bundle.js:378
+#: core/static/core/js/bundle.js:380
 msgid "Unpin the sidebar to hide it"
 msgstr "Maak de zijbalk los om hem te verbergen"
 
-#: core/static/core/js/bundle.js:515
+#: core/static/core/js/bundle.js:518
 msgid "Your browser doesn't support location lookup."
 msgstr "Je browser ondersteunt het opzoeken van je locatie niet."
 
-#: core/static/core/js/bundle.js:520
+#: core/static/core/js/bundle.js:523
 msgid "Locating…"
 msgstr "Locatie zoeken…"
 
-#: core/static/core/js/bundle.js:539
+#: core/static/core/js/bundle.js:542
 msgid ""
 "Couldn't get your location — check your browser's location permission for "
 "this site and try again."
@@ -54,21 +54,25 @@ msgstr ""
 "We konden je locatie niet ophalen. Kijk de locatietoestemming van je browser "
 "voor deze site na en probeer opnieuw."
 
-#: core/static/core/js/bundle.js:617
+#: core/static/core/js/bundle.js:747
 msgid ""
 "This browser can't use passkeys. Try another browser, or another way to "
 "confirm it's you."
 msgstr ""
-"Deze browser kan geen toegangssleutels gebruiken. Probeer een andere browser,"
-" of een andere manier om te bevestigen dat jij het bent."
+"Deze browser kan geen toegangssleutels gebruiken. Probeer een andere "
+"browser, of een andere manier om te bevestigen dat jij het bent."
 
-#: core/static/core/js/bundle.js:654
+#: core/static/core/js/bundle.js:784
 msgid "No passkey was made. You can try again."
 msgstr "Er is geen toegangssleutel gemaakt. Je kan het opnieuw proberen."
 
-#: core/static/core/js/bundle.js:655
+#: core/static/core/js/bundle.js:785
 msgid ""
 "Your passkey wasn't used. Try again, or use another way to confirm it's you."
 msgstr ""
 "Je toegangssleutel is niet gebruikt. Probeer opnieuw, of bevestig op een "
 "andere manier dat jij het bent."
+
+#: core/static/core/js/bundle.js:993
+msgid "Notifications couldn't be turned on. Try again later."
+msgstr "De meldingen konden niet aangezet worden. Probeer het later opnieuw."

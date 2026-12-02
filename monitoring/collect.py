@@ -77,7 +77,8 @@ def queue_lengths() -> dict[str, int]:
 
 # Figures other apps report to /metrics/, registered from their
 # AppConfig.ready() (register_source), so monitoring imports none of them
-# (CODING_STANDARDS.md, "Layers"): "mail_queue" from mailing.
+# (CODING_STANDARDS.md, "Layers"): "mail_queue" from mailing, "chat" from
+# conversations.
 _SOURCES: dict[str, Callable[[], dict[str, int]]] = {}
 
 
@@ -90,6 +91,13 @@ def mail_queue() -> dict[str, int]:
     (mailing.queue_status.snapshot)."""
     source = _SOURCES.get("mail_queue")
     return source() if source else {"pending": 0, "sending": 0, "oldest_due_seconds": 0}
+
+
+def chat() -> dict[str, int]:
+    """The chat's gauges (conversations.metrics): devices with push, and
+    deliveries still waiting for their mail decision."""
+    source = _SOURCES.get("chat")
+    return source() if source else {}
 
 
 def websocket_connections() -> int:

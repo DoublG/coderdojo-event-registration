@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{{ title }} · {% translate "Families" %} · CoderDojo Belgium{% endblock %}
+{% block content %}
+{% comment %}The families in Announcements or an announcement group, for the dojo's team (conversations.views._group_info). Families themselves never see this list.{% endcomment %}
+<div class="shell cd-chat-page">
+  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>
+  <h1 class="heading-lg">{% translate "Families" %}</h1>
+  {% if messages %}<div class="cd-form__notes">{% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
+  <p class="body-sm">
+    {% if conversation.follows == "dojo_families" %}{% translate "Every family of your dojo: the parents and legal guardians of its children and of children booked at its sessions this year. Families who left aren't added back." %}
+    {% elif conversation.follows == "session_families" %}{% if conversation.include_waiting %}{% translate "The families with a place at this session, or on its waiting list. It follows the bookings." %}{% else %}{% translate "The families with a place at this session. It follows the bookings." %}{% endif %}
+    {% else %}{% translate "The families of the children you picked. Families never see who else is in a group." %}{% endif %}
+  </p>
+  <p class="body-sm"><strong>{% blocktranslate count counter=families|length %}{{ counter }} family{% plural %}{{ counter }} families{% endblocktranslate %}</strong></p>
+  <ul class="cd-chat__rows">
+    {% for family in families %}
+      <li class="cd-chat__row">
+        <span class="cd-chat__row-link">
+          <span class="cd-chat__avatar cd-chat__avatar--letter" aria-hidden="true">{{ family.first_name|first|upper }}</span>
+          <span class="cd-chat__row-main"><span class="cd-chat__row-title label">{{ family.get_full_name|default:family.username }}</span></span>
+          {% if picked %}
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="user" value="{{ family.pk }}">
+              <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Remove" %}</button>
+            </form>
+          {% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if add_form %}
+    <form class="cd-form" method="post" style="margin-top: var(--space-5);">
+      {% csrf_token %}<input type="hidden" name="action" value="add">
+      {{ add_form }}
+      <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--secondary label">{% translate "Add" %}</button></div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

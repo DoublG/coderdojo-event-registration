@@ -14,7 +14,7 @@ from accounts.consent import consent_fields
 from accounts.models import Guardianship, Ninja, User
 from campaigns import journeys
 from campaigns import services as campaigns
-from campaigns.models import Campaign, Segment, SegmentGroup, SegmentRule
+from campaigns.models import Campaign, CampaignRecipient, Segment, SegmentGroup, SegmentRule
 from campaigns.segmentation.registry import get_attributes
 from campaigns.segmentation.resolver import SegmentResolver
 from dojos.models import Dojo, DojoMembership
@@ -1671,6 +1671,186 @@ class CampaignChunkTests(TestCase):
 
 def _resolve(segment):
     return set(SegmentResolver().resolve(segment).values_list("username", flat=True))
+
+
+class CampaignRecipientsTests(TestCase):
+    """The Recipients step of an organisation campaign: see who gets it, add
+    or remove people by hand; their mail preferences still decide."""
+
+    def setUp(self):
+        from accounts.models import OrganisationRole
+
+        call_command("load_mail_templates", stdout=StringIO())
+        self.admin = User.objects.create(username="orgadmin", first_name="Ann", email="ann@example.com")
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+        self.girl = make_family("girlfam", Ninja.GIRL, first_name="Gina")
+        self.mixed = make_family("mixedfam", Ninja.BOY, Ninja.GIRL, first_name="Mo")
+        self.boy = make_family("boyfam", Ninja.BOY, first_name="Bert")
+        self.quiet = make_family("quietfam", Ninja.BOY, first_name="Quinn")  # never opted in to the newsletter
+        for family in (self.girl, self.mixed, self.boy):
+            set_preference(family, MailCategory.NEWSLETTER, True, ConsentEvent.SIGNUP)
+        self.campaign = Campaign.objects.create(
+            name="Girlz",
+            segment=_segment(("ninja", "and", [("ninja_gender", "in", [Ninja.GIRL])])),
+            template_key="campaign_girlz",
+            context={"signup_url": "https://example.org"},
+        )
+        self.url = reverse("manage_campaign_recipients", kwargs={"campaign_id": self.campaign.pk})
+        self.client.force_login(self.admin)
+
+    def _audience(self):
+        return set(campaigns.audience(self.campaign).values_list("username", flat=True))
+
+    def _post(self, action, user, **extra):
+        return self.client.post(self.url, {"action": action, "user": user.pk, **extra})
+
+    def test_only_the_communication_area_gets_in(self):
+        self.client.force_login(self.girl)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self._post("remove", self.mixed).status_code, 404)
+        self.assertEqual(self._audience(), {"girlfam", "mixedfam"})
+
+    def test_the_page_lists_everyone_with_their_address(self):
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, "campaigns/manage/campaign_recipients.html")
+        self.assertContains(response, "girlfam@example.com")
+        self.assertContains(response, "mixedfam@example.com")
+        self.assertNotContains(response, "boyfam@example.com")
+        self.assertContains(response, reverse("manage_campaign_launch", kwargs={"campaign_id": self.campaign.pk}))
+        # The draft's page leads here instead of launching straight away.
+        detail = self.client.get(reverse("manage_campaign_detail", kwargs={"campaign_id": self.campaign.pk}))
+        self.assertContains(detail, self.url)
+
+    def test_search_the_list_and_pages(self):
+        response = self.client.get(self.url, {"q": "Gina"})
+        self.assertContains(response, "girlfam@example.com")
+        self.assertNotContains(response, "mixedfam@example.com")
+
+    def test_remove_and_put_back(self):
+        self.assertRedirects(self._post("remove", self.mixed), self.url)
+        self.assertEqual(self._audience(), {"girlfam"})
+        self.assertContains(self.client.get(self.url), "Taken off the list")
+        self._post("add", self.mixed)
+        self.assertEqual(self._audience(), {"girlfam", "mixedfam"})
+        self.assertFalse(CampaignRecipient.objects.exists())  # putting back undoes the removal
+
+    def test_add_someone_the_segment_does_not_pick(self):
+        found = self.client.get(self.url, {"find": "Bert"})
+        self.assertContains(found, "boyfam@example.com")
+        self.assertNotContains(self.client.get(self.url, {"find": "Gina"}), "girlfam@example.com</span>")
+        self._post("add", self.boy)
+        change = CampaignRecipient.objects.get()
+        self.assertEqual((change.user, change.kind, change.changed_by), (self.boy, "added", self.admin))
+        self.assertEqual(self._audience(), {"girlfam", "mixedfam", "boyfam"})
+        self.assertContains(self.client.get(self.url), "added by hand")
+        # Launched, the hand-made changes go with it.
+        campaigns.launch(self.campaign, self.admin)
+        campaigns.queue_mail(self.campaign.pk)
+        self.assertEqual(
+            set(EmailMessage.objects.filter(campaign=self.campaign).values_list("user__username", flat=True)),
+            {"girlfam", "mixedfam", "boyfam"},
+        )
+        # Removing an addition just undoes it (while it's a draft).
+        self.assertEqual(self._post("remove", self.boy).status_code, 302)
+        self.assertTrue(CampaignRecipient.objects.exists())  # launched: nothing changes any more
+
+    def test_someone_added_who_does_not_want_it_is_held_back(self):
+        self._post("add", self.quiet)
+        self.assertNotIn("quietfam", self._audience())
+        response = self.client.get(self.url)
+        self.assertContains(response, "Added, but won't get it")
+        self.assertContains(response, "quietfam@example.com")
+        self._post("remove", self.quiet)
+        self.assertFalse(CampaignRecipient.objects.exists())
+
+    def test_only_active_adults_with_an_address_can_be_added(self):
+        teen = User.objects.create(username="teen", email="teen@example.com", account_type=User.NINJA)
+        gone = make_family("gone", Ninja.GIRL, is_active=False)
+        for account in (teen, gone):
+            with self.assertRaises(campaigns.CampaignError):
+                campaigns.add_recipient(self.campaign, account, self.admin)
+        self.assertFalse(CampaignRecipient.objects.exists())
+
+    def test_hand_picked_people_alone_can_be_launched(self):
+        self.campaign.segment = None
+        self.campaign.save()
+        self.assertIn("Pick a segment: who should get it?", campaigns.launch_problems(self.campaign))
+        campaigns.add_recipient(self.campaign, self.boy, self.admin)
+        self.assertEqual(campaigns.launch_problems(self.campaign), [])
+        campaigns.launch(self.campaign, self.admin)
+        self.assertEqual(campaigns.queue_mail(self.campaign.pk), 1)
+
+    def test_a_launched_campaign_cannot_be_changed(self):
+        campaigns.launch(self.campaign, self.admin)
+        with self.assertRaises(campaigns.CampaignError):
+            campaigns.remove_recipient(self.campaign, self.girl, self.admin)
+        self.assertNotContains(self.client.get(self.url), ">Remove<")
+
+
+class DojoMailRecipientsTests(TestCase):
+    """A dojo's Recipients step: its champion sees names, never addresses, and
+    can only add the dojo's own families and team."""
+
+    def setUp(self):
+        from dojos.testing import make_champion, make_mentor
+
+        call_command("load_mail_templates", stdout=StringIO())
+        self.champion = make_champion(username="champ", email="champ@example.com")
+        self.mentor = make_mentor(username="mentor", email="mentor@example.com", first_name="Mia")
+        self.dojo = make_dojo("Ghent", champion=self.champion, email="ghent@example.com")
+        add_member(self.dojo, self.mentor)
+        other = make_dojo("Antwerp", champion=make_champion(username="other"), email="a@example.com")
+        self.anna = User.objects.create(username="anna", first_name="Anna", email="anna@example.com")
+        self.bob = User.objects.create(username="bob", first_name="Bob", email="bob@example.com")
+        self.stranger = User.objects.create(username="stranger", first_name="Sam", email="sam@example.com")
+        _kid(self.anna, self.dojo)
+        _kid(self.bob, self.dojo)
+        _kid(self.stranger, other)
+        self.mailing = Campaign.objects.create(
+            name="Hi",
+            dojo=self.dojo,
+            category=MailCategory.DOJO_NEWS,
+            template_key="dojo_message",
+            audience="all_families",
+            subject="Hi",
+            message="Hello",
+        )
+        self.url = reverse("dojo_mail_recipients", kwargs={"dojo_id": self.dojo.pk, "campaign_id": self.mailing.pk})
+        self.client.force_login(self.champion)
+
+    def _audience(self):
+        return set(campaigns.audience(self.mailing).values_list("username", flat=True))
+
+    def test_the_champion_sees_names_never_addresses(self):
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, "campaigns/dojo/mail_recipients.html")
+        self.assertContains(response, "Anna")
+        self.assertNotContains(response, "anna@example.com")
+        self.assertContains(self.client.get(self.url, {"find": "an"}), "Anna")  # already on: not offered
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_remove_a_family_and_add_a_team_member(self):
+        self.client.post(self.url, {"action": "remove", "user": self.bob.pk})
+        self.assertNotContains(self.client.get(self.url, {"find": "Mia"}), "mentor@example.com")
+        self.assertContains(self.client.get(self.url, {"find": "Mia"}), "Mia")
+        self.client.post(self.url, {"action": "add", "user": self.mentor.pk})
+        self.assertEqual(self._audience(), {"anna", "mentor"})
+        campaigns.launch(self.mailing, self.champion)
+        self.assertEqual(campaigns.queue_mail(self.mailing.pk), 2)
+
+    def test_another_dojos_family_cannot_be_added(self):
+        self.assertNotContains(self.client.get(self.url, {"find": "Sam"}), "Sam</span>")
+        response = self.client.post(self.url, {"action": "add", "user": self.stranger.pk}, follow=True)
+        self.assertContains(response, "can&#x27;t be added")
+        self.assertNotIn("stranger", self._audience())
+
+    def test_a_muted_dojo_wins_over_adding_by_hand(self):
+        from mailing.preferences import set_dojo_mute
+
+        self.client.post(self.url, {"action": "add", "user": self.mentor.pk})
+        set_dojo_mute(self.mentor, self.dojo, True, ConsentEvent.PREFERENCES)
+        self.assertNotIn("mentor", self._audience())
 
 
 def _segment(*groups):

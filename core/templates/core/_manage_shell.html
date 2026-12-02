@@ -25,7 +25,8 @@ shell_content, shell_extra_style and shell_scripts.
   html, body { margin: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   .admin-page-root .admin-main { flex: 1; min-width: 0; padding: var(--space-5) var(--space-6); box-sizing: border-box; }
-  .admin-page-root .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); gap: var(--space-4); }
+  .admin-page-root .admin-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--space-5); gap: var(--space-4); }
+  /* Wrapping: on a narrow screen a long heading and the buttons don't fit side by side (WCAG 1.4.10 reflow), so the buttons go under the heading. */
   .admin-page-root .admin-topbar h1 { color: var(--ink); margin: 0; }
   /* The notification bell and any page-specific buttons are one flex item
      together, not separate ones: with three top-level children,
