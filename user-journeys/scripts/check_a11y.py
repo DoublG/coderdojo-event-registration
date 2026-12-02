@@ -67,6 +67,8 @@ PERSONAS = {
         "/dojos/51/events/new/",
         "/dojos/51/events/76/",
         "/dojos/51/events/76/attendance/",
+        "/dojos/51/events/77/registrations/",
+        "/dojos/51/events/77/registrations/2333/remove/",
         "/dojos/51/manage/team/",
         "/dojos/51/manage/updates/",
         "/dojos/51/manage/members/",
@@ -83,6 +85,7 @@ PERSONAS = {
     "org-priya-nair": [
         "/manage/campaigns/",
         "/manage/campaigns/2/",
+        "/manage/campaigns/2/recipients/",
         "/manage/segments/",
         "/manage/segments/2/",
         "/manage/journeys/",
