@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Chat info" %} · {{ title }} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Chat info" %} · {{ title }}{% endblock %}
+{% block chat_heading %}{% translate "Chat info" %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}Chat info for a dojo chat (conversations.views._dojo_chat_info): who reads it, and your own settings for it.{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>
-  <h1 class="heading-lg">{% translate "Chat info" %}</h1>
   {% if side == "family" %}
     <p class="body">{% blocktranslate with dojo=conversation.dojo.name %}Your chat with {{ dojo }}. Its whole team reads and answers it: the champion and the mentors. Nobody else does, and the team doesn't see your email address. CoderDojo Belgium only reads it when someone reports it.{% endblocktranslate %}</p>
   {% else %}
@@ -19,5 +18,4 @@
     <li>{% if participant.pinned %}{% translate "Pinned on top of your chats." %}{% elif participant.archived %}{% translate "Archived." %}{% else %}{% translate "In your chats." %}{% endif %}</li>
   </ul>
   <p class="body-sm">{% translate "Change these under Options in the chat." %} <a href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a> · <a href="{% url 'chat_report' conversation.pk %}">{% translate "Report to CoderDojo Belgium" %}</a></p>
-</div>
 {% endblock %}

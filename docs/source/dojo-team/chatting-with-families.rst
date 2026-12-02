@@ -5,6 +5,11 @@ Families can write to your dojo on this site, and you answer there. Open
 **Chats** from your dojo's sidebar, from the menu under your name, or from
 **Needs attention** on the dashboard.
 
+The chats open in your dojo's admin area, with its sidebar beside them, and
+list only that dojo's chats. On the team of more than one dojo, or writing to
+a dojo as a parent yourself? **All your chats** at the top of the list shows
+every chat you have, in one place.
+
 Who reads the chats
 -------------------
 

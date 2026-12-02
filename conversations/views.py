@@ -81,21 +81,65 @@ def _chat_url(conversation: Conversation) -> str:
     return reverse("chat_conversation", args=[conversation.pk])
 
 
-def _page(request, *, conversation=None, side=None, form=None, before=None, status=200, thread_root=None):
+def _shell(request: HttpRequest, dojo: Dojo | None, side: str | None = Side.TEAM) -> dict:
+    """Which page shell a chat page goes in: a dojo's admin area
+    (conversations/_admin_base.html, the sidebar and bell of
+    dojos/_admin_base.html) when it's that dojo's team at work, else the
+    public site's (conversations/_public_base.html, the default). Access to
+    the chat itself is checked before this; this only decides the frame, so
+    someone the admin area turns away (`require_dojo_access`: no managing
+    membership, or below the sign-in policy) gets the public one."""
+    from dojos.access import require_dojo_access
+    from dojos.views import _admin_context
+
+    if dojo is None or side != Side.TEAM:
+        return {}
+    try:
+        dojo_access = require_dojo_access(request, dojo.pk)
+    except Http404:
+        return {}
+    return {
+        "chat_base": "conversations/_admin_base.html",
+        "chat_admin": True,
+        "active": "chats",
+        "chats_url": reverse("chat_dojo", args=[dojo.pk]),
+        **_admin_context(request, dojo_access),
+    }
+
+
+def _admin_rows(rows: dict, dojo_id: int) -> dict:
+    """The chat list in a dojo's admin area: only that dojo's chats, and
+    only the team's side of them (a team member's own family chats stay in
+    the chat app, /chat/)."""
+    rows = {key: [row for row in section if row.conversation.dojo_id == dojo_id] for key, section in rows.items()}
+    rows["family"] = rows["family_groups"] = []
+    for key in ("pinned", "archived"):
+        rows[key] = [row for row in rows[key] if row.side == Side.TEAM]
+    return rows
+
+
+def _page(request, *, conversation=None, side=None, form=None, before=None, status=200, thread_root=None, dojo=None):
     """The chat app: the list, and the open chat (or one of its threads)
-    when there is one."""
+    when there is one. In a dojo's admin area (`_shell`: a chat the team
+    reads, or `dojo` for /dojos/<id>/chats/) the list is only that dojo's."""
     user = request.user
+    shell = _shell(request, conversation.dojo if conversation else dojo, side if conversation else Side.TEAM)
     rows = chat_list(user)
+    team_dojos = list(Dojo.objects.filter(pk__in=access.managed_dojo_ids(user)).order_by("name"))
+    if shell:
+        rows = _admin_rows(rows, shell["dojo"].pk)
+        team_dojos = [d for d in team_dojos if d.pk == shell["dojo"].pk]
     context = {
         "rows": rows,
         "conversation": conversation,
         "side": side,
         "open_id": conversation.pk if conversation else None,
         "today": timezone.localdate().isoformat(),
+        "team_dojos": team_dojos,
+        **shell,
     }
-    context["team_dojos"] = list(Dojo.objects.filter(pk__in=access.managed_dojo_ids(user)).order_by("name"))
     if conversation is None:
-        context["dojos_to_write"] = _dojos_to_write(user, rows)
+        context["dojos_to_write"] = [] if shell else _dojos_to_write(user, rows)
     else:
         if thread_root is not None:
             items, has_more = thread(conversation, thread_root, user, side), False
@@ -172,6 +216,18 @@ def chat_home(request):
 
 
 @login_required
+def chat_dojo(request, dojo_id):
+    """The chats of one dojo, in its admin area (the sidebar's *Chats*)."""
+    from dojos.access import require_dojo_access
+
+    _require_chat_user(request)
+    dojo = require_dojo_access(request, dojo_id).dojo
+    services.team_channel(dojo)
+    services.announcements(dojo)
+    return _page(request, dojo=dojo)
+
+
+@login_required
 def chat_conversation(request, conversation_id):
     _require_chat_user(request)
     conversation, side = access.readable_conversation(request, conversation_id)
@@ -231,7 +287,11 @@ def chat_with_child(request, dojo_id, ninja_id):
     if len(families) == 1:
         url = reverse("chat_with_family", args=[dojo.pk, families[0].pk])
         return redirect(f"{url}?ninja={ninja.pk}")
-    return render(request, "conversations/pick_family.html", {"dojo": dojo, "ninja": ninja, "families": families})
+    return render(
+        request,
+        "conversations/pick_family.html",
+        {"ninja": ninja, "families": families, **_shell(request, dojo), "dojo": dojo},
+    )
 
 
 def _require_team(request, dojo: Dojo) -> None:
@@ -364,7 +424,9 @@ def chat_message_edit(request, message_id):
     if _htmx(request):
         return _bubble_response(request, message, conversation, side, editing=form)
     return render(
-        request, "conversations/edit_message.html", {"form": form, "message": message, "conversation": conversation}
+        request,
+        "conversations/edit_message.html",
+        {"form": form, "message": message, "conversation": conversation, **_shell(request, conversation.dojo, side)},
     )
 
 
@@ -440,7 +502,11 @@ def chat_report(request, conversation_id):
         else:
             flash.success(request, _("Thank you. CoderDojo Belgium will look at this chat."))
             return redirect(_chat_url(conversation))
-    return render(request, "conversations/report.html", {"form": form, "conversation": conversation, "side": side})
+    return render(
+        request,
+        "conversations/report.html",
+        {"form": form, "conversation": conversation, "side": side, **_shell(request, conversation.dojo, side)},
+    )
 
 
 @login_required
@@ -589,7 +655,13 @@ def chat_new(request, dojo_id):
     return render(
         request,
         "conversations/new_team_chat.html",
-        {"dojo": dojo, "channel_form": channel_form, "direct_form": direct_form, "group_form": group_form},
+        {
+            "channel_form": channel_form,
+            "direct_form": direct_form,
+            "group_form": group_form,
+            **_shell(request, dojo),
+            "dojo": dojo,
+        },
     )
 
 
@@ -660,6 +732,7 @@ def chat_info(request, conversation_id):
         request,
         "conversations/info.html",
         {
+            **_shell(request, conversation.dojo, side),
             "conversation": conversation,
             "title": chat_title(conversation, user, side),
             "members": list(current),
@@ -739,6 +812,7 @@ def chat_poll_new(request, conversation_id):
         request,
         "conversations/new_poll.html",
         {
+            **_shell(request, conversation.dojo, side),
             "conversation": conversation,
             "title": chat_title(conversation, user, side),
             "poll_form": poll_form,
@@ -943,6 +1017,7 @@ def chat_message_info(request, message_id):
         request,
         "conversations/message_info.html",
         {
+            **_shell(request, conversation.dojo, side),
             "message": message,
             "conversation": conversation,
             "rows": rows,
@@ -982,6 +1057,7 @@ def _group_info(request, conversation: Conversation, side: str):
         request,
         "conversations/group_info.html",
         {
+            **_shell(request, conversation.dojo, side),
             "conversation": conversation,
             "title": chat_title(conversation, request.user, side),
             "families": families,
@@ -1014,6 +1090,7 @@ def _dojo_chat_info(request, conversation: Conversation, side: str):
         request,
         "conversations/chat_about.html",
         {
+            **_shell(request, conversation.dojo, side),
             "conversation": conversation,
             "side": side,
             "title": chat_title(conversation, request.user, side),

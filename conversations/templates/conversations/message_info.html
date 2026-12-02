@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Info" %} · {{ title }} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Info" %} · {{ title }}{% endblock %}
+{% block chat_heading %}{% translate "Who it reached" %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}#message-{{ message.pk }}">← {{ title }}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}For the dojo's team: which families a group message reached and how (conversations.views.chat_message_info).{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}#message-{{ message.pk }}">← {{ title }}</a></p>
-  <h1 class="heading-lg">{% translate "Who it reached" %}</h1>
   <p class="body-sm">{{ message.body|truncatechars:200 }}</p>
   <div class="cd-table-wrap">
     <table class="cd-table cd-table--zebra">
@@ -23,5 +22,4 @@
       </tbody>
     </table>
   </div>
-</div>
 {% endblock %}

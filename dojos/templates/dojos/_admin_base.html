@@ -72,8 +72,8 @@ for the sidebar link to highlight, and render with dojos.views._admin_context.
           </li>
           {% if dojo_access.can_message_families %}
             <li>
-              {# The chat app (conversations, DATA_MODEL_MESSAGES.md §32): the families waiting for an answer. #}
-              <a href="{% url 'chat_home' %}" class="cd-admin-nav__link label">
+              {# The dojo's chats in its admin area (conversations.views.chat_dojo, DATA_MODEL_MESSAGES.md §32): the families waiting for an answer. #}
+              <a href="{% url 'chat_dojo' dojo_id=dojo.id %}" class="cd-admin-nav__link label{% if active == 'chats' %} cd-admin-nav__link--active{% endif %}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
                 {% translate "Chats" %}{% if chat_unread.team %} <span class="cd-badge cd-badge--accent caption">{{ chat_unread.team }}<span class="visually-hidden"> {% translate "waiting for an answer" %}</span></span>{% endif %}
               </a>

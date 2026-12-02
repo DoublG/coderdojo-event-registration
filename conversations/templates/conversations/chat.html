@@ -1,8 +1,26 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n static %}
-{% block title %}{% if conversation %}{{ title }} · {% endif %}{% translate "Chats" %} · CoderDojo Belgium{% endblock %}
-{% block head_scripts %}<script src="{% static 'core/vendor/htmx/htmx-ext-ws-2.0.1.js' %}"></script>{% include "conversations/partials/_app_head.html" %}{% endblock %}
-{% block content %}
+{% block chat_title %}{% if conversation %}{{ title }} · {% endif %}{% translate "Chats" %}{% endblock %}
+{% block chat_head_scripts %}<script src="{% static 'core/vendor/htmx/htmx-ext-ws-2.0.1.js' %}"></script>{% endblock %}
+{% block chat_meta %}{% include "conversations/partials/_app_head.html" %}{% endblock %}
+{% block chat_heading %}{% translate "Chats" %}{% endblock %}
+{% block chat_actions %}
+  <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_search' %}">{% translate "Search" %}</a>
+  {% if team_dojos %}<a class="cd-btn cd-btn--ghost label" href="{% url 'chat_saved' %}">{% translate "Saved" %}</a>{% endif %}
+  <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
+{% endblock %}
+{% block chat_page %}
+{% if not chat_admin %}
+  {# The end-user design's page head: the title in the site's column, the tools beside it. #}
+  <div class="cd-chat-head{% if conversation %} cd-chat-head--open{% endif %}">
+    <h1 id="chats-heading" class="display-lg">{% translate "Chats" %}</h1>
+    <span class="cd-chat__list-links">
+      <a class="cd-chat__tool label" href="{% url 'chat_search' %}">{% translate "Search" %}</a>
+      {% if team_dojos %}<a class="cd-chat__tool label" href="{% url 'chat_saved' %}">{% translate "Saved" %}</a>{% endif %}
+      <a class="cd-chat__tool label" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
+    </span>
+  </div>
+{% endif %}
 {% comment %}
 The chat app (conversations.views, DATA_MODEL_MESSAGES.md §32): the list of
 chats and, on wide screens beside it, the open chat; on a phone one or the
@@ -13,18 +31,16 @@ fragments it pushes. The CSRF token goes with every htmx request as a header,
 since a bubble pushed live has none of its own.
 {% endcomment %}
 <div hx-ext="ws" ws-connect="/ws/chat/{% if conversation %}{{ conversation.pk }}/{% if thread_root %}thread/{{ thread_root.pk }}/{% endif %}{% endif %}" style="display:none"></div>
-<div class="cd-chat{% if conversation %} cd-chat--open{% endif %}" data-chat{% if conversation %} data-chat-typing{% endif %}
+<div class="cd-chat{% if conversation %} cd-chat--open{% endif %}{% if chat_admin %} cd-chat--admin{% endif %}" data-chat{% if conversation %} data-chat-typing{% endif %}
      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <nav class="cd-chat__list" aria-labelledby="chats-heading">
-    <div class="cd-chat__list-head">
-      <h1 id="chats-heading" class="heading-lg">{% translate "Chats" %}</h1>
-      <span class="cd-chat__list-links">
-        <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_search' %}">{% translate "Search" %}</a>
-        {% if team_dojos %}<a class="cd-btn cd-btn--ghost label" href="{% url 'chat_saved' %}">{% translate "Saved" %}</a>{% endif %}
-        <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_settings' %}">{% translate "Notification settings" %}</a>
-      </span>
-    </div>
-    {% if messages %}
+    {% if chat_admin %}
+      <h2 id="chats-heading" class="visually-hidden">{% blocktranslate with dojo=dojo.name %}Chats at {{ dojo }}{% endblocktranslate %}</h2>
+    {% endif %}
+    {% if chat_admin %}
+      <p class="cd-chat__scope caption">{% blocktranslate with dojo=dojo.name %}Only {{ dojo }}'s chats.{% endblocktranslate %} <a href="{% url 'chat_home' %}">{% translate "All your chats" %}</a></p>
+    {% endif %}
+    {% if messages and not chat_admin %}
       <div class="cd-form__notes">
         {% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}
       </div>
@@ -52,7 +68,7 @@ since a bubble pushed live has none of its own.
     {% if team_dojos %}
       <p class="cd-chat__new">
         {% for dojo in team_dojos %}
-          <a class="cd-btn cd-btn--secondary label" href="{% url 'chat_new' dojo.pk %}">{% if team_dojos|length == 1 %}{% translate "New chat" %}{% else %}{% blocktranslate with dojo=dojo.name %}New chat at {{ dojo }}{% endblocktranslate %}{% endif %}</a>
+          <a class="cd-btn cd-btn--secondary cd-btn--small label" href="{% url 'chat_new' dojo.pk %}">{% if team_dojos|length == 1 %}{% translate "New chat" %}{% else %}{% blocktranslate with dojo=dojo.name %}New chat at {{ dojo }}{% endblocktranslate %}{% endif %}</a>
         {% endfor %}
       </p>
     {% endif %}
@@ -88,12 +104,16 @@ since a bubble pushed live has none of its own.
     {% else %}
       <div class="cd-chat__placeholder">
         <p class="body">{% translate "Pick a chat to read it." %}</p>
-        <p class="caption">{% translate "Chats here are between you and a dojo's whole team. Nobody else sees your name or your address." %}</p>
+        {% if chat_admin %}
+          <p class="caption">{% translate "Every chat with a family is read by the whole team; a team chat only by its members." %}</p>
+        {% else %}
+          <p class="caption">{% translate "Chats here are between you and a dojo's whole team. Nobody else sees your name or your address." %}</p>
+        {% endif %}
       </div>
     {% endif %}
   </section>
 </div>
 {% endblock %}
-{% block extra_script %}
+{% block chat_script %}
 <script nonce="{{ csp_nonce }}">CoderDojo.initChat(document.querySelector("[data-chat]"));</script>
 {% endblock %}

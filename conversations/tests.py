@@ -2042,3 +2042,73 @@ class ChatConsumerTests(TransactionTestCase):
         self.assertNotIn('<p class="cd-chat__text body">In the thread</p>', chat_html)
         await in_thread.disconnect()
         await in_chat.disconnect()
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatInAdminAreaTests(ChatTestMixin, TestCase):
+    """A dojo's team reads its chats in the dojo's admin area
+    (conversations.views._shell); a family, and the team's own family chats,
+    in the public site's shell."""
+
+    ADMIN = "conversations/_admin_base.html"
+    PUBLIC = "conversations/_public_base.html"
+
+    def test_the_sidebar_opens_the_dojos_chats_in_its_admin_area(self):
+        services.write(self.family_chat(), self.parent, "Hello", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_dojo", args=[self.dojo.pk]))
+        self.assertTemplateUsed(response, self.ADMIN)
+        self.assertTemplateUsed(response, "dojos/_admin_base.html")
+        self.assertEqual(response.context["active"], "chats")
+        self.assertContains(response, reverse("chat_dojo", args=[self.dojo.pk]))
+        self.assertEqual(len(response.context["rows"]["team"]), 1)
+        dashboard = self.client.get(reverse("dojo_dashboard", kwargs={"dojo_id": self.dojo.pk}))
+        self.assertContains(dashboard, reverse("chat_dojo", args=[self.dojo.pk]))
+
+    def test_only_that_dojos_team_chats_are_listed(self):
+        other = make_dojo("Antwerp", champion=make_champion(username="other_champ"))
+        add_member(other, self.mentor)
+        other_parent, _ninja = make_family("other", dojo=other)
+        services.write(services.open_as_family(other_parent, other), other_parent, "Hi", side=Side.FAMILY)
+        services.write(self.family_chat(), self.parent, "Hello", side=Side.FAMILY)
+        # The mentor's own chat as a parent stays out of the admin area.
+        _kid = Ninja.objects.create(name="Lou", family_name="Peeters", home_dojo=self.dojo)
+        Guardianship.objects.create(guardian=self.mentor, ninja=_kid)
+        services.write(services.open_as_family(self.mentor, self.dojo), self.mentor, "As a parent", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        rows = self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).context["rows"]
+        listed = [row for section in rows.values() for row in section]
+        self.assertTrue(listed)
+        self.assertTrue(all(row.conversation.dojo_id == self.dojo.pk for row in listed))
+        self.assertTrue(all(row.side == Side.TEAM for row in listed))
+        everything = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual(len(everything["team"]), 2)
+        self.assertEqual(len(everything["family"]), 1)
+
+    def test_the_dojos_chats_need_a_place_on_its_team(self):
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).status_code, 404)
+        self.mentor.background_check_expires_at = timezone.now() - timedelta(days=1)
+        self.mentor.save()
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).status_code, 404)
+
+    def test_a_chat_opens_in_the_shell_of_the_side_reading_it(self):
+        chat = self.family_chat()
+        url = reverse("chat_conversation", args=[chat.pk])
+        self.client.force_login(self.champion)
+        self.assertTemplateUsed(self.client.get(url), self.ADMIN)
+        self.assertTemplateUsed(self.client.get(reverse("chat_info", args=[chat.pk])), self.ADMIN)
+        self.assertTemplateUsed(self.client.get(reverse("chat_new", args=[self.dojo.pk])), self.ADMIN)
+        self.client.force_login(self.parent)
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, self.PUBLIC)
+        self.assertTemplateNotUsed(response, "dojos/_admin_base.html")
+        self.assertTemplateUsed(self.client.get(reverse("chat_home")), self.PUBLIC)
+
+    def test_a_team_channel_opens_in_the_admin_area(self):
+        channel = services.team_channel(self.dojo)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[channel.pk]))
+        self.assertTemplateUsed(response, self.ADMIN)
+        self.assertContains(response, reverse("chat_dojo", args=[self.dojo.pk]))

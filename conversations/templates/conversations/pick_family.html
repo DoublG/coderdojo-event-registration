@@ -1,10 +1,9 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Message the family" %} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Message the family" %}{% endblock %}
+{% block chat_heading %}{% blocktranslate with name=ninja.full_name %}Message the family of {{ name }}{% endblocktranslate %}{% endblock %}
+{% block chat_body %}
 {% comment %}A child with more than one parent or legal guardian: each has their own chat with the dojo (DATA_MODEL_MESSAGES.md §32, open point 1).{% endcomment %}
-<div class="shell cd-chat-page">
-  <h1 class="heading-lg">{% blocktranslate with name=ninja.full_name %}Message the family of {{ name }}{% endblocktranslate %}</h1>
   <p class="body-sm">{% translate "Each parent or guardian has their own chat with your dojo. Pick who to write to; to reach both, write to each." %}</p>
   <ul class="cd-chat__rows">
     {% for family in families %}
@@ -13,5 +12,4 @@
       <li class="body-sm">{% translate "This child has no parent or guardian with an account to write to." %}</li>
     {% endfor %}
   </ul>
-</div>
 {% endblock %}
