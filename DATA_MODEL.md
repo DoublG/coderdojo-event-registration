@@ -416,6 +416,12 @@ erDiagram
     }
 ```
 
+- **Locations** (`dojos.DojoLocation`: name, address, geocoded point; the
+  dojo's *Locations* page, `EDIT_SETTINGS`): the session form's `location_choice`
+  copies the picked location's name onto `venue_name` and its point onto
+  `Event.location`, so a session keeps its venue when the location is removed
+  or changed. Only the dojo's own locations are accepted. A dojo with none gets
+  no picker (the typed venue and the dojo's address, as before).
 - **Adding a child to the attendance list:** `registrations.add_by_team`
   (`dojo_event_attendance_add`, `TAKE_ATTENDANCE`, POST): a child whose home
   dojo is the session's dojo and who has no confirmed place gets one, under
