@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     j.shot(
         "new-event",
         "Planning a new session",
-        "A new session: date and times (Belgian notation), places, age range, audience (e.g. a girls' session), a banner from the image library or an upload, the team running it and the pathways, optionally when registrations open and close. It starts with the dojo's default sign-up questions, and as a draft; publishing opens registrations and the families get the new-sessions mail.",
+        "A new session: date and times (Belgian notation), places, age range, audience (e.g. a girls' session), a banner from the image library or an upload, the team running it and the pathways, optionally when registrations open and close, and a pin on the map where it's held (the events search finds sessions near a place by it; without one the dojo's location counts). It starts with the dojo's default sign-up questions, and as a draft; publishing opens registrations and the families get the new-sessions mail.",
         max_h=2800,
     )
     p = j.go("/dojos/51/events/77/")
