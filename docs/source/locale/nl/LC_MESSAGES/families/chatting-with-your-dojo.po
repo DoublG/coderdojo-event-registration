@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 18:26+0000\n"
+"POT-Creation-Date: 2026-12-02 21:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -127,21 +127,26 @@ msgstr "Mededelingen"
 msgid ""
 "Under **Announcements** in **Chats** you find what your dojo posts for "
 "all its families, and groups it made for some of them (for example the "
-"families of Saturday's session). Only the dojo's team posts there, and "
-"families don't see each other: you don't know who else reads it, and "
-"nobody sees your name. To answer, use **Reply privately** in a message's "
-"**⋯** menu: your answer goes to your own chat with the dojo, quoting the "
-"message."
+"families of Saturday's session). You get the Announcements of your "
+"children's home dojo, and of another dojo while a child is signed up for "
+"one of its sessions: once that session is over, they go. Only the dojo's "
+"team posts there, and families don't see each other: you don't know who "
+"else reads it, and nobody sees your name. To answer, use **Reply "
+"privately** in a message's **⋯** menu: your answer goes to your own chat "
+"with the dojo, quoting the message."
 msgstr ""
 "Onder **Mededelingen** in **Chats** vind je wat je dojo voor al zijn "
 "gezinnen plaatst, en groepen die het voor sommige gezinnen maakte "
-"(bijvoorbeeld de gezinnen van de sessie van zaterdag). Alleen het team "
-"van de dojo plaatst daar berichten, en gezinnen zien elkaar niet: je weet"
-" niet wie er nog meeleest, en niemand ziet je naam. Om te antwoorden "
-"gebruik je **Privé antwoorden** in het menu **⋯** van een bericht: je "
-"antwoord gaat naar je eigen chat met de dojo, met het bericht erbij."
+"(bijvoorbeeld de gezinnen van de sessie van zaterdag). Je krijgt de "
+"Mededelingen van de thuisdojo van je kinderen, en van een andere dojo "
+"zolang een kind ingeschreven is voor een van zijn sessies: als die sessie"
+" voorbij is, verdwijnen ze. Alleen het team van de dojo plaatst daar "
+"berichten, en gezinnen zien elkaar niet: je weet niet wie er nog "
+"meeleest, en niemand ziet je naam. Om te antwoorden gebruik je **Privé "
+"antwoorden** in het menu **⋯** van een bericht: je antwoord gaat naar je "
+"eigen chat met de dojo, met het bericht erbij."
 
-#: ../../source/families/chatting-with-your-dojo.rst:52
+#: ../../source/families/chatting-with-your-dojo.rst:54
 msgid ""
 "The mail about the dojo's Announcements follows your choice for **News "
 "from your dojo** in your mail preferences, and muting the dojo there "
@@ -153,11 +158,11 @@ msgstr ""
 "mededelingen stil. **Opties**, dan **Verlaten**, haalt je voorgoed uit de"
 " mededelingen of een groep."
 
-#: ../../source/families/chatting-with-your-dojo.rst:58
+#: ../../source/families/chatting-with-your-dojo.rst:60
 msgid "Links in a chat"
 msgstr "Links in een chat"
 
-#: ../../source/families/chatting-with-your-dojo.rst:60
+#: ../../source/families/chatting-with-your-dojo.rst:62
 msgid ""
 "A link to a page of this site (a session, a dojo) opens straight away. A "
 "link to any other website first shows \"You're leaving the site\" with "
@@ -168,11 +173,11 @@ msgstr ""
 "site\" met de naam van de website, zodat je die kunt nakijken voor je hem"
 " opent."
 
-#: ../../source/families/chatting-with-your-dojo.rst:65
+#: ../../source/families/chatting-with-your-dojo.rst:67
 msgid "Finding things again"
 msgstr "Dingen terugvinden"
 
-#: ../../source/families/chatting-with-your-dojo.rst:67
+#: ../../source/families/chatting-with-your-dojo.rst:69
 msgid ""
 "**Search** at the top of **Chats** looks through every chat you can read,"
 " for a word, who wrote it, or messages with a file; **Search in this "
@@ -189,11 +194,11 @@ msgstr ""
 " vanzelf terug bij een nieuw bericht. **Info over de chat** zegt wie de "
 "chat leest."
 
-#: ../../source/families/chatting-with-your-dojo.rst:75
+#: ../../source/families/chatting-with-your-dojo.rst:77
 msgid "The mails in your chat"
 msgstr "De mails in je chat"
 
-#: ../../source/families/chatting-with-your-dojo.rst:77
+#: ../../source/families/chatting-with-your-dojo.rst:79
 msgid ""
 "Your chat with a dojo also shows the mails you got about that dojo: "
 "booking confirmations, waiting-list mails, reminders, the dojo's news and"
@@ -211,11 +216,11 @@ msgstr ""
 " eigen vraag erover. Om de mail zelf te lezen, open je hem in je mailbox."
 " Na een jaar blijven alleen het soort mail en de datum over."
 
-#: ../../source/families/chatting-with-your-dojo.rst:85
+#: ../../source/families/chatting-with-your-dojo.rst:87
 msgid "Mail about new messages"
 msgstr "Mail over nieuwe berichten"
 
-#: ../../source/families/chatting-with-your-dojo.rst:87
+#: ../../source/families/chatting-with-your-dojo.rst:89
 msgid ""
 "When the dojo writes to you and you haven't read it on the site within "
 "ten minutes, you get a mail with the message and a link back to the chat."
@@ -237,11 +242,11 @@ msgstr ""
 "Met **Opties** in een chat kun je ook de mail over die ene chat stoppen "
 "voor 8 uur, een week of altijd."
 
-#: ../../source/families/chatting-with-your-dojo.rst:97
+#: ../../source/families/chatting-with-your-dojo.rst:99
 msgid "Notifications on your phone"
 msgstr "Meldingen op je telefoon"
 
-#: ../../source/families/chatting-with-your-dojo.rst:99
+#: ../../source/families/chatting-with-your-dojo.rst:101
 msgid ""
 "On your phone or computer, **Notification settings** in **Chats** has "
 "**Turn on notifications on this device**: a new message then pops up on "
@@ -262,11 +267,11 @@ msgstr ""
 "toont je toestellen met meldingen: **Verwijder** er een die je niet meer "
 "gebruikt, of kies **Een testmelding sturen** om te zien of ze werken."
 
-#: ../../source/families/chatting-with-your-dojo.rst:109
+#: ../../source/families/chatting-with-your-dojo.rst:111
 msgid "Answering by email"
 msgstr "Antwoorden via mail"
 
-#: ../../source/families/chatting-with-your-dojo.rst:111
+#: ../../source/families/chatting-with-your-dojo.rst:113
 msgid ""
 "You can also answer by email: reply to a mail about new messages, or to "
 "any mail that shows as a tile in your chat. Your answer lands in your "
@@ -287,11 +292,11 @@ msgstr ""
 "het adres van je account; een antwoord vanaf een ander adres komt niet "
 "aan."
 
-#: ../../source/families/chatting-with-your-dojo.rst:120
+#: ../../source/families/chatting-with-your-dojo.rst:122
 msgid "Reporting a chat"
 msgstr "Een chat melden"
 
-#: ../../source/families/chatting-with-your-dojo.rst:122
+#: ../../source/families/chatting-with-your-dojo.rst:124
 msgid ""
 "If something in a chat worries you, choose **Options**, then **Report to "
 "CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
@@ -301,11 +306,11 @@ msgstr ""
 "aan CoderDojo Belgium**, en zeg kort wat er mis is. Iemand van de "
 "organisatie leest dan de chat en neemt contact met je op."
 
-#: ../../source/families/chatting-with-your-dojo.rst:127
+#: ../../source/families/chatting-with-your-dojo.rst:129
 msgid "How long a chat is kept"
 msgstr "Hoe lang een chat bewaard wordt"
 
-#: ../../source/families/chatting-with-your-dojo.rst:129
+#: ../../source/families/chatting-with-your-dojo.rst:131
 msgid ""
 "A message is deleted a year after it was written. When you delete your "
 "account, your chats go with it."

@@ -1161,6 +1161,63 @@ class AnnouncementTests(ChatTestMixin, TestCase):
         announcements = rows["family_groups"][0].conversation
         self.assertIn(self.parent, services.group_families(announcements))
 
+    def test_announcements_are_for_the_home_dojo_and_current_sign_ups_only(self):
+        other = make_dojo("Antwerp", champion=make_champion(username="other_champ"))
+        session = Event.objects.create(
+            name="Antwerp Saturday",
+            dojo=other,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=2),
+            end_time=timezone.now() + timedelta(days=2, hours=2),
+        )
+        registration = Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+
+        def dojos():
+            rows = self.client.get(reverse("chat_home")).context["rows"]
+            return sorted(row.conversation.dojo.name for row in rows["family_groups"])
+
+        self.assertEqual(dojos(), ["Antwerp", "Ghent"])
+        announcements = services.announcements(other)
+        self.assertIn(self.parent, services.group_families(announcements))
+        # A session that's over no longer counts, even within the last year.
+        Event.objects.filter(pk=session.pk).update(
+            start_time=timezone.now() - timedelta(days=3), end_time=timezone.now() - timedelta(days=3, hours=-2)
+        )
+        self.assertEqual(dojos(), ["Ghent"])
+        # An open chat's list is up to date as well.
+        Participant.objects.filter(conversation=announcements, user=self.parent).update(left_at=None)
+        chat = services.dojo_chat(self.dojo, self.parent)
+        rows = self.client.get(reverse("chat_conversation", args=[chat.pk])).context["rows"]
+        self.assertEqual([row.conversation.dojo.name for row in rows["family_groups"]], ["Ghent"])
+        services.write(announcements, other.champion, "Doors open at 13:30", side=Side.TEAM)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+        self.assertFalse(Delivery.objects.filter(user=self.parent, message__conversation=announcements).exists())
+        # Signed up again: back in. A cancelled session doesn't count.
+        later = Event.objects.create(
+            name="Antwerp later",
+            dojo=other,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=9),
+            end_time=timezone.now() + timedelta(days=9, hours=2),
+        )
+        registration.event = later
+        registration.save()
+        self.assertEqual(dojos(), ["Antwerp", "Ghent"])
+        Event.objects.filter(pk=later.pk).update(status=Event.CANCELLED)
+        self.assertEqual(dojos(), ["Ghent"])
+
+    def test_a_family_that_left_announcements_stays_out(self):
+        announcements = services.announcements(self.dojo)
+        services.leave(announcements, self.parent, Side.FAMILY)
+        self.client.force_login(self.parent)
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual(rows["family_groups"], [])
+        services.sync_members(announcements)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+
     def test_only_the_team_posts_and_families_get_it_as_dojo_news(self):
         call_command("load_mail_templates", stdout=StringIO())
         announcements = services.announcements(self.dojo)

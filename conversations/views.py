@@ -124,6 +124,10 @@ def _page(request, *, conversation=None, side=None, form=None, before=None, stat
     reads, or `dojo` for /dojos/<id>/chats/) the list is only that dojo's."""
     user = request.user
     shell = _shell(request, conversation.dojo if conversation else dojo, side if conversation else Side.TEAM)
+    if not shell:
+        # The family's Announcements follow its children's dojos on every
+        # page with the list, an open chat too, not only /chat/.
+        services.join_family_announcements(user)
     rows = chat_list(user)
     team_dojos = list(Dojo.objects.filter(pk__in=access.managed_dojo_ids(user)).order_by("name"))
     if shell:
@@ -209,7 +213,6 @@ def _team_dojos(user: User) -> list[Dojo]:
 def chat_home(request):
     user = _require_chat_user(request)
     _team_dojos(user)
-    services.join_family_announcements(user)
     for dojo in Dojo.objects.filter(pk__in=access.team_dojo_ids(user)):
         services.announcements(dojo)
     return _page(request)

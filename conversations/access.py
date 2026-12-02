@@ -189,6 +189,38 @@ def dojo_families(dojo: Dojo) -> QuerySet[User]:
     return families_of(reachable_children(dojo))
 
 
+def current_children(dojo: Dojo, now: "datetime | None" = None) -> QuerySet[Ninja]:
+    """The children a dojo's Announcements are for: those whose home dojo it
+    is, and those with a place or a waiting-list spot at one of its sessions
+    that hasn't ended and isn't cancelled. Narrower than `reachable_children`
+    (which also counts the last `REACHABLE_DAYS` days, for the team writing
+    first): a family hears a dojo's news only while it's their dojo."""
+    signed_up = Registration.objects.filter(event__dojo=dojo, event__end_time__gte=now or timezone.now()).exclude(
+        event__status=Event.CANCELLED
+    )
+    return Ninja.objects.filter(Q(home_dojo=dojo) | Q(pk__in=signed_up.values("ninja_id")))
+
+
+def announcement_families(dojo: Dojo, now: "datetime | None" = None) -> QuerySet[User]:
+    """The families in `dojo`'s Announcements: the parents and legal guardians
+    of its `current_children`."""
+    return families_of(current_children(dojo, now))
+
+
+def announcement_dojo_ids(family: User, now: datetime | None = None) -> set[int]:
+    """The dojos whose Announcements `family` is in: its children's home
+    dojos and the dojos of the sessions they're signed up for (a place or a
+    waiting-list spot, not ended, not cancelled), as `current_children`."""
+    children = reachable_children_of(family)
+    signed_up = (
+        Registration.objects.filter(ninja__in=children, event__end_time__gte=now or timezone.now())
+        .exclude(event__status=Event.CANCELLED)
+        .values_list("event__dojo_id", flat=True)
+    )
+    homes = children.exclude(home_dojo__isnull=True).values_list("home_dojo_id", flat=True)
+    return set(homes) | set(signed_up)
+
+
 def session_families(event: Event, include_waiting: bool = False) -> QuerySet[User]:
     """The families with a place at `event` (and on its waiting list)."""
     registrations = Registration.objects.filter(event=event)

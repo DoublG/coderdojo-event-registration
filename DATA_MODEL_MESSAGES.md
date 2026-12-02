@@ -113,7 +113,7 @@ any of those mails by email** and the answer lands in the chat.
    | Chat | Who's in it | Who reads it | Who can post | Families see each other? |
    |---|---|---|---|---|
    | **Dojo chat** | one family account and the dojo | the whole team and that family | both | — |
-   | **Announcements** | every family of the dojo (kept in step) and the team | everyone in it; families don't see the member list | the team | no; answers go privately to the family's dojo chat |
+   | **Announcements** | the dojo's current families (its home-dojo children's, and those with a child signed up for a session that hasn't ended; kept in step) and the team | everyone in it; families don't see the member list | the team | no; answers go privately to the family's dojo chat |
    | **Announcement group** | a session's families (kept in step with its bookings) or families the team picked, and the team | as above | the team | no; answers go privately |
    | **Team channel** | `#team` (the whole team, kept in step), a session's team (kept in step with `Event.team`), or members someone picked | its members | its members | no families |
    | **Direct message** | two team members, or a small group of them (up to 8) | its members | its members | no families |
@@ -668,7 +668,11 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 >
 > **Phase 3 built** (Announcements and announcement groups; family groups were dropped earlier:
 > families never see each other). `Conversation.kind` `announcements` (one per dojo, following its
-> families: parents and legal guardians of its reachable children, `access.dojo_families`) and
+> families: parents and legal guardians of its current children, `access.announcement_families`:
+> its home-dojo children and those signed up, place or waiting list, for one of its sessions that
+> hasn't ended and isn't cancelled; narrower than the children the team may write to first,
+> `access.reachable_children`, which also counts the last year. A family leaves when that ends,
+> on its next visit to its chats (`services.join_family_announcements`) or the next post) and
 > `announcement_group` (a session's families, `include_waiting` for its waiting list, or families
 > of children the team picked, at most 60). The team posts (the team first in `access.side_in`, so a
 > champion who's a parent there still posts), families read, react (counts only) and answer with

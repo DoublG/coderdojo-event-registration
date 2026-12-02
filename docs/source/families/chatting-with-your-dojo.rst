@@ -44,7 +44,9 @@ Announcements
 
 Under **Announcements** in **Chats** you find what your dojo posts for all
 its families, and groups it made for some of them (for example the families
-of Saturday's session). Only the dojo's team posts there, and families don't
+of Saturday's session). You get the Announcements of your children's home
+dojo, and of another dojo while a child is signed up for one of its sessions:
+once that session is over, they go. Only the dojo's team posts there, and families don't
 see each other: you don't know who else reads it, and nobody sees your
 name. To answer, use **Reply privately** in a message's **⋯** menu: your
 answer goes to your own chat with the dojo, quoting the message.

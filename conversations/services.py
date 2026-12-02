@@ -768,12 +768,14 @@ def sync_members(conversation: Conversation, now: datetime | None = None) -> Non
 
 
 def _sync_families(conversation: Conversation, now: datetime | None = None) -> None:
-    """Announcements follow the dojo's families, a session's group its
-    bookings; a picked group keeps its families while they're families of
-    the dojo. A family that left by itself (`opted_out`) is never added back."""
+    """Announcements follow the dojo's current families
+    (`access.announcement_families`: home dojo, or signed up for a session
+    that hasn't ended), a session's group its bookings; a picked group keeps
+    its families while they're families of the dojo. A family that left by
+    itself (`opted_out`) is never added back."""
     now = now or timezone.now()
     if conversation.follows == Conversation.DOJO_FAMILIES:
-        wanted = set(access.dojo_families(conversation.dojo).values_list("pk", flat=True))
+        wanted = set(access.announcement_families(conversation.dojo, now).values_list("pk", flat=True))
     elif conversation.follows == Conversation.SESSION_FAMILIES and conversation.event is not None:
         wanted = set(
             access.session_families(conversation.event, conversation.include_waiting).values_list("pk", flat=True)
@@ -821,16 +823,30 @@ def announcements(dojo: Dojo) -> Conversation:
     return conversation
 
 
-def join_family_announcements(family: User) -> None:
-    """Put a family in the Announcements of every dojo it belongs to (unless
-    it left them): when it opens its chats, so a new family sees them at once."""
-    dojo_ids = set(access.reachable_children_of(family).values_list("home_dojo_id", flat=True)) | set(
-        access.booked_dojo_ids(family)
-    )
+def join_family_announcements(family: User, now: datetime | None = None) -> None:
+    """Keep a family's Announcements in step when it opens its chats: in
+    those of its children's home dojos and of the dojos where a child is
+    signed up for a session that hasn't ended (`access.announcement_dojo_ids`),
+    out of the others. A family that left one itself (`opted_out`) stays out.
+    Posting syncs the whole list too (`sync_members`), so nobody else gets
+    the news in between."""
+    now = now or timezone.now()
+    dojo_ids = access.announcement_dojo_ids(family, now)
     for dojo in Dojo.objects.public().filter(pk__in=dojo_ids):
         conversation = announcements(dojo)
-        if not conversation.participants.filter(user=family).exists():
-            Participant.objects.create(conversation=conversation, user=family, side=Side.FAMILY)
+        row = conversation.participants.filter(user=family).first()
+        if row is None:
+            Participant.objects.create(conversation=conversation, user=family, side=Side.FAMILY, joined_at=now)
+        elif row.left_at is not None and not row.opted_out:
+            row.left_at, row.joined_at = None, now
+            row.save(update_fields=["left_at", "joined_at"])
+    Participant.objects.filter(
+        user=family,
+        side=Side.FAMILY,
+        left_at__isnull=True,
+        conversation__kind=Conversation.ANNOUNCEMENTS,
+        conversation__follows=Conversation.DOJO_FAMILIES,
+    ).exclude(conversation__dojo_id__in=dojo_ids).update(left_at=now)
 
 
 def session_families_group(event: Event, include_waiting: bool = False) -> Conversation:
