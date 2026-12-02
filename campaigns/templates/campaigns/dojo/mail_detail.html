@@ -28,6 +28,7 @@ and how it went (campaigns.dojo_views.dojo_mail_detail).
         {% else %}
           {% include "campaigns/dojo/_reach.html" %}
         {% endif %}
+        {% if dojo_access.can_send_mail %}<p class="body-sm"><a href="{% url 'dojo_mail_recipients' dojo_id=dojo.id campaign_id=campaign.id %}">{% translate "See who gets it" %} →</a></p>{% endif %}
       </section>
       {% if stats %}
         <section class="cd-card">

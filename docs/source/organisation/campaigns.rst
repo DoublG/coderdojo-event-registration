@@ -22,12 +22,30 @@ The campaign's page shows the mail in every language as it will look, and
 how many people it will reach, with examples. **Send a test to me** sends it
 to your own address first.
 
+Checking who gets it
+--------------------
+
+**Next: check who gets it** opens the list of everyone the campaign will
+reach, with their email addresses, in pages of 50. **Search the list** finds
+someone by name or address.
+
+- **Remove** takes someone off the list. They show under **Taken off the
+  list**, where **Put back** undoes it.
+- **Add someone** finds any account by name or email address and adds it,
+  even when the segment doesn't pick it. A campaign can also go to only the
+  people you added, without a segment.
+
+Mail preferences always come first: someone you add who doesn't want this
+kind of mail (for example, who never subscribed to the newsletter) shows
+under **Added, but won't get it** and is not sent the mail.
+
 Launching
 ---------
 
-**Launch** checks the campaign and sends it (or waits until its time). From
-that moment the list of people is fixed: changing the segment afterwards
-doesn't change who this campaign goes to. The mail goes out gradually, so a
+**Launch**, at the bottom of the list of people, checks the campaign and
+sends it (or waits until its time). From that moment the list of people is
+fixed: changing the segment afterwards doesn't change who this campaign goes
+to, and nobody can be added or removed any more. The mail goes out gradually, so a
 large campaign can take a while. Someone who unsubscribes in the meantime
 doesn't get it any more.
 

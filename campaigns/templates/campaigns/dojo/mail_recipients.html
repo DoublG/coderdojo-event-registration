@@ -1,0 +1,17 @@
+{% extends "dojos/_admin_base.html" %}
+{% load i18n %}
+{% block admin_page_title %}{% blocktranslate with subject=campaign.subject %}Who gets it: {{ subject }}{% endblocktranslate %}{% endblock %}
+{% block admin_heading %}{% blocktranslate with subject=campaign.subject %}Who gets it: {{ subject }}{% endblocktranslate %} {% include "campaigns/manage/_status_badge.html" %}{% endblock %}
+{% block admin_extra_style %}{% include "campaigns/dojo/_styles.html" %}{% include "campaigns/_recipients_styles.html" %}{% endblock %}
+
+{% block admin_content %}
+{% comment %}
+The step before sending a dojo's mail (campaigns.dojo_views.dojo_mail_recipients,
+SEND_MAIL): names only, never addresses (DATA_MODEL_MAILING.md §25, decision 10).
+{% endcomment %}
+<div class="dojo-mail">
+  <p class="body-sm"><a href="{% url 'dojo_mail_detail' dojo_id=dojo.id campaign_id=campaign.id %}">← {% translate "Back to the mail" %}</a></p>
+  <p class="body">{{ audience }}</p>
+  {% include "campaigns/_recipients.html" with send_template="campaigns/dojo/_recipients_send.html" %}
+</div>
+{% endblock %}

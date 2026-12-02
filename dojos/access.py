@@ -66,6 +66,10 @@ VIEW_REPORTS = "view_reports"
 # read and answer the dojo chats, write to a family first. Every chat with a
 # family is the whole team's, never one volunteer's.
 MESSAGE_FAMILIES = "message_families"
+# Remove a child's place or waiting-list spot for the family (they phoned or
+# mailed) and give a free place to a waiting child (Dojo.waitlist_mode), on
+# the session's Registrations page (dojos.views.registrations).
+MANAGE_REGISTRATIONS = "manage_registrations"
 ALL_CAPABILITIES = frozenset(
     {
         TAKE_ATTENDANCE,
@@ -81,6 +85,7 @@ ALL_CAPABILITIES = frozenset(
         SEND_MAIL,
         VIEW_REPORTS,
         MESSAGE_FAMILIES,
+        MANAGE_REGISTRATIONS,
     }
 )
 
@@ -164,6 +169,10 @@ class DojoAccess:
     @property
     def can_message_families(self) -> bool:
         return self.can(MESSAGE_FAMILIES)
+
+    @property
+    def can_manage_registrations(self) -> bool:
+        return self.can(MANAGE_REGISTRATIONS)
 
 
 def managing_membership(user: "User | AnonymousUser", dojo: Dojo) -> DojoMembership | None:

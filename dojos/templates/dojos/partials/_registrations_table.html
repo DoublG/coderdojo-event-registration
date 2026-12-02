@@ -1,0 +1,47 @@
+{% load i18n %}{% comment %}
+One table of dojo_event_registrations.html: `rows` (Registration with
+ninja and ninja.guardianships prefetched), `waiting` (show the waiting-list
+position), `can_remove` (a Remove link per row: MANAGE_REGISTRATIONS, until
+the session ends), and on the waiting list `can_give`/`free_places` (a Give
+a place button while a place is free: events.registrations.give_place).
+{% endcomment %}
+<div class="cd-table-wrap">
+  <table class="cd-table cd-table--zebra">
+    <thead>
+      <tr>
+        {% if waiting %}<th class="label" scope="col">{% translate "Position" %}</th>{% endif %}
+        <th class="label" scope="col">{% translate "Ninja" %}</th>
+        <th class="label" scope="col">{% translate "Age" %}</th>
+        <th class="label" scope="col">{% translate "Guardians" %}</th>
+        <th class="label" scope="col">{% translate "Signed up" %}</th>
+        {% if can_remove %}<th class="label" scope="col">{% translate "Actions" %}</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for registration in rows %}{% with ninja=registration.ninja %}
+        <tr>
+          {% if waiting %}<td class="body-sm">{{ forloop.counter }}</td>{% endif %}
+          <td class="body-sm">{{ ninja.full_name }}</td>
+          <td class="body-sm">{{ ninja.age|default:"—" }}</td>
+          <td class="body-sm">{% for guardianship in ninja.guardianships.all %}{{ guardianship.guardian.get_full_name|default:guardianship.guardian.username }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+          <td class="body-sm">{{ registration.created_at|date:"j M Y, H:i" }}</td>
+          {% if can_remove %}
+            <td class="body-sm">
+              <div class="registrations__actions">
+              {% if waiting and can_give and free_places > 0 %}
+                <form method="post" action="{% url 'dojo_event_give_place' dojo_id=dojo.id event_id=event.id registration_id=registration.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="cd-btn cd-btn--secondary label"
+                          aria-label="{% blocktranslate with name=ninja.full_name %}Give {{ name }} a place{% endblocktranslate %}">{% translate "Give a place" %}</button>
+                </form>
+              {% endif %}
+              <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_registration_remove' dojo_id=dojo.id event_id=event.id registration_id=registration.id %}"
+                 aria-label="{% blocktranslate with name=ninja.full_name %}Remove {{ name }}{% endblocktranslate %}">{% translate "Remove" %}</a>
+              </div>
+            </td>
+          {% endif %}
+        </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>

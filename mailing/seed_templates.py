@@ -219,6 +219,55 @@ que la personne suivante reçoive la place : {{ account_url }}
         },
     },
     {
+        "key": "place_removed",
+        "category": MailCategory.REGISTRATION,
+        "description": "The dojo team cancelled a ninja's place, or took them off the waiting list, for the "
+        "family (e.g. after a phone call or a mail). Variables: ninja_name, event_name, dojo_name, start_time, "
+        "was_waiting (they were on the waiting list), event_url, account_url.",
+        "subject": {
+            "en-us": "{{ ninja_name }} is no longer signed up for {{ event_name }}",
+            "nl-be": "{{ ninja_name }} is niet meer ingeschreven voor {{ event_name }}",
+            "fr-be": "{{ ninja_name }} n'est plus inscrit·e à {{ event_name }}",
+        },
+        "body": {
+            "en-us": """
+Hi {{ recipient_name }},
+
+The team of {{ dojo_name }} has {% if was_waiting %}taken {{ ninja_name }} off the waiting list{% else %}cancelled {{ ninja_name }}'s place{% endif %}
+for {{ event_name }} on {{ start_time|date:"l j F" }}, as you asked them to.
+
+Was this a mistake? Reply to this mail or contact the dojo. You can also sign up
+again on the session's page, as long as registrations are open: {{ event_url }}
+
+Your registrations: {{ account_url }}
+""",
+            "nl-be": """
+Hallo {{ recipient_name }},
+
+Het team van {{ dojo_name }} heeft {% if was_waiting %}{{ ninja_name }} van de wachtlijst gehaald{% else %}de plaats van {{ ninja_name }} geannuleerd{% endif %}
+voor {{ event_name }} op {{ start_time|date:"l j F" }}, zoals je hen vroeg.
+
+Is dit een vergissing? Antwoord op deze mail of neem contact op met de dojo. Je
+kan ook opnieuw inschrijven op de pagina van de sessie, zolang de inschrijvingen
+open zijn: {{ event_url }}
+
+Je inschrijvingen: {{ account_url }}
+""",
+            "fr-be": """
+Bonjour {{ recipient_name }},
+
+L'équipe du {{ dojo_name }} a {% if was_waiting %}retiré {{ ninja_name }} de la liste d'attente{% else %}annulé la place de {{ ninja_name }}{% endif %}
+pour {{ event_name }} le {{ start_time|date:"l j F" }}, comme vous le lui avez demandé.
+
+S'agit-il d'une erreur ? Répondez à ce mail ou contactez le dojo. Vous pouvez aussi
+vous réinscrire sur la page de la session, tant que les inscriptions sont ouvertes :
+{{ event_url }}
+
+Vos inscriptions : {{ account_url }}
+""",
+        },
+    },
+    {
         "key": "session_reminder",
         "category": MailCategory.REMINDER,
         "description": "Two days before a session, for every confirmed registration. "
@@ -2678,6 +2727,7 @@ _session_notice = {
 SAMPLE_CONTEXT = {
     "registration_confirmed": {**_common, **_event, **_answers},
     "waitlist_promoted": {**_common, **_event, **_answers},
+    "place_removed": {**_common, **_event, "was_waiting": False},
     "registration_waitlisted": {**_common, **_event, **_answers},
     "session_reminder": {**_common, **_event, **_answers},
     "new_sessions_at_dojo": {

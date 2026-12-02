@@ -889,6 +889,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
         from content.forms import PromotionForm, SponsorForm
         from conversations.forms import ChatSettingsForm, ComposeForm, EditMessageForm, ReportChatForm
         from dojos.forms import (
+            AddChildToSessionForm,
             AddMentorForm,
             AnnouncementForm,
             AwardBadgeForm,
@@ -897,6 +898,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             DojoProfileForm,
             EventQuestionForm,
             PromoteYouthMentorForm,
+            RemoveRegistrationForm,
             TransferChampionForm,
         )
         from dojos.testing import make_dojo
@@ -950,6 +952,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             AddMentorForm(),
             PromoteYouthMentorForm(candidates=Ninja.objects.none()),
             TransferChampionForm(candidates=bruges.memberships.all()),
+            RemoveRegistrationForm(),
             ApiClientForm(),
             ComposeForm(children=[Ninja(pk=1, name="Emma")], sessions=[]),
             EditMessageForm(),
@@ -965,6 +968,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             AwardBeltForm(registration=Registration(pk=1, ninja=Ninja(name="Emma")), offered=[]),
             AwardBadgeForm(registration=Registration(pk=1, ninja=Ninja(name="Emma")), offered=[]),
             DojoMailingForm(dojo=make_dojo("Liège")),
+            AddChildToSessionForm(event=Event(pk=1, dojo=bruges), candidates=Ninja.objects.none()),
         ]
 
     def test_labels_and_help_texts_are_translated(self):

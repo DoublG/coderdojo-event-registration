@@ -127,6 +127,7 @@ class EventSearchForm(SearchFiltersMixin, forms.Form):
 # existing event's values are shown the way the fields read them back.
 BELGIAN_DATE_FORMAT = "%d/%m/%Y"
 BELGIAN_TIME_FORMAT = "%H:%M"
+BELGIAN_DATETIME_FORMAT = "%d/%m/%Y %H:%M"
 
 NO_TEMPLATE_IMAGE = ""
 
@@ -168,6 +169,26 @@ class EventForm(forms.ModelForm):
             format=BELGIAN_TIME_FORMAT,
         ),
     )
+    registration_opens_at = forms.DateTimeField(
+        required=False,
+        label=_("Registrations open"),
+        input_formats=[BELGIAN_DATETIME_FORMAT],
+        widget=forms.DateTimeInput(
+            attrs={"placeholder": _("dd/mm/yyyy HH:MM"), "inputmode": "numeric"},
+            format=BELGIAN_DATETIME_FORMAT,
+        ),
+        help_text=_("Optional. Before this moment families can't sign up. Blank: as soon as the session is open."),
+    )
+    registration_closes_at = forms.DateTimeField(
+        required=False,
+        label=_("Registrations close"),
+        input_formats=[BELGIAN_DATETIME_FORMAT],
+        widget=forms.DateTimeInput(
+            attrs={"placeholder": _("dd/mm/yyyy HH:MM"), "inputmode": "numeric"},
+            format=BELGIAN_DATETIME_FORMAT,
+        ),
+        help_text=_("Optional. From this moment families can't sign up any more. Blank: only the status closes them."),
+    )
     # Not a model field — a shortcut that, on save(), points `image` at one
     # of the standard event banners (core.image_library, no copy made)
     # instead of requiring an upload. An uploaded file (see save()) always
@@ -183,6 +204,9 @@ class EventForm(forms.ModelForm):
         fields = [
             "name",
             "places",
+            "waitlist_mode",
+            "registration_opens_at",
+            "registration_closes_at",
             "external_registration_url",
             "venue_name",
             "image",
@@ -196,6 +220,7 @@ class EventForm(forms.ModelForm):
         labels = {
             "name": _("Name"),
             "places": _("Places"),
+            "waitlist_mode": _("When a place frees up"),
             "external_registration_url": _("Registration on another website"),
             "venue_name": _("Venue"),
             "image": _("…or upload your own"),
@@ -209,6 +234,10 @@ class EventForm(forms.ModelForm):
         # Every shown help text translated; the model's own are English notes for the admin.
         help_texts = {
             "places": _("How many children can register before new sign-ups go on the waiting list."),
+            "waitlist_mode": _(
+                "Automatic: the child waiting longest gets the place at once. The team chooses: the place stays "
+                "free, and you give it to a child on the waiting list. A new session starts with your dojo's setting."
+            ),
             "external_registration_url": _(
                 "Optional. When set, the event page links there instead of showing the sign-up form, and Places isn't needed."
             ),
@@ -240,12 +269,19 @@ class EventForm(forms.ModelForm):
             "max_age": forms.NumberInput(attrs={"placeholder": _("18")}),
             "team": forms.CheckboxSelectMultiple,
             "pathways": forms.CheckboxSelectMultiple,
+            "waitlist_mode": forms.RadioSelect,
         }
 
     def __init__(self, *args, dojo, **kwargs):
         super().__init__(*args, **kwargs)
         # Not sent (an older form, a script): keep the model default.
         self.fields["audience"].required = False
+        # A new session starts with the dojo's waiting-list mode; not sent
+        # (an older form): keep the session's own, or the dojo's on a new one.
+        self.fields["waitlist_mode"].choices = Event.WAITLIST_CHOICES
+        self.fields["waitlist_mode"].required = False
+        if not self.instance.waitlist_mode:
+            self.initial["waitlist_mode"] = dojo.waitlist_mode or Event.AUTO
         # Only the organisation's own events (an organisation dojo, DATA_MODEL.md
         # §12) may take registrations on another website; for those, places
         # are optional.
@@ -253,6 +289,9 @@ class EventForm(forms.ModelForm):
             self.fields["places"].required = False
         else:
             del self.fields["external_registration_url"]
+        if dojo.is_organisation:
+            del self.fields["registration_opens_at"]
+            del self.fields["registration_closes_at"]
         # Who runs this session: anyone active on the dojo's team (champion,
         # mentors and youth mentors), shown as "Name (Role)".
         self.fields["team"].queryset = dojo.memberships.active().select_related("user").order_by("user__first_name")
@@ -282,6 +321,11 @@ class EventForm(forms.ModelForm):
     def clean_audience(self):
         return self.cleaned_data.get("audience") or Event.EVERYONE
 
+    def clean_waitlist_mode(self):
+        return (
+            self.cleaned_data.get("waitlist_mode") or self.instance.waitlist_mode or self.initial.get("waitlist_mode")
+        )
+
     def clean(self):
         cleaned_data = super().clean()
         # The rules every session meets, on the site and through the API.
@@ -292,6 +336,8 @@ class EventForm(forms.ModelForm):
             min_age=cleaned_data.get("min_age"),
             max_age=cleaned_data.get("max_age"),
             registers_externally=bool(cleaned_data.get("external_registration_url")),
+            registration_opens_at=cleaned_data.get("registration_opens_at"),
+            registration_closes_at=cleaned_data.get("registration_closes_at"),
         )
         for field, message in problems.items():
             self.add_error(field, message)

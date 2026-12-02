@@ -77,6 +77,7 @@
         <p class="caption" style="margin-top: var(--space-3);">{% translate "For example:" %}</p>
         <ul class="body-sm">{% for account in audience_sample %}<li>{{ account.get_full_name|default:account.get_username }} · {{ account.email }}</li>{% empty %}<li>{% translate "Nobody yet." %}</li>{% endfor %}</ul>
       {% endif %}
+      <p class="body-sm"><a href="{% url 'manage_campaign_recipients' campaign_id=campaign.id %}">{% if campaign.is_editable and not campaign.dojo %}{% translate "See everyone, add or remove people" %}{% else %}{% translate "See everyone" %}{% endif %} →</a></p>
       <p class="caption">{% blocktranslate with rate=stats.rate_limit %}Goes out at up to {{ rate }} batches a minute; held-back mail is for people who unsubscribed, blocked addresses or inactive accounts.{% endblocktranslate %}</p>
     </div>
 
@@ -100,10 +101,7 @@
           {% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Send a test to me" %}</button>
         </form>
         {% if campaign.is_editable %}
-          <form method="post" action="{% url 'manage_campaign_launch' campaign_id=campaign.id %}"
-                data-confirm="{% if campaign.scheduled_at %}{% blocktranslate asvar confirm_msg with name=campaign.name count=stats.audience when=campaign.scheduled_at|date:"d/m/Y H:i" %}Send “{{ name }}” to {{ count }} people on {{ when }}?{% endblocktranslate %}{% else %}{% blocktranslate asvar confirm_msg with name=campaign.name count=stats.audience %}Send “{{ name }}” to {{ count }} people?{% endblocktranslate %}{% endif %}{{ confirm_msg }}">
-            {% csrf_token %}<button type="submit" class="cd-btn cd-btn--primary label"{% if problems %} disabled{% endif %}>{% translate "Launch" %}</button>
-          </form>
+          <a class="cd-btn cd-btn--primary label" href="{% url 'manage_campaign_recipients' campaign_id=campaign.id %}">{% translate "Next: check who gets it" %} →</a>
         {% endif %}
         {% if campaign.status == 'draft' or campaign.status == 'queued' or campaign.status == 'sending' %}
           <form method="post" action="{% url 'manage_campaign_cancel' campaign_id=campaign.id %}"

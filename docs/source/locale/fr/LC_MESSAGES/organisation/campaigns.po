@@ -7,9 +7,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-29 15:46+0000\n"
+"POT-Creation-Date: 2026-12-02 03:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Claude <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -88,24 +88,71 @@ msgstr ""
 "**M'envoyer un test** vous l'envoie d'abord à votre propre adresse."
 
 #: ../../source/organisation/campaigns.rst:26
-msgid "Launching"
-msgstr "Lancer"
+msgid "Checking who gets it"
+msgstr "Vérifier qui la reçoit"
 
 #: ../../source/organisation/campaigns.rst:28
 msgid ""
-"**Launch** checks the campaign and sends it (or waits until its time). "
-"From that moment the list of people is fixed: changing the segment "
-"afterwards doesn't change who this campaign goes to. The mail goes out "
-"gradually, so a large campaign can take a while. Someone who unsubscribes"
-" in the meantime doesn't get it any more."
+"**Next: check who gets it** opens the list of everyone the campaign will "
+"reach, with their email addresses, in pages of 50. **Search the list** "
+"finds someone by name or address."
 msgstr ""
-"**Lancer** vérifie la campagne et l'envoie (ou attend le moment choisi). "
-"Dès lors, la liste des personnes est figée : modifier le segment ensuite "
-"ne change pas les destinataires de cette campagne. Les e-mails partent "
-"progressivement, une grande campagne peut donc prendre un moment. Une "
-"personne qui se désabonne entre-temps ne la reçoit plus."
+"**Suivant : vérifier qui le reçoit** ouvre la liste de toutes les "
+"personnes que la campagne atteindra, avec leur adresse e-mail, par pages "
+"de 50. **Rechercher dans la liste** trouve quelqu'un par son nom ou son "
+"adresse."
+
+#: ../../source/organisation/campaigns.rst:32
+msgid ""
+"**Remove** takes someone off the list. They show under **Taken off the "
+"list**, where **Put back** undoes it."
+msgstr ""
+"**Retirer** enlève quelqu'un de la liste. La personne apparaît alors sous"
+" **Retirés de la liste**, où **Remettre** annule ce choix."
 
 #: ../../source/organisation/campaigns.rst:34
+msgid ""
+"**Add someone** finds any account by name or email address and adds it, "
+"even when the segment doesn't pick it. A campaign can also go to only the"
+" people you added, without a segment."
+msgstr ""
+"**Ajouter quelqu'un** trouve n'importe quel compte par son nom ou son "
+"adresse e-mail et l'ajoute, même si le segment ne le choisit pas. Une "
+"campagne peut aussi aller uniquement aux personnes que vous avez "
+"ajoutées, sans segment."
+
+#: ../../source/organisation/campaigns.rst:38
+msgid ""
+"Mail preferences always come first: someone you add who doesn't want this"
+" kind of mail (for example, who never subscribed to the newsletter) shows"
+" under **Added, but won't get it** and is not sent the mail."
+msgstr ""
+"Les préférences e-mail priment toujours : une personne que vous ajoutez "
+"mais qui ne veut pas ce type d'e-mail (par exemple, qui ne s'est jamais "
+"abonnée à la newsletter) apparaît sous **Ajoutés, mais ne le recevront "
+"pas** et ne reçoit pas l'e-mail."
+
+#: ../../source/organisation/campaigns.rst:43
+msgid "Launching"
+msgstr "Lancer"
+
+#: ../../source/organisation/campaigns.rst:45
+msgid ""
+"**Launch**, at the bottom of the list of people, checks the campaign and "
+"sends it (or waits until its time). From that moment the list of people "
+"is fixed: changing the segment afterwards doesn't change who this "
+"campaign goes to, and nobody can be added or removed any more. The mail "
+"goes out gradually, so a large campaign can take a while. Someone who "
+"unsubscribes in the meantime doesn't get it any more."
+msgstr ""
+"**Lancer**, en bas de la liste des personnes, vérifie la campagne et "
+"l'envoie (ou attend le moment choisi). Dès lors, la liste des personnes "
+"est figée : modifier le segment ensuite ne change pas les destinataires "
+"de cette campagne, et plus personne ne peut être ajouté ou retiré. Les "
+"e-mails partent progressivement, une grande campagne peut donc prendre un"
+" moment. Une personne qui se désabonne entre-temps ne la reçoit plus."
+
+#: ../../source/organisation/campaigns.rst:52
 msgid ""
 "While it's going out, **Cancel campaign** stops the mail that hasn't been"
 " sent yet. Once everything is out, the campaign shows as **Sent**, with "
@@ -118,11 +165,11 @@ msgstr ""
 "retenus (désabonnés, adresses bloquées), sont revenus ou ont échoué, et "
 "combien de personnes se sont désabonnées depuis."
 
-#: ../../source/organisation/campaigns.rst:40
+#: ../../source/organisation/campaigns.rst:58
 msgid "Dojos' own mail"
 msgstr "Mails propres aux dojos"
 
-#: ../../source/organisation/campaigns.rst:42
+#: ../../source/organisation/campaigns.rst:60
 msgid ""
 "A dojo's champion can also mail the dojo's own families, to one of a few "
 "prepared groups (see :doc:`../dojo-team/mailing-your-families`). Those "
@@ -130,5 +177,13 @@ msgid ""
 " you show only the organisation's or one dojo's. You can read a dojo's "
 "mail as the families get it, but only its champion edits, tests and sends"
 " it. While it's going out, you can stop it with **Stop sending**."
-msgstr "Le champion d'un dojo peut aussi écrire aux familles du dojo, à l'un de quelques groupes préparés (voir :doc:`../dojo-team/mailing-your-families`). Ces mails figurent dans la même liste : **Envoyé par** indique qui a envoyé chacun d'eux et permet de n'afficher que ceux de l'organisation ou d'un dojo. Vous pouvez lire le mail d'un dojo tel que les familles le reçoivent, mais seul son champion le modifie, le teste et l'envoie. Pendant l'envoi, vous pouvez l'arrêter avec **Arrêter l'envoi**."
+msgstr ""
+"Le champion d'un dojo peut aussi écrire aux familles du dojo, à l'un de "
+"quelques groupes préparés (voir :doc:`../dojo-team/mailing-your-"
+"families`). Ces mails figurent dans la même liste : **Envoyé par** "
+"indique qui a envoyé chacun d'eux et permet de n'afficher que ceux de "
+"l'organisation ou d'un dojo. Vous pouvez lire le mail d'un dojo tel que "
+"les familles le reçoivent, mais seul son champion le modifie, le teste et"
+" l'envoie. Pendant l'envoi, vous pouvez l'arrêter avec **Arrêter "
+"l'envoi**."
 
