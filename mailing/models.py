@@ -94,6 +94,10 @@ class EmailMessage(models.Model):
             # "Sent in the last 24 hours" on the Mail queue pages: a range in
             # the index instead of reading every sent mail (MEMORY_PROFILE.md).
             models.Index(fields=["status", "sent_at"], name="mailing_sent_idx"),
+            # A family's mails about one dojo, as tiles in its chat with that
+            # dojo (conversations.queries.mail_tiles). The biggest table: time
+            # this migration on a copy of production before deploying it.
+            models.Index(fields=["user", "dojo", "created_at"], name="mailing_user_dojo_idx"),
         ]
 
     def __str__(self):

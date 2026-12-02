@@ -1,0 +1,37 @@
+{% load i18n %}{% comment %}
+A poll inside its bubble (conversations.queries.PollView): the answers with
+their counts and, unless it's anonymous, who picked them. Voting posts the
+picked options (htmx swaps the bubble; without JavaScript a plain POST).
+An availability poll offers to put its yes answers on the session's team.
+{% endcomment %}{% with p=bubble.poll m=bubble.message %}
+<div class="cd-chat__poll">
+  <form method="post" action="{% url 'chat_poll_vote' p.poll.pk %}"
+        hx-post="{% url 'chat_poll_vote' p.poll.pk %}" hx-target="#message-{{ m.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <fieldset class="cd-chat__poll-options">
+      <legend class="visually-hidden">{{ m.body }}</legend>
+      {% for o in p.options %}
+        <label class="cd-chat__poll-option{% if o.mine %} cd-chat__poll-option--mine{% endif %}">
+          <span class="cd-chat__poll-bar" style="width: {{ o.percent }}%;" aria-hidden="true"></span>
+          <input type="{% if p.poll.multiple %}checkbox{% else %}radio{% endif %}" name="option" value="{{ o.option.pk }}"{% if o.mine %} checked{% endif %}{% if p.closed or read_only %} disabled{% endif %}>
+          <span class="cd-chat__poll-text body-sm">{{ o.option.text }}</span>
+          <span class="cd-chat__poll-count caption">{% blocktranslate count counter=o.count %}{{ counter }} vote{% plural %}{{ counter }} votes{% endblocktranslate %}</span>
+          {% if o.voters %}<span class="cd-chat__poll-voters caption">{{ o.voters|join:", " }}</span>{% endif %}
+        </label>
+      {% endfor %}
+    </fieldset>
+    {% if not p.closed and not read_only %}
+      <button type="submit" class="cd-btn cd-btn--secondary label">{% if p.voted %}{% translate "Change my answer" %}{% else %}{% translate "Answer" %}{% endif %}</button>
+    {% endif %}
+  </form>
+  <p class="cd-chat__poll-meta caption">
+    {% blocktranslate count counter=p.voters %}{{ counter }} person answered{% plural %}{{ counter }} people answered{% endblocktranslate %}{% if p.poll.anonymous %} · {% translate "anonymous" %}{% endif %}{% if p.poll.multiple %} · {% translate "more than one answer allowed" %}{% endif %}{% if p.poll.closes_at %} · {% if p.closed %}{% translate "closed" %}{% else %}{% blocktranslate with date=p.poll.closes_at|date:"j M H:i" %}closes {{ date }}{% endblocktranslate %}{% endif %}{% endif %}
+  </p>
+  {% if p.poll.event and p.yes_not_on_team and not read_only %}
+    <form method="post" action="{% url 'chat_poll_add_team' p.poll.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="cd-btn cd-btn--ghost label">{% blocktranslate count counter=p.yes_not_on_team %}Put the {{ counter }} "yes" on the session's team{% plural %}Put the {{ counter }} "yes" answers on the session's team{% endblocktranslate %}</button>
+    </form>
+  {% endif %}
+</div>
+{% endwith %}

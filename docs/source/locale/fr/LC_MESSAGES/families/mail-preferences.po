@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 07:52+0000\n"
+"POT-Creation-Date: 2026-12-01 07:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Claude <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -64,11 +64,24 @@ msgstr ""
 " site, sans voir votre adresse e-mail. Si vous répondez, votre réponse va"
 " au dojo."
 
-#: ../../source/families/mail-preferences.rst:22
+#: ../../source/families/mail-preferences.rst:21
+msgid ""
+"**Messages from your dojo** is the mail you get when a dojo writes to you"
+" in a :doc:`chat <chatting-with-your-dojo>` and you haven't read it on "
+"the site yet. You can switch it off here, or choose a daily summary "
+"instead in the chat's mail settings."
+msgstr ""
+"**Messages de votre dojo** est le mail que vous recevez quand un dojo "
+"vous écrit dans une :doc:`discussion <chatting-with-your-dojo>` et que "
+"vous ne l'avez pas encore lu sur le site. Vous pouvez le désactiver ici, "
+"ou choisir plutôt un résumé quotidien dans les réglages des mails des "
+"discussions."
+
+#: ../../source/families/mail-preferences.rst:27
 msgid "Your children's details"
 msgstr "Les données de vos enfants"
 
-#: ../../source/families/mail-preferences.rst:24
+#: ../../source/families/mail-preferences.rst:29
 msgid ""
 "Under **Your children's details** there's a switch per child: whether we "
 "may use that child's details (their age, gender, the sessions they come "
@@ -92,11 +105,11 @@ msgstr ""
 "interrupteur : un responsable ajouté comme **Autre** n'est pas consulté "
 "(voir :doc:`managing-your-account`)."
 
-#: ../../source/families/mail-preferences.rst:35
+#: ../../source/families/mail-preferences.rst:40
 msgid "Choosing which mails you get"
 msgstr "Choisir les e-mails que vous recevez"
 
-#: ../../source/families/mail-preferences.rst:37
+#: ../../source/families/mail-preferences.rst:42
 msgid ""
 "On your account page, open **Mail preferences**. You'll see one switch "
 "per kind of mail:"
@@ -104,7 +117,7 @@ msgstr ""
 "Sur votre page de compte, ouvrez **Préférences d'e-mail**. Vous y trouvez"
 " un interrupteur par type d'e-mail :"
 
-#: ../../source/families/mail-preferences.rst:40
+#: ../../source/families/mail-preferences.rst:45
 msgid ""
 "**Reminders**: a reminder before a session you signed up for. On unless "
 "you switch it off."
@@ -112,7 +125,7 @@ msgstr ""
 "**Rappels** : un rappel avant une séance à laquelle vous êtes inscrit·e. "
 "Activé, sauf si vous le désactivez."
 
-#: ../../source/families/mail-preferences.rst:42
+#: ../../source/families/mail-preferences.rst:47
 msgid ""
 "**News from your dojo**: new sessions and news from the dojos your family"
 " goes to (your child's home dojo, or a dojo they came to in the last "
@@ -125,7 +138,7 @@ msgstr ""
 "l'équipe du dojo écrit elle-même à ses familles. Activé, sauf si vous le "
 "désactivez."
 
-#: ../../source/families/mail-preferences.rst:46
+#: ../../source/families/mail-preferences.rst:51
 msgid ""
 "**Volunteering**: news for champions and mentors, mail from your dojo's "
 "champion to its team, and calls for volunteers. On unless you switch it "
@@ -135,7 +148,7 @@ msgstr ""
 "mails du champion de votre dojo à son équipe et des appels aux bénévoles."
 " Activé, sauf si vous le désactivez."
 
-#: ../../source/families/mail-preferences.rst:49
+#: ../../source/families/mail-preferences.rst:54
 msgid ""
 "**Newsletter and campaigns**: the CoderDojo Belgium newsletter and events"
 " like Coolest Projects and CoderDojo Girlz. **Off until you switch it "
@@ -146,7 +159,7 @@ msgstr ""
 "que vous ne l'activez pas** (ou que vous ne cochez pas la case en créant "
 "votre compte)."
 
-#: ../../source/families/mail-preferences.rst:53
+#: ../../source/families/mail-preferences.rst:58
 msgid ""
 "Mails about your account (such as a password reset) and about your "
 "bookings (confirmations, a place coming free on the waiting list, a "
@@ -158,11 +171,11 @@ msgstr ""
 " liste d'attente, un mail d'un dojo à propos d'un changement à une "
 "session à laquelle vous êtes inscrit) sont toujours envoyés."
 
-#: ../../source/families/mail-preferences.rst:58
+#: ../../source/families/mail-preferences.rst:63
 msgid "Your dojos"
 msgstr "Vos dojos"
 
-#: ../../source/families/mail-preferences.rst:60
+#: ../../source/families/mail-preferences.rst:65
 msgid ""
 "If your family goes to more than one dojo, you may want news from one and"
 " not from another. Under **Your dojos** there's a switch per dojo your "
@@ -179,7 +192,7 @@ msgstr ""
 "liste, pour que vous puissiez le réactiver plus tard. Ces interrupteurs "
 "ne comptent que tant que **Nouvelles de votre dojo** est activé."
 
-#: ../../source/families/mail-preferences.rst:67
+#: ../../source/families/mail-preferences.rst:72
 msgid ""
 "On the same page you can pick the **language** your mails are in. Your "
 "**postcode**, which we use to tell you about dojos and sessions near you,"
@@ -191,11 +204,11 @@ msgstr ""
 "près de chez vous, se trouve avec vos coordonnées sur votre page famille "
 "(voir :doc:`managing-your-account`)."
 
-#: ../../source/families/mail-preferences.rst:73
+#: ../../source/families/mail-preferences.rst:78
 msgid "Unsubscribing from a mail"
 msgstr "Se désabonner d'un e-mail"
 
-#: ../../source/families/mail-preferences.rst:75
+#: ../../source/families/mail-preferences.rst:80
 msgid ""
 "Every mail you can switch off has an unsubscribe link at the bottom. It "
 "works without signing in: open it and confirm, or tick **Unsubscribe from"
@@ -210,7 +223,7 @@ msgstr ""
 "aussi leur propre bouton **Se désabonner** pour nos e-mails, qui fait la "
 "même chose."
 
-#: ../../source/families/mail-preferences.rst:81
+#: ../../source/families/mail-preferences.rst:86
 msgid ""
 "In news from a dojo, the link asks which mails you want to stop: only the"
 " news from that dojo (what your mail app's **Unsubscribe** button does "
@@ -221,11 +234,11 @@ msgstr ""
 "le bouton **Se désabonner** de votre application de messagerie), les "
 "nouvelles de tous les dojos, ou tous les e-mails facultatifs."
 
-#: ../../source/families/mail-preferences.rst:86
+#: ../../source/families/mail-preferences.rst:91
 msgid "Children with their own login"
 msgstr "Enfants ayant leur propre compte"
 
-#: ../../source/families/mail-preferences.rst:88
+#: ../../source/families/mail-preferences.rst:93
 msgid ""
 "A child with their own login and email address gets mail about their own "
 "bookings and their dojo, and can choose on their own Mail preferences "

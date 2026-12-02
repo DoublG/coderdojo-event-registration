@@ -26,7 +26,8 @@ covered by all of them.
 
 `subjects` says whose row it is, for a person's export (`privacy.export`):
 a lookup to the account, to a child, or a field holding the account's email
-address (`Subject`).
+address (`Subject`). A subject can take several lookups as a tuple, ORed (a
+chat message is a family's in its chat, and its author's).
 
 A tuple key gives several fields the same classification. There is no
 default for a model's fields on purpose: a new field always needs its own
@@ -117,6 +118,9 @@ RETENTION_RULES = {
     "is. The handled bounce-mailbox messages hold nothing personal and stay.",
     "consent_proof": "As long as the account exists, then as long as the consent may have to be proven.",
     "suppression": "As long as the address must not be mailed again.",
+    "messages": "Chat messages (a dojo and a family, or within a dojo's team), with their reactions and who was "
+    "told: deleted 12 months after they were written; an empty dojo chat or direct message goes too, a family's "
+    "chats when the family is erased, and a session's team channel 90 days after the session.",
     "notification": "Read notifications removed after N months."
     " Not decided yet: the removal is built but stays off until it is.",
     "published": "While shown on the site; removed on request.",
@@ -193,7 +197,8 @@ class ModelPrivacy:
     fields: dict[str, FieldPrivacy] = field(default_factory=dict)
     not_personal: frozenset[str] = frozenset()
     not_personal_reason: str = ""
-    subjects: dict[str, str] = field(default_factory=dict)  # Subject -> lookup
+    # Subject -> its lookups (ORed): a row is the person's when any of them points at them.
+    subjects: dict[str, tuple[str, ...]] = field(default_factory=dict)
     # The boolean field saying whether a row's public_profile fields are on
     # the public site: an erasure with keep_visible keeps them only then.
     visible_when: str = ""
@@ -258,14 +263,15 @@ def _check_field_names(model: type[Model], names: Iterable[str], fail: Fail) -> 
             fail(f"no field {name!r}")
 
 
-def _check_subjects(model: type[Model], subjects: dict[str, str], fail: Fail) -> None:
-    for subject, lookup in subjects.items():
+def _check_subjects(model: type[Model], subjects: dict[str, tuple[str, ...]], fail: Fail) -> None:
+    for subject, lookups in subjects.items():
         if subject not in Subject.values:
             fail(f"unknown subject {subject!r}")
-        try:
-            model._base_manager.filter(**{f"{lookup}__isnull": True})
-        except FieldError:
-            fail(f"subject {subject}: no lookup {lookup!r}")
+        for lookup in lookups:
+            try:
+                model._base_manager.filter(**{f"{lookup}__isnull": True})
+            except FieldError:
+                fail(f"subject {subject}: no lookup {lookup!r}")
 
 
 class Registry:
@@ -284,7 +290,7 @@ class Registry:
         seen_by: str = "",
         fields: dict[str | tuple[str, ...], FieldPrivacy] | None = None,
         not_personal: Iterable[str] = (),
-        subjects: dict[str, str] | None = None,
+        subjects: dict[str, str | tuple[str, ...]] | None = None,
         visible_when: str = "",
     ) -> ModelPrivacy:
         """Declare a model's personal data (see the module docstring).
@@ -303,7 +309,12 @@ class Registry:
         _check_field_names(model, [*resolved, *not_personal_names, *([visible_when] if visible_when else [])], fail)
         if both := not_personal_names & resolved.keys():
             fail(f"{', '.join(sorted(both))} both personal and not personal")
-        subject_lookups = dict(subjects or {})
+        # One lookup, or several (ORed): a chat message is the person's in
+        # their family's chat, or when they wrote it.
+        subject_lookups = {
+            subject: (lookup,) if isinstance(lookup, str) else tuple(lookup)
+            for subject, lookup in (subjects or {}).items()
+        }
         _check_subjects(model, subject_lookups, fail)
 
         self._entries[model] = ModelPrivacy(

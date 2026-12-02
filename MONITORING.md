@@ -170,6 +170,14 @@ the tests' cache).
 | `mail_oldest_due_seconds` | gauge | | How long the oldest due mail has waited | Over 30 minutes: the workers are down (`/health/` checks this too) |
 | `websocket_connections` | gauge | | Open notification-bell WebSockets, approximately (members of the Channels groups) | A connection that died without closing lingers for up to a day |
 
+### Chat
+
+| Metric | Type | Labels | What it measures | What to watch for |
+|---|---|---|---|---|
+| `events_total` | counter | `event`, `outcome` | Outcomes the apps count themselves (`monitoring.recorder.count_event`, short fixed codes, never text about a person). `chat_reply` (answers by email, `conversations.replies`): `posted`, `empty`, `auto_reply`, `no_reply_address`, `no_account`, `wrong_sender`, `not_authenticated`, `no_access`, `sign_in_policy`, `refused`. `chat_push` (per device, `conversations.push`): `sent`, `gone`, `refused`, `error` | Many `not_authenticated` or `wrong_sender`: check the mail server's `Authentication-Results` (`MESSAGES_REPLY_AUTHSERV_ID`). `error` or `refused` pushes growing: a push service is down or our VAPID key changed. The log has the details of each |
+| `chat_push_devices` | gauge | | Browsers with the chat's notifications on | Drops when push services say devices are gone |
+| `chat_deliveries_pending` | gauge | | Recipients of chat messages still inside the 10-minute mail delay | Should rise and fall; one that only grows means the chat's mail job stopped |
+
 ### Processes and the scrape itself
 
 | Metric | Type | Labels | What it measures | What to watch for |
@@ -178,7 +186,7 @@ the tests' cache).
 | `process_rss_bytes` | gauge | `role`, `host`, `pid` | Resident memory, counting shared pages in full | Adding these up overstates the total |
 | `process_max_rss_bytes` | gauge | `role`, `host`, `pid` | Peak resident memory | What Celery's `--max-memory-per-child` compares with |
 | `build_info` | gauge | `version`, `commit` | Always 1; its labels are the running version (CalVer, `core.version`) and commit, `development` without a deploy | A change of `version` is a deploy: compare the graphs before and after it |
-| `metrics_section_up` | gauge | `section` | 1 when a section (database, redis, queues, processes, requests, tasks, cache) could be read | A 0 names the component that's down |
+| `metrics_section_up` | gauge | `section` | 1 when a section (database, redis, queues, processes, requests, tasks, cache, events, chat) could be read | A 0 names the component that's down |
 | `up` | gauge | `job` | Prometheus's own: 1 when the scrape answered with metrics | 0 means the site is down, or the host or token is wrong |
 
 **CPU isn't on `/metrics/`.** Memory and disk are; CPU comes from the hosting provider's panel (or a
@@ -210,6 +218,10 @@ briefly count the old processes and the new ones.
 | | Mail queue | `mail_pending`, `mail_sending` | Same, for mail |
 | | Task runs/s | rate of `task_runs_total` by task | Beat's rhythm: the 10-second dispatcher, the 1- and 5-minute jobs |
 | | Average seconds per task run | time ÷ runs, by task | A job growing slower over time |
+| Chat | Replies by email per hour | `increase(events_total{event="chat_reply"}[1h])` by outcome | Mostly `posted`; the other outcomes say why a reply was dropped |
+| | Pushes per hour | the same for `chat_push` | Mostly `sent`; a few `gone` is phones and browsers being reset |
+| | Devices with push | `chat_push_devices` | Slow growth as families install the app |
+| | Chat messages waiting for the mail decision | `chat_deliveries_pending` | Saw-tooth; a line that only climbs is a stuck mail job |
 | Memory | PSS per role | `sum by (role) (process_pss_bytes)` | Memory of web workers, Celery and beat |
 | | Redis memory | used, rss and maxmemory | How full Redis is |
 | Database and Redis | MySQL connections | connected, running, most used, limit | Under load, connected follows the requests in progress |

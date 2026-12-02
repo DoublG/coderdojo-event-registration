@@ -20,6 +20,7 @@ def clear_counters():
         recorder.REQUESTS_KEY,
         recorder.TASKS_KEY,
         recorder.CACHE_KEY,
+        recorder.EVENTS_KEY,
         *get_redis_connection("default").keys(f"{recorder.PROCESS_KEY_PREFIX}*"),
     )
 
@@ -145,6 +146,19 @@ class MetricsViewTests(TestCase):
             self.assertIn(metric, text)
         self.assertIn('coderdojo_metrics_section_up{section="redis"} 1', text)
         self.assertIn('coderdojo_build_info{version="development",commit=""} 1', text)
+
+    @override_settings(METRICS_TOKEN="secret")
+    def test_counted_events_and_the_chats_gauges(self):
+        recorder.count_event("chat_reply", "posted")
+        recorder.count_event("chat_reply", "posted")
+        recorder.count_event("chat_push", "gone")
+        text = self.client.get(reverse("metrics"), HTTP_AUTHORIZATION="Bearer secret").content.decode()
+        self.assertIn('coderdojo_events_total{event="chat_reply",outcome="posted"} 2', text)
+        self.assertIn('coderdojo_events_total{event="chat_push",outcome="gone"} 1', text)
+        # Registered by conversations (monitoring imports none of it).
+        self.assertIn("coderdojo_chat_push_devices 0", text)
+        self.assertIn("coderdojo_chat_deliveries_pending 0", text)
+        self.assertIn('coderdojo_metrics_section_up{section="chat"} 1', text)
 
     @override_settings(METRICS_TOKEN="secret")
     def test_a_component_that_is_down_is_marked_and_the_rest_still_shows(self):

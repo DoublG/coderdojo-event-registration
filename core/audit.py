@@ -77,6 +77,8 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     "mailing.EmailSuppression": {},
     "mailing.BlockedDomain": {},
     "campaigns.Campaign": {},
+    # Who added someone to a campaign's recipients, or took them off, by hand.
+    "campaigns.CampaignRecipient": {},
     "campaigns.Journey": {},
     "campaigns.Segment": {},
     "campaigns.SegmentGroup": {},
@@ -107,6 +109,10 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     },
     "two_factor_webauthn.WebauthnDevice": {"exclude_fields": [*_LOGIN_BOOKKEEPING, "sign_count"]},
     "otp_static.StaticDevice": {"exclude_fields": _LOGIN_BOOKKEEPING},
+    # A chat between a dojo and a family (DATA_MODEL_MESSAGES.md §32): when it
+    # started, and who reported it and why; opening a reported chat is an
+    # access entry. Not the bookkeeping every message changes, nor the messages.
+    "conversations.Conversation": {"exclude_fields": ["last_message_at", "needs_answer"]},
 }
 
 

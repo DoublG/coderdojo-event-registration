@@ -1,0 +1,16 @@
+<style>
+  .recipients-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-5); align-items: start; }
+  @media (max-width: 960px) { .recipients-grid { grid-template-columns: minmax(0, 1fr); } }
+  .recipients-grid .cd-card { padding: var(--space-5); margin-bottom: var(--space-5); }
+  .recipients-grid h2 { margin-top: 0; }
+  .recipients-search { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .recipients-search > div { flex: 1 1 200px; }
+  .recipients-search label { display: block; }
+  .recipients-list { list-style: none; padding: 0; margin: 0; }
+  .recipients-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+  .recipients-list li:last-child { border-bottom: none; }
+  .recipients-list form { margin: 0; }
+  .recipients-pages { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
+  .recipients-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .recipients-actions form { margin: 0; }
+</style>

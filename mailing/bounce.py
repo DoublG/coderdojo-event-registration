@@ -62,6 +62,8 @@ Uid = int | str  # an IMAP UID, or a POP3 unique id
 class Mailbox(Protocol):
     key: str
 
+    def __init__(self, config: "MailboxConfig | None" = None) -> None: ...
+
     def __enter__(self) -> Self: ...
     def __exit__(self, *exc: object) -> Literal[False]: ...
     def unprocessed_uids(self) -> list[Any]: ...
@@ -77,23 +79,56 @@ class Bounce:
     message: EmailMessage | None = None
 
 
+@dataclass(frozen=True)
+class MailboxConfig:
+    """Where a mailbox is and how to log in. `name` keeps the
+    processed-message log of two readers of the same mailbox apart (the
+    bounce mailbox has none, so its old log keys stay valid); in the
+    devcontainer the bounces and the chat replies both read Mailpit."""
+
+    host: str
+    port: int
+    ssl: bool
+    user: str
+    password: str
+    folder: str = "INBOX"
+    timeout: int = 30
+    name: str = ""
+
+    def key(self, rest: str) -> str:
+        return f"{self.name}:{rest}" if self.name else rest
+
+
+def bounce_mailbox() -> MailboxConfig:
+    return MailboxConfig(
+        host=settings.MAILING_BOUNCE_IMAP_HOST,
+        port=settings.MAILING_BOUNCE_IMAP_PORT,
+        ssl=settings.MAILING_BOUNCE_IMAP_SSL,
+        user=settings.MAILING_BOUNCE_IMAP_USER,
+        password=settings.MAILING_BOUNCE_IMAP_PASSWORD,
+        folder=settings.MAILING_BOUNCE_IMAP_MAILBOX,
+        timeout=settings.MAILING_BOUNCE_IMAP_TIMEOUT,
+    )
+
+
 class ImapMailbox:
-    """The bounce mailbox, as a context manager. `key` identifies the
-    mailbox together with its UIDVALIDITY: when the server renumbers its
-    UIDs, the processed-message log starts over instead of skipping mail."""
+    """A mailbox (the bounce mailbox unless `config` says otherwise), as a
+    context manager. `key` identifies the mailbox together with its
+    UIDVALIDITY: when the server renumbers its UIDs, the processed-message
+    log starts over instead of skipping mail."""
+
+    def __init__(self, config: MailboxConfig | None = None) -> None:
+        self.config = config or bounce_mailbox()
 
     def __enter__(self) -> Self:
-        imap_class = imaplib.IMAP4_SSL if settings.MAILING_BOUNCE_IMAP_SSL else imaplib.IMAP4
-        self.imap = imap_class(
-            settings.MAILING_BOUNCE_IMAP_HOST,
-            settings.MAILING_BOUNCE_IMAP_PORT,
-            timeout=settings.MAILING_BOUNCE_IMAP_TIMEOUT,
-        )
-        self.imap.login(settings.MAILING_BOUNCE_IMAP_USER, settings.MAILING_BOUNCE_IMAP_PASSWORD)
-        self.imap.select(settings.MAILING_BOUNCE_IMAP_MAILBOX, readonly=True)
+        config = self.config
+        imap_class = imaplib.IMAP4_SSL if config.ssl else imaplib.IMAP4
+        self.imap = imap_class(config.host, config.port, timeout=config.timeout)
+        self.imap.login(config.user, config.password)
+        self.imap.select(config.folder, readonly=True)
         _typ, data = self.imap.response("UIDVALIDITY")
         uidvalidity = (data[0] or b"0").decode() if data else "0"
-        self.key = f"{settings.MAILING_BOUNCE_IMAP_MAILBOX}:{uidvalidity}"
+        self.key = config.key(f"{config.folder}:{uidvalidity}")
         return self
 
     def __exit__(self, *exc: object) -> Literal[False]:
@@ -125,16 +160,16 @@ class Pop3Mailbox:
     ordered, so what's new is whatever hasn't been processed yet. Never
     deletes anything."""
 
+    def __init__(self, config: MailboxConfig | None = None) -> None:
+        self.config = config or bounce_mailbox()
+
     def __enter__(self) -> Self:
-        pop_class = poplib.POP3_SSL if settings.MAILING_BOUNCE_IMAP_SSL else poplib.POP3
-        self.pop = pop_class(
-            settings.MAILING_BOUNCE_IMAP_HOST,
-            settings.MAILING_BOUNCE_IMAP_PORT,
-            timeout=settings.MAILING_BOUNCE_IMAP_TIMEOUT,
-        )
-        self.pop.user(settings.MAILING_BOUNCE_IMAP_USER)
-        self.pop.pass_(settings.MAILING_BOUNCE_IMAP_PASSWORD)
-        self.key = f"pop3:{settings.MAILING_BOUNCE_IMAP_HOST}"
+        config = self.config
+        pop_class = poplib.POP3_SSL if config.ssl else poplib.POP3
+        self.pop = pop_class(config.host, config.port, timeout=config.timeout)
+        self.pop.user(config.user)
+        self.pop.pass_(config.password)
+        self.key = config.key(f"pop3:{config.host}")
         _resp, listing, _octets = self.pop.uidl()
         # "<message number> <unique id>" per message; numbers are only valid
         # for this session, the unique ids are what we remember.

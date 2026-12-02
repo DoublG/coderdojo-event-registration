@@ -1,0 +1,10 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% blocktranslate with name=campaign.name %}Recipients: {{ name }}{% endblocktranslate %}{% endblock %}
+{% block manage_heading %}{% blocktranslate with name=campaign.name %}Recipients: {{ name }}{% endblocktranslate %} {% include "campaigns/manage/_status_badge.html" %}{% endblock %}
+{% block manage_extra_style %}{% include "campaigns/_recipients_styles.html" %}<style>.muted { color: var(--ink-muted); }</style>{% endblock %}
+
+{% block manage_content %}
+<p class="body-sm"><a href="{% url 'manage_campaign_detail' campaign_id=campaign.id %}">← {% translate "Back to the campaign" %}</a></p>
+{% include "campaigns/_recipients.html" with send_template="campaigns/manage/_recipients_send.html" %}
+{% endblock %}

@@ -40,7 +40,7 @@ max-complexity = 20
 
 [tool.ruff.lint.isort]
 known-first-party = [
-    "accounts", "api", "applications", "campaigns", "content", "core", "dojos", "events", "geo",
+    "accounts", "api", "applications", "campaigns", "content", "conversations", "core", "dojos", "events", "geo",
     "mailing", "monitoring", "notifications", "pages", "pathways", "privacy", "reports", "website",
 ]
 
@@ -53,7 +53,7 @@ known-first-party = [
 # run from outside, like the top layer) may reach anywhere.
 [tool.importlinter]
 root_packages = [
-    "accounts", "api", "applications", "campaigns", "content", "core", "dojos", "events",
+    "accounts", "api", "applications", "campaigns", "content", "conversations", "core", "dojos", "events",
     "geo", "mailing", "monitoring", "notifications", "pages", "pathways", "privacy", "reports",
 ]
 include_external_packages = false
@@ -68,7 +68,7 @@ layers = [
     # operations (export, erasure, retention), the reports.
     "api : campaigns : privacy : reports",
     # The domain, with the mail engine and the notifications it sends through.
-    "accounts : applications : content : dojos : events : mailing : notifications : pathways",
+    "accounts : applications : content : conversations : dojos : events : mailing : notifications : pathways",
     # The foundation: knows no app. Apps register with it from their
     # AppConfig.ready() (image library, /metrics/ sources, the privacy registry).
     "core : geo : monitoring",
@@ -166,6 +166,18 @@ files = [
     "campaigns/services.py",
     "campaigns/tasks.py",
     "content/cache.py",
+    "conversations/access.py",
+    "conversations/announce.py",
+    "conversations/metrics.py",
+    "conversations/push.py",
+    "conversations/pwa.py",
+    "conversations/queries.py",
+    "conversations/quotes.py",
+    "conversations/replies.py",
+    "conversations/reply_tokens.py",
+    "conversations/services.py",
+    "conversations/tasks.py",
+    "conversations/testing.py",
     "core/audit.py",
     "core/caching.py",
     "core/content_languages.py",
@@ -185,6 +197,7 @@ files = [
     "events/attendance.py",
     "events/awards.py",
     "events/engagement.py",
+    "events/export.py",
     "events/notices.py",
     "events/questions.py",
     "events/registrations.py",
@@ -201,6 +214,7 @@ files = [
     "mailing/preferences.py",
     "mailing/queue_actions.py",
     "mailing/queue_status.py",
+    "mailing/reply_addresses.py",
     "mailing/rendering.py",
     "mailing/services.py",
     "mailing/tasks.py",

@@ -233,6 +233,7 @@ def apply_retention(today: date | None = None) -> dict[str, int]:
     done["guardian_invitations"] = remove_old_guardian_invitations()
     done["mail_content"] = clear_old_mail_content()
     done["session_notice_texts"] = clear_session_notice_texts()
+    done["chat_messages"] = remove_old_messages()
     done["sessions"] = Session.objects.filter(expire_date__lt=timezone.now()).delete()[0]
     # The rules waiting for their period: each does nothing while its setting is None.
     done["children"] = erase_old_children(today)
@@ -599,6 +600,39 @@ def remove_old_bounce_records() -> int:
         return 0
     days = max(settings.BOUNCE_RECORD_RETENTION_DAYS, settings.MAILING_SOFT_BOUNCE_WINDOW_DAYS)
     return BounceRecord.objects.filter(created_at__lt=_cutoff(days)).delete()[0]
+
+
+def remove_old_messages(now: datetime | None = None) -> int:
+    """The `messages` rule (DATA_MODEL_MESSAGES.md §32): a chat message, with
+    its reactions and deliveries, `MESSAGES_RETENTION_DAYS` after it was
+    written; then the dojo chats and direct messages with nothing left in them
+    (made more than 30 days ago), the dojo chats whose family was erased and a
+    session's team channel 90 days after the session. Chats are in the
+    audit log, so they go with it switched off (an erasure, not a change)."""
+    from auditlog.context import disable_auditlog
+
+    from conversations.models import REMOVE_AFTER_DAYS, Conversation, Message
+
+    now = now or timezone.now()
+    removed: int = (
+        Message.objects.filter(created_at__lt=_cutoff(settings.MESSAGES_RETENTION_DAYS, now))
+        .delete()[1]
+        .get("conversations.Message", 0)
+    )
+    # Empty dojo chats and direct messages; a team channel stays, even empty.
+    empty = Conversation.objects.filter(
+        created_at__lt=now - timedelta(days=30),
+        kind__in=[Conversation.DOJO_CHAT, Conversation.DIRECT],
+    ).exclude(Exists(Message.objects.filter(conversation=OuterRef("pk"))))
+    erased_family = Q(kind=Conversation.DOJO_CHAT, family__isnull=True)
+    # A session's team channel goes REMOVE_AFTER_DAYS after the session.
+    past_session = Q(
+        follows__in=[Conversation.SESSION_TEAM, Conversation.SESSION_FAMILIES],
+        event__end_time__lt=now - timedelta(days=REMOVE_AFTER_DAYS),
+    )
+    with disable_auditlog():
+        Conversation.objects.filter(Q(pk__in=empty.values("pk")) | erased_family | past_session).delete()
+    return removed
 
 
 def remove_old_notifications() -> int:

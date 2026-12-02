@@ -1,0 +1,65 @@
+{% extends "dojos/_admin_base.html" %}
+{% load i18n %}
+{% block admin_page_title %}{% translate "Registrations" %} · {{ event.name }}{% endblock %}
+{% block admin_heading %}{% translate "Registrations" %}{% endblock %}
+
+{% block admin_topbar_extra %}
+  {% if dojo_access.can_manage_events and not event.registers_externally %}
+    {# events.export: no health notes, no parent contact; every download is in the audit log. #}
+    <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_registrations_csv' dojo_id=dojo.id event_id=event.id %}">{% translate "Download the list (CSV)" %}</a>
+  {% endif %}
+  {% if dojo_access.can_take_attendance %}
+    <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_attendance' dojo_id=dojo.id event_id=event.id %}">{% translate "Take attendance" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block admin_extra_style %}
+<style>
+  .registrations__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+{% comment %}
+dojos.views.registrations.dojo_event_registrations: who has a place and who
+is waiting, with their guardians' names (to find the right child when a
+family phones or mails). Remove goes to a confirmation page that cancels the
+place through events.registrations.cancel.
+{% endcomment %}
+<div style="max-width: 960px;">
+  <p class="body-sm"><a href="{% url 'dojo_event_detail' dojo_id=dojo.id event_id=event.id %}">← {{ event.name }}</a></p>
+  <p class="body">
+    {{ event.start_time|date:"l j F Y" }}, {{ event.start_time|time:"H:i" }}–{{ event.end_time|time:"H:i" }}.
+    {% blocktranslate count counter=places|length with total=event.places %}{{ counter }} of {{ total }} places taken.{% plural %}{{ counter }} of {{ total }} places taken.{% endblocktranslate %}
+    {% blocktranslate count counter=waiting|length %}{{ counter }} child on the waiting list.{% plural %}{{ counter }} children on the waiting list.{% endblocktranslate %}
+  </p>
+  {% if ended %}
+    <p class="body-sm">{% translate "This session has ended, so its registrations stay as they are." %}</p>
+  {% elif can_remove %}
+    <p class="body-sm">
+      {% if manual %}
+        {% url 'dojo_event_detail' dojo_id=dojo.id event_id=event.id as session_url %}{% blocktranslate %}A family that phones or mails to cancel: remove the child here. For this session your team chooses who gets a place that frees up (<a href="{{ session_url }}">set on the session's page</a>): nobody moves up by itself, so give it to a child on the waiting list.{% endblocktranslate %}
+      {% else %}
+        {% translate "A family that phones or mails to cancel: remove the child here. When a place comes free, the child waiting longest gets it and their family is mailed. You can also give a free place to another child on the waiting list yourself." %}
+      {% endif %}
+    </p>
+  {% endif %}
+
+  <h2 class="heading-md">{% translate "Places" %}</h2>
+  {% if places %}
+    {% include "dojos/partials/_registrations_table.html" with rows=places waiting=False %}
+  {% else %}
+    <p class="body-sm">{% translate "Nobody has a confirmed place for this session yet." %}</p>
+  {% endif %}
+
+  <h2 class="heading-md">{% translate "Waiting list" %}</h2>
+  {% if waiting and can_give %}
+    <p class="body-sm">{% blocktranslate count free=free_places %}{{ free }} place is free.{% plural %}{{ free }} places are free.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if waiting %}
+    {% include "dojos/partials/_registrations_table.html" with rows=waiting waiting=True %}
+  {% else %}
+    <p class="body-sm">{% translate "Nobody is on the waiting list." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -43,7 +43,7 @@
                 <span class="cd-badge cd-badge--warning caption">{% translate "Closed" %}</span>
               {% endif %}
             </td>
-            <td class="body-sm cd-table__num">{{ event.places_left }} / {{ event.places }}</td>
+            <td class="body-sm cd-table__num"><a href="{% url 'dojo_event_registrations' dojo_id=dojo.id event_id=event.id %}" aria-label="{% blocktranslate with name=event.name left=event.places_left places=event.places %}Registrations for {{ name }}: {{ left }} of {{ places }} places left{% endblocktranslate %}">{{ event.places_left }} / {{ event.places }}</a></td>
             <td class="body-sm">
               <div class="event-list-actions">
                 {% if dojo_access.can_manage_events %}

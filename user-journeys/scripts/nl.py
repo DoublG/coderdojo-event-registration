@@ -225,7 +225,11 @@ STEPS = {
         ),
         "attendance": (
             "Aanwezigheden nemen aan de deur",
-            "Op de dag zelf duidt de mentor elk kind aan als aanwezig of afwezig (htmx, zonder de pagina te herladen). Elke rij toont de gordel van het kind, hoe regelmatig het komt, de antwoorden van het gezin op de inschrijfvragen (bovenaan geteld: hoeveel laptops meebrengen; het team verbetert er een onder Antwoorden) en 'Op bezoek' voor kinderen van een andere dojo; ook het team van de sessie staat erbij, voor de verzekering.",
+            "Op de dag zelf duidt de mentor elk kind aan als aanwezig of afwezig (htmx, zonder de pagina te herladen). Elke rij toont de gordel van het kind, hoe regelmatig het komt, de antwoorden van het gezin op de inschrijfvragen (bovenaan geteld: hoeveel laptops meebrengen; het team verbetert er een onder Antwoorden) en 'Op bezoek' voor kinderen van een andere dojo; ook het team van de sessie staat erbij, voor de verzekering. Een kind van de dojo dat komt zonder ingeschreven te zijn, voegt het team toe met Een kind van je dojo toevoegen.",
+        ),
+        "registrations": (
+            "Wie er komt, en wie wacht",
+            "Elke sessie heeft een pagina Inschrijvingen: de kinderen met een plaats en de wachtlijst in volgorde, met de namen van hun ouders, zodat het team het juiste kind vindt als een gezin belt. Verwijderen annuleert een plaats voor het gezin; Een plaats geven geeft een vrije plaats aan een kind op de wachtlijst.",
         ),
         "marked": (
             "Aanwezig",
@@ -251,7 +255,7 @@ STEPS = {
         ),
         "settings": (
             "Instellingen van de dojo",
-            "Bovenaan de status van de dojo: alleen de champion lanceert de dojo, zet hem op slapend of archiveert hem (nooit met open sessies) en heropent hem. Daaronder alles op de publieke pagina van de dojo: naam, beschrijving in elke taal van de dojo, icoon, adres (opnieuw gelokaliseerd bij het opslaan), contactgegevens en leertrajecten.",
+            "Bovenaan de status van de dojo: alleen de champion lanceert de dojo, zet hem op slapend of archiveert hem (nooit met open sessies) en heropent hem. Daaronder alles op de publieke pagina van de dojo: naam, beschrijving in elke taal van de dojo, icoon, adres (opnieuw gelokaliseerd bij het opslaan), contactgegevens en leertrajecten, en wat er gebeurt als er een plaats vrijkomt: het kind dat het langst wacht schuift vanzelf door, of het team kiest.",
         ),
         "default-questions": (
             "Standaard inschrijfvragen",
@@ -263,11 +267,15 @@ STEPS = {
         ),
         "new-event": (
             "Een nieuwe sessie plannen",
-            "Een nieuwe sessie: datum en uren (Belgische notatie), plaatsen, leeftijden, doelgroep (bv. een sessie voor meisjes), een banner uit de beeldbibliotheek of een upload, het team en de leertrajecten. Ze krijgt de standaard inschrijfvragen van de dojo en start als concept; publiceren opent de inschrijvingen en de gezinnen krijgen de mail met nieuwe sessies.",
+            "Een nieuwe sessie: datum en uren (Belgische notatie), plaatsen, leeftijden, doelgroep (bv. een sessie voor meisjes), een banner uit de beeldbibliotheek of een upload, het team en de leertrajecten, en eventueel wanneer de inschrijvingen openen en sluiten. Ze krijgt de standaard inschrijfvragen van de dojo en start als concept; publiceren opent de inschrijvingen en de gezinnen krijgen de mail met nieuwe sessies.",
         ),
         "event": (
             "Een volle sessie met wachtlijst",
             "De pagina van de sessie toont de ingenomen plaatsen en de wachtlijst; als een gezin annuleert, of het team plaatsen bijzet, schuiven de eerste wachtende kinderen door en krijgen hun gezinnen een mail. De kaart Inschrijfvragen stelt gezinnen ja/nee-vragen per kind (hier de laptopvraag), met de totalen voor bevestigde plaatsen en de wachtlijst. Met Mail de gezinnen meldt het team hun een wijziging; na het opslaan van een nieuwe locatie, nieuwe uren of een ander aantal plaatsen stelt de kaart de passende klaargezette mail voor.",
+        ),
+        "registrations": (
+            "Inschrijvingen en de wachtlijst",
+            "De plaatsen en de wachtlijst, met de namen van de ouders. Verwijderen vraagt eerst en annuleert de plaats voor een gezin dat belde of mailde (met de mail om het hun te laten weten, als dat aangevinkt is); Een plaats geven geeft een vrije plaats aan een kind op de wachtlijst. Of een vrije plaats vanzelf naar het kind gaat dat het langst wacht, of het team kiest, stel je per dojo en per sessie in. Download de lijst geeft een CSV zonder gezondheidsinfo of contactgegevens.",
         ),
         "notify": (
             "De gezinnen een wijziging melden",

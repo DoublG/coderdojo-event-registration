@@ -7,9 +7,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-29 16:09+0000\n"
+"POT-Creation-Date: 2026-12-02 03:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -102,18 +102,23 @@ msgid ""
 "for example to plan the next sessions. It goes out as volunteering mail "
 "(mentors can switch that off like families can switch off your news) and "
 "doesn't count towards the limit below."
-msgstr "Vous pouvez aussi choisir **L'équipe de votre dojo** : le champion et les mentors du dojo, par exemple pour planifier les prochaines sessions. Ce mail part comme mail pour les bénévoles (les mentors peuvent le désactiver, comme les familles peuvent désactiver vos nouvelles) et ne compte pas dans la limite ci-dessous."
+msgstr ""
+"Vous pouvez aussi choisir **L'équipe de votre dojo** : le champion et les"
+" mentors du dojo, par exemple pour planifier les prochaines sessions. Ce "
+"mail part comme mail pour les bénévoles (les mentors peuvent le "
+"désactiver, comme les familles peuvent désactiver vos nouvelles) et ne "
+"compte pas dans la limite ci-dessous."
 
 #: ../../source/dojo-team/mailing-your-families.rst:33
 msgid ""
-"Under your choice you see how many families it reaches. You never see who"
-" they are. Only families who want news from your dojo count: a family can"
-" stop your dojo's mail, or all news from dojos, at any time."
+"Under your choice you see how many families it reaches. Only families who"
+" want news from your dojo count: a family can stop your dojo's mail, or "
+"all news from dojos, at any time."
 msgstr ""
-"Sous votre choix, vous voyez combien de familles il atteint. Vous ne "
-"voyez jamais qui elles sont. Seules les familles qui souhaitent les "
-"nouvelles de votre dojo comptent : une famille peut arrêter à tout moment"
-" les mails de votre dojo, ou toutes les nouvelles des dojos."
+"Sous votre choix, vous voyez combien de familles il atteint. Seules les "
+"familles qui souhaitent les nouvelles de votre dojo comptent : une "
+"famille peut arrêter à tout moment les mails de votre dojo, ou toutes les"
+" nouvelles des dojos."
 
 #: ../../source/dojo-team/mailing-your-families.rst:38
 msgid "Writing it"
@@ -144,19 +149,65 @@ msgstr ""
 "votre propre adresse."
 
 #: ../../source/dojo-team/mailing-your-families.rst:50
-msgid "Sending it"
-msgstr "L'envoyer"
+msgid "Checking who gets it"
+msgstr "Vérifier qui le reçoit"
 
 #: ../../source/dojo-team/mailing-your-families.rst:52
 msgid ""
-"**Send** sends it right away. The mail goes out over the next few "
-"minutes, from CoderDojo Belgium with your dojo's name, and **replies go "
-"to your dojo's email address**, so fill that in under **Settings** first."
-" You can send at most four mails to families in 30 days. While it's going"
-" out, **Stop sending** stops the mails that haven't gone out yet."
-msgstr "**Envoyer** l'envoie tout de suite. Le mail part dans les minutes qui suivent, de CoderDojo Belgium avec le nom de votre dojo, et **les réponses arrivent à l'adresse e-mail de votre dojo** : indiquez-la d'abord dans les **Paramètres**. Vous pouvez envoyer au maximum quatre mails aux familles en 30 jours. Pendant l'envoi, **Arrêter l'envoi** arrête les mails qui ne sont pas encore partis."
+"**Next: check who gets it** shows everyone the mail goes to, by name. You"
+" never see their email addresses."
+msgstr ""
+"**Suivant : vérifier qui le reçoit** montre toutes les personnes à qui le"
+" mail est envoyé, par leur nom. Vous ne voyez jamais leur adresse e-mail."
 
-#: ../../source/dojo-team/mailing-your-families.rst:58
+#: ../../source/dojo-team/mailing-your-families.rst:55
+msgid ""
+"**Remove** takes a family off the list, for example when you already told"
+" them in person. **Put back** undoes it."
+msgstr ""
+"**Retirer** enlève une famille de la liste, par exemple si vous l'avez "
+"déjà prévenue en personne. **Remettre** annule ce choix."
+
+#: ../../source/dojo-team/mailing-your-families.rst:57
+msgid ""
+"**Add someone** finds one of your dojo's own families or team members by "
+"name and adds them. You can't add people who have nothing to do with your"
+" dojo."
+msgstr ""
+"**Ajouter quelqu'un** trouve une famille ou un membre de l'équipe de "
+"votre dojo par son nom et l'ajoute. Vous ne pouvez pas ajouter des "
+"personnes qui n'ont rien à voir avec votre dojo."
+
+#: ../../source/dojo-team/mailing-your-families.rst:61
+msgid ""
+"A family that stopped your dojo's news never gets it, also when you add "
+"them: they show under **Added, but won't get it**."
+msgstr ""
+"Une famille qui a arrêté les nouvelles de votre dojo ne le reçoit jamais,"
+" même si vous l'ajoutez : elle apparaît sous **Ajoutés, mais ne le "
+"recevront pas**."
+
+#: ../../source/dojo-team/mailing-your-families.rst:65
+msgid "Sending it"
+msgstr "L'envoyer"
+
+#: ../../source/dojo-team/mailing-your-families.rst:67
+msgid ""
+"**Send**, under the list, sends it right away. The mail goes out over the"
+" next few minutes, from CoderDojo Belgium with your dojo's name, and "
+"**replies go to your dojo's email address**, so fill that in under "
+"**Settings** first. You can send at most four mails to families in 30 "
+"days. While it's going out, **Stop sending** stops the mails that haven't"
+" gone out yet."
+msgstr ""
+"**Envoyer**, sous la liste, l'envoie tout de suite. Le mail part dans les"
+" minutes qui suivent, de CoderDojo Belgium avec le nom de votre dojo, et "
+"**les réponses arrivent à l'adresse e-mail de votre dojo** : indiquez-la "
+"d'abord dans les **Paramètres**. Vous pouvez envoyer au maximum quatre "
+"mails aux familles en 30 jours. Pendant l'envoi, **Arrêter l'envoi** "
+"arrête les mails qui ne sont pas encore partis."
+
+#: ../../source/dojo-team/mailing-your-families.rst:73
 msgid ""
 "Afterwards the mail's page shows how many were sent, how many couldn't be"
 " delivered, and how many families stopped your dojo's news since."
@@ -165,11 +216,11 @@ msgstr ""
 "pas pu être distribués et combien de familles ont arrêté les nouvelles de"
 " votre dojo depuis."
 
-#: ../../source/dojo-team/mailing-your-families.rst:62
+#: ../../source/dojo-team/mailing-your-families.rst:77
 msgid "The mail queue"
 msgstr "La file d'attente des mails"
 
-#: ../../source/dojo-team/mailing-your-families.rst:64
+#: ../../source/dojo-team/mailing-your-families.rst:79
 msgid ""
 "**Mail queue**, on the **Mail** page, shows what happened to your dojo's "
 "mail: your own mails and the automatic mail about new sessions. Per mail "

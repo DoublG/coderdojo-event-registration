@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     j.shot(
         "settings",
         "Dojo settings",
-        "At the top, the dojo's status: only the champion launches the dojo, marks it dormant or archives it (never with open sessions) and reopens it. Below, everything on the dojo's public page: name, description in each of the dojo's languages, icon, address (re-geocoded on save), contact details and pathways.",
+        "At the top, the dojo's status: only the champion launches the dojo, marks it dormant or archives it (never with open sessions) and reopens it. Below, everything on the dojo's public page: name, description in each of the dojo's languages, icon, address (re-geocoded on save), contact details and pathways, and what happens when a place frees up: the child waiting longest moves up by itself, or the team chooses.",
         max_h=2600,
     )
     j.shot(
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     j.shot(
         "new-event",
         "Planning a new session",
-        "A new session: date and times (Belgian notation), places, age range, audience (e.g. a girls' session), a banner from the image library or an upload, the team running it and the pathways. It starts with the dojo's default sign-up questions, and as a draft; publishing opens registrations and the families get the new-sessions mail.",
+        "A new session: date and times (Belgian notation), places, age range, audience (e.g. a girls' session), a banner from the image library or an upload, the team running it and the pathways, optionally when registrations open and close. It starts with the dojo's default sign-up questions, and as a draft; publishing opens registrations and the families get the new-sessions mail.",
         max_h=2800,
     )
     p = j.go("/dojos/51/events/77/")
@@ -52,6 +52,13 @@ with sync_playwright() as pw:
         "A full session with a waiting list",
         "The session page shows places taken and the waiting list; when a family cancels, or the team adds places, the first children waiting are promoted and their families are mailed. Its Sign-up questions card asks families yes/no questions per child (here the laptop question), with the totals for confirmed places and the waiting list. Mail the families is for telling them about a change; after a save that changes the venue, the times or the places, it offers the matching prepared mail.",
         max_h=2200,
+    )
+    p = j.go("/dojos/51/events/77/registrations/")
+    j.shot(
+        "registrations",
+        "Registrations and the waiting list",
+        "The places and the waiting list, with the parents' names. Remove asks first and cancels the place for a family that phoned or mailed (with the mail to tell them, if ticked); Give a place hands a free place to a child on the waiting list. Whether a free place goes to the child waiting longest by itself, or the team chooses, is set per dojo and per session. Download the list gives a CSV without health notes or contact details.",
+        max_h=3600,
     )
     p.on("dialog", lambda d: d.accept())  # Send asks "Send this mail to the families now?"
     p = j.go("/dojos/51/events/77/notify/?kind=message")

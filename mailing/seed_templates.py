@@ -219,6 +219,55 @@ que la personne suivante reçoive la place : {{ account_url }}
         },
     },
     {
+        "key": "place_removed",
+        "category": MailCategory.REGISTRATION,
+        "description": "The dojo team cancelled a ninja's place, or took them off the waiting list, for the "
+        "family (e.g. after a phone call or a mail). Variables: ninja_name, event_name, dojo_name, start_time, "
+        "was_waiting (they were on the waiting list), event_url, account_url.",
+        "subject": {
+            "en-us": "{{ ninja_name }} is no longer signed up for {{ event_name }}",
+            "nl-be": "{{ ninja_name }} is niet meer ingeschreven voor {{ event_name }}",
+            "fr-be": "{{ ninja_name }} n'est plus inscrit·e à {{ event_name }}",
+        },
+        "body": {
+            "en-us": """
+Hi {{ recipient_name }},
+
+The team of {{ dojo_name }} has {% if was_waiting %}taken {{ ninja_name }} off the waiting list{% else %}cancelled {{ ninja_name }}'s place{% endif %}
+for {{ event_name }} on {{ start_time|date:"l j F" }}, as you asked them to.
+
+Was this a mistake? Reply to this mail or contact the dojo. You can also sign up
+again on the session's page, as long as registrations are open: {{ event_url }}
+
+Your registrations: {{ account_url }}
+""",
+            "nl-be": """
+Hallo {{ recipient_name }},
+
+Het team van {{ dojo_name }} heeft {% if was_waiting %}{{ ninja_name }} van de wachtlijst gehaald{% else %}de plaats van {{ ninja_name }} geannuleerd{% endif %}
+voor {{ event_name }} op {{ start_time|date:"l j F" }}, zoals je hen vroeg.
+
+Is dit een vergissing? Antwoord op deze mail of neem contact op met de dojo. Je
+kan ook opnieuw inschrijven op de pagina van de sessie, zolang de inschrijvingen
+open zijn: {{ event_url }}
+
+Je inschrijvingen: {{ account_url }}
+""",
+            "fr-be": """
+Bonjour {{ recipient_name }},
+
+L'équipe du {{ dojo_name }} a {% if was_waiting %}retiré {{ ninja_name }} de la liste d'attente{% else %}annulé la place de {{ ninja_name }}{% endif %}
+pour {{ event_name }} le {{ start_time|date:"l j F" }}, comme vous le lui avez demandé.
+
+S'agit-il d'une erreur ? Répondez à ce mail ou contactez le dojo. Vous pouvez aussi
+vous réinscrire sur la page de la session, tant que les inscriptions sont ouvertes :
+{{ event_url }}
+
+Vos inscriptions : {{ account_url }}
+""",
+        },
+    },
+    {
         "key": "session_reminder",
         "category": MailCategory.REMINDER,
         "description": "Two days before a session, for every confirmed registration. "
@@ -2281,6 +2330,339 @@ Vous voyez les responsables de {{ child_name }} sur sa page :
 """,
         },
     },
+    {
+        "key": "chat_messages",
+        "category": MailCategory.MESSAGES,
+        "description": "Unread chat messages (conversations). Variables: dojo_name, chat_title, from_team, "
+        "messages (author, text, time), chat_url, settings_url, reply_by_mail.",
+        "subject": {
+            "en-us": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: new message{{ messages|length|pluralize }}",
+            "nl-be": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
+            "fr-be": "{% if from_team %}{{ dojo_name }}{% else %}{{ chat_title }}{% endif %} : {% if messages|length == 1 %}nouveau message{% else %}nouveaux messages{% endif %}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+{% if from_team %}The team of {{ dojo_name }} wrote to you:{% else %}{{ chat_title }} wrote to {{ dojo_name }}:{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat_url }}
+{% if reply_by_mail %}You can also answer this mail: your answer shows in the chat.
+{% endif %}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+{% if from_team %}Het team van {{ dojo_name }} schreef je:{% else %}{{ chat_title }} schreef aan {{ dojo_name }}:{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Je kunt ook op deze mail antwoorden: je antwoord komt in de chat.
+{% endif %}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+{% if from_team %}L'équipe du {{ dojo_name }} vous a écrit :{% else %}{{ chat_title }} a écrit au {{ dojo_name }} :{% endif %}
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat_url }}
+{% if reply_by_mail %}Vous pouvez aussi répondre à ce mail : votre réponse apparaît dans la discussion.
+{% endif %}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
+        "key": "chat_team_messages",
+        "category": MailCategory.MESSAGES,
+        "description": "Unread messages in a dojo team's channel or direct message (conversations). Variables: "
+        "dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
+        "subject": {
+            "en-us": "{{ chat_title }} at {{ dojo_name }}: new message{{ messages|length|pluralize }}",
+            "nl-be": "{{ chat_title }} bij {{ dojo_name }}: {% if messages|length == 1 %}nieuw bericht{% else %}nieuwe berichten{% endif %}",
+            "fr-be": "{{ chat_title }} au {{ dojo_name }} : {% if messages|length == 1 %}nouveau message{% else %}nouveaux messages{% endif %}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+New in {{ chat_title }}, the team chat of {{ dojo_name }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat_url }}
+{% if reply_by_mail %}You can also answer this mail: your answer shows in the chat.
+{% endif %}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Nieuw in {{ chat_title }}, de teamchat van {{ dojo_name }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Je kunt ook op deze mail antwoorden: je antwoord komt in de chat.
+{% endif %}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+Nouveau dans {{ chat_title }}, la discussion d'équipe du {{ dojo_name }} :
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat_url }}
+{% if reply_by_mail %}Vous pouvez aussi répondre à ce mail : votre réponse apparaît dans la discussion.
+{% endif %}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
+        "key": "chat_announcements",
+        "category": MailCategory.DOJO_NEWS,
+        "description": "A dojo's Announcements to its families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
+        "subject": {
+            "en-us": "{{ dojo_name }}: announcement",
+            "nl-be": "{{ dojo_name }}: mededeling",
+            "fr-be": "{{ dojo_name }} : annonce",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+The team of {{ dojo_name }} posted in its Announcements:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Answer privately: {{ chat_url }}
+{% if reply_by_mail %}Or answer this mail: only the team reads your answer, in your chat with the dojo.
+{% endif %}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Het team van {{ dojo_name }} plaatste een mededeling:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Privé antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Of antwoord op deze mail: alleen het team leest je antwoord, in je chat met de dojo.
+{% endif %}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+L'équipe du {{ dojo_name }} a publié une annonce :
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Répondre en privé : {{ chat_url }}
+{% if reply_by_mail %}Ou répondez à ce mail : seule l'équipe lit votre réponse, dans votre discussion avec le dojo.
+{% endif %}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
+        "key": "chat_group_messages",
+        "category": MailCategory.MESSAGES,
+        "description": "A message to an announcement group of a dojo's families (conversations). Variables: dojo_name, chat_title, messages (author, text, time), chat_url, settings_url, reply_by_mail.",
+        "subject": {
+            "en-us": "{{ dojo_name }}: {{ chat_title }}",
+            "nl-be": "{{ dojo_name }}: {{ chat_title }}",
+            "fr-be": "{{ dojo_name }} : {{ chat_title }}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+The team of {{ dojo_name }} wrote to {{ chat_title }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Answer privately: {{ chat_url }}
+{% if reply_by_mail %}Or answer this mail: only the team reads your answer, in your chat with the dojo.
+{% endif %}
+
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Het team van {{ dojo_name }} schreef aan {{ chat_title }}:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Privé antwoorden: {{ chat_url }}
+{% if reply_by_mail %}Of antwoord op deze mail: alleen het team leest je antwoord, in je chat met de dojo.
+{% endif %}
+
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+L'équipe du {{ dojo_name }} a écrit à {{ chat_title }} :
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Répondre en privé : {{ chat_url }}
+{% if reply_by_mail %}Ou répondez à ce mail : seule l'équipe lit votre réponse, dans votre discussion avec le dojo.
+{% endif %}
+
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
+    {
+        "key": "chat_summary",
+        "category": MailCategory.MESSAGES,
+        "description": "The 18:00 summary of unread chat messages. Variables: chats (title, dojo_name, "
+        "messages, chat_url), settings_url.",
+        "subject": {
+            "en-us": "Your unread messages",
+            "nl-be": "Je ongelezen berichten",
+            "fr-be": "Vos messages non lus",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+Here's what you haven't read yet.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Read and answer: {{ chat.chat_url }}
+{% endfor %}
+How often you get these mails: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Dit heb je nog niet gelezen.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+Lezen en antwoorden: {{ chat.chat_url }}
+{% endfor %}
+Hoe vaak je deze mails krijgt: {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+Voici ce que vous n'avez pas encore lu.
+{% for chat in chats %}
+== {{ chat.title }}{% if chat.title != chat.dojo_name %} ({{ chat.dojo_name }}){% endif %} ==
+{% for message in chat.messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+Lire et répondre : {{ chat.chat_url }}
+{% endfor %}
+À quelle fréquence vous recevez ces mails : {{ settings_url }}
+""",
+                unsubscribe=True,
+            ),
+        },
+    },
 ]
 
 
@@ -2345,6 +2727,7 @@ _session_notice = {
 SAMPLE_CONTEXT = {
     "registration_confirmed": {**_common, **_event, **_answers},
     "waitlist_promoted": {**_common, **_event, **_answers},
+    "place_removed": {**_common, **_event, "was_waiting": False},
     "registration_waitlisted": {**_common, **_event, **_answers},
     "session_reminder": {**_common, **_event, **_answers},
     "new_sessions_at_dojo": {
@@ -2378,6 +2761,68 @@ SAMPLE_CONTEXT = {
         **_session_notice,
         "subject": "Bring a laptop if you can",
         "message": "Hi all,\n\nWe're short of laptops on Saturday: please bring one if you have one.",
+    },
+    "chat_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "CoderDojo Ghent",
+        "from_team": True,
+        "messages": [
+            {
+                "author": "Anna",
+                "text": "Hi! Emma can come without a laptop: we have spares.",
+                "time": datetime(2026, 12, 1, 10, 52),
+            },
+        ],
+        "chat_url": "https://coolregistration.localhost/chat/1/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+        "reply_by_mail": True,
+    },
+    "chat_team_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "#team",
+        "messages": [
+            {
+                "author": "Bram",
+                "text": "Who brings the extension cords on Saturday?",
+                "time": datetime(2026, 12, 1, 9, 5),
+            },
+        ],
+        "chat_url": "https://coolregistration.localhost/chat/2/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+    },
+    "chat_announcements": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "Announcements",
+        "messages": [
+            {"author": "Anna", "text": "Doors open at 13:30 on Saturday.", "time": datetime(2026, 12, 1, 10, 52)}
+        ],
+        "chat_url": "https://coolregistration.localhost/chat/3/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+    },
+    "chat_group_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "chat_title": "Saturday 6 December",
+        "messages": [{"author": "Anna", "text": "Bring a charger, please.", "time": datetime(2026, 12, 1, 10, 52)}],
+        "chat_url": "https://coolregistration.localhost/chat/4/",
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
+    },
+    "chat_summary": {
+        **_common,
+        "chats": [
+            {
+                "title": "CoderDojo Ghent",
+                "dojo_name": "CoderDojo Ghent",
+                "messages": [
+                    {"author": "Anna", "text": "Doors open at 13:30.", "time": datetime(2026, 12, 1, 10, 52)}
+                ],
+                "chat_url": "https://coolregistration.localhost/chat/1/",
+            }
+        ],
+        "settings_url": "https://coolregistration.localhost/chat/settings/",
     },
     "dojo_message": {
         **_common,

@@ -378,6 +378,34 @@ class BookingTests(TestCase):
             registrations.sign_up(event, self.children[:1])
         self.assertFalse(Registration.objects.exists())
 
+    def test_the_registration_window_decides_when_families_can_sign_up(self):
+        now = timezone.now()
+        early = _future_event(self.dojo, registration_opens_at=now + timedelta(hours=1))
+        self.assertTrue(early.registration_not_yet_open)
+        self.assertFalse(early.registration_open)
+        with self.assertRaisesMessage(registrations.RegistrationError, "haven't opened yet"):
+            registrations.sign_up(early, self.children[:1])
+
+        late = _future_event(self.dojo, registration_closes_at=now - timedelta(minutes=1))
+        self.assertFalse(late.registration_open)
+        self.assertFalse(late.registration_not_yet_open)
+        with self.assertRaisesMessage(registrations.RegistrationError, "closed"):
+            registrations.sign_up(late, self.children[:1])
+
+        inside = _future_event(
+            self.dojo, registration_opens_at=now - timedelta(hours=1), registration_closes_at=now + timedelta(hours=1)
+        )
+        self.assertTrue(inside.registration_open)
+        self.assertEqual(len(registrations.sign_up(inside, self.children[:1])), 1)
+        self.assertFalse(Registration.objects.filter(event__in=[early, late]).exists())
+
+    def test_a_window_never_opens_a_draft_or_closed_session(self):
+        now = timezone.now()
+        draft = _future_event(self.dojo, status=Event.DRAFT, registration_opens_at=now - timedelta(hours=1))
+        closed = _future_event(self.dojo, status=Event.CLOSED, registration_opens_at=now - timedelta(hours=1))
+        self.assertFalse(draft.registration_open)
+        self.assertFalse(closed.registration_open)
+
     def test_children_already_signed_up_are_skipped(self):
         event = _future_event(self.dojo)
         registrations.sign_up(event, self.children[:1])
@@ -2115,3 +2143,231 @@ class CancelSessionTests(TestCase):
         self.assertNotContains(response, reverse("event_signup", kwargs={"event_id": self.event.pk}))
         with self.assertRaises(registrations.RegistrationError):
             registrations.sign_up(self.event, [Ninja.objects.create(name="Late")])
+
+
+class ManualWaitingListTests(TestCase):
+    """A dojo whose team chooses who gets a free place (Dojo.waitlist_mode)."""
+
+    def setUp(self):
+        from dojos.testing import make_champion
+
+        self.owner = make_champion(username="wl-owner")
+        self.dojo = make_dojo("Ghent", champion=self.owner, waitlist_mode=Dojo.MANUAL)
+        self.parent = User.objects.create(username="wl-parent", email="wl@example.com")
+        self.kids = [Ninja.objects.create(name=f"Kid {n}") for n in range(3)]
+        for kid in self.kids:
+            Guardianship.objects.create(guardian=self.parent, ninja=kid)
+        self.event = _future_event(self.dojo, places=1)
+        results = registrations.sign_up(self.event, self.kids)
+        self.confirmed = results[0]["registration"]
+        self.second = results[1]["registration"]
+        self.third = results[2]["registration"]
+
+    def test_a_cancelled_place_stays_free_and_the_team_is_told(self):
+        from notifications.models import Notification
+
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        self.assertTrue(Registration.objects.get(pk=self.second.pk).waiting_list)
+        self.assertEqual(Registration.objects.filter(event=self.event, waiting_list=False).count(), 0)
+        self.assertEqual(Notification.objects.filter(recipient=self.owner, dojo=self.dojo).count(), 1)
+
+    def test_more_places_promote_nobody(self):
+        Event.objects.filter(pk=self.event.pk).update(places=3)
+        self.assertEqual(registrations.fill_free_places(Event.objects.get(pk=self.event.pk)), [])
+
+    def test_the_team_gives_the_place_to_a_child_of_its_choice(self):
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        # Not the one waiting longest: the team picks the third.
+        registrations.give_place(self.third)
+        self.assertFalse(Registration.objects.get(pk=self.third.pk).waiting_list)
+        self.assertTrue(Registration.objects.get(pk=self.second.pk).waiting_list)
+
+    def test_no_place_no_give(self):
+        with self.assertRaisesMessage(registrations.RegistrationError, "No place is free."):
+            registrations.give_place(self.second)
+
+    def test_giving_twice_is_refused(self):
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        registrations.give_place(self.second)
+        with self.assertRaises(registrations.RegistrationError):
+            registrations.give_place(self.second)
+
+    def test_the_automatic_mode_is_unchanged(self):
+        Event.objects.filter(pk=self.event.pk).update(waitlist_mode=Event.AUTO)
+        registrations.cancel(Registration.objects.get(pk=self.confirmed.pk), cancelled_by=self.parent)
+        self.assertFalse(Registration.objects.get(pk=self.second.pk).waiting_list)
+
+    def test_a_new_session_copies_the_dojos_mode(self):
+        self.assertEqual(self.event.waitlist_mode, Event.MANUAL)
+        Dojo.objects.filter(pk=self.dojo.pk).update(waitlist_mode=Dojo.AUTO)
+        self.assertEqual(_future_event(Dojo.objects.get(pk=self.dojo.pk)).waitlist_mode, Event.AUTO)
+
+    def test_changing_the_dojo_leaves_existing_sessions_alone(self):
+        Dojo.objects.filter(pk=self.dojo.pk).update(waitlist_mode=Dojo.AUTO)
+        registrations.cancel(Registration.objects.get(pk=self.confirmed.pk), cancelled_by=self.parent)
+        self.assertTrue(Registration.objects.get(pk=self.second.pk).waiting_list)
+
+    def test_a_session_can_be_automatic_in_a_manual_dojo(self):
+        event = _future_event(self.dojo, places=1, waitlist_mode=Event.AUTO)
+        first, second = (r["registration"] for r in registrations.sign_up(event, self.kids[:2]))
+        registrations.cancel(first, cancelled_by=self.parent)
+        self.assertFalse(Registration.objects.get(pk=second.pk).waiting_list)
+
+    def test_a_session_can_be_manual_in_an_automatic_dojo(self):
+        dojo = make_dojo("Bruges", champion=self.owner)
+        event = _future_event(dojo, places=1, waitlist_mode=Event.MANUAL)
+        first, second = (r["registration"] for r in registrations.sign_up(event, self.kids[:2]))
+        registrations.cancel(first, cancelled_by=self.parent)
+        self.assertTrue(Registration.objects.get(pk=second.pk).waiting_list)
+
+    def test_the_team_page_lists_the_waiting_and_gives_a_place(self):
+        from django.urls import reverse
+
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        self.client.force_login(self.owner)
+        page = self.client.get(
+            reverse("dojo_event_registrations", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+        )
+        self.assertContains(page, "Give a place")
+        self.assertContains(page, "Kid 1")
+        self.assertContains(page, "1 place is free.")
+        give = reverse(
+            "dojo_event_give_place",
+            kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id, "registration_id": self.third.id},
+        )
+        self.assertEqual(self.client.get(give).status_code, 302)  # POST only: nothing happens
+        self.assertTrue(Registration.objects.get(pk=self.third.pk).waiting_list)
+        self.client.post(give)
+        self.assertFalse(Registration.objects.get(pk=self.third.pk).waiting_list)
+
+    def test_only_the_dojos_managers_can_give_a_place(self):
+        from django.urls import reverse
+
+        from dojos.testing import make_champion
+
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        self.client.force_login(make_champion(username="wl-outsider"))
+        give = reverse(
+            "dojo_event_give_place",
+            kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id, "registration_id": self.second.id},
+        )
+        self.assertEqual(self.client.post(give).status_code, 404)
+        self.assertTrue(Registration.objects.get(pk=self.second.pk).waiting_list)
+
+    def test_the_dojo_setting_is_on_the_settings_form(self):
+        from dojos.forms import DojoProfileForm
+
+        self.assertIn("waitlist_mode", DojoProfileForm(instance=self.dojo).fields)
+
+    def test_the_event_form_starts_with_the_dojos_mode(self):
+        from events.forms import EventForm
+
+        form = EventForm(instance=Event(dojo=self.dojo), dojo=self.dojo)
+        self.assertEqual(form["waitlist_mode"].value(), Event.MANUAL)
+        self.assertEqual(EventForm(instance=self.event, dojo=self.dojo)["waitlist_mode"].value(), Event.MANUAL)
+
+    def test_switching_the_session_to_automatic_fills_the_free_place(self):
+        from django.urls import reverse
+
+        registrations.cancel(self.confirmed, cancelled_by=self.parent)
+        self.client.force_login(self.owner)
+        start = timezone.localtime(self.event.start_time)
+        end = timezone.localtime(self.event.end_time)
+        data = {
+            "name": "Session",
+            "event_date": start.strftime("%d/%m/%Y"),
+            "start_time": start.strftime("%H:%M"),
+            "end_time": end.strftime("%H:%M"),
+            "places": "1",
+            "waitlist_mode": Event.AUTO,
+            "template_image": "",
+        }
+        url = reverse("dojo_event_detail", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Event.objects.get(pk=self.event.pk).waitlist_mode, Event.AUTO)
+        self.assertFalse(Registration.objects.get(pk=self.second.pk).waiting_list)
+        self.assertTrue(Registration.objects.get(pk=self.third.pk).waiting_list)
+
+    def test_a_post_without_the_field_keeps_the_sessions_mode(self):
+        from events.forms import EventForm
+
+        Event.objects.filter(pk=self.event.pk).update(waitlist_mode=Event.AUTO)
+        event = Event.objects.get(pk=self.event.pk)
+        start = timezone.localtime(event.start_time)
+        form = EventForm(
+            {
+                "name": "Session",
+                "event_date": start.strftime("%d/%m/%Y"),
+                "start_time": start.strftime("%H:%M"),
+                "end_time": timezone.localtime(event.end_time).strftime("%H:%M"),
+                "places": "1",
+                "template_image": "",
+            },
+            instance=event,
+            dojo=self.dojo,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save().waitlist_mode, Event.AUTO)
+
+
+class RegistrationWindowFormTests(TestCase):
+    """The window on the session form (events.forms.EventForm) and on the public page."""
+
+    def setUp(self):
+        self.dojo = make_dojo("Ghent")
+
+    def _data(self, **overrides):
+        data = {
+            "name": "Saturday",
+            "event_date": "01/01/2031",
+            "start_time": "10:00",
+            "end_time": "12:00",
+            "places": "10",
+            "template_image": "",
+            "registration_opens_at": "",
+            "registration_closes_at": "",
+        }
+        data.update(overrides)
+        return data
+
+    def test_the_window_is_saved_in_belgian_notation(self):
+        from .forms import EventForm
+
+        form = EventForm(
+            self._data(registration_opens_at="01/12/2030 09:30", registration_closes_at="31/12/2030 18:00"),
+            instance=Event(dojo=self.dojo),
+            dojo=self.dojo,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save()
+        event.refresh_from_db()
+        self.assertEqual(event.registration_opens_at.strftime("%d/%m/%Y %H:%M"), "01/12/2030 09:30")
+        self.assertEqual(event.registration_closes_at.strftime("%d/%m/%Y %H:%M"), "31/12/2030 18:00")
+
+    def test_both_are_optional(self):
+        from .forms import EventForm
+
+        form = EventForm(self._data(), instance=Event(dojo=self.dojo), dojo=self.dojo)
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save()
+        self.assertIsNone(event.registration_opens_at)
+        self.assertIsNone(event.registration_closes_at)
+
+    def test_closing_before_opening_is_refused(self):
+        from .forms import EventForm
+
+        form = EventForm(
+            self._data(registration_opens_at="10/12/2030 09:00", registration_closes_at="01/12/2030 09:00"),
+            instance=Event(dojo=self.dojo),
+            dojo=self.dojo,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertEqual(set(form.errors), {"registration_closes_at"})
+
+    def test_the_public_page_says_when_registrations_open(self):
+        event = _future_event(self.dojo, registration_opens_at=timezone.now() + timedelta(days=2))
+        response = self.client.get(reverse("event_detail", kwargs={"event_id": event.id}))
+        self.assertContains(response, "Registrations not open yet")
+        self.assertContains(response, "Registrations open on")
+        self.assertNotContains(response, reverse("event_signup", kwargs={"event_id": event.id}))

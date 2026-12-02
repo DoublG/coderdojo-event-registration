@@ -997,6 +997,235 @@
       ]
     },
     {
+      "id": 29,
+      "type": "row",
+      "title": "Chat",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 52
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Replies by email per hour",
+      "description": "conversations.replies: posted, or why not (the log has the details). Many not_authenticated or wrong_sender: check the mail server's Authentication-Results.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(coderdojo_events_total{event=\"chat_reply\"}[1h]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Pushes per hour",
+      "description": "conversations.push, per device: sent, gone (the device forgotten), refused or error (the push service didn't answer).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(coderdojo_events_total{event=\"chat_push\"}[1h]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Devices with push",
+      "description": "Browsers that turned the chat's notifications on.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 61
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "coderdojo_chat_push_devices",
+          "legendFormat": "devices"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Chat messages waiting for the mail decision",
+      "description": "Recipients still inside the 10-minute delay (or a mail job that stopped: then it only grows).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 61
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "coderdojo_chat_deliveries_pending",
+          "legendFormat": "waiting"
+        }
+      ]
+    },
+    {
       "id": 21,
       "type": "row",
       "title": "Memory",
@@ -1005,7 +1234,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 69
       },
       "panels": []
     },
@@ -1022,7 +1251,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 53
+        "y": 70
       },
       "fieldConfig": {
         "defaults": {
@@ -1076,7 +1305,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 53
+        "y": 70
       },
       "fieldConfig": {
         "defaults": {
@@ -1144,7 +1373,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 61
+        "y": 78
       },
       "panels": []
     },
@@ -1161,7 +1390,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 62
+        "y": 79
       },
       "fieldConfig": {
         "defaults": {
@@ -1242,7 +1471,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 62
+        "y": 79
       },
       "fieldConfig": {
         "defaults": {
@@ -1305,7 +1534,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 70
+        "y": 87
       },
       "fieldConfig": {
         "defaults": {
@@ -1359,7 +1588,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 70
+        "y": 87
       },
       "fieldConfig": {
         "defaults": {

@@ -26,6 +26,9 @@ logger = logging.getLogger(__name__)
 REQUESTS_KEY = "metrics:requests"
 TASKS_KEY = "metrics:tasks"
 CACHE_KEY = "metrics:cache"
+# Outcomes of things the apps count themselves (count_event): a chat reply by
+# email posted or refused and why, a push delivered or not, ...
+EVENTS_KEY = "metrics:events"
 PROCESS_KEY_PREFIX = "metrics:process:"
 # Upper bounds (milliseconds) of the request-duration histogram.
 DURATION_BUCKETS_MS = (50, 100, 250, 500, 1000, 2500, 5000)
@@ -192,6 +195,18 @@ def record_task(name: str, seconds: float, failed: bool = False) -> None:
         logger.debug("Couldn't record a task", exc_info=True)
 
 
+def count_event(event: str, outcome: str, amount: int = 1) -> None:
+    """Count one `outcome` of `event` (e.g. "chat_reply", "posted"). Both
+    are short fixed codes, never text about a person: each pair becomes a
+    series on /metrics/."""
+    if not enabled():
+        return
+    try:
+        _redis().hincrby(EVENTS_KEY, f"{event}|{outcome}", amount)
+    except Exception:
+        logger.debug("Couldn't count an event", exc_info=True)
+
+
 def _read_hash(key: str) -> dict[str, dict[str, float]]:
     """{name: {field: number}} from a hash of "name|field" counters."""
     grouped: dict[str, dict[str, float]] = {}
@@ -211,3 +226,8 @@ def tasks() -> dict[str, dict[str, float]]:
 
 def cache_reads() -> dict[str, dict[str, float]]:
     return _read_hash(CACHE_KEY)
+
+
+def events() -> dict[str, dict[str, float]]:
+    """{event: {outcome: count}}."""
+    return _read_hash(EVENTS_KEY)

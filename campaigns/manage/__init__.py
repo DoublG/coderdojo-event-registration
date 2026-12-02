@@ -12,6 +12,7 @@ from .campaigns import (  # noqa: F401
     campaign_detail,
     campaign_launch,
     campaign_list,
+    campaign_recipients,
     campaign_test,
 )
 from .common import (  # noqa: F401

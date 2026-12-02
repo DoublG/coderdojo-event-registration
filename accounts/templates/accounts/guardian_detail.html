@@ -69,6 +69,17 @@
       {% include "accounts/partials/_account_details_display.html" %}
     {% endif %}
 
+    {% if chat_unread %}
+      {# The chat app (conversations, DATA_MODEL_MESSAGES.md §32). #}
+      <div class="cd-card add-child" style="margin-top: var(--space-5); margin-bottom: var(--space-5); text-align: left;">
+        <h2 class="heading-md section-title">{% translate "Chats" %}</h2>
+        <p class="body-sm">{% if chat_unread.family %}{% blocktranslate count counter=chat_unread.family %}You have unread messages in {{ counter }} chat.{% plural %}You have unread messages in {{ counter }} chats.{% endblocktranslate %}{% else %}{% translate "Write to your child's dojo, and read what its team writes to you." %}{% endif %}</p>
+        <div class="cd-form__actions" style="justify-content: flex-start;">
+          <a class="cd-btn {% if chat_unread.family %}cd-btn--primary{% else %}cd-btn--ghost{% endif %} label" href="{% url 'chat_home' %}">{% translate "Open chats" %}</a>
+        </div>
+      </div>
+    {% endif %}
+
     {% include "accounts/partials/_children_list.html" %}
 
     {% include "accounts/partials/_add_child.html" with form=add_child_form %}

@@ -1828,8 +1828,10 @@ class HelperDojoAccessTests(TestCase):
         self.assertNotContains(attendance_page, "Mark all present")
         self.assertContains(attendance_page, "Not marked")
         self.assertEqual(events.status_code, 200)
-        self.assertNotContains(events, urls["detail"])
-        self.assertNotContains(events, urls["attendance"])
+        # Exact hrefs: the places count links to the session's Registrations
+        # page (every role), whose URL starts with the detail URL.
+        self.assertNotContains(events, f'href="{urls["detail"]}"')
+        self.assertNotContains(events, f'href="{urls["attendance"]}"')
         self.event.refresh_from_db()
         self.registration.refresh_from_db()
         self.assertEqual(self.event.status, Event.DRAFT)
@@ -3713,6 +3715,191 @@ class DojoEventCancelViewTests(TestCase):
         self.assertEqual(self.event.status, Event.OPEN)
 
 
+class DojoEventRegistrationsTests(TestCase):
+    """The Registrations page and removing a place for the family
+    (dojos.views.registrations)."""
+
+    def setUp(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from accounts.models import Guardianship
+
+        call_command("load_mail_templates", stdout=StringIO())
+        self.owner = make_champion(username="owner1")
+        self.dojo = make_dojo("Ghent", champion=self.owner)
+        start = timezone.now() + timedelta(days=7)
+        self.event = Event.objects.create(
+            name="Session",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            start_time=start,
+            end_time=start + timedelta(hours=2),
+            places=1,
+        )
+        self.parent = User.objects.create(
+            username="parent", email="p@example.com", first_name="Ellen", last_name="Peeters"
+        )
+        self.waiting_parent = User.objects.create(username="parent2", email="w@example.com")
+        self.emma = Ninja.objects.create(name="Emma", family_name="Peeters")
+        self.lucas = Ninja.objects.create(name="Lucas", family_name="Janssens")
+        Guardianship.objects.create(guardian=self.parent, ninja=self.emma)
+        Guardianship.objects.create(guardian=self.waiting_parent, ninja=self.lucas)
+        self.place = Registration.objects.create(event=self.event, ninja=self.emma, waiting_list=False, position=1)
+        self.waiting = Registration.objects.create(event=self.event, ninja=self.lucas, waiting_list=True, position=2)
+        kwargs = {"dojo_id": self.dojo.id, "event_id": self.event.id}
+        self.url = reverse("dojo_event_registrations", kwargs=kwargs)
+        self.remove_url = reverse(
+            "dojo_event_registration_remove", kwargs={**kwargs, "registration_id": self.place.id}
+        )
+
+    def test_a_mentor_sees_places_waiting_list_and_guardians(self):
+        mentor = make_mentor(username="mentor1")
+        add_member(self.dojo, mentor)
+        self.client.force_login(mentor)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, "dojos/dojo_event_registrations.html")
+        self.assertEqual([r.ninja for r in response.context["places"]], [self.emma])
+        self.assertEqual([r.ninja for r in response.context["waiting"]], [self.lucas])
+        self.assertContains(response, "Emma Peeters")
+        self.assertContains(response, "Ellen Peeters")
+        self.assertContains(response, self.remove_url)
+
+    def test_the_session_page_and_events_list_link_to_it(self):
+        self.client.force_login(self.owner)
+        detail = reverse("dojo_event_detail", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+        self.assertContains(self.client.get(detail), self.url)
+        self.assertContains(self.client.get(reverse("dojo_event_list", kwargs={"dojo_id": self.dojo.id})), self.url)
+
+    def test_someone_off_the_team_gets_404(self):
+        self.client.force_login(make_champion(username="owner2"))
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self.client.post(self.remove_url, {"tell_family": "on"}).status_code, 404)
+        self.assertTrue(Registration.objects.filter(pk=self.place.pk).exists())
+
+    def test_removing_a_place_moves_the_waiting_list_up_and_mails_both_families(self):
+        from events.models import RegistrationCancellation
+        from mailing.models import EmailMessage
+
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.remove_url), "Cancel Emma Peeters")
+        response = self.client.post(self.remove_url, {"tell_family": "on"})
+        self.assertRedirects(response, self.url)
+        self.assertFalse(Registration.objects.filter(pk=self.place.pk).exists())
+        self.waiting.refresh_from_db()
+        self.assertFalse(self.waiting.waiting_list)
+        cancellation = RegistrationCancellation.objects.get(ninja=self.emma, event=self.event)
+        self.assertEqual(cancellation.cancelled_by, self.owner)
+        self.assertTrue(EmailMessage.objects.filter(template_key="place_removed", recipient="p@example.com").exists())
+        self.assertTrue(
+            EmailMessage.objects.filter(template_key="waitlist_promoted", recipient="w@example.com").exists()
+        )
+        # A second click (the place is gone) only goes back to the list.
+        self.assertRedirects(self.client.post(self.remove_url, {"tell_family": "on"}), self.url)
+
+    def test_unticked_the_family_gets_no_mail(self):
+        from mailing.models import EmailMessage
+
+        self.client.force_login(self.owner)
+        remove_waiting = reverse(
+            "dojo_event_registration_remove",
+            kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id, "registration_id": self.waiting.id},
+        )
+        self.client.post(remove_waiting, {})
+        self.assertFalse(Registration.objects.filter(pk=self.waiting.pk).exists())
+        self.assertTrue(Registration.objects.filter(pk=self.place.pk).exists())
+        self.assertFalse(EmailMessage.objects.filter(template_key="place_removed").exists())
+
+    def test_a_session_that_ended_keeps_its_registrations(self):
+        self.event.start_time = timezone.now() - timedelta(days=1, hours=2)
+        self.event.end_time = timezone.now() - timedelta(days=1)
+        self.event.save()
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, self.remove_url)
+        self.assertRedirects(self.client.post(self.remove_url, {"tell_family": "on"}), self.url)
+        self.assertTrue(Registration.objects.filter(pk=self.place.pk).exists())
+
+    def test_a_registration_of_another_session_is_not_found(self):
+        start = timezone.now() + timedelta(days=14)
+        other = Event.objects.create(
+            name="Other",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            start_time=start,
+            end_time=start + timedelta(hours=2),
+            places=5,
+        )
+        url = reverse(
+            "dojo_event_registration_remove",
+            kwargs={"dojo_id": self.dojo.id, "event_id": other.id, "registration_id": self.place.id},
+        )
+        self.client.force_login(self.owner)
+        self.client.post(url, {"tell_family": "on"})
+        self.assertTrue(Registration.objects.filter(pk=self.place.pk).exists())
+
+
+class DojoEventRegistrationsManualModeTests(DojoEventRegistrationsTests):
+    """The Registrations page in a dojo whose team chooses who gets a free
+    place for this session (Event.waitlist_mode = manual): the same tests as above, plus what
+    changes."""
+
+    def setUp(self):
+        super().setUp()
+        Event.objects.filter(pk=self.event.pk).update(waitlist_mode=Event.MANUAL)
+        self.event.refresh_from_db()
+        kwargs = {"dojo_id": self.dojo.id, "event_id": self.event.id, "registration_id": self.waiting.id}
+        self.give_url = reverse("dojo_event_give_place", kwargs=kwargs)
+
+    def test_removing_a_place_moves_the_waiting_list_up_and_mails_both_families(self):
+        """Overridden: nobody moves up; the other managers are told, not the
+        one who removed it."""
+        from mailing.models import EmailMessage
+        from notifications.models import Notification
+
+        mentor = make_mentor(username="mentor1")
+        add_member(self.dojo, mentor)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.remove_url), "The place stays free")
+        self.assertNotContains(self.client.get(self.url), "Give a place")  # no place free yet
+        response = self.client.post(self.remove_url, {"tell_family": "on"}, follow=True)
+        self.assertContains(response, "The place is free: give it to a child on the waiting list.")
+        self.waiting.refresh_from_db()
+        self.assertTrue(self.waiting.waiting_list)
+        self.assertTrue(EmailMessage.objects.filter(template_key="place_removed", recipient="p@example.com").exists())
+        self.assertFalse(EmailMessage.objects.filter(template_key="waitlist_promoted").exists())
+        self.assertFalse(Notification.objects.filter(recipient=self.owner).exists())
+        notice = Notification.objects.get(recipient=mentor)
+        self.assertEqual(notice.url, self.url)
+
+    def test_a_mentor_gives_the_free_place(self):
+        from mailing.models import EmailMessage
+
+        mentor = make_mentor(username="mentor1")
+        add_member(self.dojo, mentor)
+        self.client.force_login(mentor)
+        self.client.post(self.remove_url, {})
+        self.assertContains(self.client.get(self.url), self.give_url)
+        self.assertRedirects(self.client.post(self.give_url), self.url)
+        self.waiting.refresh_from_db()
+        self.assertFalse(self.waiting.waiting_list)
+        self.assertTrue(
+            EmailMessage.objects.filter(template_key="waitlist_promoted", recipient="w@example.com").exists()
+        )
+
+    def test_no_place_is_given_after_the_session_ended(self):
+        self.client.force_login(self.owner)
+        self.client.post(self.remove_url, {})
+        self.event.start_time = timezone.now() - timedelta(days=1, hours=2)
+        self.event.end_time = timezone.now() - timedelta(days=1)
+        self.event.save()
+        self.assertNotContains(self.client.get(self.url), self.give_url)
+        self.client.post(self.give_url)
+        self.waiting.refresh_from_db()
+        self.assertTrue(self.waiting.waiting_list)
+
+
 class SessionNoticeOrganisationTests(TestCase):
     """The organisation mails only for its own sessions (DATA_MODEL_NOTICES.md,
     open point 3): its role opens no dojo's session, only a membership of the
@@ -3769,3 +3956,188 @@ class SessionNoticeOrganisationTests(TestCase):
             notify_url, {"kind": "message", "audience": "both", "subject": "Hi", "message": "See you!", "send": "1"}
         )
         self.assertEqual(self.events[self.org_dojo].notices.count(), 1)
+
+
+class DojoEventRegistrationsCsvTests(TestCase):
+    def setUp(self):
+        from accounts.models import Guardianship
+        from events.models import EventQuestion, RegistrationAnswer
+
+        self.owner = make_champion(username="csv-owner")
+        self.dojo = make_dojo("Ghent", champion=self.owner)
+        self.event = Event.objects.create(
+            dojo=self.dojo,
+            name="Saturday",
+            places=1,
+            start_time=timezone.now() + timedelta(days=5),
+            end_time=timezone.now() + timedelta(days=5, hours=2),
+            status=Event.OPEN,
+        )
+        self.question = EventQuestion.objects.create(event=self.event, text="Laptop?", position=1)
+        parent = User.objects.create_user(username="parent-csv", email="parent-csv@example.com", password="x")
+        self.in_ninja = Ninja.objects.create(
+            name="Ada",
+            family_name="Lovelace",
+            date_of_birth=date.today().replace(year=date.today().year - 10),
+            allergies_notes="peanuts",
+        )
+        self.formula_ninja = Ninja.objects.create(name="=SUM(A1)", family_name="Evil")
+        for ninja in (self.in_ninja, self.formula_ninja):
+            Guardianship.objects.create(guardian=parent, ninja=ninja, relation=Guardianship.PARENT)
+        self.confirmed = Registration.objects.create(
+            event=self.event, ninja=self.in_ninja, waiting_list=False, position=1
+        )
+        self.waiting = Registration.objects.create(
+            event=self.event, ninja=self.formula_ninja, waiting_list=True, position=1
+        )
+        RegistrationAnswer.objects.create(registration=self.confirmed, question=self.question, answer=True)
+        self.url = reverse("dojo_event_registrations_csv", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+
+    def test_anonymous_is_sent_to_login(self):
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_someone_outside_the_team_gets_404(self):
+        self.client.force_login(make_champion(username="csv-other"))
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_download_lists_children_answers_and_waiting_list(self):
+        import csv as csvmodule
+        import io
+
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/csv"))
+        self.assertIn("attachment", response["Content-Disposition"])
+        text = response.content.decode("utf-8-sig")
+        rows = list(csvmodule.reader(io.StringIO(text)))
+        self.assertEqual(rows[0][-1], "Laptop?")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[1][0], "Ada Lovelace")
+        self.assertEqual(rows[1][1], "10")
+        self.assertEqual(rows[1][-1], "Yes")
+        # The waiting list comes after, with its position; the name can't run as a formula.
+        self.assertEqual(rows[2][0], "'=SUM(A1) Evil")
+        self.assertEqual(rows[2][4], "1")
+        # Minimised: no health notes, no parent contact details.
+        self.assertNotIn("peanuts", text)
+        self.assertNotIn("parent-csv@example.com", text)
+
+    def test_a_session_registering_elsewhere_has_no_list(self):
+        organisation = make_dojo("Org", champion=self.owner, kind=Dojo.ORGANISATION)
+        external = Event.objects.create(
+            dojo=organisation,
+            name="CP",
+            places=0,
+            start_time=timezone.now(),
+            end_time=timezone.now() + timedelta(hours=1),
+            external_registration_url="https://example.com",
+        )
+        self.client.force_login(self.owner)
+        url = reverse("dojo_event_registrations_csv", kwargs={"dojo_id": organisation.id, "event_id": external.id})
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+
+class AddChildToAttendanceTests(TestCase):
+    """The team adds a child of its own dojo to a session's list
+    (dojo_event_attendance_add, events.registrations.add_by_team)."""
+
+    def setUp(self):
+        from accounts.models import Guardianship
+
+        self.owner = make_champion(username="add-owner")
+        self.dojo = make_dojo("Ghent", champion=self.owner)
+        self.other = make_dojo("Antwerp")
+        now = timezone.now()
+        self.event = Event.objects.create(
+            name="Session",
+            dojo=self.dojo,
+            status=Event.OPEN,
+            start_time=now + timedelta(days=3),
+            end_time=now + timedelta(days=3, hours=2),
+            places=1,
+        )
+        self.parent = User.objects.create(username="add-parent", email="add@example.com")
+        self.full = Ninja.objects.create(name="Booked", home_dojo=self.dojo)
+        self.walk_in = Ninja.objects.create(name="Walkin", home_dojo=self.dojo)
+        self.waiting = Ninja.objects.create(name="Waiting", home_dojo=self.dojo)
+        self.visitor = Ninja.objects.create(name="Visitor", home_dojo=self.other)
+        for kid in (self.full, self.walk_in, self.waiting, self.visitor):
+            Guardianship.objects.create(guardian=self.parent, ninja=kid)
+        Registration.objects.create(event=self.event, ninja=self.full, waiting_list=False, position=1)
+        self.waiting_row = Registration.objects.create(
+            event=self.event, ninja=self.waiting, waiting_list=True, position=2
+        )
+
+    def _url(self):
+        return reverse("dojo_event_attendance_add", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+
+    def _page(self):
+        return reverse("dojo_event_attendance", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+
+    def test_the_list_offers_the_dojos_children_without_a_place(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self._page())
+        form = response.context["add_child_form"]
+        self.assertEqual(set(form.fields["ninja"].queryset), {self.walk_in, self.waiting})
+        self.assertContains(response, "Add a child from your dojo")
+        self.assertContains(response, "Waiting (on the waiting list)")
+
+    def test_adding_a_child_gives_a_place_even_when_full(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self._url(), {"ninja": self.walk_in.pk})
+        self.assertRedirects(response, self._page())
+        registration = Registration.objects.get(event=self.event, ninja=self.walk_in)
+        self.assertFalse(registration.waiting_list)
+        self.assertIsNone(registration.attended)  # the session hasn't started
+
+    def test_a_child_on_the_waiting_list_moves_off_it(self):
+        self.client.force_login(self.owner)
+        self.client.post(self._url(), {"ninja": self.waiting.pk}, HTTP_HX_REQUEST="true")
+        self.waiting_row.refresh_from_db()
+        self.assertFalse(self.waiting_row.waiting_list)
+        self.assertEqual(Registration.objects.filter(event=self.event, ninja=self.waiting).count(), 1)
+
+    def test_once_started_the_child_is_marked_present(self):
+        Event.objects.filter(pk=self.event.pk).update(
+            start_time=timezone.now() - timedelta(minutes=30), end_time=timezone.now() + timedelta(hours=1)
+        )
+        self.client.force_login(self.owner)
+        response = self.client.post(self._url(), {"ninja": self.walk_in.pk}, HTTP_HX_REQUEST="true")
+        self.assertTemplateUsed(response, "dojos/partials/_attendance.html")
+        self.assertContains(response, "Walkin")
+        self.assertTrue(Registration.objects.get(event=self.event, ninja=self.walk_in).attended)
+
+    def test_a_child_of_another_dojo_is_refused(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(self._url(), {"ninja": self.visitor.pk}, HTTP_HX_REQUEST="true")
+        self.assertContains(response, "Pick a child to add.")
+        self.assertFalse(Registration.objects.filter(event=self.event, ninja=self.visitor).exists())
+
+    def test_the_service_refuses_a_child_with_a_place(self):
+        from events import registrations
+
+        with self.assertRaisesMessage(registrations.RegistrationError, "already has a place"):
+            registrations.add_by_team(self.event, self.full)
+        with self.assertRaisesMessage(registrations.RegistrationError, "home dojo"):
+            registrations.add_by_team(self.event, self.visitor)
+
+    def test_not_on_a_cancelled_session(self):
+        from events import registrations
+
+        Event.objects.filter(pk=self.event.pk).update(status=Event.CANCELLED)
+        with self.assertRaises(registrations.RegistrationError):
+            registrations.add_by_team(Event.objects.get(pk=self.event.pk), self.walk_in)
+        self.client.force_login(self.owner)
+        self.assertIsNone(self.client.get(self._page()).context["add_child_form"])
+
+    def test_get_does_nothing(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(self._url()).status_code, 302)
+        self.assertFalse(Registration.objects.filter(event=self.event, ninja=self.walk_in).exists())
+
+    def test_someone_off_the_team_gets_404(self):
+        self.client.force_login(make_champion(username="add-outsider"))
+        self.assertEqual(self.client.post(self._url(), {"ninja": self.walk_in.pk}).status_code, 404)
+        self.assertFalse(Registration.objects.filter(event=self.event, ninja=self.walk_in).exists())

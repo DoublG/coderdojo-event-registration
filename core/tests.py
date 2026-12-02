@@ -498,6 +498,20 @@ class AuditLogCoverageTests(TestCase):
         "campaigns.JourneyDelivery": "written by the journeys job; itself a log",
         "mailing.ProcessedImapMessage": "bounce-mailbox bookkeeping",
         "notifications.Notification": "written by the site; marking read is no change worth recording",
+        # The chat (DATA_MODEL_MESSAGES.md §32): the conversation itself is recorded;
+        # its content is the person's own words, which the log would hold twice.
+        "conversations.Message": "chat content; kept out of the log like mail (the log would hold it twice)",
+        "conversations.Participant": "read markers and mutes, changed on every read",
+        "conversations.Reaction": "an emoji on a message, part of the chat's content",
+        "conversations.Mention": "who a team chat message names, part of the chat's content",
+        "conversations.Poll": "a poll in a team chat message, part of the chat's content",
+        "conversations.PollOption": "a poll's answer, part of the chat's content",
+        "conversations.PollVote": "someone's answer to a poll, part of the chat's content",
+        "conversations.SavedMessage": "a person's own bookmark on a message, with a reminder",
+        "conversations.Attachment": "a file in a team chat message, part of the chat's content",
+        "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
+        "conversations.PushSubscription": "a device's push address and keys, changed on every push",
+        "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",
         "oauth2_provider.AccessToken": "API tokens, made every hour by the clients themselves",
         "oauth2_provider.RefreshToken": "API tokens (the client credentials grant gets none)",
@@ -873,7 +887,9 @@ class SiteFormTextsAreTranslatedTests(TestCase):
         from applications.forms import BackgroundCheckUploadForm, ChampionApplicationForm, MentorApplicationForm
         from campaigns.forms import CampaignForm, DojoMailingForm, JourneyForm, SegmentForm
         from content.forms import PromotionForm, SponsorForm
+        from conversations.forms import ChatSettingsForm, ComposeForm, EditMessageForm, ReportChatForm
         from dojos.forms import (
+            AddChildToSessionForm,
             AddMentorForm,
             AnnouncementForm,
             AwardBadgeForm,
@@ -882,6 +898,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             DojoProfileForm,
             EventQuestionForm,
             PromoteYouthMentorForm,
+            RemoveRegistrationForm,
             TransferChampionForm,
         )
         from dojos.testing import make_dojo
@@ -935,7 +952,12 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             AddMentorForm(),
             PromoteYouthMentorForm(candidates=Ninja.objects.none()),
             TransferChampionForm(candidates=bruges.memberships.all()),
+            RemoveRegistrationForm(),
             ApiClientForm(),
+            ComposeForm(children=[Ninja(pk=1, name="Emma")], sessions=[]),
+            EditMessageForm(),
+            ReportChatForm(),
+            ChatSettingsForm(),
             AddChildForm(guardian=User(last_name="Peeters")),
             EditChildForm(instance=Ninja(name="Emma")),
             EditAccountForm(instance=user),
@@ -946,6 +968,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             AwardBeltForm(registration=Registration(pk=1, ninja=Ninja(name="Emma")), offered=[]),
             AwardBadgeForm(registration=Registration(pk=1, ninja=Ninja(name="Emma")), offered=[]),
             DojoMailingForm(dojo=make_dojo("Liège")),
+            AddChildToSessionForm(event=Event(pk=1, dojo=bruges), candidates=Ninja.objects.none()),
         ]
 
     def test_labels_and_help_texts_are_translated(self):
@@ -1236,6 +1259,9 @@ class SecurityHeadersTests(TestCase):
         self.assertEqual(directives["object-src"], "'none'")
         self.assertEqual(directives["frame-ancestors"], "'none'")
         self.assertEqual(directives["form-action"], "'self'")
+        # The chat's service worker and manifest (conversations.pwa): our own files only.
+        self.assertEqual(directives["worker-src"], "'self'")
+        self.assertEqual(directives["manifest-src"], "'self'")
 
     def test_inline_scripts_carry_the_pages_nonce(self):
         champion = make_champion(username="csp-champion")
