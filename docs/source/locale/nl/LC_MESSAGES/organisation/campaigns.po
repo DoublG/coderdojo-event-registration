@@ -7,9 +7,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: CoderDojo Belgium — Help Centre \n"
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-29 15:46+0000\n"
+"POT-Creation-Date: 2026-12-02 03:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Claude <noreply@anthropic.com>\n"
 "Language: nl\n"
@@ -88,24 +88,68 @@ msgstr ""
 "een test naar mij** stuurt hem eerst naar uw eigen adres."
 
 #: ../../source/organisation/campaigns.rst:26
-msgid "Launching"
-msgstr "Lanceren"
+msgid "Checking who gets it"
+msgstr "Nakijken wie hem krijgt"
 
 #: ../../source/organisation/campaigns.rst:28
 msgid ""
-"**Launch** checks the campaign and sends it (or waits until its time). "
-"From that moment the list of people is fixed: changing the segment "
-"afterwards doesn't change who this campaign goes to. The mail goes out "
-"gradually, so a large campaign can take a while. Someone who unsubscribes"
-" in the meantime doesn't get it any more."
+"**Next: check who gets it** opens the list of everyone the campaign will "
+"reach, with their email addresses, in pages of 50. **Search the list** "
+"finds someone by name or address."
 msgstr ""
-"**Lanceren** controleert de campagne en verstuurt hem (of wacht tot het "
-"gekozen moment). Vanaf dan ligt de lijst met mensen vast: het segment "
-"achteraf wijzigen verandert niet naar wie deze campagne gaat. De e-mails "
-"vertrekken geleidelijk, dus een grote campagne kan even duren. Wie zich "
-"intussen uitschrijft, krijgt hem niet meer."
+"**Volgende: kijk na wie hem krijgt** opent de lijst van iedereen die de "
+"campagne zal bereiken, met hun e-mailadres, in pagina's van 50. **Zoeken "
+"in de lijst** vindt iemand op naam of adres."
+
+#: ../../source/organisation/campaigns.rst:32
+msgid ""
+"**Remove** takes someone off the list. They show under **Taken off the "
+"list**, where **Put back** undoes it."
+msgstr ""
+"**Verwijderen** haalt iemand van de lijst. Die persoon staat dan onder "
+"**Van de lijst gehaald**, waar **Terugzetten** het ongedaan maakt."
 
 #: ../../source/organisation/campaigns.rst:34
+msgid ""
+"**Add someone** finds any account by name or email address and adds it, "
+"even when the segment doesn't pick it. A campaign can also go to only the"
+" people you added, without a segment."
+msgstr ""
+"**Iemand toevoegen** vindt eender welk account op naam of e-mailadres en "
+"voegt het toe, ook als het segment het niet kiest. Een campagne kan ook "
+"alleen naar de mensen gaan die je toevoegde, zonder segment."
+
+#: ../../source/organisation/campaigns.rst:38
+msgid ""
+"Mail preferences always come first: someone you add who doesn't want this"
+" kind of mail (for example, who never subscribed to the newsletter) shows"
+" under **Added, but won't get it** and is not sent the mail."
+msgstr ""
+"Mailvoorkeuren gaan altijd voor: wie je toevoegt maar dit soort mail niet"
+" wil (bijvoorbeeld wie zich nooit op de nieuwsbrief inschreef), staat "
+"onder **Toegevoegd, maar krijgt hem niet** en krijgt de mail niet."
+
+#: ../../source/organisation/campaigns.rst:43
+msgid "Launching"
+msgstr "Lanceren"
+
+#: ../../source/organisation/campaigns.rst:45
+msgid ""
+"**Launch**, at the bottom of the list of people, checks the campaign and "
+"sends it (or waits until its time). From that moment the list of people "
+"is fixed: changing the segment afterwards doesn't change who this "
+"campaign goes to, and nobody can be added or removed any more. The mail "
+"goes out gradually, so a large campaign can take a while. Someone who "
+"unsubscribes in the meantime doesn't get it any more."
+msgstr ""
+"**Lanceren**, onderaan de lijst met mensen, controleert de campagne en "
+"verstuurt hem (of wacht tot het gekozen moment). Vanaf dan ligt de lijst "
+"met mensen vast: het segment achteraf wijzigen verandert niet naar wie "
+"deze campagne gaat, en niemand kan nog toegevoegd of verwijderd worden. "
+"De e-mails vertrekken geleidelijk, dus een grote campagne kan even duren."
+" Wie zich intussen uitschrijft, krijgt hem niet meer."
+
+#: ../../source/organisation/campaigns.rst:52
 msgid ""
 "While it's going out, **Cancel campaign** stops the mail that hasn't been"
 " sent yet. Once everything is out, the campaign shows as **Sent**, with "
@@ -118,11 +162,11 @@ msgstr ""
 "tegengehouden (uitgeschreven, geblokkeerde adressen), teruggekomen of "
 "mislukt zijn, en hoeveel mensen zich sindsdien uitschreven."
 
-#: ../../source/organisation/campaigns.rst:40
+#: ../../source/organisation/campaigns.rst:58
 msgid "Dojos' own mail"
 msgstr "Eigen mails van dojo's"
 
-#: ../../source/organisation/campaigns.rst:42
+#: ../../source/organisation/campaigns.rst:60
 msgid ""
 "A dojo's champion can also mail the dojo's own families, to one of a few "
 "prepared groups (see :doc:`../dojo-team/mailing-your-families`). Those "
@@ -130,5 +174,13 @@ msgid ""
 " you show only the organisation's or one dojo's. You can read a dojo's "
 "mail as the families get it, but only its champion edits, tests and sends"
 " it. While it's going out, you can stop it with **Stop sending**."
-msgstr "De champion van een dojo kan ook de eigen gezinnen van de dojo mailen, aan een van enkele vooraf klaargezette groepen (zie :doc:`../dojo-team/mailing-your-families`). Die mails staan in dezelfde lijst: **Verstuurd door** toont wie elke mail verstuurde, en laat je alleen die van de organisatie of van één dojo tonen. Je kunt de mail van een dojo lezen zoals de gezinnen hem krijgen, maar alleen de champion ervan bewerkt, test en verstuurt hem. Terwijl hij vertrekt, kun je hem stoppen met **Versturen stoppen**."
+msgstr ""
+"De champion van een dojo kan ook de eigen gezinnen van de dojo mailen, "
+"aan een van enkele vooraf klaargezette groepen (zie :doc:`../dojo-team"
+"/mailing-your-families`). Die mails staan in dezelfde lijst: **Verstuurd "
+"door** toont wie elke mail verstuurde, en laat je alleen die van de "
+"organisatie of van één dojo tonen. Je kunt de mail van een dojo lezen "
+"zoals de gezinnen hem krijgen, maar alleen de champion ervan bewerkt, "
+"test en verstuurt hem. Terwijl hij vertrekt, kun je hem stoppen met "
+"**Versturen stoppen**."
 

@@ -1,0 +1,16 @@
+{% load i18n %}{% comment %}The organisation's launch card on the Recipients step (campaign_recipients).{% endcomment %}
+{% if campaign.is_editable and not campaign.dojo %}
+  <section class="cd-card" aria-labelledby="recipients-send-heading">
+    <h2 id="recipients-send-heading" class="heading-md">{% translate "Launch" %}</h2>
+    {% for problem in problems %}<p class="cd-form__note cd-form__note--error caption">{{ problem }}</p>{% endfor %}
+    <div class="recipients-actions">
+      <form method="post" action="{% url 'manage_campaign_launch' campaign_id=campaign.id %}"
+            data-confirm="{% if campaign.scheduled_at %}{% blocktranslate asvar confirm_msg with name=campaign.name count=stats.audience when=campaign.scheduled_at|date:"d/m/Y H:i" %}Send “{{ name }}” to {{ count }} people on {{ when }}?{% endblocktranslate %}{% else %}{% blocktranslate asvar confirm_msg with name=campaign.name count=stats.audience %}Send “{{ name }}” to {{ count }} people?{% endblocktranslate %}{% endif %}{{ confirm_msg }}">
+        {% csrf_token %}<input type="hidden" name="back" value="recipients">
+        <button type="submit" class="cd-btn cd-btn--primary label"{% if problems %} disabled{% endif %}>{% blocktranslate count counter=stats.audience %}Launch to {{ counter }} person{% plural %}Launch to {{ counter }} people{% endblocktranslate %}</button>
+      </form>
+    </div>
+  </section>
+{% elif campaign.dojo %}
+  <p class="caption muted">{% translate "A dojo's own mail: only its champion changes who gets it." %}</p>
+{% endif %}

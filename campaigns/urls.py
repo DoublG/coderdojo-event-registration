@@ -9,6 +9,11 @@ urlpatterns = [
     path("dojos/<int:dojo_id>/manage/mail/reach/", dojo_views.dojo_mail_reach, name="dojo_mail_reach"),
     path("dojos/<int:dojo_id>/manage/mail/queue/", dojo_views.dojo_mail_queue, name="dojo_mail_queue"),
     path("dojos/<int:dojo_id>/manage/mail/<int:campaign_id>/", dojo_views.dojo_mail_detail, name="dojo_mail_detail"),
+    path(
+        "dojos/<int:dojo_id>/manage/mail/<int:campaign_id>/recipients/",
+        dojo_views.dojo_mail_recipients,
+        name="dojo_mail_recipients",
+    ),
     path("dojos/<int:dojo_id>/manage/mail/<int:campaign_id>/test/", dojo_views.dojo_mail_test, name="dojo_mail_test"),
     path(
         "dojos/<int:dojo_id>/manage/mail/<int:campaign_id>/send/",
@@ -24,6 +29,9 @@ urlpatterns = [
     path("manage/campaigns/", manage.campaign_list, name="manage_campaign_list"),
     path("manage/campaigns/new/", manage.campaign_create, name="manage_campaign_create"),
     path("manage/campaigns/<int:campaign_id>/", manage.campaign_detail, name="manage_campaign_detail"),
+    path(
+        "manage/campaigns/<int:campaign_id>/recipients/", manage.campaign_recipients, name="manage_campaign_recipients"
+    ),
     path("manage/campaigns/<int:campaign_id>/test/", manage.campaign_test, name="manage_campaign_test"),
     path("manage/campaigns/<int:campaign_id>/launch/", manage.campaign_launch, name="manage_campaign_launch"),
     path("manage/campaigns/<int:campaign_id>/cancel/", manage.campaign_cancel, name="manage_campaign_cancel"),

@@ -43,6 +43,14 @@ team runs it, and which pathways it covers (see below). **Aimed at**
 can mark it as a girls' session: it gets a "Girls' session" label on the
 site, but anyone can still sign up.
 
+Under the places you can also set when registrations **open** and
+**close**. Both are optional and entered like the date and time (for
+example 01/09/2030 09:30). Before the opening moment the session says
+"Registrations not open yet" and nobody can sign up; from the closing
+moment on it says "Registrations closed". The dates only narrow an open
+session: a draft stays hidden and a closed session stays closed, whatever
+the dates say.
+
 For the banner image, pick one of the ready-made templates shown on the
 form, or upload your own further down — uploading a file always takes
 priority if you do both. An uploaded image can be a JPEG, PNG, GIF or WebP
@@ -157,6 +165,66 @@ A few things to know:
   per language, like the session's own texts.
 - Sessions that take registrations on another website have no questions.
 
+The waiting list
+----------------
+
+When a session is full, families can still sign up: the child goes on the
+waiting list, in the order of signing up. By default (**Automatic**) a
+place that frees up goes to the child waiting longest, whose family gets a
+mail.
+
+If you'd rather choose who gets a place, set **When a place frees up on a
+full session** to **The team chooses** on your dojo's **Settings** page.
+Then nobody moves up by itself: when a place frees up while children are
+waiting, the champion and mentors get a notification, and on the session's
+**Registrations** page (below) each child on the waiting list has a **Give
+a place** button, as long as a place is free. The family of the child you
+pick gets the same mail as in automatic mode. Whatever the setting, you can
+give a free place yourself there.
+
+The dojo's setting is where every new session starts. To do it differently
+for one session, change **When a place frees up** on that session's page:
+changing the dojo's setting later leaves the sessions you already planned
+as they are. When you switch a session to **Automatic** while places are
+free, the children waiting longest get them at once.
+
+Who signed up, and cancelling for a family
+-------------------------------------------
+
+**Registrations** on a session's page (or the places count on the
+**Events** list) shows every child with a place, and the waiting list in
+its order, with the names of each child's parents or guardians and when
+they signed up. The champion and every mentor can see it.
+
+Families normally cancel from their own account page. When a family phones
+or mails you instead, click **Remove** next to their child. The
+confirmation page asks whether to mail the family that the place is
+cancelled (ticked by default); the mail tells them they can sign up again
+while registrations are open. What happens to the freed place follows your
+waiting-list setting: in automatic mode the child who has waited longest
+gets it and their family gets a mail, just as when a family cancels
+themselves; when the team chooses, it stays free until you give it.
+
+Once a session has ended, its registrations can't be changed any more:
+they're the record of who came.
+
+Downloading the list of registrations
+--------------------------------------
+
+On a session's **Registrations** page, **Download the list (CSV)** saves a
+spreadsheet file with every child who has a place, then those on the
+waiting list in their order: name, age on the day of the session, home
+dojo, whether the child has a place, the position on the waiting list,
+whether the child was present, when the family signed up, and one column
+per sign-up question with the answer. Handy for planning a room or printing
+a list.
+
+The file leaves out the children's health notes and the parents' contact
+details on purpose; to reach the families, use **Mail the families**.
+Every download is recorded in the audit log, so treat the file like any
+list of children: keep it only as long as you need it. Sessions that take
+their registrations on another website have no list here.
+
 Taking attendance
 ------------------
 
@@ -179,6 +247,15 @@ wristbands) up to date.
 
 A child whose home dojo is another dojo is marked **Visiting**; hover over
 it to see which dojo.
+
+A child of your dojo who came without signing up can still go on the list:
+open **Add a child from your dojo** under the list, pick the child and
+press **Add to the list**. It offers the children whose home dojo is your
+dojo and who have no place yet. They get a place even when the session is
+full, and once the session has started they're marked present straight
+away. A child on the waiting list moves off it (before the session, their
+family gets the usual mail that a place came free); a child who wasn't
+signed up gets no mail.
 
 If the session has sign-up questions, each child's row shows the family's
 answers, and the top of the list counts them ("3 yes · 2 no"), so you know

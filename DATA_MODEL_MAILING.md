@@ -1126,13 +1126,31 @@ list outside the site, or asking the organisation.
    hasn't gone out, and the audit log records the campaign. Approval per
    mailing would make "we're closed tomorrow" useless.
 10. **What the dojo team sees about the audience:** the number of families
-    it reaches (and how many aren't counted for lack of consent), never a
-    list of addresses. They already see the children's names on their
-    attendance lists; the addresses stay with the engine.
+    it reaches (and how many aren't counted for lack of consent), and, on
+    the *Recipients* step before sending (champion only, `SEND_MAIL`), the
+    recipients by name, never their addresses. They already see the
+    children's names on their attendance lists; the addresses stay with the
+    engine. (Names added 2 December 2026, with the Recipients step below.)
 11. **Organisation dojos** (§12) can use it the same way: their team
     writes to the families who came to their events (decided).
 12. **Journeys stay the organisation's** for now (a dojo's "we miss you"
     is a one-off mailing, not a standing one). Possible later.
+13. **The Recipients step** (added 2 December 2026): between writing a
+    draft and sending it, both the organisation's campaigns
+    (`/manage/campaigns/<id>/recipients/`) and a dojo's mail
+    (`/dojos/<id>/manage/mail/<id>/recipients/`) show who gets it, and the
+    launch button lives there. While it's a draft, people can be taken off
+    or added by hand: `campaigns.CampaignRecipient` (campaign, user, `kind`
+    added/removed, `changed_by`), only through `campaigns.services`
+    (`add_recipient`, `remove_recipient`; `candidates()` = the audience +
+    added − removed, `audience()` = those of them who want the mail). Mail
+    preferences, a dojo mute and blocks always win over adding by hand
+    (shown as "Added, but won't get it"). The organisation can add any
+    active adult account with an address and sees addresses; a dojo's
+    champion can add only the dojo's own families (`mailing.dojo_families`)
+    and managing team, and sees names only. An organisation campaign may go
+    to hand-picked people alone, without a segment. The changes freeze with
+    the campaign at launch (only a draft can be changed).
 
 ### Model changes
 

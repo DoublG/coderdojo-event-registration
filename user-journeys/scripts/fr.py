@@ -225,7 +225,11 @@ STEPS = {
         ),
         "attendance": (
             "Prendre les présences à l'entrée",
-            "Le jour même, le mentor indique chaque enfant présent ou absent (htmx, sans recharger la page). Chaque ligne montre la ceinture de l'enfant, sa régularité, les réponses de la famille aux questions d'inscription (comptées en haut : combien d'ordinateurs apporter ; l'équipe en corrige une sous Réponses) et « En visite » pour les enfants d'un autre dojo ; l'équipe de la session figure aussi, pour l'assurance.",
+            "Le jour même, le mentor indique chaque enfant présent ou absent (htmx, sans recharger la page). Chaque ligne montre la ceinture de l'enfant, sa régularité, les réponses de la famille aux questions d'inscription (comptées en haut : combien d'ordinateurs apporter ; l'équipe en corrige une sous Réponses) et « En visite » pour les enfants d'un autre dojo ; l'équipe de la session figure aussi, pour l'assurance. Un enfant du dojo venu sans s'inscrire s'ajoute avec Ajouter un enfant de votre dojo.",
+        ),
+        "registrations": (
+            "Qui vient, et qui attend",
+            "Chaque session a une page Inscriptions : les enfants qui ont une place et la liste d'attente dans son ordre, avec le nom de leurs parents, pour que l'équipe trouve le bon enfant quand une famille téléphone. Retirer annule une place pour la famille ; Donner une place attribue une place libre à un enfant de la liste d'attente.",
         ),
         "marked": (
             "Présent",
@@ -251,7 +255,7 @@ STEPS = {
         ),
         "settings": (
             "Paramètres du dojo",
-            "En haut, le statut du dojo : seul le champion lance le dojo, le met en sommeil ou l'archive (jamais avec des sessions ouvertes) et le rouvre. En dessous, tout ce qui figure sur la page publique du dojo : nom, description dans chaque langue du dojo, icône, adresse (géolocalisée à l'enregistrement), coordonnées et parcours d'apprentissage.",
+            "En haut, le statut du dojo : seul le champion lance le dojo, le met en sommeil ou l'archive (jamais avec des sessions ouvertes) et le rouvre. En dessous, tout ce qui figure sur la page publique du dojo : nom, description dans chaque langue du dojo, icône, adresse (géolocalisée à l'enregistrement), coordonnées et parcours d'apprentissage, et ce qui se passe quand une place se libère : l'enfant qui attend depuis le plus longtemps avance tout seul, ou l'équipe choisit.",
         ),
         "default-questions": (
             "Questions d'inscription par défaut",
@@ -263,11 +267,15 @@ STEPS = {
         ),
         "new-event": (
             "Planifier une nouvelle session",
-            "Une nouvelle session : date et heures (notation belge), places, âges, public (p. ex. une session pour filles), une bannière de la bibliothèque d'images ou envoyée, l'équipe et les parcours d'apprentissage. Elle reprend les questions d'inscription par défaut du dojo et commence en brouillon ; la publier ouvre les inscriptions et les familles reçoivent l'e-mail des nouvelles sessions.",
+            "Une nouvelle session : date et heures (notation belge), places, âges, public (p. ex. une session pour filles), une bannière de la bibliothèque d'images ou envoyée, l'équipe et les parcours d'apprentissage, et au besoin quand les inscriptions ouvrent et ferment. Elle reprend les questions d'inscription par défaut du dojo et commence en brouillon ; la publier ouvre les inscriptions et les familles reçoivent l'e-mail des nouvelles sessions.",
         ),
         "event": (
             "Une session complète avec liste d'attente",
             "La page de la session montre les places prises et la liste d'attente ; quand une famille annule, ou que l'équipe ajoute des places, les premiers enfants en attente avancent et leurs familles reçoivent un e-mail. Sa carte Questions d'inscription pose aux familles des questions oui/non par enfant (ici celle de l'ordinateur), avec les totaux pour les places confirmées et la liste d'attente. Écrire aux familles sert à les prévenir d'un changement ; après l'enregistrement d'un nouveau lieu, de nouveaux horaires ou d'un autre nombre de places, la carte propose l'e-mail préparé qui convient.",
+        ),
+        "registrations": (
+            "Les inscriptions et la liste d'attente",
+            "Les places et la liste d'attente, avec le nom des parents. Retirer demande d'abord confirmation et annule la place pour une famille qui a téléphoné ou écrit (avec l'e-mail pour la prévenir, si la case est cochée) ; Donner une place attribue une place libre à un enfant de la liste d'attente. Qu'une place libre aille d'elle-même à l'enfant qui attend depuis le plus longtemps ou que l'équipe choisisse se règle par dojo et par session. Télécharger la liste donne un CSV sans informations de santé ni coordonnées.",
         ),
         "notify": (
             "Prévenir les familles d'un changement",

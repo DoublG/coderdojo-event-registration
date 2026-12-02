@@ -77,6 +77,8 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     "mailing.EmailSuppression": {},
     "mailing.BlockedDomain": {},
     "campaigns.Campaign": {},
+    # Who added someone to a campaign's recipients, or took them off, by hand.
+    "campaigns.CampaignRecipient": {},
     "campaigns.Journey": {},
     "campaigns.Segment": {},
     "campaigns.SegmentGroup": {},

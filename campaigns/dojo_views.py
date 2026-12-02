@@ -3,8 +3,9 @@ of the dojo's admin area. Anyone on the dojo's managing team sees the list
 and what was sent; writing, testing, sending and cancelling need SEND_MAIL
 (the champion). A mailing is a `Campaign` with the dojo set, so everything
 it does goes through campaigns.services, and the audiences through
-campaigns.dojo_audiences. The team sees how many families a mail reaches,
-never who they are."""
+campaigns.dojo_audiences. The team sees how many families a mail reaches;
+the champion also sees them by name on the Recipients step, never their
+addresses (DATA_MODEL_MAILING.md §25, decisions 10 and 13)."""
 
 from datetime import timedelta
 
@@ -13,6 +14,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Min, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -22,6 +24,7 @@ from campaigns import dojo_audiences
 from campaigns import services as campaigns
 from campaigns.forms import DojoMailingForm
 from campaigns.models import Campaign
+from campaigns.recipient_views import recipients_page
 from core.content_languages import language_name
 from dojos.access import SEND_MAIL, require_dojo_access
 from dojos.views import _admin_context
@@ -146,6 +149,8 @@ def dojo_mail_detail(request, dojo_id, campaign_id):
             problems=campaigns.launch_problems(campaign) if campaign.is_editable else [],
             previews=mail_previews(campaign),
             stats=campaigns.stats(campaign) if campaign.launched_at else None,
+            recipients_changed=campaign.is_editable and campaign.recipient_changes.exists(),
+            recipients_total=campaigns.audience(campaign).count() if campaign.is_editable else None,
         ),
     )
 
@@ -157,6 +162,31 @@ def dojo_mail_reach(request, dojo_id):
     params = {name: request.GET.get(name) for name in DojoMailingForm.PARAM_FIELDS}
     reach = _reach(access.dojo, request.GET.get("audience", ""), params)
     return render(request, "campaigns/dojo/_reach.html", {"reach": reach})
+
+
+@login_required
+def dojo_mail_recipients(request, dojo_id, campaign_id):
+    """The step before sending (SEND_MAIL): the families (and team members)
+    the mail goes to, by name, never their addresses (DATA_MODEL_MAILING.md
+    §25, decision 10); add one of the dojo's own families or team, or take
+    someone off, then send from here."""
+    access = require_dojo_access(request, dojo_id, SEND_MAIL)
+    campaign = _mailing(access, campaign_id)
+    return recipients_page(
+        request,
+        campaign,
+        template="campaigns/dojo/mail_recipients.html",
+        context=_context(
+            request,
+            access,
+            audience=dojo_audiences.describe(campaign.audience, access.dojo, campaign.audience_params),
+            team=getattr(dojo_audiences.BY_KEY.get(campaign.audience), "is_team", False),
+            problems=campaigns.launch_problems(campaign) if campaign.is_editable else [],
+        ),
+        show_email=False,
+        can_edit=True,
+        url=reverse("dojo_mail_recipients", kwargs={"dojo_id": access.dojo.id, "campaign_id": campaign.pk}),
+    )
 
 
 @login_required
@@ -182,6 +212,8 @@ def dojo_mail_launch(request, dojo_id, campaign_id):
         campaigns.launch(campaign, request.user)
     except campaigns.CampaignError as error:
         messages.error(request, str(error))
+        if request.POST.get("back") == "recipients":
+            return redirect("dojo_mail_recipients", dojo_id=access.dojo.id, campaign_id=campaign.pk)
     else:
         messages.success(request, _("Sent. The mails go out over the next few minutes."))
     return redirect("dojo_mail_detail", dojo_id=access.dojo.id, campaign_id=campaign.pk)

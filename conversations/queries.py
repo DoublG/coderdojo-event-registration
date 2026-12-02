@@ -368,6 +368,7 @@ MAIL_KINDS = {
     "registration_confirmed": _lazy("Booking confirmed"),
     "registration_waitlisted": _lazy("On the waiting list"),
     "waitlist_promoted": _lazy("A place came free"),
+    "place_removed": _lazy("Place cancelled by the dojo"),
     "session_reminder": _lazy("Reminder"),
     "new_sessions_at_dojo": _lazy("New sessions"),
     "dojo_message": _lazy("News from the dojo"),

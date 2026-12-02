@@ -30,9 +30,9 @@ for example to plan the next sessions. It goes out as volunteering mail
 (mentors can switch that off like families can switch off your news) and
 doesn't count towards the limit below.
 
-Under your choice you see how many families it reaches. You never see who
-they are. Only families who want news from your dojo count: a family can
-stop your dojo's mail, or all news from dojos, at any time.
+Under your choice you see how many families it reaches. Only families who
+want news from your dojo count: a family can stop your dojo's mail, or all
+news from dojos, at any time.
 
 Writing it
 ----------
@@ -46,10 +46,25 @@ in your dojo's main language.
 **Save draft** keeps it. The page then shows the mail as the families get
 it. **Send me a test** sends it to your own address first.
 
+Checking who gets it
+--------------------
+
+**Next: check who gets it** shows everyone the mail goes to, by name. You
+never see their email addresses.
+
+- **Remove** takes a family off the list, for example when you already told
+  them in person. **Put back** undoes it.
+- **Add someone** finds one of your dojo's own families or team members by
+  name and adds them. You can't add people who have nothing to do with your
+  dojo.
+
+A family that stopped your dojo's news never gets it, also when you add
+them: they show under **Added, but won't get it**.
+
 Sending it
 ----------
 
-**Send** sends it right away. The mail goes out over the next few minutes,
+**Send**, under the list, sends it right away. The mail goes out over the next few minutes,
 from CoderDojo Belgium with your dojo's name, and **replies go to your
 dojo's email address**, so fill that in under **Settings** first. You can
 send at most four mails to families in 30 days. While it's going out, **Stop sending**

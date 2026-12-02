@@ -83,11 +83,18 @@ with sync_playwright() as pw:
         "The session's details, status, team and pathways, edited in place, plus a link to take attendance. The Sign-up questions card holds up to five yes/no questions families answer per child (here: do they bring their own laptop), with the answers so far. Mail the families tells the families with a place or on the waiting list about a change.",
         max_h=2200,
     )
+    p = j.go("/dojos/51/events/77/registrations/")
+    j.shot(
+        "registrations",
+        "Who's coming, and who's waiting",
+        "Each session has a Registrations page: the children with a place and the waiting list in its order, with their parents' names, so the team finds the right child when a family phones. Remove cancels a place for the family; Give a place hands a free place to a child on the waiting list.",
+        max_h=3600,
+    )
     p = j.go("/dojos/51/events/76/attendance/")
     j.shot(
         "attendance",
         "Taking attendance at the door",
-        "On the day, the mentor marks each child present or absent (htmx, no page reload). Each row shows the child's belt, engagement stage, the family's answers to the sign-up questions (counted at the top: how many laptops to bring; the team corrects one under Answers) and a 'Visiting' label for children from another dojo; the session team is listed too, for the insurance.",
+        "On the day, the mentor marks each child present or absent (htmx, no page reload). Each row shows the child's belt, engagement stage, the family's answers to the sign-up questions (counted at the top: how many laptops to bring; the team corrects one under Answers) and a 'Visiting' label for children from another dojo; the session team is listed too, for the insurance. A child of the dojo who turns up without signing up is added with Add a child from your dojo.",
         max_h=2200,
     )
     btn = p.locator("button[value=present]").first

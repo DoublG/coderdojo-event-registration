@@ -6,7 +6,7 @@ A ninja's mail goes to the family: every guardian, plus the ninja's own
 login when it has an email address (decided: a child with an account gets
 mail about their own bookings).
 
-The views call booking_mail() and waitlist_promoted_mail(); beat runs
+The views call booking_mail(), waitlist_promoted_mail() and place_removed_mail(); beat runs
 send_session_reminders() and announce_new_sessions() daily (mailing.tasks).
 A missing template never breaks a sign-up or a cancellation: it's logged
 and the mail is skipped.
@@ -149,6 +149,19 @@ def waitlist_promoted_mail(registration: Registration) -> int:
         "waitlist_promoted",
         partial(_session_and_answers, registration),
         f"promoted:{registration.pk}",
+        dojo=registration.event.dojo,
+    )
+
+
+def place_removed_mail(registration: Registration) -> int:
+    """The dojo team cancelled a child's place (or took them off the waiting
+    list) for the family, e.g. after a phone call (events.registrations.cancel)."""
+    return _send_to_family(
+        registration.ninja,
+        MailCategory.REGISTRATION,
+        "place_removed",
+        lambda user: {**_session_context(registration, user), "was_waiting": registration.waiting_list},
+        f"place_removed:{registration.pk}",
         dojo=registration.event.dojo,
     )
 

@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -15,6 +16,7 @@ from campaigns import services as campaigns
 from campaigns.dojo_views import mail_previews
 from campaigns.forms import CampaignForm
 from campaigns.models import Campaign
+from campaigns.recipient_views import recipients_page
 from dojos.models import Dojo
 from mailing.models import EmailTemplate
 from mailing.rendering import render as render_template
@@ -110,9 +112,33 @@ def campaign_detail(request, campaign_id):
     )
 
 
+@login_required
+def campaign_recipients(request, campaign_id):
+    """The step before launching: who gets it, with their addresses; add
+    someone or take someone off while it's a draft, then launch from here.
+    A dojo's mailing shows read-only (its champion changes it)."""
+    require_area(request, Area.COMMUNICATION)
+    campaign = get_object_or_404(Campaign.objects.select_related("segment", "dojo"), pk=campaign_id)
+    return recipients_page(
+        request,
+        campaign,
+        template="campaigns/manage/campaign_recipients.html",
+        context={
+            "active": "campaigns",
+            "stats": campaigns.stats(campaign),
+            "problems": campaigns.launch_problems(campaign) if campaign.is_editable else [],
+        },
+        show_email=True,
+        can_edit=not campaign.is_dojo_mailing,
+        url=reverse("manage_campaign_recipients", kwargs={"campaign_id": campaign.pk}),
+    )
+
+
 def _campaign_action(request, campaign_id, action, success, for_dojo_mailings=False):
     require_area(request, Area.COMMUNICATION)
     campaign = get_object_or_404(Campaign, pk=campaign_id)
+    back = request.POST.get("back") == "recipients"
+    target = "manage_campaign_recipients" if back else "manage_campaign_detail"
     if campaign.is_dojo_mailing and not (for_dojo_mailings and not campaign.is_editable):
         # Testing and sending a dojo's mail is its champion's; the
         # organisation can only stop one that's going out.
@@ -122,8 +148,8 @@ def _campaign_action(request, campaign_id, action, success, for_dojo_mailings=Fa
         action(campaign)
     except campaigns.CampaignError as error:
         messages.error(request, str(error))
-    else:
-        messages.success(request, success(campaign))
+        return redirect(target, campaign_id=campaign.pk)
+    messages.success(request, success(campaign))
     return redirect("manage_campaign_detail", campaign_id=campaign.pk)
 
 

@@ -1,7 +1,7 @@
 """The dojos app's pages, by area: the public pages (public), a dojo's settings,
 lifecycle and updates (profile), its team (team_pages), its sessions
 (event_pages), mailing their families about a change (notices), their sign-up questions and the dojo's default ones
-(questions), the overview (dashboard), attendance and awards (attendance) and the notification bell
+(questions), the overview (dashboard), attendance and awards (attendance), who signed up and removing a place (registrations) and the notification bell
 (bell), with what they share (common). Every view is importable from here, as
 urls.py does."""
 
@@ -15,6 +15,7 @@ from .attendance import (  # noqa: F401
     _team_attendance_rows,
     dojo_attendance,
     dojo_event_attendance,
+    dojo_event_attendance_add,
     dojo_event_attendance_mark,
     dojo_event_attendance_mark_all,
     dojo_event_award_badge,
@@ -71,6 +72,12 @@ from .questions import (  # noqa: F401
     dojo_event_question_move,
     dojo_event_question_remove,
     questions_context,
+)
+from .registrations import (  # noqa: F401
+    dojo_event_give_place,
+    dojo_event_registration_remove,
+    dojo_event_registrations,
+    dojo_event_registrations_csv,
 )
 from .team_pages import (  # noqa: F401
     TEAM_ACTIONS,

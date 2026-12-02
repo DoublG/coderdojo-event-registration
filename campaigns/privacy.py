@@ -2,7 +2,7 @@
 
 from core.privacy_registry import Category, LegalBasis, Subject, keep, personal, register, register_not_personal
 
-from .models import Campaign, Journey, JourneyDelivery, Segment, SegmentGroup, SegmentRule
+from .models import Campaign, CampaignRecipient, Journey, JourneyDelivery, Segment, SegmentGroup, SegmentRule
 
 register(
     JourneyDelivery,
@@ -13,6 +13,20 @@ register(
     seen_by="The organisation",
     fields={("user", "email", "created_at"): personal(Category.IDENTITY)},
     not_personal=["id", "journey"],
+)
+
+register(
+    CampaignRecipient,
+    subjects={Subject.ACCOUNT: "user"},
+    purpose="Adding someone to a campaign's recipients, or taking them off, by hand",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="account",
+    seen_by="The organisation, or the dojo's champion for its own mail",
+    fields={
+        "user": personal(Category.IDENTITY),
+        "changed_by": keep(Category.IDENTITY, "points at the anonymised account", export=False),
+    },
+    not_personal=["id", "campaign", "kind", "created_at"],
 )
 
 register(

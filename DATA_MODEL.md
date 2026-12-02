@@ -393,6 +393,9 @@ erDiagram
         datetime start_time "same day as end_time"
         datetime end_time
         int places
+        string waitlist_mode "auto, manual: copied from the dojo"
+        datetime registration_opens_at "optional: sign-up not there before"
+        datetime registration_closes_at "optional: sign-up closed from"
         point location
         string venue_name
         int min_age
@@ -413,6 +416,43 @@ erDiagram
     }
 ```
 
+- **Adding a child to the attendance list:** `registrations.add_by_team`
+  (`dojo_event_attendance_add`, `TAKE_ATTENDANCE`, POST): a child whose home
+  dojo is the session's dojo and who has no confirmed place gets one, under
+  the session's lock and even when it's full (the team decides, the child is
+  there); a child on the waiting list moves off it (the promotion mail while
+  the session hasn't started), a new one gets no mail; marked present when
+  the session has started. Not for a cancelled session or one that signs up
+  elsewhere. The audit log records who did it.
+- **Registration window:** `registration_opens_at` / `registration_closes_at`
+  (both optional) narrow an *open* session: `Event.registration_open` is
+  `status == open` and now inside the window, so `sign_up`, the public page
+  and the list all agree; a draft or closed session is never opened by a
+  date. `events.services.session_problems` refuses a close before the open.
+- **Waiting-list mode** (`Event.waitlist_mode`, on the session's form;
+  `Dojo.waitlist_mode`, the dojo's Settings page, is only the default that
+  `Event.save()` copies into a new session, so changing it leaves planned
+  sessions alone; switching a session to `auto` in the form fills its free
+  places): `auto` (default) = a freed place goes to the child waiting longest
+  (`events.registrations._promote`); `manual` = `_promote` does nothing, so
+  nobody moves up by itself, `cancel` notifies the dojo's managers once while
+  children wait (not the one who removed the place), and the team gives a
+  place with `registrations.give_place` (the session's *Registrations* page,
+  `dojo_event_give_place`, `MANAGE_REGISTRATIONS`, POST, until the session
+  ends; in either mode): under the session's lock, refused when the child
+  isn't waiting or no place is free, mails the family like an automatic
+  promotion. The same page lists the places and the waiting list and removes
+  a place for a family that phoned or mailed (`cancel(..., tell_family=True)`,
+  the `place_removed` mail).
+- **CSV of a session's registrations:** `dojo_event_registrations_csv`
+  (the Registrations page, `MANAGE_EVENTS`, not for sessions registering
+  elsewhere), built by `events/export.py`: name, age on the day, home dojo,
+  status, waiting position, presence, signed-up time, one column per sign-up
+  question. No health notes, no date of birth, no parent contact
+  (minimisation); a cell that could run as a spreadsheet formula is prefixed
+  with `'`; every download is an audit-log access entry
+  (`core.audit.log_access`). Nothing is stored: the file is generated per
+  request.
 - **Places:** `Event.places_left` = `places` − confirmed registrations
   (those with `waiting_list=False`). When a confirmed place is cancelled,
   the next person on the waiting list is promoted and the dojo's team (its

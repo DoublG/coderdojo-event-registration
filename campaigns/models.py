@@ -284,3 +284,35 @@ class JourneyDelivery(models.Model):
 
     def __str__(self):
         return f"{self.journey} → {self.user}"
+
+
+class CampaignRecipientManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().select_related("campaign", "user")
+
+
+class CampaignRecipient(models.Model):
+    """A hand-made change to a draft campaign's audience (the *Recipients*
+    step): someone added on top of the segment or dojo audience, or someone
+    the audience picks who is taken off. Only `campaigns.services`
+    (`add_recipient`, `remove_recipient`) writes these; they freeze with
+    the campaign at launch, since only a draft can be changed. An added
+    account still gets the mail only when it wants this kind of mail."""
+
+    class Kind(models.TextChoices):
+        ADDED = "added"
+        REMOVED = "removed"
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="recipient_changes")
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    changed_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = CampaignRecipientManager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["campaign", "user"], name="campaign_recipient_unique")]
+
+    def __str__(self):
+        return f"{self.campaign} · {self.kind} · {self.user}"
