@@ -65,7 +65,7 @@ Everyone can change their answer until the poll closes.
 Sending later, saving, reminders
 --------------------------------
 
-- **Send later (optional)** under the box in a team chat sends your message
+- **Send later** under the box in a team chat sends your message
   at the time you pick, up to 60 days ahead. Until then only you see it,
   above the box, where you can still **Edit** or **Cancel** it.
 - **Save for later** (the **⋯** button on a message in a team chat) puts the
@@ -76,7 +76,7 @@ Sending later, saving, reminders
 Files, formatting, links
 ------------------------
 
-- **Add a file (optional)** under the box shares a PDF, JPEG or PNG of at
+- **Add a file** under the box shares a PDF, JPEG or PNG of at
   most 10 MB with the chat's members only. A photo is stored without its
   hidden details (like where it was taken). Never share photos of children
   here: the site doesn't record whether their parents agreed.

@@ -24,6 +24,7 @@ urlpatterns = [
     path("chat/<int:conversation_id>/mute/", views.chat_mute, name="chat_mute"),
     path("chat/<int:conversation_id>/report/", views.chat_report, name="chat_report"),
     path("chat/dojo/<int:dojo_id>/", views.chat_with_dojo, name="chat_with_dojo"),
+    path("dojos/<int:dojo_id>/chats/", views.chat_dojo, name="chat_dojo"),
     path("chat/dojo/<int:dojo_id>/family/<int:family_id>/", views.chat_with_family, name="chat_with_family"),
     path("chat/dojo/<int:dojo_id>/child/<int:ninja_id>/", views.chat_with_child, name="chat_with_child"),
     path("chat/dojo/<int:dojo_id>/new/", views.chat_new, name="chat_new"),

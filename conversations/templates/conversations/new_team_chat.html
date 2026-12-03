@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "New chat" %} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "New chat" %}{% endblock %}
+{% block chat_heading %}{% blocktranslate with dojo=dojo.name %}New chat at {{ dojo }}{% endblocktranslate %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% if chats_url %}{{ chats_url }}{% else %}{% url 'chat_home' %}{% endif %}">← {% translate "Chats" %}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}A team channel or a direct message for a dojo's champions and mentors (conversations.views.chat_new, DATA_MODEL_MESSAGES.md §32 decision 20). Families and youth mentors are never in these.{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
-  <h1 class="heading-lg">{% blocktranslate with dojo=dojo.name %}New chat at {{ dojo }}{% endblocktranslate %}</h1>
   <p class="body-sm">{% translate "Team chats are for the dojo's champion and mentors only. Only their members read them: no family, and nobody else on the team. #team, with everyone on the team, is already in your chat list." %}</p>
 
   {% if group_form %}
@@ -40,5 +39,4 @@
       <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Make the channel" %}</button></div>
     </form>
   </section>
-</div>
 {% endblock %}

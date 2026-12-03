@@ -44,15 +44,17 @@ Announcements
 
 Under **Announcements** in **Chats** you find what your dojo posts for all
 its families, and groups it made for some of them (for example the families
-of Saturday's session). Only the dojo's team posts there, and families don't
-see each other: you don't know who else reads it, and nobody sees your
+of Saturday's session). You get the Announcements of your children's home
+dojo, and of every other dojo where a child signs up for a session. They stay
+after the session: **Options**, then **Remove this chat**, removes them, and
+they come back when one of your children signs up for a session at that dojo
+again. Only the dojo's team posts there, and families don't see each other: you don't know who else reads it, and nobody sees your
 name. To answer, use **Reply privately** in a message's **⋯** menu: your
 answer goes to your own chat with the dojo, quoting the message.
 
 The mail about the dojo's Announcements follows your choice for **News from
 your dojo** in your mail preferences, and muting the dojo there mutes them
-too. **Options**, then **Leave**, takes you out of Announcements or a group
-for good.
+too. **Options**, then **Leave**, takes you out of a group for good.
 
 Links in a chat
 ---------------

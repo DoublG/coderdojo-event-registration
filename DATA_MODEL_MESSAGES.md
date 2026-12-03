@@ -113,7 +113,7 @@ any of those mails by email** and the answer lands in the chat.
    | Chat | Who's in it | Who reads it | Who can post | Families see each other? |
    |---|---|---|---|---|
    | **Dojo chat** | one family account and the dojo | the whole team and that family | both | — |
-   | **Announcements** | every family of the dojo (kept in step) and the team | everyone in it; families don't see the member list | the team | no; answers go privately to the family's dojo chat |
+   | **Announcements** | the dojo's families (its home-dojo children's, and those with a child who signed up for one of its sessions; they stay until they remove the chat, a new sign-up brings it back) and the team | everyone in it; families don't see the member list | the team | no; answers go privately to the family's dojo chat |
    | **Announcement group** | a session's families (kept in step with its bookings) or families the team picked, and the team | as above | the team | no; answers go privately |
    | **Team channel** | `#team` (the whole team, kept in step), a session's team (kept in step with `Event.team`), or members someone picked | its members | its members | no families |
    | **Direct message** | two team members, or a small group of them (up to 8) | its members | its members | no families |
@@ -668,13 +668,21 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 >
 > **Phase 3 built** (Announcements and announcement groups; family groups were dropped earlier:
 > families never see each other). `Conversation.kind` `announcements` (one per dojo, following its
-> families: parents and legal guardians of its reachable children, `access.dojo_families`) and
+> families. Taken in: parents and legal guardians of its current children,
+> `access.announcement_families`, its home-dojo children and those signed up, place or waiting
+> list, for one of its sessions that hasn't ended and isn't cancelled; on every post
+> (`sync_members`) and on every chat page with the list (`services.join_family_announcements`).
+> Kept: never let go because a session ended or a place was given back; only when no child of the
+> family has anything to do with the dojo any more (`access.linked_children`: home dojo, a
+> registration or a `RegistrationCancellation`, e.g. a guardian removed from the child). The
+> family removes the chat itself (*Remove this chat*, `Participant.opted_out`), and a sign-up
+> there after that brings it back (`access.signed_up_since`, on `Registration.created_at`) and
 > `announcement_group` (a session's families, `include_waiting` for its waiting list, or families
 > of children the team picked, at most 60). The team posts (the team first in `access.side_in`, so a
 > champion who's a parent there still posts), families read, react (counts only) and answer with
 > *Reply privately*: a message in their own dojo chat with `Message.answers`. Members are kept in
 > step when someone opens their chats or the team posts (`services._sync_families`), never adding
-> back a family that left (`Participant.opted_out`). Announcements mail as `dojo_news`
+> back a family that left a group (`Participant.opted_out`; Announcements only with a new sign-up). Announcements mail as `dojo_news`
 > (`chat_announcements`; the news choice and dojo mute apply, no daily summary, at most
 > `MESSAGES_ANNOUNCEMENTS_PER_DAY` = 3), groups as `messages` (`chat_group_messages`); in a
 > picked group families the dojo hadn't been in touch with for 30 days count towards the daily

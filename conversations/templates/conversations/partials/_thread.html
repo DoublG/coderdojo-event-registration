@@ -8,7 +8,7 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
   {% if thread_root %}
     <a class="cd-chat__back cd-chat__back--thread label" href="{% url 'chat_conversation' conversation.pk %}#message-{{ thread_root.pk }}"><span aria-hidden="true">←</span> {{ title }}</a>
   {% else %}
-    <a class="cd-chat__back label" href="{% url 'chat_home' %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
+    <a class="cd-chat__back label" href="{% if chats_url %}{{ chats_url }}{% else %}{% url 'chat_home' %}{% endif %}"><span aria-hidden="true">←</span> {% translate "Chats" %}</a>
   {% endif %}
   <div class="cd-chat__heading">
     <h2 id="chat-title" class="heading-md">{% if thread_root %}{% blocktranslate with name=title %}Thread in {{ name }}{% endblocktranslate %}{% else %}{{ title }}{% endif %}</h2>
@@ -36,9 +36,15 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
         {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.archived %}{% translate "Back to my chats" %}{% else %}{% translate "Archive" %}{% endif %}</button>
       </form>
       {% if conversation.is_group and side == "family" %}
-        <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
-          {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>
-        </form>
+        {% if conversation.kind == "announcements" %}
+          <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Remove this chat? It comes back when one of your children signs up for a session at this dojo." as leave_msg %}{{ leave_msg }}">
+            {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Remove this chat" %}</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
+            {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>
+          </form>
+        {% endif %}
       {% endif %}
       {% if side == "team" and conversation.needs_answer and conversation.kind == "dojo_chat" %}
         <form method="post" action="{% url 'chat_mark_done' conversation.pk %}">
@@ -74,9 +80,12 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
          hx-get="{% url 'chat_conversation' conversation.pk %}?before={{ oldest_id }}" hx-target="#chat-log" hx-swap="afterbegin">{% translate "Show earlier messages" %}</a>
     </p>
   {% endif %}
-  <ol id="chat-log" class="cd-chat__log" role="log" aria-live="polite" aria-labelledby="chat-title">
-    {% include "conversations/partials/_messages.html" %}
-  </ol>
+  {# The live region is this wrapper, not the list: role="log" on the <ol> would take away its list semantics (axe: listitem). #}
+  <div role="log" aria-live="polite" aria-labelledby="chat-title">
+    <ol id="chat-log" class="cd-chat__log">
+      {% include "conversations/partials/_messages.html" %}
+    </ol>
+  </div>
   {% if not bubbles %}
     <p class="cd-chat__empty body-sm">{% if conversation.is_group %}{% if side == "team" %}{% translate "Write to these families. Each one reads it and can answer privately, in its own chat with your dojo." %}{% else %}{% translate "Nothing here yet." %}{% endif %}{% elif conversation.is_team_chat %}{% translate "Only the members of this chat read it: no family, and nobody else on the team." %}{% elif side == "family" %}{% translate "Ask the dojo anything: a question about a session, your child, or what to bring." %}{% else %}{% translate "Write to this family. They get a mail about it, unless they read it here first." %}{% endif %}</p>
   {% endif %}

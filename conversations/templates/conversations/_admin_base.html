@@ -1,0 +1,19 @@
+{% extends "dojos/_admin_base.html" %}{% load i18n %}
+{% comment %}
+The chat's pages for a dojo's team, in that dojo's admin area
+(conversations.views._shell): the same blocks as _public_base.html. The
+shell shows the h1 (chat_heading), the page's buttons next to the bell
+(chat_actions) and the messages, with the content at the admin area's full width; htmx-ext-ws is already
+loaded by dojos/_admin_base.html, so chat_head_scripts isn't used here.
+{% endcomment %}
+{% block admin_page_title %}{% block chat_title %}{% endblock %}{% endblock %}
+{% block admin_extra_style %}{% block chat_meta %}{% endblock %}{% endblock %}
+{% block admin_heading %}{% block chat_heading %}{% endblock %}{% endblock %}
+{% block admin_topbar_extra %}{% block chat_actions %}{% endblock %}{% endblock %}
+{% block admin_content %}{% block chat_page %}
+<div class="cd-chat-page">
+  {% block chat_back %}{% endblock %}
+  {% block chat_body %}{% endblock %}
+</div>
+{% endblock %}{% endblock %}
+{% block admin_extra_script %}{% block chat_script %}{% endblock %}{% endblock %}
