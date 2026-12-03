@@ -230,7 +230,10 @@ class DojoDetailViewTests(TestCase):
 
     def test_shows_every_session_on_the_soonest_date_with_one(self):
         dojo = make_dojo("Ghent")
-        day = timezone.now() + timedelta(days=2)
+        # 10:00 in two days: its other sessions stay on that day at any hour.
+        day = timezone.localtime(timezone.now() + timedelta(days=2)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
         morning = Event.objects.create(
             name="Morning", dojo=dojo, status=Event.OPEN, places=10, start_time=day, end_time=day
         )
@@ -266,7 +269,10 @@ class DojoDetailViewTests(TestCase):
 
     def test_sign_up_shortcut_only_shown_for_a_single_next_session(self):
         dojo = make_dojo("Ghent")
-        day = timezone.now() + timedelta(days=2)
+        # 10:00 in two days: its other sessions stay on that day at any hour.
+        day = timezone.localtime(timezone.now() + timedelta(days=2)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
         event = Event.objects.create(
             name="Only session", dojo=dojo, status=Event.OPEN, places=10, start_time=day, end_time=day
         )
@@ -1102,7 +1108,9 @@ class DojoEventCreateViewTests(TempMediaMixin, TestCase):
             {own_mentor, self.dojo.champion_membership},
         )
 
-    def test_several_team_members_can_be_assigned(self):
+    def test_several_team_members_can_be_invited(self):
+        from events.models import TeamInvitation
+
         mentor_a = add_member(self.dojo, make_mentor(username="a"))
         mentor_b = add_member(self.dojo, make_mentor(username="b"))
         self.client.force_login(self.owner)
@@ -1112,8 +1120,11 @@ class DojoEventCreateViewTests(TempMediaMixin, TestCase):
             self._valid_post_data(team=[str(mentor_a.id), str(mentor_b.id)]),
         )
 
+        # Invited, not on the team until they say yes (events.session_team).
         event = Event.objects.get(dojo=self.dojo)
-        self.assertEqual(set(event.team.all()), {mentor_a, mentor_b})
+        self.assertFalse(event.team.exists())
+        invited = TeamInvitation.objects.filter(event=event, status=TeamInvitation.INVITED)
+        self.assertEqual({invitation.membership for invitation in invited}, {mentor_a, mentor_b})
 
     def test_template_image_used_when_no_file_uploaded(self):
         self.client.force_login(self.owner)

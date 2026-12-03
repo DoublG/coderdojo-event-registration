@@ -56,6 +56,11 @@ urlpatterns = [
         name="dojo_event_registrations_csv",
     ),
     path(
+        "dojos/<int:dojo_id>/events/<int:event_id>/team/<str:action>/",
+        views.dojo_event_team_self,
+        name="dojo_event_team_self",
+    ),
+    path(
         "dojos/<int:dojo_id>/events/<int:event_id>/attendance/",
         views.dojo_event_attendance,
         name="dojo_event_attendance",

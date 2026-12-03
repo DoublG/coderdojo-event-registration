@@ -822,6 +822,21 @@ if (typeof window.gettext !== "function") {
     }
   });
 
+  // Menu buttons (details.cd-menu, bundle.css): close an open one on a click
+  // outside it, and on Escape (focus back on its button).
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.cd-menu[open]").forEach(function (menu) {
+      if (!menu.contains(e.target)) menu.open = false;
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var menu = e.target.closest ? e.target.closest("details.cd-menu[open]") : null;
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+
   // The notification bell arrives as a fresh element on every out-of-band
   // swap (a WebSocket push, "Mark all as read"): wire the new one.
   document.addEventListener("htmx:oobAfterSwap", function (e) {

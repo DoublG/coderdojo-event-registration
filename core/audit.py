@@ -66,6 +66,8 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     # change them until the session starts, so the log says who changed one.
     "events.RegistrationAnswer": {},
     "events.TeamAttendance": {},
+    # Who invited whom to run a session, and the answer (events.session_team).
+    "events.TeamInvitation": {},
     "events.NinjaBelt": {},
     "events.NinjaBadge": {},
     "events.Badge": {},

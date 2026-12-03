@@ -53,8 +53,9 @@ Announcements and groups
   back. Use it for short, everyday news ("doors open at 13:30"); at most
   three a day. Families get it by mail like your dojo's news, so their
   choices for that apply. The real newsletter stays on the Mail page.
-- **Message the session's families** on a session's page writes to the
-  families with a place (**…and its waiting list** includes those waiting).
+- **Messages** › **The session's families** on a session's page writes to
+  the families with a place (**Families and waiting list** includes those
+  waiting).
   It follows the bookings.
 - **New chat**, then **An announcement group**, writes to the families of
   the children you pick (at most 60 families).

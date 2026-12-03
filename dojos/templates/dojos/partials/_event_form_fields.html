@@ -100,6 +100,7 @@ Expects `form` (an events.forms.EventForm) in context, and optionally
   </div>
   <div class="cd-form__field">
     <span class="cd-form__label label">{{ form.team.label }}</span>
+    {% if form.team.help_text %}<p class="cd-form__help caption">{{ form.team.help_text }}</p>{% endif %}
     <ul class="cd-form__errors">{% for error in form.team.errors %}<li class="caption">{{ error }}</li>{% endfor %}</ul>
     {% if form.team.field.queryset.exists %}
       <div class="cd-form__checkbox-list">

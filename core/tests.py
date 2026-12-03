@@ -93,6 +93,7 @@ class StrNeverQueriesTests(TestCase):
             RegistrationCancellation,
             SessionNotice,
             TeamAttendance,
+            TeamInvitation,
         )
         from mailing.models import ConsentEvent, DojoMailMute, EmailMessage, MailPreference
         from notifications.models import Notification
@@ -188,6 +189,15 @@ class StrNeverQueriesTests(TestCase):
                     attended=True,
                 ),
                 "piet at Run",
+            ),
+            (
+                TeamInvitation.objects.create(
+                    event=Event.objects.create(
+                        name="Help", dojo=dojo, places=1, start_time=timezone.now(), end_time=timezone.now()
+                    ),
+                    membership=add_member(dojo, User.objects.create(username="joke")),
+                ),
+                "joke for Help",
             ),
             (
                 RegistrationAnswer.objects.create(

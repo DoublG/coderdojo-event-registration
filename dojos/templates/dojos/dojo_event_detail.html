@@ -4,12 +4,17 @@
 {% block admin_heading %}{{ event.name }}{% endblock %}
 
 {% block admin_topbar_extra %}
-  {# The session's team channel (conversations, DATA_MODEL_MESSAGES.md §32): its champions and mentors. #}
-  <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_team' dojo_id=dojo.id event_id=event.id %}">{% translate "Message the session's team" %}</a>
-  {% if dojo_access.can_message_families %}
-    <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}">{% translate "Message the session's families" %}</a>
-    <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}?waiting=1">{% translate "…and its waiting list" %}</a>
-  {% endif %}
+  {# The session's chats (conversations, DATA_MODEL_MESSAGES.md §32) in one menu button (cd-menu). #}
+  <details class="cd-menu">
+    <summary class="cd-btn cd-btn--ghost label">{% translate "Messages" %}</summary>
+    <div class="cd-menu__panel">
+      <a class="cd-menu__item body-sm" href="{% url 'chat_session_team' dojo_id=dojo.id event_id=event.id %}">{% translate "The session's team" %}</a>
+      {% if dojo_access.can_message_families %}
+        <a class="cd-menu__item body-sm" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}">{% translate "The session's families" %}</a>
+        <a class="cd-menu__item body-sm" href="{% url 'chat_session_families' dojo_id=dojo.id event_id=event.id %}?waiting=1">{% translate "Families and waiting list" %}</a>
+      {% endif %}
+    </div>
+  </details>
   <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_registrations' dojo_id=dojo.id event_id=event.id %}">{% translate "Registrations" %}</a>
   {% if dojo_access.can_take_attendance %}
     <a class="cd-btn cd-btn--primary label" href="{% url 'dojo_event_attendance' dojo_id=dojo.id event_id=event.id %}">{% translate "Take attendance" %}</a>
@@ -60,29 +65,39 @@
         <span class="cd-badge cd-badge--warning caption">{% translate "Closed" %}</span>
       {% endif %}
     </div>
-    <div class="event-status-card__actions">
-      <form class="event-status-card__actions" method="post" action="{% url 'dojo_event_set_status' dojo_id=dojo.id event_id=event.id %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{% url 'dojo_event_detail' dojo_id=dojo.id event_id=event.id %}">
-        {% if event.status != 'open' %}
-          <button type="submit" name="status" value="open" class="cd-btn cd-btn--secondary label">
-            {% if event.status == 'closed' or event.status == 'cancelled' %}{% translate "Reopen registrations" %}{% else %}{% translate "Publish" %}{% endif %}
-          </button>
-        {% endif %}
-        {% if event.status == 'open' or event.status == 'draft' %}
-          <button type="submit" name="status" value="closed" class="cd-btn cd-btn--ghost label">{% translate "Close registrations" %}</button>
-        {% endif %}
-        {% if event.status != 'draft' %}
-          <button type="submit" name="status" value="draft" class="cd-btn cd-btn--ghost label">{% translate "Back to draft" %}</button>
-        {% endif %}
-      </form>
-      {% if event.status == 'open' or event.status == 'closed' %}
-        <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_event_cancel' dojo_id=dojo.id event_id=event.id %}">{% translate "Cancel session…" %}</a>
+    {% comment %}
+    The usual next step as the one button (publish a draft, close an open
+    session, reopen a closed or cancelled one); every other status change in
+    the "More" menu button (cd-menu), so the card never shows five buttons.
+    {% endcomment %}
+    <form class="event-status-card__actions" method="post" action="{% url 'dojo_event_set_status' dojo_id=dojo.id event_id=event.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'dojo_event_detail' dojo_id=dojo.id event_id=event.id %}">
+      {% if event.status == 'open' %}
+        <button type="submit" name="status" value="closed" class="cd-btn cd-btn--secondary label">{% translate "Close registrations" %}</button>
+      {% else %}
+        <button type="submit" name="status" value="open" class="cd-btn cd-btn--secondary label">
+          {% if event.status == 'closed' or event.status == 'cancelled' %}{% translate "Reopen registrations" %}{% else %}{% translate "Publish" %}{% endif %}
+        </button>
       {% endif %}
-      {% if event.status != 'draft' %}
-        <a class="cd-btn cd-btn--ghost label" href="{% url 'event_detail' event_id=event.id %}" target="_blank" rel="noopener">{% translate "View public page" %}</a>
-      {% endif %}
-    </div>
+      <details class="cd-menu">
+        <summary class="cd-btn cd-btn--ghost label">{% translate "More" %}</summary>
+        <div class="cd-menu__panel">
+          {% if event.status != 'draft' %}
+            <a class="cd-menu__item body-sm" href="{% url 'event_detail' event_id=event.id %}" target="_blank" rel="noopener">{% translate "View public page" %}</a>
+          {% endif %}
+          {% if event.status == 'draft' %}
+            <button type="submit" name="status" value="closed" class="cd-menu__item body-sm">{% translate "Close registrations" %}</button>
+          {% else %}
+            <button type="submit" name="status" value="draft" class="cd-menu__item body-sm">{% translate "Back to draft" %}</button>
+          {% endif %}
+          {% if event.status == 'open' or event.status == 'closed' %}
+            <hr class="cd-menu__divider">
+            <a class="cd-menu__item cd-menu__item--danger body-sm" href="{% url 'dojo_event_cancel' dojo_id=dojo.id event_id=event.id %}">{% translate "Cancel session…" %}</a>
+          {% endif %}
+        </div>
+      </details>
+    </form>
     <p class="event-status-card__help caption">
       {% if event.status == 'draft' %}
         {% translate "Hidden from the public site. Publish to make it visible and open for sign-ups." %}
@@ -96,6 +111,55 @@
       {% translate "You can switch between any of these at any time — existing registrations are always kept." %}
     </p>
   </div>
+
+  {% comment %}
+  The session's team (events.session_team, DATA_MODEL.md §4): who's on it,
+  whose invitation is still open and who said no; and the reader's own part:
+  answer their invitation, or put themselves on or off the team.
+  {% endcomment %}
+  <section class="cd-card" id="session-team" style="padding: var(--space-5); margin-bottom: var(--space-5); max-width: 720px;" aria-labelledby="session-team-heading">
+    <h2 class="h4" id="session-team-heading" style="margin: 0 0 var(--space-3);">{% translate "Team" %}</h2>
+    {% if team_overview.on_team %}
+      <p class="body-sm" style="margin: 0 0 var(--space-2);">{% for member in team_overview.on_team %}{{ member.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% else %}
+      <p class="body-sm muted" style="margin: 0 0 var(--space-2);">{% translate "Nobody on the team yet." %}</p>
+    {% endif %}
+    {% if team_overview.waiting %}
+      <p class="caption" style="margin: 0 0 var(--space-1);"><strong>{% translate "Invited, no answer yet:" %}</strong> {% for invitation in team_overview.waiting %}{{ invitation.membership.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if team_overview.declined %}
+      <p class="caption" style="margin: 0 0 var(--space-1);"><strong>{% translate "Said no:" %}</strong> {% for invitation in team_overview.declined %}{{ invitation.membership.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    <p class="caption muted" style="margin: var(--space-2) 0 0;">{% translate "Invite people with the session form below: they show on the session once they say yes." %}</p>
+
+    {% if can_change_team %}
+      <div id="my-part" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; border-top: 1px solid var(--border); margin-top: var(--space-4); padding-top: var(--space-4);">
+        <div>
+          <h3 class="label" style="margin: 0 0 var(--space-1);">{% translate "Your part" %}</h3>
+          <p class="body-sm" style="margin: 0;">
+            {% if on_team %}{% translate "You're on this session's team." %}
+            {% elif my_invitation %}{% if my_invitation.invited_by %}{% blocktranslate with name=my_invitation.invited_by.team_name %}{{ name }} invited you to this session's team.{% endblocktranslate %}{% else %}{% translate "You're invited to this session's team." %}{% endif %}
+            {% else %}{% translate "You're not on this session's team." %}{% endif %}
+          </p>
+        </div>
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+          {% if my_invitation and not on_team %}
+            <form method="post" action="{% url 'dojo_event_team_self' dojo_id=dojo.id event_id=event.id action='decline' %}">
+              {% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "I can't" %}</button>
+            </form>
+            <form method="post" action="{% url 'dojo_event_team_self' dojo_id=dojo.id event_id=event.id action='accept' %}">
+              {% csrf_token %}<button type="submit" class="cd-btn cd-btn--primary label">{% translate "I'll be there" %}</button>
+            </form>
+          {% else %}
+            <form method="post" action="{% url 'dojo_event_team_self' dojo_id=dojo.id event_id=event.id action=on_team|yesno:'leave,join' %}">
+              {% csrf_token %}
+              <button type="submit" class="cd-btn cd-btn--secondary label">{% if on_team %}{% translate "Take me off the team" %}{% else %}{% translate "Put me on the team" %}{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
 
   {% include "dojos/partials/_event_notices.html" %}
 

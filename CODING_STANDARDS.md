@@ -390,6 +390,14 @@ light and the dark theme, and every page reflows at 320px wide.
 - **No empty table header**: an action column's `<th>` holds `<span class="visually-hidden">Actions</span>`.
   Something that scrolls sideways is focusable (`tabindex="0"`, a role and a name), and nothing makes the page
   wider than 320px (a long word in a preview: `overflow-wrap: anywhere`).
+- **Many actions: one or two buttons, the rest in a menu button.** A card or top bar shows the usual next step
+  as its button and puts the other actions in a `cd-menu` (`bundle.css`): a `<details class="cd-menu">` whose
+  `<summary>` is the button and whose `.cd-menu__panel` holds links or submit buttons with `.cd-menu__item`
+  (`--danger` for a destructive one, `<hr class="cd-menu__divider">` between groups). Plain HTML, so it works
+  without JavaScript and is keyboard-usable; `bundle.js` closes it on an outside click or Escape. The session
+  page (`dojos/dojo_event_detail.html`) is the example. The notification bell is never one of a page's
+  buttons: it has its own slot at the right of the strip above the heading (`shell_bell` in
+  `core/_manage_shell.html`).
 - **Works without JavaScript**: an htmx form still posts somewhere sensible without htmx (the whole page, never
   a bare fragment).
 - **Checked by** `core.tests.AccessibilityTests` (skip link and `<main>` in both shells, heading levels on the

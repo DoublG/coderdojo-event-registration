@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% load i18n content_i18n %}
+{% block title %}{% translate "Invitation to a session's team" %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}team-invitation-root{% endblock %}
+{% block menu %}{% include "core/menu.html" with style="background: var(--surface)" %}{% endblock %}
+
+{% block extra_style %}
+<style>
+  .team-invitation-root { background: var(--surface-sunken); }
+  .team-invitation-root .page { max-width: 640px; margin: 0 auto; padding: var(--space-6) var(--space-4); }
+  .team-invitation-root .page-title { color: var(--ink); margin: 0 0 var(--space-4); }
+  .team-invitation-root .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: var(--space-6); }
+  .team-invitation-root .facts { margin: 0 0 var(--space-4); display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); }
+  .team-invitation-root .facts dt { color: var(--ink-muted); }
+  .team-invitation-root .facts dd { margin: 0; color: var(--ink); }
+  .team-invitation-root .answer { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% comment %}
+  The link in the session_team_invitation mail (events.views.team_invitation,
+  events.session_team): the session, who invited them, and the answer while
+  the invitation is open; afterwards where it stands.
+  {% endcomment %}
+  <div class="page">
+    <h1 class="display-lg page-title">{% translate "Invitation to a session's team" %}</h1>
+    {% if messages %}
+      <div class="cd-form__notes">
+        {% for message in messages %}<p class="cd-form__note cd-form__note--{% if message.level_tag == 'error' %}error{% else %}success{% endif %} caption">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="card">
+      <p class="body">
+        {% if invitation.invited_by %}{% blocktranslate with name=invitation.invited_by.team_name dojo=event.dojo.name %}{{ name }} asks you to help run this session of {{ dojo }}.{% endblocktranslate %}
+        {% else %}{% blocktranslate with dojo=event.dojo.name %}{{ dojo }} asks you to help run this session.{% endblocktranslate %}{% endif %}
+      </p>
+      <dl class="facts body-sm">
+        <dt>{% translate "Session" %}</dt><dd>{{ event|localized:"name"|in_lang }}</dd>
+        <dt>{% translate "When" %}</dt><dd>{{ event.start_time|date:"l j F Y, H:i" }}–{{ event.end_time|date:"H:i" }}</dd>
+        <dt>{% translate "Where" %}</dt><dd>{% if event.venue_name %}{{ event.venue_name }}{% else %}{{ event.dojo.address|default:event.dojo.name }}{% endif %}</dd>
+      </dl>
+
+      {% if on_team %}
+        <p class="body">{% translate "You're on this session's team." %}</p>
+      {% elif invitation.is_open %}
+        <p class="body-sm">{% translate "Once you say yes, you're on the session's team and show with the session." %}</p>
+        <form method="post" class="answer">
+          {% csrf_token %}
+          <button type="submit" name="answer" value="accept" class="cd-btn cd-btn--primary label">{% translate "I'll be there" %}</button>
+          <button type="submit" name="answer" value="decline" class="cd-btn cd-btn--ghost label">{% translate "I can't" %}</button>
+        </form>
+      {% elif invitation.status == "declined" %}
+        <p class="body">{% translate "You said you can't come. Changed your mind? Ask the dojo's team to invite you again." %}</p>
+      {% elif invitation.status == "withdrawn" %}
+        <p class="body">{% translate "The team withdrew this invitation." %}</p>
+      {% else %}
+        <p class="body">{% translate "This session has started or is cancelled: the invitation is closed." %}</p>
+      {% endif %}
+
+      {% if session_admin_url %}
+        <p class="caption" style="margin: var(--space-4) 0 0;"><a href="{{ session_admin_url }}">{% translate "Open the session in your dojo's admin area" %}</a></p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
