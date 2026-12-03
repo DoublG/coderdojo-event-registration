@@ -25,7 +25,7 @@ from django.utils import timezone
 from accounts.models import Guardianship, Ninja, User
 from dojos.access import MESSAGE_FAMILIES, ROLE_CAPABILITIES, managing_membership
 from dojos.models import Dojo, DojoMembership
-from events.models import Event, Registration
+from events.models import Event, Registration, RegistrationCancellation
 
 from .models import Conversation, Side
 
@@ -187,6 +187,71 @@ def dojo_families(dojo: Dojo) -> QuerySet[User]:
     """Every family of `dojo`, for its Announcements: the parents and legal
     guardians of the children it may reach (`reachable_children`)."""
     return families_of(reachable_children(dojo))
+
+
+def current_sign_ups(now: "datetime | None" = None) -> QuerySet[Registration]:
+    """Places and waiting-list spots at sessions that haven't ended and
+    aren't cancelled: what puts a family in a dojo's Announcements."""
+    return Registration.objects.filter(event__end_time__gte=now or timezone.now()).exclude(
+        event__status=Event.CANCELLED
+    )
+
+
+def current_children(dojo: Dojo, now: "datetime | None" = None) -> QuerySet[Ninja]:
+    """The children whose families a dojo's Announcements take in: those
+    whose home dojo it is, and those signed up for one of its sessions that
+    hasn't ended (`current_sign_ups`). Taking in, not keeping: a family stays
+    until it removes the chat itself (or no child of its has anything to do
+    with the dojo any more, `linked_children`)."""
+    signed_up = current_sign_ups(now).filter(event__dojo=dojo)
+    return Ninja.objects.filter(Q(home_dojo=dojo) | Q(pk__in=signed_up.values("ninja_id")))
+
+
+def linked_children(dojo: Dojo) -> QuerySet[Ninja]:
+    """The children with anything to do with `dojo`: its home dojo, or ever
+    signed up for one of its sessions (also a place given back, whose
+    registration is gone but whose `RegistrationCancellation` stays)."""
+    return Ninja.objects.filter(
+        Q(home_dojo=dojo)
+        | Q(pk__in=Registration.objects.filter(event__dojo=dojo).values("ninja_id"))
+        | Q(pk__in=RegistrationCancellation.objects.filter(event__dojo=dojo).values("ninja_id"))
+    )
+
+
+def announcement_families(dojo: Dojo, now: "datetime | None" = None) -> QuerySet[User]:
+    """The families `dojo`'s Announcements take in: the parents and legal
+    guardians of its `current_children`."""
+    return families_of(current_children(dojo, now))
+
+
+def announcement_dojo_ids(family: User, now: datetime | None = None) -> set[int]:
+    """The dojos whose Announcements take `family` in: its children's home
+    dojos and the dojos of the sessions they're signed up for, as
+    `current_children`."""
+    children = reachable_children_of(family)
+    signed_up = current_sign_ups(now).filter(ninja__in=children).values_list("event__dojo_id", flat=True)
+    homes = children.exclude(home_dojo__isnull=True).values_list("home_dojo_id", flat=True)
+    return set(homes) | set(signed_up)
+
+
+def linked_dojo_ids(family: User) -> set[int]:
+    """The dojos `family`'s children have anything to do with, as
+    `linked_children`."""
+    children = reachable_children_of(family)
+    homes = children.exclude(home_dojo__isnull=True).values_list("home_dojo_id", flat=True)
+    booked = Registration.objects.filter(ninja__in=children).values_list("event__dojo_id", flat=True)
+    given_back = RegistrationCancellation.objects.filter(ninja__in=children).values_list("event__dojo_id", flat=True)
+    return set(homes) | set(booked) | set(given_back)
+
+
+def signed_up_since(family: User, dojo: Dojo, since: datetime, now: "datetime | None" = None) -> bool:
+    """Whether one of `family`'s children was signed up for a current session
+    of `dojo` after `since`: what brings back Announcements it removed."""
+    return (
+        current_sign_ups(now)
+        .filter(event__dojo=dojo, ninja__in=reachable_children_of(family), created_at__gt=since)
+        .exists()
+    )
 
 
 def session_families(event: Event, include_waiting: bool = False) -> QuerySet[User]:

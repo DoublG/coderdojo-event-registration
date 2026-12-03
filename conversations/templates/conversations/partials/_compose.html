@@ -23,15 +23,6 @@ JavaScript in place, without it through ?reply=).
     <span>{% translate "Replying to" %} <strong data-chat-replying-author>{{ reply_to.author_name }}</strong>: <span data-chat-replying-text>{{ reply_to.body|truncatechars:80 }}</span></span>
     <a class="cd-chat__replying-cancel label" href="{% url 'chat_conversation' conversation.pk %}#chat-compose" data-chat-reply-cancel>{% translate "Cancel" %}</a>
   </div>
-  {% if form.about_ninja or form.about_event %}
-    <details class="cd-chat__about-picker"{% if form.about_ninja.value or form.about_event.value %} open{% endif %}>
-      <summary class="caption">{% translate "About a child or a session (optional)" %}</summary>
-      <div class="cd-form__row">
-        {% if form.about_ninja %}{{ form.about_ninja.as_field_group }}{% endif %}
-        {% if form.about_event %}{{ form.about_event.as_field_group }}{% endif %}
-      </div>
-    </details>
-  {% endif %}
   <div class="cd-chat__compose-row">
     <label class="visually-hidden" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
     {{ form.body }}
@@ -39,23 +30,35 @@ JavaScript in place, without it through ?reply=).
   </div>
   {% for error in form.body.errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
   {% for error in form.non_field_errors %}<p class="cd-form__error caption" role="alert">{{ error }}</p>{% endfor %}
+  {% comment %}The optional parts, one row of small toggles under the box; an open one takes the whole width.{% endcomment %}
+  <div class="cd-chat__compose-tools">
+  {% if form.about_ninja or form.about_event %}
+    <details class="cd-chat__about-picker cd-chat__tool-panel"{% if form.about_ninja.value or form.about_event.value %} open{% endif %}>
+      <summary class="cd-chat__tool-chip caption">{% translate "About a child or a session" %}</summary>
+      <div class="cd-form__row">
+        {% if form.about_ninja %}{{ form.about_ninja.as_field_group }}{% endif %}
+        {% if form.about_event %}{{ form.about_event.as_field_group }}{% endif %}
+      </div>
+    </details>
+  {% endif %}
   {% if form.attachment %}
-    <details class="cd-chat__about-picker"{% if form.attachment.errors %} open{% endif %}>
-      <summary class="caption">{% translate "Add a file (optional)" %}</summary>
+    <details class="cd-chat__about-picker cd-chat__tool-panel"{% if form.attachment.errors %} open{% endif %}>
+      <summary class="cd-chat__tool-chip caption">{% translate "Add a file" %}</summary>
       {{ form.attachment.as_field_group }}
     </details>
   {% endif %}
   {% if form.send_at %}
-    <details class="cd-chat__about-picker"{% if form.send_at.value or form.send_at.errors %} open{% endif %}>
-      <summary class="caption">{% translate "Send later (optional)" %}</summary>
+    <details class="cd-chat__about-picker cd-chat__tool-panel"{% if form.send_at.value or form.send_at.errors %} open{% endif %}>
+      <summary class="cd-chat__tool-chip caption">{% translate "Send later" %}</summary>
       {{ form.send_at.as_field_group }}
     </details>
   {% endif %}
+  {% if conversation.is_team_chat and not thread_root %}
+    <a class="cd-chat__tool-chip caption" href="{% url 'chat_poll_new' conversation.pk %}">{% translate "Poll or who's available?" %}</a>
+  {% endif %}
+  </div>
   {% if thread_root %}
     <label class="cd-form__checkbox-row caption" for="{{ form.also_to_channel.id_for_label }}">{{ form.also_to_channel }} {{ form.also_to_channel.label }}</label>
-  {% endif %}
-  {% if conversation.is_team_chat and not thread_root %}
-    <p class="cd-chat__tools caption"><a href="{% url 'chat_poll_new' conversation.pk %}">{% translate "Poll or who's available?" %}</a></p>
   {% endif %}
   {% if conversation.is_team_chat %}
     <p class="cd-chat__hint caption">{% translate "@ and a name tells someone, even when they muted this chat; @channel tells everyone." %}</p>

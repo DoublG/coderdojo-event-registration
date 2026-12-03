@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Saved messages" %} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Saved messages" %}{% endblock %}
+{% block chat_heading %}{% translate "Saved messages" %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}The team chat messages you saved (conversations.models.SavedMessage), with their reminders; only the ones you can still read.{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
-  <h1 class="heading-lg">{% translate "Saved messages" %}</h1>
   <ul class="cd-chat__rows">
     {% for item in saved %}
       <li class="cd-chat__row">
@@ -22,5 +21,4 @@
       <li class="body-sm">{% translate 'Nothing saved yet. Use "Save for later" in the ⋯ menu of a message in a team chat.' %}</li>
     {% endfor %}
   </ul>
-</div>
 {% endblock %}

@@ -13,8 +13,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Guardianship, Ninja, OrganisationRole, User
+from dojos.models import Dojo
 from dojos.testing import add_member, make_champion, make_dojo, make_mentor
-from events.models import Event, Registration
+from events.models import Event, Registration, RegistrationCancellation
 from mailing.categories import MailCategory
 from mailing.models import EmailMessage
 from mailing.preferences import set_preference
@@ -1161,6 +1162,90 @@ class AnnouncementTests(ChatTestMixin, TestCase):
         announcements = rows["family_groups"][0].conversation
         self.assertIn(self.parent, services.group_families(announcements))
 
+    def _antwerp_session(self, days=2, name="Antwerp Saturday"):
+        other = Dojo.objects.filter(name="Antwerp").first() or make_dojo(
+            "Antwerp", champion=make_champion(username="other_champ")
+        )
+        return Event.objects.create(
+            name=name,
+            dojo=other,
+            status=Event.OPEN,
+            places=10,
+            start_time=timezone.now() + timedelta(days=days),
+            end_time=timezone.now() + timedelta(days=days, hours=2),
+        )
+
+    def _listed_dojos(self):
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        return sorted(row.conversation.dojo.name for row in rows["family_groups"])
+
+    def test_a_sign_up_elsewhere_brings_that_dojos_announcements_and_they_stay(self):
+        session = self._antwerp_session()
+        other = session.dojo
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        # The session is over: the chat stays, on the page and when the dojo posts.
+        Event.objects.filter(pk=session.pk).update(
+            start_time=timezone.now() - timedelta(days=3), end_time=timezone.now() - timedelta(days=3, hours=-2)
+        )
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        announcements = services.announcements(other)
+        services.write(announcements, other.champion, "Doors open at 13:30", side=Side.TEAM)
+        self.assertTrue(Delivery.objects.filter(user=self.parent, message__conversation=announcements).exists())
+        # Giving the place back doesn't take the chat away either.
+        Registration.objects.filter(event=session).delete()
+        RegistrationCancellation.objects.create(ninja=self.ninja, event=session, was_waitlisted=False)
+        services.sync_members(announcements)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+
+    def test_a_removed_chat_comes_back_with_a_new_sign_up(self):
+        session = self._antwerp_session()
+        other = session.dojo
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        announcements = services.announcements(other)
+        response = self.client.post(reverse("chat_leave", args=[announcements.pk]))
+        self.assertRedirects(response, reverse("chat_home"))
+        # Still signed up for that session: removed is removed.
+        self.assertEqual(self._listed_dojos(), ["Ghent"])
+        services.write(announcements, other.champion, "Doors open at 13:30", side=Side.TEAM)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+        # A new sign-up there brings it back.
+        later = self._antwerp_session(days=9, name="Antwerp later")
+        Registration.objects.create(event=later, ninja=self.ninja, waiting_list=False, position=1)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        # Also when the dojo posts before the family opens its chats.
+        self.client.post(reverse("chat_leave", args=[announcements.pk]))
+        third = self._antwerp_session(days=16, name="Antwerp third")
+        Registration.objects.create(event=third, ninja=self.ninja, waiting_list=True, position=1)
+        services.sync_members(announcements)
+        self.assertIn(self.parent, services.group_families(announcements))
+
+    def test_a_cancelled_session_brings_no_announcements(self):
+        session = self._antwerp_session()
+        Event.objects.filter(pk=session.pk).update(status=Event.CANCELLED)
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), ["Ghent"])
+
+    def test_a_family_no_longer_linked_to_the_dojo_leaves(self):
+        announcements = services.announcements(self.dojo)
+        services.sync_members(announcements)
+        self.assertIn(self.parent, services.group_families(announcements))
+        Guardianship.objects.filter(guardian=self.parent).delete()
+        services.sync_members(announcements)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+
+    def test_a_family_that_removed_announcements_stays_out(self):
+        announcements = services.announcements(self.dojo)
+        services.leave(announcements, self.parent, Side.FAMILY)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), [])
+        services.sync_members(announcements)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+
     def test_only_the_team_posts_and_families_get_it_as_dojo_news(self):
         call_command("load_mail_templates", stdout=StringIO())
         announcements = services.announcements(self.dojo)
@@ -2042,3 +2127,73 @@ class ChatConsumerTests(TransactionTestCase):
         self.assertNotIn('<p class="cd-chat__text body">In the thread</p>', chat_html)
         await in_thread.disconnect()
         await in_chat.disconnect()
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatInAdminAreaTests(ChatTestMixin, TestCase):
+    """A dojo's team reads its chats in the dojo's admin area
+    (conversations.views._shell); a family, and the team's own family chats,
+    in the public site's shell."""
+
+    ADMIN = "conversations/_admin_base.html"
+    PUBLIC = "conversations/_public_base.html"
+
+    def test_the_sidebar_opens_the_dojos_chats_in_its_admin_area(self):
+        services.write(self.family_chat(), self.parent, "Hello", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_dojo", args=[self.dojo.pk]))
+        self.assertTemplateUsed(response, self.ADMIN)
+        self.assertTemplateUsed(response, "dojos/_admin_base.html")
+        self.assertEqual(response.context["active"], "chats")
+        self.assertContains(response, reverse("chat_dojo", args=[self.dojo.pk]))
+        self.assertEqual(len(response.context["rows"]["team"]), 1)
+        dashboard = self.client.get(reverse("dojo_dashboard", kwargs={"dojo_id": self.dojo.pk}))
+        self.assertContains(dashboard, reverse("chat_dojo", args=[self.dojo.pk]))
+
+    def test_only_that_dojos_team_chats_are_listed(self):
+        other = make_dojo("Antwerp", champion=make_champion(username="other_champ"))
+        add_member(other, self.mentor)
+        other_parent, _ninja = make_family("other", dojo=other)
+        services.write(services.open_as_family(other_parent, other), other_parent, "Hi", side=Side.FAMILY)
+        services.write(self.family_chat(), self.parent, "Hello", side=Side.FAMILY)
+        # The mentor's own chat as a parent stays out of the admin area.
+        _kid = Ninja.objects.create(name="Lou", family_name="Peeters", home_dojo=self.dojo)
+        Guardianship.objects.create(guardian=self.mentor, ninja=_kid)
+        services.write(services.open_as_family(self.mentor, self.dojo), self.mentor, "As a parent", side=Side.FAMILY)
+        self.client.force_login(self.mentor)
+        rows = self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).context["rows"]
+        listed = [row for section in rows.values() for row in section]
+        self.assertTrue(listed)
+        self.assertTrue(all(row.conversation.dojo_id == self.dojo.pk for row in listed))
+        self.assertTrue(all(row.side == Side.TEAM for row in listed))
+        everything = self.client.get(reverse("chat_home")).context["rows"]
+        self.assertEqual(len(everything["team"]), 2)
+        self.assertEqual(len(everything["family"]), 1)
+
+    def test_the_dojos_chats_need_a_place_on_its_team(self):
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).status_code, 404)
+        self.mentor.background_check_expires_at = timezone.now() - timedelta(days=1)
+        self.mentor.save()
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.get(reverse("chat_dojo", args=[self.dojo.pk])).status_code, 404)
+
+    def test_a_chat_opens_in_the_shell_of_the_side_reading_it(self):
+        chat = self.family_chat()
+        url = reverse("chat_conversation", args=[chat.pk])
+        self.client.force_login(self.champion)
+        self.assertTemplateUsed(self.client.get(url), self.ADMIN)
+        self.assertTemplateUsed(self.client.get(reverse("chat_info", args=[chat.pk])), self.ADMIN)
+        self.assertTemplateUsed(self.client.get(reverse("chat_new", args=[self.dojo.pk])), self.ADMIN)
+        self.client.force_login(self.parent)
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, self.PUBLIC)
+        self.assertTemplateNotUsed(response, "dojos/_admin_base.html")
+        self.assertTemplateUsed(self.client.get(reverse("chat_home")), self.PUBLIC)
+
+    def test_a_team_channel_opens_in_the_admin_area(self):
+        channel = services.team_channel(self.dojo)
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse("chat_conversation", args=[channel.pk]))
+        self.assertTemplateUsed(response, self.ADMIN)
+        self.assertContains(response, reverse("chat_dojo", args=[self.dojo.pk]))

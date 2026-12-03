@@ -736,7 +736,9 @@ def leave(conversation: Conversation, user: User, side: str = Side.TEAM) -> None
     if not can_leave(conversation, side):
         raise ConversationError(_("You can't leave this chat: it follows the team, or it's between two people."))
     if conversation.is_group:
-        # By their own choice: keeping the group in step never adds them back.
+        # By their own choice: keeping a group in step never adds them back;
+        # a dojo's Announcements come back only with a new sign-up there
+        # (`_take_in`, `access.signed_up_since`).
         Participant.objects.filter(conversation=conversation, user=user).update(left_at=timezone.now(), opted_out=True)
     else:
         _leave(conversation, [user.pk])
@@ -768,13 +770,19 @@ def sync_members(conversation: Conversation, now: datetime | None = None) -> Non
 
 
 def _sync_families(conversation: Conversation, now: datetime | None = None) -> None:
-    """Announcements follow the dojo's families, a session's group its
-    bookings; a picked group keeps its families while they're families of
-    the dojo. A family that left by itself (`opted_out`) is never added back."""
+    """Announcements take in the dojo's current families
+    (`access.announcement_families`: home dojo, or signed up for a session
+    that hasn't ended) and keep them; a family leaves only by removing the
+    chat (and comes back with a new sign-up after that), or when no child of
+    its has anything to do with the dojo any more. A session's group follows
+    its bookings; a picked group keeps its families while they're families of
+    the dojo. A family that left a group by itself (`opted_out`) is never
+    added back."""
     now = now or timezone.now()
     if conversation.follows == Conversation.DOJO_FAMILIES:
-        wanted = set(access.dojo_families(conversation.dojo).values_list("pk", flat=True))
-    elif conversation.follows == Conversation.SESSION_FAMILIES and conversation.event is not None:
+        _sync_announcements(conversation, now)
+        return
+    if conversation.follows == Conversation.SESSION_FAMILIES and conversation.event is not None:
         wanted = set(
             access.session_families(conversation.event, conversation.include_waiting).values_list("pk", flat=True)
         )
@@ -821,16 +829,59 @@ def announcements(dojo: Dojo) -> Conversation:
     return conversation
 
 
-def join_family_announcements(family: User) -> None:
-    """Put a family in the Announcements of every dojo it belongs to (unless
-    it left them): when it opens its chats, so a new family sees them at once."""
-    dojo_ids = set(access.reachable_children_of(family).values_list("home_dojo_id", flat=True)) | set(
-        access.booked_dojo_ids(family)
-    )
-    for dojo in Dojo.objects.public().filter(pk__in=dojo_ids):
+def _take_in(conversation: Conversation, family: User, row: Participant | None, now: datetime) -> bool:
+    """Put `family` in a dojo's Announcements, unless it removed them and
+    no child of its was signed up there since. Whether anything changed."""
+    if row is None:
+        Participant.objects.create(conversation=conversation, user=family, side=Side.FAMILY, joined_at=now)
+        return True
+    if row.left_at is None:
+        return False
+    if row.opted_out and not access.signed_up_since(family, conversation.dojo, row.left_at, now):
+        return False
+    row.left_at, row.joined_at, row.opted_out = None, now, False
+    row.save(update_fields=["left_at", "joined_at", "opted_out"])
+    return True
+
+
+def _sync_announcements(conversation: Conversation, now: datetime) -> None:
+    """A dojo's Announcements: take in its current families, and let go only
+    of the families with no child linked to the dojo any more (a guardian
+    removed from the child, say), never because a session ended."""
+    rows = {p.user_id: p for p in conversation.participants.filter(side=Side.FAMILY).select_related("user")}
+    changed = False
+    for family in access.announcement_families(conversation.dojo, now):
+        changed |= _take_in(conversation, family, rows.get(family.pk), now)
+    current = [uid for uid, row in rows.items() if row.left_at is None]
+    if current:
+        linked = set(access.families_of(access.linked_children(conversation.dojo)).values_list("pk", flat=True))
+        gone = [uid for uid in current if uid not in linked]
+        if gone:
+            Participant.objects.filter(conversation=conversation, user_id__in=gone).update(left_at=now)
+            changed = True
+    if changed:
+        _after_membership(conversation)
+
+
+def join_family_announcements(family: User, now: datetime | None = None) -> None:
+    """Keep a family's Announcements in step when it opens its chats: into
+    those of its children's home dojos and of the dojos where a child is
+    signed up for a session that hasn't ended (`access.announcement_dojo_ids`).
+    They stay after the session; the family removes one itself, and a new
+    sign-up there after that brings it back. Out only of the dojos no child
+    of its has anything to do with any more. Posting syncs the whole list
+    too (`sync_members`)."""
+    now = now or timezone.now()
+    for dojo in Dojo.objects.public().filter(pk__in=access.announcement_dojo_ids(family, now)):
         conversation = announcements(dojo)
-        if not conversation.participants.filter(user=family).exists():
-            Participant.objects.create(conversation=conversation, user=family, side=Side.FAMILY)
+        _take_in(conversation, family, conversation.participants.filter(user=family).first(), now)
+    Participant.objects.filter(
+        user=family,
+        side=Side.FAMILY,
+        left_at__isnull=True,
+        conversation__kind=Conversation.ANNOUNCEMENTS,
+        conversation__follows=Conversation.DOJO_FAMILIES,
+    ).exclude(conversation__dojo_id__in=access.linked_dojo_ids(family)).update(left_at=now)
 
 
 def session_families_group(event: Event, include_waiting: bool = False) -> Conversation:

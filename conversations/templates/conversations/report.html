@@ -1,10 +1,9 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Report this chat" %} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Report this chat" %}{% endblock %}
+{% block chat_heading %}{% translate "Report this chat" %}{% endblock %}
+{% block chat_body %}
 {% comment %}Reporting a chat to the organisation (conversations.services.report, DATA_MODEL_MESSAGES.md §32 decision 13).{% endcomment %}
-<div class="shell cd-chat-page">
-  <h1 class="heading-lg">{% translate "Report this chat" %}</h1>
   <p class="body-sm">{% if side == "family" %}{% blocktranslate with dojo=conversation.dojo.name %}If something in your chat with {{ dojo }} worries you, tell CoderDojo Belgium. Someone from the organisation reads the chat and gets back to you.{% endblocktranslate %}{% else %}{% blocktranslate %}If something in this chat worries you, tell CoderDojo Belgium. Someone from the organisation reads the chat and gets back to you.{% endblocktranslate %}{% endif %}</p>
   {% if conversation.reported_at %}<p class="caption">{% blocktranslate with date=conversation.reported_at|date:"j F Y" %}This chat was already reported on {{ date }}. Reporting it again adds your reason.{% endblocktranslate %}</p>{% endif %}
   <form class="cd-form" method="post">
@@ -15,5 +14,4 @@
       <a class="cd-btn cd-btn--ghost label" href="{% url 'chat_conversation' conversation.pk %}">{% translate "Cancel" %}</a>
     </div>
   </form>
-</div>
 {% endblock %}

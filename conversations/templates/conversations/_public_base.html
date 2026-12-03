@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}{% load i18n %}
+{% comment %}
+The chat's pages for a family, and anything not tied to one dojo's team
+(conversations.views._shell): in the public site's shell. A page sets
+chat_title, chat_heading (the h1), chat_back (its back link) and chat_body;
+the chat app itself (chat.html) replaces the whole chat_page. The end-user
+design: a display-lg title in the site's 1080px column, like the account pages. Its twin,
+_admin_base.html, puts the same blocks in a dojo's admin area.
+{% endcomment %}
+{% block title %}{% block chat_title %}{% endblock %} · CoderDojo Belgium{% endblock %}
+{% block head_scripts %}{% block chat_head_scripts %}{% endblock %}{% block chat_meta %}{% endblock %}{% endblock %}
+{% block content %}{% block chat_page %}
+<div class="shell cd-chat-page">
+  {% block chat_back %}{% endblock %}
+  <h1 class="display-lg cd-chat-page__title">{% block chat_heading %}{% endblock %}</h1>
+  {% if messages %}<div class="cd-form__notes">{% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% block chat_body %}{% endblock %}
+</div>
+{% endblock %}{% endblock %}
+{% block extra_script %}{% block chat_script %}{% endblock %}{% endblock %}

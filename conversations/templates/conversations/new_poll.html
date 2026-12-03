@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "New poll" %} · {{ title }} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "New poll" %} · {{ title }}{% endblock %}
+{% block chat_heading %}{% translate "New poll" %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}A poll, or "who's available?" for a session, in a team chat (conversations.views.chat_poll_new).{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>
-  <h1 class="heading-lg">{% translate "New poll" %}</h1>
   {% if availability_form %}
     <section class="cd-card" style="padding: var(--space-5); margin-top: var(--space-5);">
       <h2 class="heading-md">{% translate "Who's available?" %}</h2>
@@ -25,5 +24,4 @@
       <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Post the poll" %}</button></div>
     </form>
   </section>
-</div>
 {% endblock %}

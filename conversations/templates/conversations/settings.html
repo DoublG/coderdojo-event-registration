@@ -1,8 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n static %}
-{% block title %}{% translate "Notifications about chats" %} · CoderDojo Belgium{% endblock %}
-{% block head_scripts %}{% include "conversations/partials/_app_head.html" %}{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Notifications about chats" %}{% endblock %}
+{% block chat_meta %}{% include "conversations/partials/_app_head.html" %}{% endblock %}
+{% block chat_heading %}{% translate "Notifications about chats" %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}
 How someone hears about new messages (DATA_MODEL_MESSAGES.md §32, decision 15):
 notifications on their devices (push, conversations.push; the browser side is
@@ -10,10 +12,6 @@ CoderDojo.initPush in bundle.js), and mail as the fallback: how often
 (conversations.models.ChatSettings), whether at all is the "messages" mail
 category on Mail preferences.
 {% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% url 'chat_home' %}">← {% translate "Chats" %}</a></p>
-  <h1 class="heading-lg">{% translate "Notifications about chats" %}</h1>
-  {% if messages %}<div class="cd-form__notes">{% for message in messages %}<p class="cd-form__note {% if message.level_tag == 'error' %}cd-form__note--error{% else %}cd-form__note--success{% endif %} caption" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
 
   {% if push_key %}
   <section class="cd-chat-settings__section" aria-labelledby="push-heading">
@@ -65,6 +63,5 @@ category on Mail preferences.
       </div>
     </form>
   </section>
-</div>
 <script nonce="{{ csp_nonce }}">CoderDojo.initPush(document.querySelector("[data-push]"));</script>
 {% endblock %}

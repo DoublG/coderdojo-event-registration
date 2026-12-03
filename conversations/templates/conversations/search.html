@@ -1,11 +1,10 @@
-{% extends "core/base.html" %}
+{% extends chat_base|default:"conversations/_public_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Search the chats" %} · CoderDojo Belgium{% endblock %}
-{% block content %}
+{% block chat_title %}{% translate "Search the chats" %}{% endblock %}
+{% block chat_heading %}{% if chat %}{% translate "Search in this chat" %}{% else %}{% translate "Search the chats" %}{% endif %}{% endblock %}
+{% block chat_back %}<p class="body-sm"><a href="{% if chat %}{% url 'chat_conversation' chat.pk %}{% else %}{% url 'chat_home' %}{% endif %}">← {% translate "Chats" %}</a></p>{% endblock %}
+{% block chat_body %}
 {% comment %}Search every chat you may read (conversations.views.chat_search).{% endcomment %}
-<div class="shell cd-chat-page">
-  <p class="body-sm"><a href="{% if chat %}{% url 'chat_conversation' chat.pk %}{% else %}{% url 'chat_home' %}{% endif %}">← {% translate "Chats" %}</a></p>
-  <h1 class="heading-lg">{% if chat %}{% translate "Search in this chat" %}{% else %}{% translate "Search the chats" %}{% endif %}</h1>
   <form class="cd-form" method="get" role="search">
     {{ form }}
     <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Search" %}</button></div>
@@ -28,5 +27,4 @@
       {% endfor %}
     </ul>
   {% endif %}
-</div>
 {% endblock %}
