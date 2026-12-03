@@ -36,9 +36,15 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
         {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% if participant_row.archived %}{% translate "Back to my chats" %}{% else %}{% translate "Archive" %}{% endif %}</button>
       </form>
       {% if conversation.is_group and side == "family" %}
-        <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
-          {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>
-        </form>
+        {% if conversation.kind == "announcements" %}
+          <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Remove this chat? It comes back when one of your children signs up for a session at this dojo." as leave_msg %}{{ leave_msg }}">
+            {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Remove this chat" %}</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'chat_leave' conversation.pk %}" data-confirm="{% translate "Leave it? You won't get its messages any more, and you're not added back." as leave_msg %}{{ leave_msg }}">
+            {% csrf_token %}<button type="submit" class="cd-chat__action body-sm">{% translate "Leave" %}</button>
+          </form>
+        {% endif %}
       {% endif %}
       {% if side == "team" and conversation.needs_answer and conversation.kind == "dojo_chat" %}
         <form method="post" action="{% url 'chat_mark_done' conversation.pk %}">

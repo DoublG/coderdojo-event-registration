@@ -964,7 +964,8 @@ def chat_leaving(request):
 @login_required
 @require_POST
 def chat_leave(request, conversation_id):
-    """A family leaves Announcements or a group (and isn't added back)."""
+    """A family removes a dojo's Announcements (back with a new sign-up
+    there) or leaves a group (never added back)."""
     user = _require_chat_user(request)
     conversation, side = access.readable_conversation(request, conversation_id)
     try:
@@ -972,7 +973,14 @@ def chat_leave(request, conversation_id):
     except ConversationError as error:
         flash.error(request, str(error))
         return redirect(_chat_url(conversation))
-    flash.success(request, _("You left it. You won't get its messages any more."))
+    if conversation.kind == Conversation.ANNOUNCEMENTS:
+        flash.success(
+            request,
+            _("Removed. %(dojo)s's Announcements come back when one of your children signs up for a session there.")
+            % {"dojo": conversation.dojo.name},
+        )
+    else:
+        flash.success(request, _("You left it. You won't get its messages any more."))
     return redirect("chat_home")
 
 

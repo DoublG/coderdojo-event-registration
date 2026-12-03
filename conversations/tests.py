@@ -13,8 +13,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Guardianship, Ninja, OrganisationRole, User
+from dojos.models import Dojo
 from dojos.testing import add_member, make_champion, make_dojo, make_mentor
-from events.models import Event, Registration
+from events.models import Event, Registration, RegistrationCancellation
 from mailing.categories import MailCategory
 from mailing.models import EmailMessage
 from mailing.preferences import set_preference
@@ -1161,60 +1162,87 @@ class AnnouncementTests(ChatTestMixin, TestCase):
         announcements = rows["family_groups"][0].conversation
         self.assertIn(self.parent, services.group_families(announcements))
 
-    def test_announcements_are_for_the_home_dojo_and_current_sign_ups_only(self):
-        other = make_dojo("Antwerp", champion=make_champion(username="other_champ"))
-        session = Event.objects.create(
-            name="Antwerp Saturday",
+    def _antwerp_session(self, days=2, name="Antwerp Saturday"):
+        other = Dojo.objects.filter(name="Antwerp").first() or make_dojo(
+            "Antwerp", champion=make_champion(username="other_champ")
+        )
+        return Event.objects.create(
+            name=name,
             dojo=other,
             status=Event.OPEN,
             places=10,
-            start_time=timezone.now() + timedelta(days=2),
-            end_time=timezone.now() + timedelta(days=2, hours=2),
+            start_time=timezone.now() + timedelta(days=days),
+            end_time=timezone.now() + timedelta(days=days, hours=2),
         )
-        registration = Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+
+    def _listed_dojos(self):
+        rows = self.client.get(reverse("chat_home")).context["rows"]
+        return sorted(row.conversation.dojo.name for row in rows["family_groups"])
+
+    def test_a_sign_up_elsewhere_brings_that_dojos_announcements_and_they_stay(self):
+        session = self._antwerp_session()
+        other = session.dojo
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
         self.client.force_login(self.parent)
-
-        def dojos():
-            rows = self.client.get(reverse("chat_home")).context["rows"]
-            return sorted(row.conversation.dojo.name for row in rows["family_groups"])
-
-        self.assertEqual(dojos(), ["Antwerp", "Ghent"])
-        announcements = services.announcements(other)
-        self.assertIn(self.parent, services.group_families(announcements))
-        # A session that's over no longer counts, even within the last year.
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        # The session is over: the chat stays, on the page and when the dojo posts.
         Event.objects.filter(pk=session.pk).update(
             start_time=timezone.now() - timedelta(days=3), end_time=timezone.now() - timedelta(days=3, hours=-2)
         )
-        self.assertEqual(dojos(), ["Ghent"])
-        # An open chat's list is up to date as well.
-        Participant.objects.filter(conversation=announcements, user=self.parent).update(left_at=None)
-        chat = services.dojo_chat(self.dojo, self.parent)
-        rows = self.client.get(reverse("chat_conversation", args=[chat.pk])).context["rows"]
-        self.assertEqual([row.conversation.dojo.name for row in rows["family_groups"]], ["Ghent"])
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        announcements = services.announcements(other)
+        services.write(announcements, other.champion, "Doors open at 13:30", side=Side.TEAM)
+        self.assertTrue(Delivery.objects.filter(user=self.parent, message__conversation=announcements).exists())
+        # Giving the place back doesn't take the chat away either.
+        Registration.objects.filter(event=session).delete()
+        RegistrationCancellation.objects.create(ninja=self.ninja, event=session, was_waitlisted=False)
+        services.sync_members(announcements)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+
+    def test_a_removed_chat_comes_back_with_a_new_sign_up(self):
+        session = self._antwerp_session()
+        other = session.dojo
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        announcements = services.announcements(other)
+        response = self.client.post(reverse("chat_leave", args=[announcements.pk]))
+        self.assertRedirects(response, reverse("chat_home"))
+        # Still signed up for that session: removed is removed.
+        self.assertEqual(self._listed_dojos(), ["Ghent"])
         services.write(announcements, other.champion, "Doors open at 13:30", side=Side.TEAM)
         self.assertNotIn(self.parent, services.group_families(announcements))
-        self.assertFalse(Delivery.objects.filter(user=self.parent, message__conversation=announcements).exists())
-        # Signed up again: back in. A cancelled session doesn't count.
-        later = Event.objects.create(
-            name="Antwerp later",
-            dojo=other,
-            status=Event.OPEN,
-            places=10,
-            start_time=timezone.now() + timedelta(days=9),
-            end_time=timezone.now() + timedelta(days=9, hours=2),
-        )
-        registration.event = later
-        registration.save()
-        self.assertEqual(dojos(), ["Antwerp", "Ghent"])
-        Event.objects.filter(pk=later.pk).update(status=Event.CANCELLED)
-        self.assertEqual(dojos(), ["Ghent"])
+        # A new sign-up there brings it back.
+        later = self._antwerp_session(days=9, name="Antwerp later")
+        Registration.objects.create(event=later, ninja=self.ninja, waiting_list=False, position=1)
+        self.assertEqual(self._listed_dojos(), ["Antwerp", "Ghent"])
+        # Also when the dojo posts before the family opens its chats.
+        self.client.post(reverse("chat_leave", args=[announcements.pk]))
+        third = self._antwerp_session(days=16, name="Antwerp third")
+        Registration.objects.create(event=third, ninja=self.ninja, waiting_list=True, position=1)
+        services.sync_members(announcements)
+        self.assertIn(self.parent, services.group_families(announcements))
 
-    def test_a_family_that_left_announcements_stays_out(self):
+    def test_a_cancelled_session_brings_no_announcements(self):
+        session = self._antwerp_session()
+        Event.objects.filter(pk=session.pk).update(status=Event.CANCELLED)
+        Registration.objects.create(event=session, ninja=self.ninja, waiting_list=False, position=1)
+        self.client.force_login(self.parent)
+        self.assertEqual(self._listed_dojos(), ["Ghent"])
+
+    def test_a_family_no_longer_linked_to_the_dojo_leaves(self):
+        announcements = services.announcements(self.dojo)
+        services.sync_members(announcements)
+        self.assertIn(self.parent, services.group_families(announcements))
+        Guardianship.objects.filter(guardian=self.parent).delete()
+        services.sync_members(announcements)
+        self.assertNotIn(self.parent, services.group_families(announcements))
+
+    def test_a_family_that_removed_announcements_stays_out(self):
         announcements = services.announcements(self.dojo)
         services.leave(announcements, self.parent, Side.FAMILY)
         self.client.force_login(self.parent)
-        rows = self.client.get(reverse("chat_home")).context["rows"]
-        self.assertEqual(rows["family_groups"], [])
+        self.assertEqual(self._listed_dojos(), [])
         services.sync_members(announcements)
         self.assertNotIn(self.parent, services.group_families(announcements))
 

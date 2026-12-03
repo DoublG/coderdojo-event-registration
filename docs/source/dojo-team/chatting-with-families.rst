@@ -46,9 +46,11 @@ families goes on the :doc:`Mail page <mailing-your-families>`.
 Announcements and groups
 ------------------------
 
-- **Announcements** reaches every family of your dojo: the parents and legal
-  guardians of its children and of children booked at its sessions in the
-  last year. Use it for short, everyday news ("doors open at 13:30"); at most
+- **Announcements** reaches your dojo's families: the parents and legal
+  guardians of the children whose home dojo it is, and of children who signed
+  up (a place or the waiting list) for one of your sessions. A family stays
+  after the session until it removes the chat itself; a new sign-up brings it
+  back. Use it for short, everyday news ("doors open at 13:30"); at most
   three a day. Families get it by mail like your dojo's news, so their
   choices for that apply. The real newsletter stays on the Mail page.
 - **Message the session's families** on a session's page writes to the
