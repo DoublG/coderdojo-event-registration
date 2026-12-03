@@ -2674,6 +2674,23 @@ class SessionTeamInvitationTests(TestCase):
         self.assertTrue(session_team.join_team(self.event, self.membership))
         self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
 
+    def test_joining_yourself_still_works_after_saying_no(self):
+        from . import session_team
+
+        self._save_form([self.membership])
+        session_team.decline(self._invitation(), self.mentor)
+        self.assertTrue(session_team.join_team(self.event, self.membership))
+        self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
+        overview = session_team.overview(self.event)
+        self.assertEqual(overview.on_team, [self.membership])
+        self.assertEqual(overview.declined, [])
+
+    def test_joining_yourself_needs_no_invitation(self):
+        from . import session_team
+
+        self.assertTrue(session_team.join_team(self.event, self.membership))
+        self.assertFalse(TeamInvitation.objects.exists())
+
     def test_an_invitation_to_a_cancelled_session_cant_be_accepted(self):
         from . import session_team
 

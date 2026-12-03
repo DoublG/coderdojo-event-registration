@@ -9,7 +9,8 @@ Two ways onto a session's team:
   session. Picking yourself, or picking for a session that already started
   or is cancelled (recording who ran it), puts them on straight away.
 - **On their own** (`join_team`): a champion or mentor of the dojo puts
-  themselves on, no invitation needed; that also answers an open one.
+  themselves on whenever they like; an invitation is never needed, and one
+  they had (open, declined or withdrawn) counts as accepted.
 
 Taking someone off the form takes them off the team and withdraws an open
 invitation. `TeamError` carries a message for the person.
@@ -101,7 +102,11 @@ def overview(event: Event) -> Overview:
             for invitation in invitations
             if invitation.status == TeamInvitation.INVITED and invitation.membership_id not in on_team_ids
         ],
-        declined=[invitation for invitation in invitations if invitation.status == TeamInvitation.DECLINED],
+        declined=[
+            invitation
+            for invitation in invitations
+            if invitation.status == TeamInvitation.DECLINED and invitation.membership_id not in on_team_ids
+        ],
     )
 
 
@@ -236,8 +241,10 @@ def open_invitation(event: Event, membership: "DojoMembership") -> TeamInvitatio
 
 
 def _add(event: Event, membership: "DojoMembership") -> None:
+    """On the team, whatever their invitation said: an invitation is never
+    needed, so joining after a no or a withdrawal counts too."""
     event.team.add(membership)
-    TeamInvitation.objects.filter(event=event, membership=membership, status=TeamInvitation.INVITED).update(
+    TeamInvitation.objects.filter(event=event, membership=membership).exclude(status=TeamInvitation.ACCEPTED).update(
         status=TeamInvitation.ACCEPTED, answered_at=timezone.now()
     )
 

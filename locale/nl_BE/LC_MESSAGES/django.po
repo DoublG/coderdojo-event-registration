@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:28+0000\n"
+"POT-Creation-Date: 2026-12-03 07:40+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -1143,7 +1143,7 @@ msgstr "%(child)s uitschrijven voor %(event)s?"
 #: accounts/templates/accounts/child_detail.html:110
 #: accounts/templates/accounts/partials/_children_list.html:45
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
-#: dojos/templates/dojos/dojo_event_detail.html:58
+#: dojos/templates/dojos/dojo_event_detail.html:63
 #: dojos/templates/dojos/dojo_event_list.html:41 events/models.py:56
 #: events/templates/events/event_detail.html:143
 msgid "Cancelled"
@@ -1949,7 +1949,7 @@ msgstr "Afgelopen"
 #: applications/templates/applications/manage/_check_table.html:36
 #: dojos/templates/dojos/dojo_dashboard.html:145
 #: dojos/templates/dojos/dojo_detail.html:135
-#: dojos/templates/dojos/dojo_event_detail.html:56
+#: dojos/templates/dojos/dojo_event_detail.html:61
 #: dojos/templates/dojos/dojo_event_list.html:39
 #: dojos/templates/dojos/partials/_dojo_result.html:33 events/models.py:54
 #: events/templates/events/event_signup.html:75
@@ -4193,7 +4193,7 @@ msgstr "Aangevraagd als"
 #: campaigns/templates/campaigns/manage/journey_list.html:14
 #: content/templates/content/manage/promotion_list.html:23
 #: content/templates/content/manage/sponsor_list.html:19
-#: dojos/templates/dojos/dojo_event_detail.html:52
+#: dojos/templates/dojos/dojo_event_detail.html:57
 #: dojos/templates/dojos/dojo_event_list.html:25 events/export.py:41
 #: mailing/templates/mailing/manage/mail_log.html:30
 #: mailing/templates/mailing/manage/mail_log.html:58
@@ -6251,7 +6251,7 @@ msgstr "+ Geneste groep"
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
 #: campaigns/templates/campaigns/manage/campaign_detail.html:27
 #: dojos/models.py:52 dojos/templates/dojos/dojo_dashboard.html:143
-#: dojos/templates/dojos/dojo_event_detail.html:54
+#: dojos/templates/dojos/dojo_event_detail.html:59
 #: dojos/templates/dojos/dojo_event_list.html:37 events/models.py:53
 #: reports/models.py:24
 msgid "Draft"
@@ -7921,6 +7921,7 @@ msgid "Reported by"
 msgstr "Gemeld door"
 
 #: conversations/templates/conversations/manage/reported_detail.html:14
+#: dojos/templates/dojos/dojo_event_detail.html:9
 msgid "Messages"
 msgstr "Berichten"
 
@@ -8714,7 +8715,7 @@ msgstr "Bedankt. CoderDojo Belgium bekijkt deze chat."
 
 # | msgid "Save"
 #: conversations/views.py:522 conversations/views.py:712
-#: dojos/templates/dojos/dojo_event_detail.html:167
+#: dojos/templates/dojos/dojo_event_detail.html:183
 msgid "Saved."
 msgstr "Opgeslagen."
 
@@ -8909,29 +8910,29 @@ msgstr "Vraagt aandacht"
 msgid "Audit log"
 msgstr "Auditlog"
 
-#: core/templates/core/_manage_shell.html:50 core/templates/core/base.html:26
+#: core/templates/core/_manage_shell.html:51 core/templates/core/base.html:26
 msgid "Skip to content"
 msgstr "Naar de inhoud"
 
-#: core/templates/core/_manage_shell.html:59
+#: core/templates/core/_manage_shell.html:60
 msgid "Pin sidebar open"
 msgstr "Zijbalk vastzetten"
 
-#: core/templates/core/_manage_shell.html:74
+#: core/templates/core/_manage_shell.html:75
 msgid "Development version"
 msgstr "Ontwikkelversie"
 
-#: core/templates/core/_manage_shell.html:74
+#: core/templates/core/_manage_shell.html:75
 #, python-format
 msgid "Version %(version)s"
 msgstr "Versie %(version)s"
 
 # | msgid "Sign up"
-#: core/templates/core/_manage_shell.html:76
+#: core/templates/core/_manage_shell.html:77
 msgid "Sign out"
 msgstr "Afmelden"
 
-#: core/templates/core/_manage_shell.html:86 core/templates/core/menu.html:8
+#: core/templates/core/_manage_shell.html:88 core/templates/core/menu.html:8
 msgid "Menu"
 msgstr "Menu"
 
@@ -9549,7 +9550,7 @@ msgid "Dashboard"
 msgstr "Dashboard"
 
 #: dojos/templates/dojos/_admin_base.html:58
-#: dojos/templates/dojos/dojo_event_detail.html:107
+#: dojos/templates/dojos/dojo_event_detail.html:123
 #: dojos/templates/dojos/dojo_team_manage.html:3
 #: dojos/templates/dojos/dojo_team_manage.html:4
 msgid "Team"
@@ -9763,7 +9764,7 @@ msgid "Next session"
 msgstr "Volgende sessie"
 
 #: dojos/templates/dojos/dojo_dashboard.html:147
-#: dojos/templates/dojos/dojo_event_detail.html:60
+#: dojos/templates/dojos/dojo_event_detail.html:65
 #: dojos/templates/dojos/dojo_event_list.html:43 events/models.py:55
 msgid "Closed"
 msgstr "Gesloten"
@@ -9795,7 +9796,7 @@ msgid "%(yes)s yes · %(no)s no"
 msgstr "%(yes)s ja · %(no)s nee"
 
 #: dojos/templates/dojos/dojo_dashboard.html:161
-#: dojos/templates/dojos/dojo_event_detail.html:15
+#: dojos/templates/dojos/dojo_event_detail.html:20
 #: dojos/templates/dojos/dojo_event_registrations.html:12
 msgid "Take attendance"
 msgstr "Aanwezigheden bijhouden"
@@ -9992,7 +9993,7 @@ msgstr "Terug naar het evenement"
 
 # | msgid "Back to session"
 #: dojos/templates/dojos/dojo_event_attendance.html:10
-#: dojos/templates/dojos/dojo_event_detail.html:183
+#: dojos/templates/dojos/dojo_event_detail.html:199
 msgid "Back to events"
 msgstr "Terug naar de evenementen"
 
@@ -10053,19 +10054,19 @@ msgstr ""
 msgid "Create event"
 msgstr "Evenement aanmaken"
 
-#: dojos/templates/dojos/dojo_event_detail.html:8
-msgid "Message the session's team"
-msgstr "Bericht aan het team van de sessie"
-
-#: dojos/templates/dojos/dojo_event_detail.html:10
-msgid "Message the session's families"
-msgstr "Bericht aan de gezinnen van de sessie"
-
 #: dojos/templates/dojos/dojo_event_detail.html:11
-msgid "…and its waiting list"
-msgstr "…en de wachtlijst"
+msgid "The session's team"
+msgstr "Het team van de sessie"
 
 #: dojos/templates/dojos/dojo_event_detail.html:13
+msgid "The session's families"
+msgstr "De gezinnen van de sessie"
+
+#: dojos/templates/dojos/dojo_event_detail.html:14
+msgid "Families and waiting list"
+msgstr "Gezinnen en wachtlijst"
+
+#: dojos/templates/dojos/dojo_event_detail.html:18
 #: dojos/templates/dojos/dojo_event_registration_remove.html:14
 #: dojos/templates/dojos/dojo_event_registrations.html:3
 #: dojos/templates/dojos/dojo_event_registrations.html:4
@@ -10073,36 +10074,41 @@ msgid "Registrations"
 msgstr "Inschrijvingen"
 
 # | msgid "Registrations closed"
-#: dojos/templates/dojos/dojo_event_detail.html:69
-msgid "Reopen registrations"
-msgstr "Inschrijvingen heropenen"
-
-#: dojos/templates/dojos/dojo_event_detail.html:69
-#: dojos/templates/dojos/dojo_event_list.html:53
-msgid "Publish"
-msgstr "Publiceren"
-
-# | msgid "Registrations closed"
-#: dojos/templates/dojos/dojo_event_detail.html:73
+#: dojos/templates/dojos/dojo_event_detail.html:78
+#: dojos/templates/dojos/dojo_event_detail.html:91
 #: dojos/templates/dojos/dojo_event_list.html:55
 msgid "Close registrations"
 msgstr "Inschrijvingen sluiten"
 
-# | msgid "Back to your account"
-#: dojos/templates/dojos/dojo_event_detail.html:76
-msgid "Back to draft"
-msgstr "Terug naar ontwerp"
+# | msgid "Registrations closed"
+#: dojos/templates/dojos/dojo_event_detail.html:81
+msgid "Reopen registrations"
+msgstr "Inschrijvingen heropenen"
 
-#: dojos/templates/dojos/dojo_event_detail.html:80
-msgid "Cancel session…"
-msgstr "Sessie annuleren…"
+#: dojos/templates/dojos/dojo_event_detail.html:81
+#: dojos/templates/dojos/dojo_event_list.html:53
+msgid "Publish"
+msgstr "Publiceren"
 
-#: dojos/templates/dojos/dojo_event_detail.html:83
+#: dojos/templates/dojos/dojo_event_detail.html:85
+msgid "More"
+msgstr "Meer"
+
+#: dojos/templates/dojos/dojo_event_detail.html:88
 #: dojos/templates/dojos/dojo_manage.html:183
 msgid "View public page"
 msgstr "Publieke pagina bekijken"
 
-#: dojos/templates/dojos/dojo_event_detail.html:88
+# | msgid "Back to your account"
+#: dojos/templates/dojos/dojo_event_detail.html:93
+msgid "Back to draft"
+msgstr "Terug naar ontwerp"
+
+#: dojos/templates/dojos/dojo_event_detail.html:97
+msgid "Cancel session…"
+msgstr "Sessie annuleren…"
+
+#: dojos/templates/dojos/dojo_event_detail.html:104
 msgid ""
 "Hidden from the public site. Publish to make it visible and open for sign-"
 "ups."
@@ -10110,11 +10116,11 @@ msgstr ""
 "Verborgen voor de publieke site. Publiceer om het zichtbaar te maken en de "
 "inschrijvingen te openen."
 
-#: dojos/templates/dojos/dojo_event_detail.html:90
+#: dojos/templates/dojos/dojo_event_detail.html:106
 msgid "Visible on the public site and open for sign-ups."
 msgstr "Zichtbaar op de publieke site en open voor inschrijvingen."
 
-#: dojos/templates/dojos/dojo_event_detail.html:92
+#: dojos/templates/dojos/dojo_event_detail.html:108
 msgid ""
 "Called off: its page says so, nobody can sign up, and it's left out of the "
 "session lists and reminders. Reopen it if it goes ahead after all."
@@ -10123,7 +10129,7 @@ msgstr ""
 "in de lijsten met sessies en de herinneringen. Heropen ze als ze toch "
 "doorgaat."
 
-#: dojos/templates/dojos/dojo_event_detail.html:94
+#: dojos/templates/dojos/dojo_event_detail.html:110
 msgid ""
 "Visible on the public site, but no new sign-ups. Reopen to accept sign-ups "
 "again."
@@ -10131,7 +10137,7 @@ msgstr ""
 "Zichtbaar op de publieke site, maar zonder nieuwe inschrijvingen. Heropen om "
 "weer inschrijvingen te aanvaarden."
 
-#: dojos/templates/dojos/dojo_event_detail.html:96
+#: dojos/templates/dojos/dojo_event_detail.html:112
 msgid ""
 "You can switch between any of these at any time — existing registrations are "
 "always kept."
@@ -10140,20 +10146,20 @@ msgstr ""
 "inschrijvingen blijven altijd behouden."
 
 # | msgid "Ask to join the team"
-#: dojos/templates/dojos/dojo_event_detail.html:111
+#: dojos/templates/dojos/dojo_event_detail.html:127
 #: dojos/templates/dojos/dojo_team_manage.html:89
 msgid "Nobody on the team yet."
 msgstr "Nog niemand in het team."
 
-#: dojos/templates/dojos/dojo_event_detail.html:114
+#: dojos/templates/dojos/dojo_event_detail.html:130
 msgid "Invited, no answer yet:"
 msgstr "Uitgenodigd, nog geen antwoord:"
 
-#: dojos/templates/dojos/dojo_event_detail.html:117
+#: dojos/templates/dojos/dojo_event_detail.html:133
 msgid "Said no:"
 msgstr "Zeiden nee:"
 
-#: dojos/templates/dojos/dojo_event_detail.html:119
+#: dojos/templates/dojos/dojo_event_detail.html:135
 msgid ""
 "Invite people with the session form below: they show on the session once "
 "they say yes."
@@ -10161,47 +10167,47 @@ msgstr ""
 "Nodig mensen uit met het sessieformulier hieronder: ze staan bij de sessie "
 "zodra ze ja zeggen."
 
-#: dojos/templates/dojos/dojo_event_detail.html:124
+#: dojos/templates/dojos/dojo_event_detail.html:140
 msgid "Your part"
 msgstr "Jouw rol"
 
-#: dojos/templates/dojos/dojo_event_detail.html:126
-#: events/templates/events/team_invitation.html:53
+#: dojos/templates/dojos/dojo_event_detail.html:142
+#: events/templates/events/team_invitation.html:46
 msgid "You're on this session's team."
 msgstr "Je staat in het team van deze sessie."
 
-#: dojos/templates/dojos/dojo_event_detail.html:127
+#: dojos/templates/dojos/dojo_event_detail.html:143
 #, python-format
 msgid "%(name)s invited you to this session's team."
 msgstr "%(name)s nodigde je uit voor het team van deze sessie."
 
-#: dojos/templates/dojos/dojo_event_detail.html:127
+#: dojos/templates/dojos/dojo_event_detail.html:143
 msgid "You're invited to this session's team."
 msgstr "Je bent uitgenodigd voor het team van deze sessie."
 
-#: dojos/templates/dojos/dojo_event_detail.html:128
+#: dojos/templates/dojos/dojo_event_detail.html:144
 msgid "You're not on this session's team."
 msgstr "Je staat niet in het team van deze sessie."
 
-#: dojos/templates/dojos/dojo_event_detail.html:134
-#: events/templates/events/team_invitation.html:50
+#: dojos/templates/dojos/dojo_event_detail.html:150
+#: events/templates/events/team_invitation.html:52
 msgid "I can't"
 msgstr "Ik kan niet"
 
-#: dojos/templates/dojos/dojo_event_detail.html:137
-#: events/templates/events/team_invitation.html:49
+#: dojos/templates/dojos/dojo_event_detail.html:153
+#: events/templates/events/team_invitation.html:51
 msgid "I'll be there"
 msgstr "Ik ben erbij"
 
-#: dojos/templates/dojos/dojo_event_detail.html:142
+#: dojos/templates/dojos/dojo_event_detail.html:158
 msgid "Take me off the team"
 msgstr "Haal me uit het team"
 
-#: dojos/templates/dojos/dojo_event_detail.html:142
+#: dojos/templates/dojos/dojo_event_detail.html:158
 msgid "Put me on the team"
 msgstr "Zet me in het team"
 
-#: dojos/templates/dojos/dojo_event_detail.html:170
+#: dojos/templates/dojos/dojo_event_detail.html:186
 #, python-format
 msgid ""
 "One child moved from the waiting list into the new places; their family got "
@@ -10216,7 +10222,7 @@ msgstr[1] ""
 "%(counter)s kinderen schoven van de wachtlijst door naar de nieuwe plaatsen; "
 "hun gezinnen kregen een mail."
 
-#: dojos/templates/dojos/dojo_event_detail.html:184
+#: dojos/templates/dojos/dojo_event_detail.html:200
 #: dojos/templates/dojos/dojo_manage.html:184
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
@@ -12117,7 +12123,7 @@ msgid "No place is free."
 msgstr "Er is geen plaats vrij."
 
 # | msgid "No past sessions yet."
-#: events/registrations.py:203 events/session_team.py:285
+#: events/registrations.py:203 events/session_team.py:298
 #: events/templates/events/event_detail.html:68
 #: events/templates/events/event_detail.html:154
 msgid "This session is cancelled."
@@ -12168,62 +12174,62 @@ msgstr "Deze sessie is geannuleerd: heropen ze eerst op de site."
 msgid "This key is used by an earlier row too."
 msgstr "Deze sleutel staat ook al op een eerdere rij."
 
-#: events/session_team.py:148
+#: events/session_team.py:159
 #, python-format
 msgid "%(name)s isn't on this dojo's team."
 msgstr "%(name)s staat niet in het team van deze dojo."
 
-#: events/session_team.py:150
+#: events/session_team.py:161
 msgid ""
 "This session has started or is cancelled: there's nobody to invite any more."
 msgstr "Deze sessie is begonnen of geannuleerd: uitnodigen kan niet meer."
 
-#: events/session_team.py:178
+#: events/session_team.py:189
 #, python-format
 msgid "You're invited to the team of %(event)s on %(day)s."
 msgstr "Je bent uitgenodigd voor het team van %(event)s op %(day)s."
 
-#: events/session_team.py:191
+#: events/session_team.py:202
 #, python-format
 msgid "%(name)s will help at %(event)s on %(day)s."
 msgstr "%(name)s helpt mee op %(event)s op %(day)s."
 
-#: events/session_team.py:198
+#: events/session_team.py:209
 #, python-format
 msgid "%(name)s can't help at %(event)s on %(day)s."
 msgstr "%(name)s kan niet helpen op %(event)s op %(day)s."
 
-#: events/session_team.py:249
+#: events/session_team.py:262
 msgid "This invitation is for someone else."
 msgstr "Deze uitnodiging is voor iemand anders."
 
-#: events/session_team.py:251 events/templates/events/team_invitation.html:57
+#: events/session_team.py:264 events/templates/events/team_invitation.html:57
 msgid "The team withdrew this invitation."
 msgstr "Het team heeft deze uitnodiging ingetrokken."
 
-#: events/session_team.py:253
+#: events/session_team.py:266
 msgid "You already answered this invitation."
 msgstr "Je hebt deze uitnodiging al beantwoord."
 
-#: events/session_team.py:255
+#: events/session_team.py:268
 msgid "This session has started or is cancelled."
 msgstr "Deze sessie is begonnen of geannuleerd."
 
-#: events/session_team.py:257
+#: events/session_team.py:270
 msgid "You're not on this dojo's team any more."
 msgstr "Je staat niet meer in het team van deze dojo."
 
-#: events/session_team.py:281
+#: events/session_team.py:294
 msgid "You're not on this dojo's team."
 msgstr "Je staat niet in het team van deze dojo."
 
-#: events/session_team.py:283
+#: events/session_team.py:296
 msgid "Only the champion and mentors can put themselves on a session's team."
 msgstr ""
 "Alleen de champion en de mentors kunnen zichzelf in het team van een sessie "
 "zetten."
 
-#: events/session_team.py:287
+#: events/session_team.py:300
 msgid "This session has already started."
 msgstr "Deze sessie is al begonnen."
 
@@ -12564,7 +12570,7 @@ msgstr "%(name)s vraagt of je meehelpt op deze sessie van %(dojo)s."
 msgid "%(dojo)s asks you to help run this session."
 msgstr "%(dojo)s vraagt of je meehelpt op deze sessie."
 
-#: events/templates/events/team_invitation.html:46
+#: events/templates/events/team_invitation.html:48
 msgid ""
 "Once you say yes, you're on the session's team and show with the session."
 msgstr ""
@@ -14662,6 +14668,18 @@ msgstr "Opgeslagen als nieuw rapport."
 #: reports/views.py:251
 msgid "Report deleted."
 msgstr "Rapport verwijderd."
+
+#~ msgid "Message the session's team"
+#~ msgstr "Bericht aan het team van de sessie"
+
+#~ msgid "Message the session's families"
+#~ msgstr "Bericht aan de gezinnen van de sessie"
+
+#~ msgid "Message the families and the waiting list"
+#~ msgstr "Bericht aan de gezinnen en de wachtlijst"
+
+#~ msgid "…and its waiting list"
+#~ msgstr "…en de wachtlijst"
 
 #~ msgid "Add a file (optional)"
 #~ msgstr "Een bestand toevoegen (optioneel)"

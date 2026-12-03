@@ -1896,3 +1896,21 @@ main:focus { outline: none; }
 /* OpenLayers' own zoom buttons are 22px: at least 24px (WCAG 2.5.8 target size). */
 .cd-point-picker__map .ol-zoom button { min-width: 24px; min-height: 24px; }
 @media (max-width: 600px) { .cd-point-picker__map { height: 260px; } }
+
+/* A menu button (cd-menu): one button that opens a short list of actions, so
+   a page keeps one or two buttons in view and the rest a click away.
+   <details class="cd-menu"><summary class="cd-btn cd-btn--ghost label">More</summary>
+   <div class="cd-menu__panel"> links or submit buttons with .cd-menu__item </div></details>.
+   Plain HTML (works without JavaScript); bundle.js closes it on an outside
+   click or Escape. */
+.cd-menu { position: relative; display: inline-block; }
+.cd-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-1); }
+.cd-menu > summary::-webkit-details-marker { display: none; }
+.cd-menu > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); margin-left: var(--space-1); }
+.cd-menu[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.cd-menu__panel { position: absolute; right: 0; top: calc(100% + var(--space-1)); z-index: 20; min-width: 240px; max-width: calc(100vw - 2 * var(--space-4)); display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); }
+.cd-menu--start .cd-menu__panel { right: auto; left: 0; }
+.cd-menu__item { display: block; width: 100%; box-sizing: border-box; text-align: left; min-height: 36px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
+.cd-menu__item:hover, .cd-menu__item:focus-visible { background: var(--surface-sunken); }
+.cd-menu__item--danger { color: var(--danger); }
+.cd-menu__divider { border: 0; border-top: 1px solid var(--border); margin: var(--space-1) 0; }

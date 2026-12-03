@@ -135,9 +135,11 @@ on the **Events** list:
   or when the next session is).
 
 You can switch a session between any of these states at any time, from
-the status card at the top of its page: a closed session can be
-reopened (**Reopen registrations**), and an open or closed one can be
-taken off the public site again with **Back to draft**. The **Events**
+the status card at the top of its page. Its button is the usual next step
+(**Publish**, **Close registrations** or **Reopen registrations**); the
+other changes are under **More**: **Back to draft** takes an open or closed
+session off the public site again, and **Cancel session…** and **View
+public page** are there too. The **Events**
 list also has a quick button for the most common next step (**Publish**,
 **Close registrations** or **Reopen**). A cancelled session can be
 reopened the same way if it goes ahead after all. Changing the status
