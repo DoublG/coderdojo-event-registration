@@ -357,38 +357,46 @@ def _checked_body(
     return body
 
 
-def _deliver(conversation: Conversation, message: Message, author: User, side: str, now: datetime) -> None:
+def _deliver(conversation: Conversation, message: Message, author: User | None, side: str, now: datetime) -> None:
     """What sending a message does: the chat's last-message time and answer
     state, the author's read marker, who must be told (`Delivery`), the bell,
-    mentions, and the live update on commit."""
+    mentions, and the live update on commit. `author` is None for a
+    visitor's message (`conversations.visitors`)."""
     conversation.last_message_at = now
-    conversation.needs_answer = side == Side.FAMILY and conversation.kind == Conversation.DOJO_CHAT
-    conversation.save(update_fields=["last_message_at", "needs_answer"])
-    Participant.objects.update_or_create(
-        conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
+    conversation.needs_answer = side == Side.FAMILY and conversation.kind in (
+        Conversation.DOJO_CHAT,
+        Conversation.VISITOR_CHAT,
     )
+    conversation.save(update_fields=["last_message_at", "needs_answer"])
+    if author is not None:
+        Participant.objects.update_or_create(
+            conversation=conversation, user=author, defaults={"side": side, "last_read_at": now}
+        )
     if conversation.is_group:
         sync_members(conversation, now=now)
-    recipients = [r for r in _recipients(conversation, side) if r.pk != author.pk]
+    recipients = [r for r in _recipients(conversation, side) if author is None or r.pk != author.pk]
     first = (
         _not_heard_recently(conversation.dojo, [r.pk for r in recipients], now)
         if conversation.kind == Conversation.ANNOUNCEMENT_GROUP and conversation.follows == Conversation.MANUAL
         else set()
     )
-    Delivery.objects.bulk_create(
-        [
-            Delivery(message=message, user=recipient, created_at=now, first_contact=recipient.pk in first)
-            for recipient in recipients
-        ]
-    )
+    deliveries = [
+        Delivery(message=message, user=recipient, created_at=now, first_contact=recipient.pk in first)
+        for recipient in recipients
+    ]
+    if conversation.is_visitor_chat and side == Side.TEAM and conversation.visitor_stopped_at is None:
+        # The visitor has no account: mailed at the chat's address (`announce`).
+        deliveries.append(Delivery(message=message, user=None, created_at=now))
+    Delivery.objects.bulk_create(deliveries)
     push.queue(message, [r.pk for r in recipients])
     # A new message brings an archived chat back into the list.
-    Participant.objects.filter(conversation=conversation, archived=True).exclude(user=author).update(archived=False)
+    archived = Participant.objects.filter(conversation=conversation, archived=True)
+    (archived.exclude(user=author) if author is not None else archived).update(archived=False)
     if side == Side.FAMILY:
         _ring_the_bell(conversation)
-    elif conversation.kind == Conversation.DIRECT:
+    elif conversation.kind == Conversation.DIRECT and author is not None:
         _ring_for_direct(conversation, author, recipients)
-    if conversation.is_team_chat:
+    if conversation.is_team_chat and author is not None:
         _record_mentions(message, conversation, author, recipients)
     readers = _readers(conversation)
     transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
@@ -563,11 +571,15 @@ def _ring_the_bell(conversation: Conversation) -> None:
     from dojos.team import notify_managers
 
     family = conversation.family
+    if conversation.is_visitor_chat:
+        name = conversation.visitor_name
+    else:
+        name = (family.get_full_name() or family.get_username()) if family else ""
     notify_managers(
         conversation.dojo,
         gettext_lazy("New message from %(family)s"),
         url=reverse("chat_conversation", args=[conversation.pk]),
-        params={"family": (family.get_full_name() or family.get_username()) if family else ""},
+        params={"family": name},
         once_unread=True,
     )
 

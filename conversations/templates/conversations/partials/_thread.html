@@ -15,6 +15,7 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
     <p class="cd-chat__subtitle caption">
       {% if conversation.is_group %}{{ conversation.dojo.name }} · {% if side == "family" %}{% translate "Only the dojo's team posts here; families don't see each other." %}{% else %}{% translate "To families: they read it and answer privately." %}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
       {% elif conversation.is_team_chat %}{{ conversation.dojo.name }} · {% blocktranslate count counter=members|length %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}{% if conversation.description %} · {{ conversation.description }}{% endif %}{% if conversation.is_closed %} · {% translate "Closed: read-only" %}{% endif %}
+      {% elif conversation.is_visitor_chat %}{% translate "Visitor without an account" %} · {{ conversation.visitor_email }} · {% if conversation.visitor_blocked_at %}{% translate "Blocked: nothing more from this address reaches your dojo" %}{% elif conversation.visitor_stopped_at %}{% translate "Asked for no more mail: your answers aren't mailed" %}{% else %}{% translate "Your answers go by mail" %}{% endif %}
       {% elif side == "family" %}{% translate "The dojo's whole team reads and answers this chat." %}{% else %}{{ conversation.dojo.name }}{% if children %} · {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endif %}
     </p>
   </div>
@@ -25,7 +26,7 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
         <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Members and settings" %}</a>
       {% elif conversation.is_group and side == "team" %}
         <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Families" %}</a>
-      {% elif conversation.kind == "dojo_chat" %}
+      {% elif conversation.kind == "dojo_chat" or conversation.kind == "visitor_chat" %}
         <a class="cd-chat__action body-sm" href="{% url 'chat_info' conversation.pk %}">{% translate "Chat info" %}</a>
       {% endif %}
       <a class="cd-chat__action body-sm" href="{% url 'chat_search' %}?chat={{ conversation.pk }}">{% translate "Search in this chat" %}</a>
@@ -46,11 +47,22 @@ bottom, a line per day) and the box to write in. Expects `conversation`,
           </form>
         {% endif %}
       {% endif %}
-      {% if side == "team" and conversation.needs_answer and conversation.kind == "dojo_chat" %}
+      {% if side == "team" and conversation.needs_answer %}{% if conversation.kind == "dojo_chat" or conversation.kind == "visitor_chat" %}
         <form method="post" action="{% url 'chat_mark_done' conversation.pk %}">
           {% csrf_token %}
           <button type="submit" class="cd-chat__action body-sm">{% translate "Mark as done" %}</button>
         </form>
+      {% endif %}{% endif %}
+      {% if side == "team" and conversation.is_visitor_chat %}
+        {% if conversation.visitor_blocked_at %}
+          <form method="post" action="{% url 'chat_visitor_block' conversation.pk %}">
+            {% csrf_token %}<button type="submit" name="action" value="unblock" class="cd-chat__action body-sm">{% translate "Unblock this address" %}</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'chat_visitor_block' conversation.pk %}" data-confirm="{% translate "Block this address? Nothing more from it reaches your dojo, and your answers aren't mailed. The visitor isn't told." as block_msg %}{{ block_msg }}">
+            {% csrf_token %}<button type="submit" name="action" value="block" class="cd-chat__action cd-chat__action--danger body-sm">{% translate "Block this address (spam)" %}</button>
+          </form>
+        {% endif %}
       {% endif %}
       <form method="post" action="{% url 'chat_mute' conversation.pk %}" class="cd-chat__mute">
         {% csrf_token %}

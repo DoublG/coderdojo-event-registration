@@ -170,20 +170,20 @@ def push_message(message_id: int) -> int:
     if message is None:
         return 0
     deliveries = list(
-        Delivery.objects.filter(message=message, outcome=Delivery.PENDING, pushed_at__isnull=True).select_related(
-            "user"
-        )
+        Delivery.objects.filter(
+            message=message, outcome=Delivery.PENDING, pushed_at__isnull=True, user__isnull=False
+        ).select_related("user")
     )
     if not deliveries:
         return 0
-    users = [d.user_id for d in deliveries]
+    users = [d.user_id for d in deliveries if d.user_id is not None]
     devices: dict[int, list[PushSubscription]] = {}
     for subscription in PushSubscription.objects.filter(user_id__in=users):
         devices.setdefault(subscription.user_id, []).append(subscription)
     muted = _muted(message, users)
     reached = 0
     for delivery in deliveries:
-        if delivery.user_id in muted or delivery.user_id not in devices:
+        if delivery.user is None or delivery.user_id in muted or delivery.user_id not in devices:
             continue
         payload = payload_for(message, delivery.user)
         if any([send(subscription, payload) for subscription in devices[delivery.user_id]]):

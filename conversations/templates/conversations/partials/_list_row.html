@@ -16,7 +16,7 @@ band (`oob`) when something changes in that chat (conversations.consumers).
     <span class="cd-chat__row-main">
       <span class="cd-chat__row-title label">{{ row.title }}</span>
       {% if row.side == "family" and c.kind == "announcement_group" or row.side == "family" and c.kind == "announcements" %}<span class="cd-chat__row-sub caption">{{ c.dojo.name }}</span>{% endif %}
-      {% if row.side == "team" %}<span class="cd-chat__row-sub caption"><span class="cd-chat__row-dojo">{{ c.dojo.name }}{% if c.kind == "direct" %} · {% endif %}</span>{% if c.kind == "direct" %}{% translate "Direct message" %}{% endif %}</span>{% endif %}
+      {% if row.side == "team" %}<span class="cd-chat__row-sub caption"><span class="cd-chat__row-dojo">{{ c.dojo.name }}{% if c.kind == "direct" or c.kind == "visitor_chat" %} · {% endif %}</span>{% if c.kind == "direct" %}{% translate "Direct message" %}{% elif c.kind == "visitor_chat" %}{% translate "Visitor without an account" %}{% endif %}</span>{% endif %}
       <span class="cd-chat__row-preview body-sm">{% if row.preview %}{{ row.preview }}{% else %}{% translate "No messages yet" %}{% endif %}</span>
     </span>
     <span class="cd-chat__row-meta caption">

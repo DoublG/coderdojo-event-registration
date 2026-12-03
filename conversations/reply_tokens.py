@@ -5,7 +5,8 @@ email lands in the right chat (`conversations.replies`).
 A token names who may answer and where, never in clear text a person could
 read something from: "d" + the dojo (the family's dojo chat with it: a reply
 to a tile mail or to a group's announcement lands there, never in the
-group) or "c" + a conversation (a team member answering a chat), then the
+group), "c" + a conversation (a team member answering a chat) or "v" + a
+visitor chat (its visitor, who has no account: the account is 0), then the
 account, then a signature. Ids are in base 36 and everything is lowercase,
 since mail servers may change the case of an address; the signature is 64
 bits of an HMAC over SECRET_KEY (salt `conversations.reply`), enough
@@ -22,12 +23,13 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 SALT = "conversations.reply"
 DOJO = "d"
 CONVERSATION = "c"
-TOKEN_RE = re.compile(r"^([dc])([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]{16})$")
+VISITOR = "v"
+TOKEN_RE = re.compile(r"^([dcv])([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]{16})$")
 
 
 @dataclass(frozen=True)
 class ReplyTarget:
-    kind: str  # DOJO or CONVERSATION
+    kind: str  # DOJO, CONVERSATION or VISITOR
     target_id: int  # a Dojo's or a Conversation's id
     user_id: int
 

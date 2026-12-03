@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Send your message" %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}info-page-root{% endblock %}
+{% block extra_style %}{% include "conversations/partials/_visitor_style.html" %}{% endblock %}
+
+{% block content %}
+{% comment %}The link in the confirmation mail (conversations.views.chat_visitor_confirm): a button, so a mail scanner that opens the link sends nothing.{% endcomment %}
+<div class="shell">
+  {% if error %}
+    <h1 class="display-lg">{% translate "This link doesn't work any more" %}</h1>
+    <div class="cd-card"><p class="body-lg" role="alert">{{ error }}</p></div>
+  {% elif done %}
+    <h1 class="display-lg">{% translate "Your message was sent" %}</h1>
+    <div class="cd-card">
+      <p class="body-lg">{% if dojo %}{% blocktranslate with name=dojo.name %}{{ name }}'s team has your message. Their answer arrives in your mailbox; you can answer it by mail.{% endblocktranslate %}{% else %}{% translate "The dojo's team has your message. Their answer arrives in your mailbox; you can answer it by mail." %}{% endif %}</p>
+      {% if dojo %}<p class="body"><a href="{% url 'dojo_detail' dojo_id=dojo.id %}">{% blocktranslate with name=dojo.name %}Back to {{ name }}{% endblocktranslate %}</a></p>{% endif %}
+    </div>
+  {% else %}
+    <h1 class="display-lg">{% blocktranslate with name=dojo.name %}Send your message to {{ name }}?{% endblocktranslate %}</h1>
+    <form class="cd-card cd-form" method="post">
+      {% csrf_token %}
+      <p class="body">{% blocktranslate with name=pending.name %}From {{ name }}:{% endblocktranslate %}</p>
+      <blockquote class="visitor-quote body">{{ pending.body }}</blockquote>
+      <div class="cd-form__actions">
+        <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Send the message" %}</button>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

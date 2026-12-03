@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:47+0000\n"
+"POT-Creation-Date: 2026-12-03 10:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -57,7 +57,8 @@ msgid ""
 "and every mentor (with a valid background check). Nobody on the team has "
 "a private line to a family: what one of you writes, all of you see, and "
 "each answer shows who wrote it. Youth mentors and children's own logins "
-"have no chats. You never see a family's email address."
+"have no chats. You never see a family's email address (only that of "
+"someone without an account, see below)."
 msgstr ""
 "Chaque discussion avec une famille est lue par toute l'équipe de votre "
 "dojo : le champion et chaque mentor (avec un extrait de casier judiciaire"
@@ -65,13 +66,13 @@ msgstr ""
 "ce que l'un de vous écrit, vous le voyez tous, et chaque réponse indique "
 "qui l'a écrite. Les jeunes mentors et les comptes propres des enfants "
 "n'ont pas de discussions. Vous ne voyez jamais l'adresse e-mail d'une "
-"famille."
+"famille (seulement celle d'une personne sans compte, voir plus bas)."
 
-#: ../../source/dojo-team/chatting-with-families.rst:23
+#: ../../source/dojo-team/chatting-with-families.rst:24
 msgid "The inbox"
 msgstr "La boîte de réception"
 
-#: ../../source/dojo-team/chatting-with-families.rst:25
+#: ../../source/dojo-team/chatting-with-families.rst:26
 msgid ""
 "Under **Families writing to your dojo** you see every chat with a message"
 " in it. A chat whose last message is the family's says **Needs an "
@@ -90,11 +91,56 @@ msgstr ""
 "tableau de bord, et chaque nouveau message d'une famille fait sonner la "
 "cloche des notifications."
 
-#: ../../source/dojo-team/chatting-with-families.rst:33
+#: ../../source/dojo-team/chatting-with-families.rst:34
+msgid "People without an account"
+msgstr "Les personnes sans compte"
+
+#: ../../source/dojo-team/chatting-with-families.rst:36
+msgid ""
+"Someone without an account can write to your dojo from its page too: a "
+"parent who isn't signed up yet, a school, a neighbour. Their message "
+"reaches you only after they confirmed it from their mailbox, so a typo in"
+" the address or someone else's address never gets through. It shows in "
+"your inbox like a family's chat, with **Visitor without an account** and "
+"their email address under the name, and rings the bell."
+msgstr ""
+"Une personne sans compte peut aussi écrire à votre dojo depuis sa page : "
+"un parent pas encore inscrit, une école, un voisin. Son message ne vous "
+"parvient qu'après qu'elle l'a confirmé depuis sa boîte mail : une faute "
+"de frappe dans l'adresse ou l'adresse de quelqu'un d'autre ne passe donc "
+"jamais. Il apparaît dans votre boîte de réception comme la discussion "
+"d'une famille, avec **Visiteur sans compte** et son adresse e-mail sous "
+"le nom, et fait sonner la cloche."
+
+#: ../../source/dojo-team/chatting-with-families.rst:43
+msgid ""
+"Answer it in the chat as usual: a few minutes after you send it (time to "
+"correct a typo), your answer goes to them by mail, and their answer by "
+"mail lands in the chat. Under your message you see when it was mailed. "
+"They can stop the mails themselves; the chat then says so."
+msgstr ""
+"Répondez-y dans la discussion comme d'habitude : quelques minutes après "
+"l'envoi (le temps de corriger une faute de frappe), votre réponse lui est"
+" envoyée par mail, et sa réponse par mail arrive dans la discussion. Sous"
+" votre message, vous voyez quand il a été envoyé par mail. La personne "
+"peut arrêter elle-même les mails ; la discussion l'indique alors."
+
+#: ../../source/dojo-team/chatting-with-families.rst:48
+msgid ""
+"Spam? Choose **Options**, then **Block this address (spam)**. The chat "
+"turns read-only, nothing more from that address reaches your dojo, and "
+"they're not told. **Unblock this address** undoes it."
+msgstr ""
+"Du spam ? Choisissez **Options**, puis **Bloquer cette adresse (spam)**. "
+"La discussion passe en lecture seule, plus rien de cette adresse n'arrive"
+" à votre dojo, et la personne n'en est pas informée. **Débloquer cette "
+"adresse** annule le blocage."
+
+#: ../../source/dojo-team/chatting-with-families.rst:53
 msgid "Writing to a family first"
 msgstr "Écrire en premier à une famille"
 
-#: ../../source/dojo-team/chatting-with-families.rst:35
+#: ../../source/dojo-team/chatting-with-families.rst:55
 msgid ""
 "**Message the family** on the **Members** page and on the attendance list"
 " opens the chat with that child's family. A child with two parents or "
@@ -109,7 +155,7 @@ msgstr ""
 "familles des enfants de votre dojo et des enfants inscrits à l'une de vos"
 " séances au cours de l'année écoulée."
 
-#: ../../source/dojo-team/chatting-with-families.rst:41
+#: ../../source/dojo-team/chatting-with-families.rst:61
 msgid ""
 "To keep chat for answering rather than for news, your dojo can write "
 "first to at most 20 families a day (a family that hasn't written or heard"
@@ -123,11 +169,11 @@ msgstr ""
 "nouvelles pour de nombreuses familles vont sur la :doc:`page Mail "
 "<mailing-your-families>`."
 
-#: ../../source/dojo-team/chatting-with-families.rst:47
+#: ../../source/dojo-team/chatting-with-families.rst:67
 msgid "Announcements and groups"
 msgstr "Annonces et groupes"
 
-#: ../../source/dojo-team/chatting-with-families.rst:49
+#: ../../source/dojo-team/chatting-with-families.rst:69
 msgid ""
 "**Announcements** reaches your dojo's families: the parents and legal "
 "guardians of the children whose home dojo it is, and of children who "
@@ -149,7 +195,7 @@ msgstr ""
 "celles-ci s'appliquent donc. La vraie lettre d'information reste sur la "
 "page Mail."
 
-#: ../../source/dojo-team/chatting-with-families.rst:56
+#: ../../source/dojo-team/chatting-with-families.rst:76
 msgid ""
 "**Messages** › **The session's families** on a session's page writes to "
 "the families with a place (**Families and waiting list** includes those "
@@ -159,7 +205,7 @@ msgstr ""
 "écrit aux familles ayant une place (**Familles et liste d'attente** "
 "inclut celles qui attendent). Il suit les inscriptions."
 
-#: ../../source/dojo-team/chatting-with-families.rst:60
+#: ../../source/dojo-team/chatting-with-families.rst:80
 msgid ""
 "**New chat**, then **An announcement group**, writes to the families of "
 "the children you pick (at most 60 families)."
@@ -167,7 +213,7 @@ msgstr ""
 "**Nouvelle discussion**, puis **Un groupe d'annonces**, écrit aux "
 "familles des enfants que vous choisissez (60 familles au plus)."
 
-#: ../../source/dojo-team/chatting-with-families.rst:63
+#: ../../source/dojo-team/chatting-with-families.rst:83
 msgid ""
 "Only your team posts in these, and families never see each other. A "
 "family answers with **Reply privately**: its answer arrives in its own "
@@ -182,11 +228,11 @@ msgstr ""
 " l'ont lu et combien ont répondu ; **Info** les liste. Une famille peut "
 "quitter chacun d'eux définitivement."
 
-#: ../../source/dojo-team/chatting-with-families.rst:70
+#: ../../source/dojo-team/chatting-with-families.rst:90
 msgid "Finding things again"
 msgstr "Retrouver un message"
 
-#: ../../source/dojo-team/chatting-with-families.rst:72
+#: ../../source/dojo-team/chatting-with-families.rst:92
 msgid ""
 "**Search** at the top of **Chats** looks through every chat you can read,"
 " for a word, who wrote it, or messages with a file; **Search in this "
@@ -204,11 +250,11 @@ msgstr ""
 "l'arrivée d'un nouveau message. **Infos sur la discussion** indique qui "
 "la lit."
 
-#: ../../source/dojo-team/chatting-with-families.rst:80
+#: ../../source/dojo-team/chatting-with-families.rst:100
 msgid "The mails in a family's chat"
 msgstr "Les mails dans la discussion d'une famille"
 
-#: ../../source/dojo-team/chatting-with-families.rst:82
+#: ../../source/dojo-team/chatting-with-families.rst:102
 msgid ""
 "A family's chat also shows the mails it got about your dojo, as tiles: "
 "the kind of mail, its subject, when it went out and **Couldn't be "
@@ -223,11 +269,11 @@ msgstr ""
 "famille. Un mail qui n'est pas arrivé vous indique qu'il faut joindre la "
 "famille autrement."
 
-#: ../../source/dojo-team/chatting-with-families.rst:89
+#: ../../source/dojo-team/chatting-with-families.rst:109
 msgid "Writing, and what the families see"
 msgstr "Écrire, et ce que voient les familles"
 
-#: ../../source/dojo-team/chatting-with-families.rst:91
+#: ../../source/dojo-team/chatting-with-families.rst:111
 msgid ""
 "A message can say which child and which session it's about (the **About**"
 " choice above the box). Under your messages you see whether the family "
@@ -246,7 +292,7 @@ msgstr ""
 "mails de la discussion). Une famille qui lit dans les dix minutes ne "
 "reçoit pas de mail."
 
-#: ../../source/dojo-team/chatting-with-families.rst:99
+#: ../../source/dojo-team/chatting-with-families.rst:119
 msgid ""
 "The **⋯** button next to a message lets you reply, react, copy, edit your"
 " own message in the first 15 minutes or delete it in the first 24 hours. "
@@ -259,7 +305,7 @@ msgstr ""
 "retirer à tout moment le message d'une famille ; il indique alors « "
 "Retiré par le dojo »."
 
-#: ../../source/dojo-team/chatting-with-families.rst:104
+#: ../../source/dojo-team/chatting-with-families.rst:124
 msgid ""
 "Don't ask for health details in a chat: allergies and medical notes "
 "belong on the child's page, where the champion sees them on the "
@@ -269,11 +315,11 @@ msgstr ""
 "et remarques médicales vont sur la page de l'enfant, où le champion les "
 "voit sur la liste des présences."
 
-#: ../../source/dojo-team/chatting-with-families.rst:108
+#: ../../source/dojo-team/chatting-with-families.rst:128
 msgid "Your own mail about chats"
 msgstr "Vos propres mails des discussions"
 
-#: ../../source/dojo-team/chatting-with-families.rst:110
+#: ../../source/dojo-team/chatting-with-families.rst:130
 msgid ""
 "You get a mail when a family writes and nobody on the team read it within"
 " ten minutes. **Notification settings** in **Chats** chooses a mail per "
@@ -292,11 +338,11 @@ msgstr ""
 "Notifications sur votre téléphone ») ; un message dont une notification "
 "vous a informé n'est pas envoyé par mail."
 
-#: ../../source/dojo-team/chatting-with-families.rst:118
+#: ../../source/dojo-team/chatting-with-families.rst:138
 msgid "Answering by email"
 msgstr "Répondre par mail"
 
-#: ../../source/dojo-team/chatting-with-families.rst:120
+#: ../../source/dojo-team/chatting-with-families.rst:140
 msgid ""
 "Families can answer the mails about your messages, and the mails shown as"
 " tiles, by email: their answer shows in their chat marked **By email**, "
@@ -315,11 +361,11 @@ msgstr ""
 "votre rôle doit utiliser la connexion en deux étapes, répondre par mail "
 "ne fonctionne pas : répondez sur le site."
 
-#: ../../source/dojo-team/chatting-with-families.rst:128
+#: ../../source/dojo-team/chatting-with-families.rst:148
 msgid "Reporting"
 msgstr "Signaler"
 
-#: ../../source/dojo-team/chatting-with-families.rst:130
+#: ../../source/dojo-team/chatting-with-families.rst:150
 msgid ""
 "If a chat worries you, **Options**, then **Report to CoderDojo Belgium**,"
 " sends it to the organisation, which reads it and follows up."
