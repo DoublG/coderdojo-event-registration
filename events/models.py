@@ -721,3 +721,60 @@ class TeamAttendance(models.Model):
 
     def __str__(self):
         return f"{self.membership.user} at {self.event.name}: {self.attended}"
+
+
+class TeamInvitationManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().select_related("event__dojo", "membership__user", "membership__dojo")
+
+
+class TeamInvitation(models.Model):
+    """An invitation to run a session (DATA_MODEL.md §4, "Session team
+    invitations"): picking someone on the session form invites them by
+    mail, and only their *yes* puts them on `Event.team`, the team that's
+    shown with the session. One row per session and person, reused when
+    they're invited again. Changed only through `events.session_team`."""
+
+    INVITED = "invited"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
+    STATUS_CHOICES = [
+        (INVITED, _("Waiting for an answer")),
+        (ACCEPTED, _("Accepted")),
+        (DECLINED, _("Declined")),
+        (WITHDRAWN, _("Withdrawn")),
+    ]
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="team_invitations")
+    membership = models.ForeignKey(
+        "dojos.DojoMembership", on_delete=models.CASCADE, related_name="session_invitations"
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=INVITED)
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    invited_at = models.DateTimeField(default=timezone.now)
+    answered_at = models.DateTimeField(null=True, blank=True)
+
+    objects = TeamInvitationManager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["event", "membership"], name="unique_team_invitation")]
+
+    def __str__(self):
+        return f"{self.membership.user} for {self.event.name}: {self.status}"
+
+    @property
+    def is_open(self):
+        """Still to be answered: invited, and the session hasn't started or
+        been cancelled."""
+        return (
+            self.status == self.INVITED
+            and self.event.status != Event.CANCELLED
+            and self.event.start_time > timezone.now()
+        )

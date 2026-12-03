@@ -1,23 +1,27 @@
 from datetime import timedelta
 from itertools import groupby
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from accounts.models import Ninja
 from content.cache import promotions_showing
 from content.models import FAQ, Promotion
 from core.caching import cached
-from dojos.models import Dojo
+from dojos.access import dojo_role, managing_membership
+from dojos.models import Dojo, DojoMembership
 
-from . import registrations
+from . import registrations, session_team
 from .forms import AGE_RANGES, DOJO_ORGANISATION, EventSearchForm, SignUpForm
-from .models import Event, Registration
+from .models import Event, Registration, TeamInvitation
 from .search import (
     EVENT_LIST_CACHE_TIMEOUT,
     EVENT_LIST_FIRST_PAGE_KEY,
@@ -171,8 +175,50 @@ def event_detail(request, event_id):
             "event": event,
             "faqs": faqs,
             "all_registered": all_registered,
+            "public_team": session_team.public_team(event),
+            "helper": _helper_context(request.user, event),
         },
     )
+
+
+def _helper_context(user, event):
+    """For a champion or mentor of the session's dojo (`managing_membership`:
+    active, valid background check): their place on its team, for the
+    "Help at this session" card. None for everyone else."""
+    membership = managing_membership(user, event.dojo)
+    if membership is None:
+        return None
+    return {
+        "on_team": event.team.filter(pk=membership.pk).exists(),
+        "invitation": session_team.open_invitation(event, membership),
+        "can_change": session_team.takes_invitations(event),
+    }
+
+
+@login_required
+def event_team_help(request, event_id, action):
+    """A champion or mentor puts themselves on the session's team, takes
+    themselves off, or answers their invitation, from its public page (POST;
+    events.session_team.act_for_self). A 404 for anyone else."""
+    event = get_object_or_404(Event.objects.visible(), id=event_id)
+    membership = managing_membership(request.user, event.dojo)
+    if membership is None or action not in session_team.SELF_ACTIONS:
+        raise Http404
+    if request.method == "POST":
+        try:
+            if session_team.act_for_self(event, membership, request.user, action):
+                messages.success(request, HELP_MESSAGES[action])
+        except session_team.TeamError as problem:
+            messages.error(request, str(problem))
+    return redirect(reverse("event_detail", kwargs={"event_id": event.pk}) + "#help")
+
+
+HELP_MESSAGES = {
+    "join": gettext_lazy("Thanks! You're on this session's team."),
+    "accept": gettext_lazy("Thanks! You're on this session's team."),
+    "leave": gettext_lazy("You're off this session's team."),
+    "decline": gettext_lazy("Thanks for letting the team know."),
+}
 
 
 def _registrations_of(event, account):
@@ -274,3 +320,40 @@ def _question_fields(questions, child, form):
         }
         for question in questions
     ]
+
+
+@login_required
+def team_invitation(request, invitation_id):
+    """The invited person's answer to an invitation to run a session (the
+    link in its mail; events.session_team): the session, who invited them,
+    and *I'll be there* / *I can't* while it's open (POST `answer`). A 404
+    for anyone else, so the link gives nothing away."""
+    invitation = get_object_or_404(TeamInvitation, pk=invitation_id, membership__user=request.user)
+    if request.method == "POST":
+        answer = request.POST.get("answer")
+        if answer not in ("accept", "decline"):
+            raise Http404
+        try:
+            getattr(session_team, answer)(invitation, request.user)
+        except session_team.TeamError as problem:
+            messages.error(request, str(problem))
+        else:
+            if answer == "accept":
+                messages.success(request, _("Thanks! You're on the session's team."))
+            else:
+                messages.success(request, _("Thanks for letting the team know."))
+        return redirect("team_invitation", invitation_id=invitation.pk)
+    event = invitation.event
+    manages = invitation.membership.role in DojoMembership.MANAGER_ROLES and dojo_role(request.user, event.dojo)
+    return render(
+        request,
+        "events/team_invitation.html",
+        {
+            "invitation": invitation,
+            "event": event,
+            "on_team": event.team.filter(pk=invitation.membership_id).exists(),
+            "session_admin_url": reverse("dojo_event_detail", kwargs={"dojo_id": event.dojo_id, "event_id": event.pk})
+            if manages
+            else "",
+        },
+    )

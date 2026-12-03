@@ -267,7 +267,7 @@ STEPS = {
         ),
         "new-event": (
             "Planifier une nouvelle session",
-            "Une nouvelle session : date et heures (notation belge), places, âges, public (p. ex. une session pour filles), une bannière de la bibliothèque d'images ou envoyée, l'équipe et les parcours d'apprentissage, au besoin quand les inscriptions ouvrent et ferment, et une épingle sur la carte là où elle a lieu (la recherche de sessions trouve par elle les sessions proches d'un lieu ; sans épingle, c'est l'emplacement du dojo qui compte). Elle reprend les questions d'inscription par défaut du dojo et commence en brouillon ; la publier ouvre les inscriptions et les familles reçoivent l'e-mail des nouvelles sessions.",
+            "Une nouvelle session : date et heures (notation belge), places, âges, public (p. ex. une session pour filles), une bannière de la bibliothèque d'images ou envoyée, l'équipe (chaque personne cochée reçoit une invitation par mail et fait partie de l'équipe dès qu'elle dit oui ; les mentors peuvent aussi s'ajouter eux-mêmes) et les parcours d'apprentissage, au besoin quand les inscriptions ouvrent et ferment, et une épingle sur la carte là où elle a lieu (la recherche de sessions trouve par elle les sessions proches d'un lieu ; sans épingle, c'est l'emplacement du dojo qui compte). Elle reprend les questions d'inscription par défaut du dojo et commence en brouillon ; la publier ouvre les inscriptions et les familles reçoivent l'e-mail des nouvelles sessions.",
         ),
         "event": (
             "Une session complète avec liste d'attente",

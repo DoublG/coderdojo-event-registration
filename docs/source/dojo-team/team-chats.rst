@@ -10,7 +10,7 @@ Channels
 
 - **#team** has everyone on your dojo's team in it. It follows the team: a
   mentor who joins is added, one who leaves is taken out.
-- **A session's channel**: **Message the session's team** on a session's page
+- **A session's channel**: **Messages** › **The session's team** on a session's page
   opens a channel with the champions and mentors picked for that session. It
   follows the session's team too. Thirty days after the session it closes
   (you can still read it), and ninety days after the session it's removed.

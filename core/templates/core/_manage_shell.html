@@ -28,11 +28,12 @@ shell_content, shell_extra_style and shell_scripts.
   .admin-page-root .admin-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--space-5); gap: var(--space-4); }
   /* Wrapping: on a narrow screen a long heading and the buttons don't fit side by side (WCAG 1.4.10 reflow), so the buttons go under the heading. */
   .admin-page-root .admin-topbar h1 { color: var(--ink); margin: 0; }
-  /* The notification bell and any page-specific buttons are one flex item
-     together, not separate ones: with three top-level children,
-     justify-content: space-between would strand the bell in the middle of
-     the bar instead of next to the buttons on the right. */
-  .admin-page-root .admin-topbar__actions { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; justify-content: flex-end; }
+  .admin-page-root .admin-topbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+  /* The strip above the heading: the Menu button left, the notification bell
+     always at the right edge (shell_bell), never moving with the page's own
+     buttons however many there are or however they wrap. */
+  .admin-page-root .admin-topstrip { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); min-height: 40px; }
+  .admin-page-root .admin-topstrip__bell { margin-left: auto; }
 </style>
 {% block shell_extra_style %}{% endblock %}
 </head>
@@ -80,10 +81,13 @@ shell_content, shell_extra_style and shell_scripts.
 
     {# The page's own content: the skip link above jumps here (WCAG 2.4.1). #}
     <main class="admin-main" id="main" tabindex="-1">
-      <button type="button" class="cd-admin-nav__toggle label" data-cd-adminnav-toggle aria-expanded="false" style="margin-bottom: var(--space-4);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        {% translate "Menu" %}
-      </button>
+      <div class="admin-topstrip">
+        <button type="button" class="cd-admin-nav__toggle label" data-cd-adminnav-toggle aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          {% translate "Menu" %}
+        </button>
+        <div class="admin-topstrip__bell">{% block shell_bell %}{% endblock %}</div>
+      </div>
 
       <div class="admin-topbar">
         <h1 class="heading-lg">{% block shell_heading %}{% endblock %}</h1>

@@ -133,10 +133,8 @@ for the sidebar link to highlight, and render with dojos.views._admin_context.
 
 {% block shell_role %}{{ dojo_access.role_label }}{% endblock %}
 {% block shell_heading %}{% block admin_heading %}{% endblock %}{% endblock %}
-{% block shell_topbar_actions %}
-          {% include "dojos/partials/_notification_bell.html" %}
-          {% block admin_topbar_extra %}{% endblock %}
-{% endblock %}
+{% block shell_bell %}{% include "dojos/partials/_notification_bell.html" %}{% endblock %}
+{% block shell_topbar_actions %}{% block admin_topbar_extra %}{% endblock %}{% endblock %}
 {% block shell_content %}{% block admin_content %}{% endblock %}{% endblock %}
 {% block shell_scripts %}
 <script nonce="{{ csp_nonce }}">

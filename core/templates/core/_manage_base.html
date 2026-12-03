@@ -241,7 +241,8 @@ organisation work lives here, not in the Django admin (CLAUDE.md).
 
 {% block shell_role %}{% manage_contexts as contexts %}{{ contexts.organisation_role_label }}{% endblock %}
 {% block shell_heading %}{% block manage_heading %}{% endblock %}{% endblock %}
-{% block shell_topbar_actions %}{% organisation_bell %}{% block manage_topbar_extra %}{% endblock %}{% endblock %}
+{% block shell_bell %}{% organisation_bell %}{% endblock %}
+{% block shell_topbar_actions %}{% block manage_topbar_extra %}{% endblock %}{% endblock %}
 {% block shell_content %}{% block manage_content %}{% endblock %}{% endblock %}
 {% block shell_scripts %}
 <script nonce="{{ csp_nonce }}">

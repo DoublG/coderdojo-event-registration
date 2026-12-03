@@ -203,6 +203,7 @@ files = [
     "events/registrations.py",
     "events/search.py",
     "events/services.py",
+    "events/session_team.py",
     "events/tasks.py",
     "events/template_images.py",
     "geo/functions.py",

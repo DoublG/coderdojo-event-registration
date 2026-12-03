@@ -1108,7 +1108,9 @@ class DojoEventCreateViewTests(TempMediaMixin, TestCase):
             {own_mentor, self.dojo.champion_membership},
         )
 
-    def test_several_team_members_can_be_assigned(self):
+    def test_several_team_members_can_be_invited(self):
+        from events.models import TeamInvitation
+
         mentor_a = add_member(self.dojo, make_mentor(username="a"))
         mentor_b = add_member(self.dojo, make_mentor(username="b"))
         self.client.force_login(self.owner)
@@ -1118,8 +1120,11 @@ class DojoEventCreateViewTests(TempMediaMixin, TestCase):
             self._valid_post_data(team=[str(mentor_a.id), str(mentor_b.id)]),
         )
 
+        # Invited, not on the team until they say yes (events.session_team).
         event = Event.objects.get(dojo=self.dojo)
-        self.assertEqual(set(event.team.all()), {mentor_a, mentor_b})
+        self.assertFalse(event.team.exists())
+        invited = TeamInvitation.objects.filter(event=event, status=TeamInvitation.INVITED)
+        self.assertEqual({invitation.membership for invitation in invited}, {mentor_a, mentor_b})
 
     def test_template_image_used_when_no_file_uploaded(self):
         self.client.force_login(self.owner)

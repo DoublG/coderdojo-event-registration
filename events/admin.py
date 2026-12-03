@@ -18,6 +18,7 @@ from .models import (
     RegistrationCancellation,
     SessionNotice,
     TeamAttendance,
+    TeamInvitation,
 )
 
 
@@ -143,6 +144,19 @@ class NinjaEngagementChangeAdmin(admin.ModelAdmin):
     list_display = ["changed_on", "ninja", "from_stage", "to_stage"]
     list_filter = ["to_stage", "from_stage", "changed_on"]
     search_fields = ["ninja__name", "ninja__family_name"]
+
+
+@admin.register(TeamInvitation)
+class TeamInvitationAdmin(admin.ModelAdmin):
+    """Invitations to run a session and their answers (events.session_team).
+    An edit here bypasses that module: setting one to accepted doesn't put
+    the person on the session's team (`Event.team`, on the Event page), and
+    nobody gets a mail."""
+
+    list_display = ["event", "membership", "status", "invited_by", "invited_at", "answered_at"]
+    list_filter = ["status"]
+    search_fields = ["event__name", "membership__user__first_name", "membership__user__last_name"]
+    raw_id_fields = ["event", "membership", "invited_by"]
 
 
 @admin.register(TeamAttendance)
