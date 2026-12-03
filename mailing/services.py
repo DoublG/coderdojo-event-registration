@@ -177,13 +177,23 @@ def send(
 
 
 def send_to_address(
-    address: str, template_key: str, context: dict[str, Any] | None = None, *, language: str, name: str = ""
+    address: str,
+    template_key: str,
+    context: dict[str, Any] | None = None,
+    *,
+    language: str,
+    name: str = "",
+    reply_to: str = "",
+    idempotency_key: str | None = None,
 ) -> EmailMessage:
-    """Queue one service mail to someone without an account yet: an
-    invitation to the organisation (accounts.invitations, DATA_MODEL.md
-    §23). Like send(), rendered now in `language` and blocked for a
-    suppressed address, but with no account: no preferences to check, and
-    the row's `user` stays empty."""
+    """Queue one service mail to someone without an account: an invitation
+    to the organisation (accounts.invitations, DATA_MODEL.md §23), or a
+    visitor who wrote to a dojo (conversations.visitors). Like send(),
+    rendered now in `language` and blocked for a suppressed address, but
+    with no account: no preferences to check, and the row's `user` stays
+    empty. `reply_to` and `idempotency_key` work as in send()."""
+    if idempotency_key and (existing := EmailMessage.objects.filter(idempotency_key=idempotency_key).first()):
+        return existing
     address = (address or "").strip()
     language = language or FALLBACK_LANGUAGE
     context = {"recipient_name": name, "site_url": settings.SITE_URL, **(context or {})}
@@ -202,6 +212,8 @@ def send_to_address(
         language=language,
         subject=subject,
         body=body,
+        reply_to=reply_to,
+        idempotency_key=idempotency_key,
         status=EmailMessage.Status.SUPPRESSED if reason else EmailMessage.Status.PENDING,
         status_reason=reason,
         priority=PRIORITY[MailCategory.SERVICE],

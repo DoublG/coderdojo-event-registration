@@ -118,9 +118,12 @@ RETENTION_RULES = {
     "is. The handled bounce-mailbox messages hold nothing personal and stay.",
     "consent_proof": "As long as the account exists, then as long as the consent may have to be proven.",
     "suppression": "As long as the address must not be mailed again.",
-    "messages": "Chat messages (a dojo and a family, or within a dojo's team), with their reactions and who was "
-    "told: deleted 12 months after they were written; an empty dojo chat or direct message goes too, a family's "
-    "chats when the family is erased, and a session's team channel 90 days after the session.",
+    "messages": "Chat messages (a dojo and a family or a visitor without an account, or within a dojo's team), "
+    "with their reactions and who was told: deleted 12 months after they were written; an empty dojo chat, visitor "
+    "chat or direct message goes too, a family's chats when the family is erased, and a session's team channel 90 "
+    "days after the session.",
+    "visitor_request": "A visitor's message waiting for its confirmation: deleted when it's confirmed, or two days "
+    "after it was written.",
     "notification": "Read notifications removed after N months."
     " Not decided yet: the removal is built but stays off until it is.",
     "published": "While shown on the site; removed on request.",

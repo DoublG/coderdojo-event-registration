@@ -255,6 +255,9 @@ MESSAGES_MAIL_DELAY_MINUTES = 10
 MESSAGES_TEAM_FIRST_PER_DAY = 20
 # Messages a dojo's team may post to its Announcements in one day.
 MESSAGES_ANNOUNCEMENTS_PER_DAY = 3
+# New visitor chats a dojo gets in one day: people without an account who
+# wrote from its page and confirmed it from their mailbox (conversations.visitors).
+MESSAGES_VISITOR_CHATS_PER_DAY = 20
 # Push on phones (conversations.push, §32 decision 15): the site's VAPID key,
 # the raw P-256 private key in base64url (`manage.py vapid_keys` makes one);
 # empty = no push (mail only). Never change it in production without reason:

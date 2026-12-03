@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktranslate with name=dojo.name %}Write to {{ name }}{% endblocktranslate %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}info-page-root{% endblock %}
+{% block extra_style %}{% include "conversations/partials/_visitor_style.html" %}{% endblock %}
+
+{% block content %}
+{% comment %}Message this dojo without an account (conversations.views.chat_visitor_write, conversations.visitors). The "website" field is a honeypot, hidden from people.{% endcomment %}
+<div class="shell">
+  <h1 class="display-lg">{% blocktranslate with name=dojo.name %}Write to {{ name }}{% endblocktranslate %}</h1>
+  <p class="body-lg lead">{% translate "Your message goes to the dojo's team: its champion and mentors. We first send you a mail to confirm it; the team's answers arrive in your mailbox and you can answer them by mail." %}</p>
+  {% url 'login' as login_url %}{% url 'chat_with_dojo' dojo.id as chat_url %}
+  <p class="body">{% blocktranslate %}Do you have an account? <a href="{{ login_url }}?next={{ chat_url }}">Log in</a> and use your chat with the dojo.{% endblocktranslate %}</p>
+  <form class="cd-card cd-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="cd-form__notes">{% for error in form.non_field_errors %}<p class="cd-form__note cd-form__note--error" role="alert">{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    {{ form.name.as_field_group }}
+    {{ form.email.as_field_group }}
+    {{ form.message.as_field_group }}
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="{{ form.website.id_for_label }}">{% translate "Leave this field empty" %}</label>
+      {{ form.website }}
+    </div>
+    <p class="caption">{% translate "The dojo's team sees your name and email address. Your messages are deleted a year after they were written." %}</p>
+    <div class="cd-form__actions">
+      <a class="cd-btn cd-btn--ghost label" href="{% url 'dojo_detail' dojo_id=dojo.id %}">{% translate "Cancel" %}</a>
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Send" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

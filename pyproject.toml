@@ -178,6 +178,7 @@ files = [
     "conversations/services.py",
     "conversations/tasks.py",
     "conversations/testing.py",
+    "conversations/visitors.py",
     "core/audit.py",
     "core/caching.py",
     "core/content_languages.py",

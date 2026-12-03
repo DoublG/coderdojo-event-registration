@@ -17,7 +17,8 @@ Every chat with a family is read by your dojo's whole team: the champion and
 every mentor (with a valid background check). Nobody on the team has a
 private line to a family: what one of you writes, all of you see, and each
 answer shows who wrote it. Youth mentors and children's own logins have no
-chats. You never see a family's email address.
+chats. You never see a family's email address (only that of someone without
+an account, see below).
 
 The inbox
 ---------
@@ -28,6 +29,25 @@ comes first; when the team has answered, or nothing needs an answer, choose
 **Options**, then **Mark as done**. A family that waits more than two days
 for an answer shows up under **Needs attention** on the dashboard, and every
 new message from a family rings the notification bell.
+
+People without an account
+--------------------------
+
+Someone without an account can write to your dojo from its page too: a parent
+who isn't signed up yet, a school, a neighbour. Their message reaches you
+only after they confirmed it from their mailbox, so a typo in the address or
+someone else's address never gets through. It shows in your inbox like a
+family's chat, with **Visitor without an account** and their email address
+under the name, and rings the bell.
+
+Answer it in the chat as usual: a few minutes after you send it (time to
+correct a typo), your answer goes to them by mail, and their answer by mail
+lands in the chat. Under your message you see when it was mailed. They can
+stop the mails themselves; the chat then says so.
+
+Spam? Choose **Options**, then **Block this address (spam)**. The chat turns
+read-only, nothing more from that address reaches your dojo, and they're not
+told. **Unblock this address** undoes it.
 
 Writing to a family first
 -------------------------

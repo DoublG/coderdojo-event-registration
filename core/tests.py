@@ -520,6 +520,7 @@ class AuditLogCoverageTests(TestCase):
         "conversations.SavedMessage": "a person's own bookmark on a message, with a reminder",
         "conversations.Attachment": "a file in a team chat message, part of the chat's content",
         "conversations.Delivery": "written by the mail jobs: whether a message was mailed",
+        "conversations.VisitorRequest": "a visitor's message before it's confirmed; it reaches nobody, gone in two days",
         "conversations.PushSubscription": "a device's push address and keys, changed on every push",
         "conversations.ChatSettings": "how often someone gets chat mail, like a mail preference's frequency",
         "privacy.ErasureRecord": "itself the log of erasures, without personal data",
@@ -897,7 +898,13 @@ class SiteFormTextsAreTranslatedTests(TestCase):
         from applications.forms import BackgroundCheckUploadForm, ChampionApplicationForm, MentorApplicationForm
         from campaigns.forms import CampaignForm, DojoMailingForm, JourneyForm, SegmentForm
         from content.forms import PromotionForm, SponsorForm
-        from conversations.forms import ChatSettingsForm, ComposeForm, EditMessageForm, ReportChatForm
+        from conversations.forms import (
+            ChatSettingsForm,
+            ComposeForm,
+            EditMessageForm,
+            ReportChatForm,
+            VisitorMessageForm,
+        )
         from dojos.forms import (
             AddChildToSessionForm,
             AddMentorForm,
@@ -968,6 +975,7 @@ class SiteFormTextsAreTranslatedTests(TestCase):
             EditMessageForm(),
             ReportChatForm(),
             ChatSettingsForm(),
+            VisitorMessageForm(),
             AddChildForm(guardian=User(last_name="Peeters")),
             EditChildForm(instance=Ninja(name="Emma")),
             EditAccountForm(instance=user),

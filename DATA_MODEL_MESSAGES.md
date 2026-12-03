@@ -366,6 +366,42 @@ any of those mails by email** and the answer lands in the chat.
     - *Not built:* voice and video calls, screen sharing, bots, outside integrations. Status messages
       and "away" don't exist either: no presence (the table above).
 
+### Visitors without an account
+
+21. **A visitor's message lands in the dojo's inbox** (replaces the contact form of PR #65, open
+    point 2). Someone without an account who wants to ask a dojo something ("is there room for a
+    9-year-old?") gets a short form behind *Message this dojo* (`/dojos/<id>/message/`): name, email
+    address, message. Their message doesn't go to the champion's and mentors' own mailboxes, as #65
+    did, but into the dojo's chat inbox as a **visitor chat**, so the whole team sees it, answers it
+    in the chat and keeps the history, like any family's chat.
+    - *No account for the visitor:* a visitor chat (`Conversation.kind` `visitor_chat`) holds the
+      visitor's name, address and language instead of a family account, one per dojo and address.
+      The team reads and answers it as a dojo chat (`MESSAGE_FAMILIES`), never about a child (the
+      visitor has none here), with no mail tiles. A logged-in adult skips the form and goes to their
+      own dojo chat.
+    - *Confirmed from the mailbox first:* the form only keeps the message (`VisitorRequest`) and
+      mails a link; the message reaches the dojo when the visitor presses the button on the link's
+      page (a page with a button, so a mail scanner that opens links sends nothing). Unconfirmed
+      requests go after 48 hours. This keeps spam, typos and someone else's address away from the
+      team without a captcha or any third party.
+    - *Answers by mail, both ways:* the team's answers are mailed to the visitor after the usual
+      delay (`MESSAGES_MAIL_DELAY_MINUTES`, so a typo can still be fixed), with a reply address of
+      their own (token kind `v`); the visitor's answer by email lands in the chat when it comes from
+      the chat's address and passes the authentication check. Every answer mail has a link to stop
+      the mails; writing again starts them again. The team sees "Mailed at …" under its answers.
+    - *Limits:* 5 forms per client address and 3 per email address an hour (counted in the cache
+      under a hash; the client address is the last `X-Forwarded-For` entry, what our own proxy saw),
+      and `MESSAGES_VISITOR_CHATS_PER_DAY` (20) new visitor chats per dojo a day, counted on
+      confirming, so forms alone can't use up a dojo's allowance (#65 counted every attempt).
+    - *Blocking:* the team can block an address (*Block this address (spam)*): the chat turns
+      read-only, nothing more from that address reaches the dojo, no answer still waiting is mailed,
+      and the visitor isn't told (their form still says "check your mailbox"). It can be unblocked.
+    - *Privacy:* the team sees the visitor's name and address (the visitor gave them to the dojo).
+      The chat follows the `messages` rule (its messages go after a year, the empty chat after
+      that); a person's export and erasure find it by email address (`Subject.EMAIL`); a
+      `VisitorRequest` follows the `visitor_request` rule. The audit log records blocking, not the
+      visitor's details.
+
 ## Model
 
 ```mermaid
@@ -398,6 +434,7 @@ erDiagram
     USER ||--o{ DELIVERY : ""
     USER ||--o{ PUSH_SUBSCRIPTION : "one per device"
     USER ||--o| CHAT_SETTINGS : "how often by mail"
+    DOJO ||--o{ VISITOR_REQUEST : "waiting for confirmation"
     DOJO |o--o{ EMAIL_MESSAGE : "tiles in that dojo's chats"
     CONVERSATION {
         int dojo FK
@@ -415,6 +452,20 @@ erDiagram
         datetime reported_at "nullable"
         string report_reason
         int reported_by FK "nullable"
+        string visitor_name "visitor chats"
+        string visitor_email "visitor chats, nullable: unique with dojo and kind"
+        string visitor_language
+        datetime visitor_blocked_at "nullable"
+        datetime visitor_stopped_at "nullable"
+    }
+    VISITOR_REQUEST {
+        int dojo FK
+        string name
+        string email
+        string language
+        text body
+        string token_hash "SHA-256 of the link's token"
+        datetime created_at "deleted after 48 hours"
     }
     PARTICIPANT {
         int conversation FK
@@ -466,7 +517,7 @@ erDiagram
     }
     DELIVERY {
         int message FK
-        int user FK "a recipient"
+        int user FK "a recipient; null for a visitor chat's visitor"
         string channel "live | push | mail | none"
         int mail FK "nullable: the EmailMessage that told them"
         datetime delivered_at "nullable"
@@ -744,6 +795,15 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > settings*) has *Send a test notification*. The Content-Security-Policy gains `worker-src 'self'`
 > and `manifest-src 'self'`; the Permissions-Policy needs no change (notifications and push aren't
 > policy-controlled features).
+>
+> **Visitor chats built** (3 December 2026, decision 21; replaces PR #65): `conversations/visitors.py`
+> (`request_message`, `confirm`, `write_from_visitor`, `block`/`unblock`, `stop_mail`,
+> `mail_answers`; `VisitorError`), the pages `chat_visitor_write`, `chat_visitor_confirm`,
+> `chat_visitor_stop` and the team's `chat_visitor_block`, the mails `chat_visitor_confirm` and
+> `chat_visitor_messages` (service mail through `mailing.services.send_to_address`, which gained
+> `reply_to` and `idempotency_key`), `Delivery.user` nullable for the visitor, and the `v` reply
+> token in `conversations.replies`. Not built: moving a visitor chat into a family's dojo chat when
+> the visitor later makes an account with the same address (open point 12).
 
 
 1. **Dojo chats.** The app, model, service, access and privacy declarations; `MESSAGE_FAMILIES`; the
@@ -776,8 +836,8 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 1. **Co-guardians.** A dojo chat belongs to one account (the proposal), so separated parents (§27)
    each have their own; picking a child reaches every responsible guardian, each in their own chat.
    Confirm.
-2. **The contact form (PR #65)** for visitors who aren't logged in: keep it (the proposal), with
-   logged-in visitors sent to the chat; or ask for an account first.
+2. ~~**The contact form (PR #65)**~~ Settled (3 December 2026): a visitor's message lands in the
+   dojo's inbox as a visitor chat, confirmed from the visitor's mailbox first (decision 21).
 3. **The message text in notifications** (push and mail): with it (the proposal), people read on the
    lock screen and in their mailbox; without it, only "New message from Dojo Ghent".
 4. **The numbers:** 3 Announcements a day, 20 families a day reached first, 60 families in a picked
@@ -797,3 +857,6 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
     site doesn't record. If wanted later, it needs a photo consent per child first.
 11. **Read receipts** can't be switched off (the proposal: the team needs to know a family saw a
     message about their child). WhatsApp lets people switch them off; should families be able to?
+12. **A visitor who makes an account later.** Their visitor chat stays separate from the family's
+    dojo chat they get then. Move its messages into the family's chat when the account's address
+    is the visitor chat's (confirmed both times), or leave them apart (the proposal, for now)?

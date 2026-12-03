@@ -88,7 +88,8 @@ def announce_due(now: datetime | None = None) -> int:
     )
     groups: dict[tuple[int, int], list[Delivery]] = defaultdict(list)
     for delivery in due:
-        groups[(delivery.message.conversation_id, delivery.user_id)].append(delivery)
+        # 0: a visitor chat's visitor, who has no account (`_announce_to_visitor`).
+        groups[(delivery.message.conversation_id, delivery.user_id or 0)].append(delivery)
     participants = _participants(set(groups))
     frequencies = _frequencies({user_id for _c, user_id in groups})
     mailed = 0
@@ -106,6 +107,8 @@ def _announce(
 ) -> int:
     user = deliveries[0].user
     conversation = deliveries[0].message.conversation
+    if user is None:
+        return _announce_to_visitor(deliveries, now)
     latest = max(d.message.created_at for d in deliveries)
     if participant is not None and participant.last_read_at is not None and participant.last_read_at >= latest:
         _decide(deliveries, Delivery.READ, now)
@@ -162,18 +165,37 @@ def _announce(
     return int(mail.status == EmailMessage.Status.PENDING)
 
 
+def _announce_to_visitor(deliveries: list[Delivery], now: datetime) -> int:
+    """The team answered a visitor chat: one mail with what waited, at the
+    visitor's address (`visitors.mail_answers`), unless they stopped the
+    mails or the team blocked the address since."""
+    from .visitors import mail_answers
+
+    conversation = deliveries[0].message.conversation
+    if conversation.visitor_stopped_at or conversation.visitor_blocked_at or not conversation.visitor_email:
+        _decide(deliveries, Delivery.NOT_NOTIFIED, now)
+        return 0
+    messages = [d.message for d in deliveries if not d.message.is_deleted]
+    if not messages:
+        _decide(deliveries, Delivery.READ, now)
+        return 0
+    mail = mail_answers(conversation, messages, f"chat:{conversation.pk}:visitor:{deliveries[0].pk}")
+    _decide(deliveries, Delivery.MAILED, now, mail)
+    return int(mail.status == EmailMessage.Status.PENDING)
+
+
 def send_daily_summaries(now: datetime | None = None) -> int:
     """The 18:00 summary: one mail per person with what waited for it."""
     now = now or timezone.now()
     waiting = list(
-        Delivery.objects.filter(outcome=Delivery.SUMMARY)
+        Delivery.objects.filter(outcome=Delivery.SUMMARY, user__isnull=False)
         .select_related("user", "message__conversation__dojo", "message__conversation__family")
         .order_by("message__created_at", "pk")
     )
     by_user: dict[int, list[Delivery]] = defaultdict(list)
     for delivery in waiting:
-        by_user[delivery.user_id].append(delivery)
-    pairs = {(d.message.conversation_id, d.user_id) for d in waiting}
+        by_user[delivery.user_id or 0].append(delivery)
+    pairs = {(d.message.conversation_id, d.user_id or 0) for d in waiting}
     participants = _participants(pairs)
     mailed = 0
     for user_id, deliveries in by_user.items():
@@ -187,6 +209,8 @@ def send_daily_summaries(now: datetime | None = None) -> int:
 
 def _summarise(deliveries: list[Delivery], participants: dict[tuple[int, int], Participant], now: datetime) -> int:
     user = deliveries[0].user
+    if user is None:  # never: a visitor's answers aren't kept for a summary
+        return 0
     unread: dict[int, list[Delivery]] = defaultdict(list)
     already_read = []
     for delivery in deliveries:

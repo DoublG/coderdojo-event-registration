@@ -13,6 +13,18 @@ child's card, or **Ask about this session** next to a session you booked. Each
 opens your chat with that dojo; from a child's card or a session, the message
 says which child or session it's about. You have one chat with each dojo.
 
+Without an account
+------------------
+
+Not logged in? **Message this dojo** on the dojo's page opens a short form:
+your name, your email address and your message. We first send you a mail:
+open the link in it and press **Send the message** (the link works for two
+days). Only then does your message reach the dojo's team.
+
+The team's answers arrive in your mailbox, and you answer them by answering
+the mail. The team sees your name and email address. Every answer has a link
+at the bottom to stop the mails; writing to the dojo again starts them again.
+
 Who reads it
 ------------
 
