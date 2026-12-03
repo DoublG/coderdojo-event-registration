@@ -267,7 +267,7 @@ STEPS = {
         ),
         "new-event": (
             "Een nieuwe sessie plannen",
-            "Een nieuwe sessie: datum en uren (Belgische notatie), plaatsen, leeftijden, doelgroep (bv. een sessie voor meisjes), een banner uit de beeldbibliotheek of een upload, het team en de leertrajecten, eventueel wanneer de inschrijvingen openen en sluiten, en een speld op de kaart waar ze plaatsvindt (de zoekfunctie voor sessies vindt sessies in de buurt van een plaats daarmee; zonder speld telt de locatie van de dojo). Ze krijgt de standaard inschrijfvragen van de dojo en start als concept; publiceren opent de inschrijvingen en de gezinnen krijgen de mail met nieuwe sessies.",
+            "Een nieuwe sessie: datum en uren (Belgische notatie), plaatsen, leeftijden, doelgroep (bv. een sessie voor meisjes), een banner uit de beeldbibliotheek of een upload, het team (wie je aanvinkt krijgt een uitnodiging per mail en staat in het team zodra die ja zegt; mentors kunnen zichzelf ook in het team zetten) en de leertrajecten, eventueel wanneer de inschrijvingen openen en sluiten, en een speld op de kaart waar ze plaatsvindt (de zoekfunctie voor sessies vindt sessies in de buurt van een plaats daarmee; zonder speld telt de locatie van de dojo). Ze krijgt de standaard inschrijfvragen van de dojo en start als concept; publiceren opent de inschrijvingen en de gezinnen krijgen de mail met nieuwe sessies.",
         ),
         "event": (
             "Een volle sessie met wachtlijst",
