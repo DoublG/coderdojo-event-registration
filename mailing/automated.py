@@ -36,6 +36,7 @@ from .services import send
 
 if TYPE_CHECKING:
     from dojos.models import DojoMembership
+    from events.models import TeamInvitation
 
 logger = logging.getLogger(__name__)
 
@@ -183,6 +184,35 @@ def youth_mentor_promoted_mail(membership: "DojoMembership") -> int:
     return _send_to_family(
         ninja, MailCategory.SERVICE, "youth_mentor_promoted", context, f"youth_mentor:{membership.pk}:{stamp}"
     )
+
+
+def team_invitation_mail(invitation: "TeamInvitation") -> int:
+    """Someone of the dojo's team is invited to run a session
+    (events.session_team.invite): a mail with the link to say yes or no.
+    `registration` mail, since it asks for an answer; one per invitation, so
+    inviting again after a no mails again."""
+    event = invitation.event
+    user = invitation.membership.user
+    context = {
+        "event_name": event.localized("name", _mail_language(user)),
+        "dojo_name": event.dojo.name,
+        "start_time": timezone.localtime(event.start_time),
+        "end_time": timezone.localtime(event.end_time),
+        "venue": event.venue_name or event.dojo.address or event.dojo.name,
+        "invited_by": invitation.invited_by.team_name if invitation.invited_by else "",
+        "answer_url": settings.SITE_URL + reverse("team_invitation", kwargs={"invitation_id": invitation.pk}),
+    }
+    try:
+        return _queue(
+            user,
+            MailCategory.REGISTRATION,
+            "session_team_invitation",
+            context,
+            f"team_invitation:{invitation.pk}:{invitation.invited_at.isoformat()}",
+        )
+    except TemplateMissing:
+        logger.exception("mail template session_team_invitation is missing: nothing sent")
+        return 0
 
 
 def send_session_reminders(today: date | None = None) -> int:

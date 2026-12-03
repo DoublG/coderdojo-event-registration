@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.organisation import Area, has_area
 from content.manage import promotion_state
-from events import notices, registrations, services
+from events import notices, registrations, services, session_team
 from events import questions as event_questions
 from events.forms import EventForm
 from events.models import Event, SessionNotice
@@ -54,6 +54,7 @@ def dojo_event_create(request, dojo_id):
         form = EventForm(request.POST, request.FILES, instance=Event(dojo=dojo), dojo=dojo)
         if form.is_valid():
             event = form.save()
+            _team_message(request, session_team.set_team(event, form.cleaned_data["team"], request.user))
             # Starts with the dojo's default questions (changeable on its page).
             event_questions.copy_defaults(event)
             return redirect("dojo_event_list", dojo_id=dojo.id)
@@ -98,6 +99,8 @@ def dojo_event_detail(request, dojo_id, event_id):
         form = EventForm(request.POST, request.FILES, instance=event, dojo=dojo)
         if form.is_valid():
             event = form.save()
+            _team_message(request, session_team.set_team(event, form.cleaned_data["team"], request.user))
+            form = EventForm(instance=event, dojo=dojo)  # the team's new state in the labels
             saved = True
             # More places, or the session switched to automatic: the children
             # waiting longest get the free places (and a mail).
@@ -119,7 +122,9 @@ def dojo_event_detail(request, dojo_id, event_id):
             "promoted": len(promoted),
             **_notices_context(event, before, token),
             "on_team": event.team.filter(pk=access.membership.pk).exists(),
+            "my_invitation": session_team.open_invitation(event, access.membership),
             "can_change_team": event.start_time > timezone.now() and event.status != Event.CANCELLED,
+            "team_overview": session_team.overview(event),
             "active": "events",
             **questions_context(event),
             **_event_promotions_context(request, event),
@@ -137,28 +142,49 @@ CHANGE_BUTTONS = {
 
 @login_required
 def dojo_event_team_self(request, dojo_id, event_id, action):
-    """A champion or mentor puts themselves on the session's team, or takes
-    themselves off (POST only; events.services.join_team / leave_team). Any
-    role of the dojo, since it only ever changes their own place."""
+    """A champion or mentor puts themselves on the session's team or takes
+    themselves off (`join`, `leave`), or answers their invitation to it
+    (`accept`, `decline`); POST only, events.session_team. Any role of the
+    dojo, since it only ever changes their own place."""
     access = require_dojo_access(request, dojo_id)
     event = get_object_or_404(Event, id=event_id, dojo=access.dojo)
-    if action not in ("join", "leave"):
+    if action not in ("join", "leave", "accept", "decline"):
         raise Http404
     if request.method == "POST":
-        change = services.join_team if action == "join" else services.leave_team
         try:
-            changed = change(event, access.membership)
-        except services.TeamError as problem:
+            if action in ("accept", "decline"):
+                invitation = session_team.open_invitation(event, access.membership)
+                if invitation is None:
+                    raise session_team.TeamError(_("There's no invitation to answer any more."))
+                getattr(session_team, action)(invitation, request.user)
+                changed = True
+            else:
+                change = session_team.join_team if action == "join" else session_team.leave_team
+                changed = change(event, access.membership)
+        except session_team.TeamError as problem:
             messages.error(request, str(problem))
         else:
             if changed:
-                messages.success(
-                    request,
-                    _("You're on this session's team now.")
-                    if action == "join"
-                    else _("You're off this session's team."),
-                )
+                messages.success(request, SELF_MESSAGES[action])
     return redirect("dojo_event_detail", dojo_id=access.dojo.id, event_id=event.id)
+
+
+SELF_MESSAGES = {
+    "join": _("You're on this session's team now."),
+    "accept": _("You're on this session's team now."),
+    "leave": _("You're off this session's team."),
+    "decline": _("You said no. The team that invited you gets a notification."),
+}
+
+
+def _team_message(request, change):
+    """What saving the session form did to its team, as one message."""
+    if change.invited:
+        messages.info(
+            request,
+            _("Invitation mailed to %(names)s: they're on the team once they say yes.")
+            % {"names": ", ".join(membership.name for membership in change.invited)},
+        )
 
 
 def _notices_context(event, before, token):

@@ -79,16 +79,35 @@ longest on its waiting list into the new places straight away, and their
 families get a mail. Giving it fewer places never takes a place away from
 a child who already has one.
 
-Putting yourself on a session's team
-------------------------------------
+A session's team
+----------------
 
-The **team** of a session is who runs it (the champion and mentors, picked
-on the session form). A champion or mentor can also do it themselves: the
-**Your part** card on a session's page has **Put me on the team** and, once
-you're on it, **Take me off the team**. It only ever changes your own place,
-works until the session starts, and not for a cancelled session. Being on
-the team puts you on the session's attendance list, which records who was
-there.
+The **team** of a session is who runs it: the champion, mentors and youth
+mentors who said they'll be there. There are two ways onto it.
+
+**Inviting people.** Tick people under **Team for this session** on the
+session form and save: each of them gets a mail asking whether they can
+help, with a link to answer **I'll be there** or **I can't**. Champions
+and mentors also get a notification in the dojo's admin area, and can
+answer on the session's page too. Someone is on the team, and shows with
+the session, only once they say yes; until then the form shows them as
+*invited, no answer yet*, and the **Team** card on the session's page lists
+who's on the team, who hasn't answered and who said no. You hear it in your
+notifications when someone answers. Ticking yourself puts you on the team
+straight away. Untick someone to take them off the team, or to withdraw an
+invitation they haven't answered; tick someone who said no to invite them
+again. Saving the form again doesn't mail anyone twice. For a session that
+has started or is cancelled, the form just records who ran it, with no
+invitations.
+
+**Putting yourself on it.** A champion or mentor doesn't need an
+invitation: the **Your part** section of the **Team** card has **Put me on
+the team** and, once you're on it, **Take me off the team**. It only ever
+changes your own place, works until the session starts, and not for a
+cancelled session.
+
+Being on the team puts you on the session's attendance list, which records
+who was there.
 
 Session status
 ---------------
@@ -288,8 +307,8 @@ only the champion sees them, and only for children with a confirmed
 place at that session; mentors don't. The family keeps them up to date
 on their account page.
 
-Under the children, **Session team** lists everyone you picked as the
-session's team (champion, mentors and youth mentors). Mark them
+Under the children, **Session team** lists everyone on the session's team
+(champion, mentors and youth mentors who said yes, or put themselves on). Mark them
 **Present** or **Absent** the same way: the list of who was actually
 there is what the insurance needs. **Mark all present** marks the team
 present too. Someone who isn't on the list yet can be added to the

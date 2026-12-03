@@ -16,6 +16,7 @@ from .models import (
     RegistrationCancellation,
     SessionNotice,
     TeamAttendance,
+    TeamInvitation,
 )
 
 FAMILY_AND_TEAM = "The family; the dojo's team; the organisation (Django admin)"
@@ -202,6 +203,22 @@ register(
     fields={
         ("membership", "attended", "marked_at"): keep(Category.IDENTITY, "the insurance record of who was there"),
         "marked_by": keep(Category.IDENTITY, "points at the anonymised account", export=False),
+    },
+    not_personal=["id", "event"],
+)
+
+register(
+    TeamInvitation,
+    subjects={Subject.ACCOUNT: "membership__user", Subject.CHILD: "membership__user__ninja"},
+    purpose="Asking someone of the dojo's team to run a session, and their answer",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="team",
+    seen_by="The person invited; the dojo's team; the organisation",
+    fields={
+        ("membership", "status", "invited_at", "answered_at"): keep(
+            Category.IDENTITY, "who runs a session, kept with the session's team"
+        ),
+        "invited_by": keep(Category.IDENTITY, "points at the anonymised account", export=False),
     },
     not_personal=["id", "event"],
 )

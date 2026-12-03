@@ -1971,6 +1971,65 @@ prend fin aussi.
         },
     },
     {
+        "key": "session_team_invitation",
+        "category": MailCategory.REGISTRATION,
+        "description": "Someone of a dojo's team is invited to run a session (events.session_team); they're on the "
+        "session's team once they say yes. Variables: event_name, dojo_name, start_time, end_time, venue, "
+        "invited_by, answer_url.",
+        "subject": {
+            "en-us": 'Can you help at {{ event_name }} on {{ start_time|date:"j F" }}?',
+            "nl-be": 'Help je mee op {{ event_name }} op {{ start_time|date:"j F" }}?',
+            "fr-be": 'Pouvez-vous aider à {{ event_name }} le {{ start_time|date:"j F" }} ?',
+        },
+        "body": {
+            "en-us": """
+Hi {{ recipient_name }},
+
+{% if invited_by %}{{ invited_by }} asks{% else %}The {{ dojo_name }} team asks{% endif %} you to help run this session of {{ dojo_name }}:
+
+{{ event_name }}
+{{ start_time|date:"l j F Y" }}, {{ start_time|date:"H:i" }}–{{ end_time|date:"H:i" }}
+{{ venue }}
+
+Can you be there? Say yes or no here:
+
+{{ answer_url }}
+
+Once you say yes, you're on the session's team.
+""",
+            "nl-be": """
+Hallo {{ recipient_name }},
+
+{% if invited_by %}{{ invited_by }} vraagt{% else %}Het team van {{ dojo_name }} vraagt{% endif %} of je meehelpt op deze sessie van {{ dojo_name }}:
+
+{{ event_name }}
+{{ start_time|date:"l j F Y" }}, {{ start_time|date:"H:i" }}–{{ end_time|date:"H:i" }}
+{{ venue }}
+
+Ben je erbij? Zeg hier ja of nee:
+
+{{ answer_url }}
+
+Zodra je ja zegt, sta je in het team van de sessie.
+""",
+            "fr-be": """
+Bonjour {{ recipient_name }},
+
+{% if invited_by %}{{ invited_by }} vous demande{% else %}L'équipe de {{ dojo_name }} vous demande{% endif %} d'aider à animer cette séance de {{ dojo_name }} :
+
+{{ event_name }}
+{{ start_time|date:"l j F Y" }}, {{ start_time|date:"H:i" }}–{{ end_time|date:"H:i" }}
+{{ venue }}
+
+Serez-vous là ? Répondez oui ou non ici :
+
+{{ answer_url }}
+
+Dès que vous dites oui, vous faites partie de l'équipe de la séance.
+""",
+        },
+    },
+    {
         "key": "campaign_coolest_projects",
         "category": MailCategory.NEWSLETTER,
         "description": "Campaign: invite every active family and volunteer to Coolest Projects. "
@@ -2986,6 +3045,16 @@ SAMPLE_CONTEXT = {
         **_common,
         "codes_left": 9,
         "security_url": "https://coolregistration.localhost/account/security/",
+    },
+    "session_team_invitation": {
+        **_common,
+        "event_name": "Coding Saturday",
+        "dojo_name": "CoderDojo Ghent",
+        "start_time": datetime(2026, 11, 14, 14, 0),
+        "end_time": datetime(2026, 11, 14, 17, 0),
+        "venue": "Ghent Public Library",
+        "invited_by": "Jan Peeters",
+        "answer_url": "https://coolregistration.localhost/team-invitations/1/",
     },
     "youth_mentor_promoted": {
         **_common,

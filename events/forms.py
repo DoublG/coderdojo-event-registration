@@ -4,6 +4,7 @@ from pathlib import Path
 from django import forms
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from content import cache as content_cache
@@ -16,12 +17,12 @@ from core.content_languages import (
 from core.forms import SearchFiltersMixin
 from core.image_library import LIBRARY_DIRS, library_filename, use_library_image
 from core.uploads import with_upload_help
-from dojos.models import Dojo
+from dojos.models import Dojo, DojoMembership
 from geo.widgets import PointPickerWidget
 from pathways.models import Pathway
 
-from . import notices, services
-from .models import Badge, Event, SessionNotice
+from . import notices, services, session_team
+from .models import Badge, Event, SessionNotice, TeamInvitation
 from .template_images import TEMPLATE_IMAGES
 
 DATE_ANY = ""
@@ -133,6 +134,17 @@ BELGIAN_DATETIME_FORMAT = "%d/%m/%Y %H:%M"
 NO_TEMPLATE_IMAGE = ""
 
 
+def _team_label(membership, answer):
+    """A team checkbox's label: "Name (Role)", and where their invitation stands."""
+    label = f"{membership.name} ({membership.get_role_display()})"
+    notes = {
+        TeamInvitation.INVITED: gettext("invited, no answer yet"),
+        TeamInvitation.DECLINED: gettext("said no"),
+        "on_team": gettext("on the team"),
+    }
+    return f"{label}: {notes[answer]}" if answer in notes else label
+
+
 class EventForm(forms.ModelForm):
     """A dojo owner creating or editing a session on their own admin
     dashboard — see dojos.views.dojo_event_create/dojo_event_detail. Status
@@ -200,6 +212,15 @@ class EventForm(forms.ModelForm):
         widget=forms.RadioSelect,
     )
 
+    # Who runs the session: picking someone invites them (events.session_team),
+    # so it isn't the model's `team` (only a yes puts someone there).
+    team = forms.ModelMultipleChoiceField(
+        queryset=DojoMembership.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label=_("Team for this session"),
+    )
+
     class Meta:
         model = Event
         fields = [
@@ -216,7 +237,6 @@ class EventForm(forms.ModelForm):
             "min_age",
             "max_age",
             "audience",
-            "team",
             "pathways",
         ]
         labels = {
@@ -231,7 +251,6 @@ class EventForm(forms.ModelForm):
             "min_age": _("Minimum age"),
             "max_age": _("Maximum age"),
             "audience": _("Aimed at"),
-            "team": _("Team for this session"),
             "pathways": _("Pathways this session covers"),
         }
         # Every shown help text translated; the model's own are English notes for the admin.
@@ -255,7 +274,6 @@ class EventForm(forms.ModelForm):
             "name": "",
             "min_age": "",
             "max_age": "",
-            "team": "",
             "pathways": "",
         }
         # The input classes come from core.forms.SiteBoundField.
@@ -274,7 +292,6 @@ class EventForm(forms.ModelForm):
             ),
             "min_age": forms.NumberInput(attrs={"placeholder": _("7")}),
             "max_age": forms.NumberInput(attrs={"placeholder": _("18")}),
-            "team": forms.CheckboxSelectMultiple,
             "pathways": forms.CheckboxSelectMultiple,
             "waitlist_mode": forms.RadioSelect,
             "location": PointPickerWidget,
@@ -306,9 +323,20 @@ class EventForm(forms.ModelForm):
             del self.fields["registration_opens_at"]
             del self.fields["registration_closes_at"]
         # Who runs this session: anyone active on the dojo's team (champion,
-        # mentors and youth mentors), shown as "Name (Role)".
+        # mentors and youth mentors), shown as "Name (Role)" with where their
+        # invitation stands; ticked = on the team or invited.
         self.fields["team"].queryset = dojo.memberships.active().select_related("user").order_by("user__first_name")
-        self.fields["team"].label_from_instance = lambda m: f"{m.name} ({m.get_role_display()})"
+        answers = session_team.answers(self.instance) if self.instance.pk else {}
+        self.fields["team"].label_from_instance = lambda m: _team_label(m, answers.get(m.pk))
+        if self.instance.pk:
+            self.initial["team"] = [membership.pk for membership in session_team.chosen(self.instance)]
+        if not self.instance.pk or session_team.takes_invitations(self.instance):
+            self.fields["team"].help_text = _(
+                "Whoever you pick gets an invitation by mail, and is on the session's team once they say yes. "
+                "Picking yourself puts you on it straight away."
+            )
+        else:
+            self.fields["team"].help_text = _("Who ran this session.")
         # A new session pre-selects the pathways its dojo provides; the team
         # can still pick any pathway for this particular session.
         self.fields["pathways"].queryset = Pathway.objects.order_by("name")

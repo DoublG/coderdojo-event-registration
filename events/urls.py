@@ -14,4 +14,6 @@ urlpatterns = [
     path("events/upcoming-sessions-widget/", views.upcoming_sessions_widget, name="upcoming_sessions_widget"),
     path("events/<int:event_id>/", views.event_detail, name="event_detail"),
     path("events/<int:event_id>/signup/", views.event_signup, name="event_signup"),
+    # An invitation to run a session (events.session_team): the link in its mail.
+    path("team-invitations/<int:invitation_id>/", views.team_invitation, name="team_invitation"),
 ]

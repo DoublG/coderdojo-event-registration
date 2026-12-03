@@ -453,12 +453,30 @@ erDiagram
   with `'`; every download is an audit-log access entry
   (`core.audit.log_access`). Nothing is stored: the file is generated per
   request.
-- **Joining a session's team** (`events.services.join_team` / `leave_team`,
-  `dojo_event_team_self`, any manager role, POST only): an active champion or
-  mentor of the session's dojo adds or removes *their own* membership in
-  `Event.team`; refused for a session that started or is cancelled, for
-  dormant memberships, youth mentors and another dojo's membership. No new
-  field: who was actually there is still `TeamAttendance`.
+- **Session team invitations** (`events.session_team`, model
+  `TeamInvitation`: event, membership, `status` invited → accepted /
+  declined / withdrawn, `invited_by`, `invited_at`, `answered_at`; one row
+  per session and person, reused on a new invitation): `Event.team` is the
+  team that *said yes*, so it's what the session shows (its admin page, the
+  dashboard, the attendance list, the session's team chat). The session
+  form's team field isn't the model field: `set_team` invites the newly
+  ticked (`invite`: the `session_team_invitation` mail, `registration`
+  category so a youth mentor's own login gets it too, and a notification
+  for a champion or mentor), takes the unticked off and withdraws their open
+  invitations; ticking yourself, or any pick for a session that started or
+  is cancelled, goes straight onto `Event.team`. The invited person answers
+  on `/team-invitations/<id>/` (`events.views.team_invitation`, login, 404
+  for anyone else) or on the session's admin page (`dojo_event_team_self`,
+  `accept`/`decline`); `accept` adds them to `Event.team`, and the inviter
+  gets a notification either way. Refused once the session started or is
+  cancelled, or the membership is no longer active.
+- **Putting yourself on a session's team** (`session_team.join_team` /
+  `leave_team`, `dojo_event_team_self` `join`/`leave`, any manager role,
+  POST only): an active champion or mentor of the session's dojo adds or
+  removes *their own* membership in `Event.team`, no invitation needed (an
+  open one counts as accepted); refused for a session that started or is
+  cancelled, for dormant memberships, youth mentors and another dojo's
+  membership. Who was actually there is still `TeamAttendance`.
 - **Places:** `Event.places_left` = `places` − confirmed registrations
   (those with `waiting_list=False`). When a confirmed place is cancelled,
   the next person on the waiting list is promoted and the dojo's team (its

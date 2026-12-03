@@ -1,10 +1,11 @@
 import threading
 from datetime import timedelta
-from io import BytesIO
+from io import BytesIO, StringIO
 from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
@@ -20,7 +21,16 @@ from pathways.models import Pathway
 
 from . import questions, registrations
 from .engagement import is_aimed_at
-from .models import Badge, Belt, Event, NinjaBadge, Registration, RegistrationAnswer, RegistrationCancellation
+from .models import (
+    Badge,
+    Belt,
+    Event,
+    NinjaBadge,
+    Registration,
+    RegistrationAnswer,
+    RegistrationCancellation,
+    TeamInvitation,
+)
 from .search import CACHE_KEY, upcoming_available_events
 
 
@@ -2425,6 +2435,8 @@ class EventListPlaceFilterTests(TestCase):
         with patch("events.search.geocode", side_effect=requests.RequestException):
             response = self.client.get(reverse("event_list"), {"location": "Liège"})
         self.assertEqual({e.name for e in response.context["events"]}, {"Held in Ghent", "Liege at home"})
+
+
 class JoinSessionTeamTests(TestCase):
     """A champion or mentor puts themselves on a session's team, or off it."""
 
@@ -2446,7 +2458,7 @@ class JoinSessionTeamTests(TestCase):
         )
 
     def test_a_mentor_joins_and_leaves(self):
-        from . import services
+        from . import session_team as services
 
         self.assertTrue(services.join_team(self.event, self.mentor_membership))
         self.assertFalse(services.join_team(self.event, self.mentor_membership), "already on it")
@@ -2482,7 +2494,7 @@ class JoinSessionTeamTests(TestCase):
         self.assertEqual(self.event.team.count(), 0)
 
     def test_no_change_once_started_or_cancelled(self):
-        from . import services
+        from . import session_team as services
 
         started = _future_event(
             self.dojo, start_time=timezone.now() - timedelta(hours=1), end_time=timezone.now() + timedelta(hours=1)
@@ -2496,7 +2508,7 @@ class JoinSessionTeamTests(TestCase):
     def test_a_dormant_member_or_youth_mentor_cannot(self):
         from dojos.testing import add_member
 
-        from . import services
+        from . import session_team as services
 
         gone = add_member(
             self.dojo, User.objects.create(username="jt-gone"), DojoMembership.MENTOR, status=DojoMembership.DORMANT
@@ -2510,9 +2522,172 @@ class JoinSessionTeamTests(TestCase):
     def test_another_dojos_membership_is_refused(self):
         from dojos.testing import add_member
 
-        from . import services
+        from . import session_team as services
 
         other = make_dojo("Antwerp")
         elsewhere = add_member(other, self.mentor, DojoMembership.MENTOR)
         with self.assertRaises(services.TeamError):
             services.join_team(self.event, elsewhere)
+
+
+class SessionTeamInvitationTests(TestCase):
+    """Picking someone for a session's team invites them by mail; only their
+    yes puts them on `Event.team` (events.session_team)."""
+
+    def setUp(self):
+        from dojos.testing import add_member, make_champion, make_mentor
+
+        self.owner = make_champion(username="inv-owner", email="owner@example.com")
+        self.dojo = make_dojo("Ghent", champion=self.owner)
+        self.champion = self.dojo.champion_membership
+        self.mentor = make_mentor(username="inv-mentor", email="mentor@example.com", first_name="Mia")
+        self.membership = add_member(self.dojo, self.mentor, DojoMembership.MENTOR)
+        self.event = _future_event(self.dojo)
+        call_command("load_mail_templates", stdout=StringIO())
+
+    def _save_form(self, picked, event=None):
+        from django.urls import reverse
+
+        event = event or self.event
+        start = timezone.localtime(event.start_time)
+        data = {
+            "name": event.name,
+            "event_date": start.strftime("%d/%m/%Y"),
+            "start_time": start.strftime("%H:%M"),
+            "end_time": timezone.localtime(event.end_time).strftime("%H:%M"),
+            "places": "10",
+            "template_image": "",
+            "team": [membership.pk for membership in picked],
+        }
+        self.client.force_login(self.owner)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                reverse("dojo_event_detail", kwargs={"dojo_id": self.dojo.id, "event_id": event.id}), data
+            )
+
+    def _mails(self):
+        from mailing.models import EmailMessage
+
+        return EmailMessage.objects.filter(template_key="session_team_invitation", user=self.mentor)
+
+    def _invitation(self):
+        return TeamInvitation.objects.get(event=self.event, membership=self.membership)
+
+    def test_picking_a_mentor_invites_them_and_keeps_them_off_the_team(self):
+        response = self._save_form([self.membership])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self._invitation().status, TeamInvitation.INVITED)
+        self.assertFalse(self.event.team.filter(pk=self.membership.pk).exists())
+        self.assertEqual(self._mails().count(), 1)
+        self.assertIn("/team-invitations/", self._mails().get().body)
+        self.assertContains(response, "invited, no answer yet")
+        # Saving again with the same choice mails nobody twice.
+        self._save_form([self.membership])
+        self.assertEqual(self._mails().count(), 1)
+
+    def test_picking_yourself_puts_you_on_straight_away(self):
+        self._save_form([self.champion])
+        self.assertTrue(self.event.team.filter(pk=self.champion.pk).exists())
+        self.assertFalse(TeamInvitation.objects.filter(membership=self.champion).exists())
+
+    def test_a_session_that_started_records_its_team_directly(self):
+        past = _future_event(self.dojo, start_time=_day_at(-3))
+        self._save_form([self.membership], event=past)
+        self.assertTrue(past.team.filter(pk=self.membership.pk).exists())
+        self.assertFalse(self._mails().exists())
+
+    def test_saying_yes_puts_them_on_the_team_and_tells_the_inviter(self):
+        from django.urls import reverse
+
+        from notifications.models import Notification
+
+        self._save_form([self.membership])
+        url = reverse("team_invitation", kwargs={"invitation_id": self._invitation().pk})
+        self.client.force_login(self.mentor)
+        self.assertContains(self.client.get(url), "be there")
+        self.assertRedirects(self.client.post(url, {"answer": "accept"}), url)
+        self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
+        self.assertTrue(self.event.team.filter(pk=self.membership.pk).exists())
+        self.assertTrue(Notification.objects.filter(recipient=self.owner, text__contains="will help").exists())
+        self.assertContains(self.client.get(url), "on this session")
+
+    def test_saying_no_keeps_them_off_and_picking_again_invites_again(self):
+        from django.urls import reverse
+
+        self._save_form([self.membership])
+        url = reverse("team_invitation", kwargs={"invitation_id": self._invitation().pk})
+        self.client.force_login(self.mentor)
+        self.client.post(url, {"answer": "decline"})
+        self.assertEqual(self._invitation().status, TeamInvitation.DECLINED)
+        self.assertFalse(self.event.team.filter(pk=self.membership.pk).exists())
+        # The form shows the no, unticked; ticking again sends a new invitation.
+        self.client.force_login(self.owner)
+        detail = reverse("dojo_event_detail", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+        self.assertContains(self.client.get(detail), "said no")
+        self._save_form([self.membership])
+        self.assertEqual(self._invitation().status, TeamInvitation.INVITED)
+        self.assertEqual(self._mails().count(), 2)
+
+    def test_unpicking_withdraws_the_invitation_and_takes_people_off(self):
+        from django.urls import reverse
+
+        self._save_form([self.membership, self.champion])
+        self._save_form([])
+        self.assertEqual(self._invitation().status, TeamInvitation.WITHDRAWN)
+        self.assertFalse(self.event.team.exists())
+        self.client.force_login(self.mentor)
+        url = reverse("team_invitation", kwargs={"invitation_id": self._invitation().pk})
+        self.assertContains(self.client.get(url), "withdrew")
+        self.client.post(url, {"answer": "accept"})
+        self.assertFalse(self.event.team.filter(pk=self.membership.pk).exists())
+
+    def test_the_link_is_only_for_the_invited_person(self):
+        from django.urls import reverse
+
+        self._save_form([self.membership])
+        url = reverse("team_invitation", kwargs={"invitation_id": self._invitation().pk})
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, {"answer": "accept"}).status_code, 404)
+        self.client.force_login(self.mentor)
+        self.assertEqual(self.client.post(url, {"answer": "maybe"}).status_code, 404)
+
+    def test_answering_from_the_sessions_admin_page(self):
+        from django.urls import reverse
+
+        self._save_form([self.membership])
+        self.client.force_login(self.mentor)
+        detail = reverse("dojo_event_detail", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id})
+        self.assertContains(self.client.get(detail), "invited you to this session")
+        self.client.post(
+            reverse(
+                "dojo_event_team_self", kwargs={"dojo_id": self.dojo.id, "event_id": self.event.id, "action": "accept"}
+            )
+        )
+        self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
+        self.assertTrue(self.event.team.filter(pk=self.membership.pk).exists())
+
+    def test_putting_yourself_on_answers_an_open_invitation(self):
+        from . import session_team
+
+        self._save_form([self.membership])
+        self.assertTrue(session_team.join_team(self.event, self.membership))
+        self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
+
+    def test_an_invitation_to_a_cancelled_session_cant_be_accepted(self):
+        from . import session_team
+
+        self._save_form([self.membership])
+        Event.objects.filter(pk=self.event.pk).update(status=Event.CANCELLED)
+        with self.assertRaisesMessage(session_team.TeamError, "cancelled"):
+            session_team.accept(self._invitation(), self.mentor)
+        self.assertFalse(self.event.team.exists())
+
+    def test_another_dojos_member_cant_be_invited(self):
+        from dojos.testing import add_member
+
+        from . import session_team
+
+        elsewhere = add_member(make_dojo("Antwerp"), self.mentor, DojoMembership.MENTOR)
+        with self.assertRaises(session_team.TeamError):
+            session_team.invite(self.event, elsewhere, self.owner)
