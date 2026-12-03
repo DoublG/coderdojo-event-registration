@@ -6,7 +6,11 @@ too) is found through `conversation__family`, so the family's export holds
 the whole chat and erasing the family empties it; the nightly retention job
 then removes the empty chat. A team member's own link (author, reporter) is
 someone else's for the family's export, and on their own erasure only that
-link goes: the team name frozen in `author_name` stays (keep_visible)."""
+link goes: the team name frozen in `author_name` stays (keep_visible).
+
+A visitor chat is about its visitor, who has no account: found through the
+chat's `visitor_email` (an export or erasure by that address), like a
+visitor's message still waiting for its confirmation (`VisitorRequest`)."""
 
 from core.privacy_registry import Category, LegalBasis, Subject, personal, register
 
@@ -24,6 +28,7 @@ from .models import (
     PushSubscription,
     Reaction,
     SavedMessage,
+    VisitorRequest,
 )
 
 _SEEN_BY = (
@@ -33,7 +38,7 @@ _SEEN_BY = (
 
 register(
     Conversation,
-    subjects={Subject.ACCOUNT: "family"},
+    subjects={Subject.ACCOUNT: "family", Subject.EMAIL: "visitor_email"},
     purpose="A chat between a dojo's team and a family",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
@@ -41,6 +46,8 @@ register(
     fields={
         # A team channel's name and purpose are the team's words, which can name people.
         ("family", "reported_at", "report_reason", "title", "description"): personal(Category.IDENTITY),
+        # A visitor chat's visitor (no account), and what they and the team did with it.
+        ("visitor_name", "visitor_email", "visitor_blocked_at", "visitor_stopped_at"): personal(Category.IDENTITY),
         # Someone else (a team member or the family itself) who reported it, or made the channel.
         ("reported_by", "created_by"): personal(Category.IDENTITY, export=False),
     },
@@ -54,6 +61,7 @@ register(
         "needs_answer",
         "created_at",
         "last_message_at",
+        "visitor_language",
     ],
 )
 
@@ -63,7 +71,7 @@ register(
     # wherever they wrote it (a team member's own messages in team chats). The
     # team's posts to Announcements and groups go to many families and aren't
     # about one: a family's export has its Delivery rows for them, not the text.
-    subjects={Subject.ACCOUNT: ("conversation__family", "author")},
+    subjects={Subject.ACCOUNT: ("conversation__family", "author"), Subject.EMAIL: "conversation__visitor_email"},
     purpose="A chat between a dojo's team and a family",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
@@ -229,4 +237,19 @@ register(
     seen_by="The team chat's members",
     fields={("file", "name"): personal(Category.IDENTITY)},
     not_personal=["id", "message", "size", "content_type", "created_at"],
+)
+
+register(
+    VisitorRequest,
+    subjects={Subject.EMAIL: "email"},
+    purpose="A message someone without an account wrote to a dojo, until they confirm it from their mailbox",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="visitor_request",
+    seen_by="Nobody: it reaches the dojo's team only once confirmed",
+    fields={
+        ("name", "email", "body"): personal(Category.IDENTITY),
+        # Only a hash of the link's token, which works as a password for the message: never exported.
+        "token_hash": personal(Category.SECURITY, export=False),
+    },
+    not_personal=["id", "dojo", "language", "created_at"],
 )

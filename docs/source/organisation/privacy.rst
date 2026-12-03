@@ -87,7 +87,9 @@ The site removes these by itself, every night:
   session.
 - **Chats** between a dojo and a family: a message, with its reactions, is
   deleted a year after it was written, and a chat with nothing left in it
-  goes too. A family's chats go when its account is deleted.
+  goes too. A family's chats go when its account is deleted. The same holds
+  for the chat of someone without an account who wrote to a dojo; a message
+  they never confirmed from their mailbox is deleted after two days.
 - **Invitations** to the organisation are removed 30 days after they were
   accepted, withdrawn or ran out (an invitation is valid for 14 days).
 - **Invitations to be a child's guardian** are removed the same way: 30

@@ -234,6 +234,7 @@ def apply_retention(today: date | None = None) -> dict[str, int]:
     done["mail_content"] = clear_old_mail_content()
     done["session_notice_texts"] = clear_session_notice_texts()
     done["chat_messages"] = remove_old_messages()
+    done["visitor_requests"] = remove_visitor_requests()
     done["sessions"] = Session.objects.filter(expire_date__lt=timezone.now()).delete()[0]
     # The rules waiting for their period: each does nothing while its setting is None.
     done["children"] = erase_old_children(today)
@@ -619,10 +620,10 @@ def remove_old_messages(now: datetime | None = None) -> int:
         .delete()[1]
         .get("conversations.Message", 0)
     )
-    # Empty dojo chats and direct messages; a team channel stays, even empty.
+    # Empty dojo chats, visitor chats and direct messages; a team channel stays, even empty.
     empty = Conversation.objects.filter(
         created_at__lt=now - timedelta(days=30),
-        kind__in=[Conversation.DOJO_CHAT, Conversation.DIRECT],
+        kind__in=[Conversation.DOJO_CHAT, Conversation.VISITOR_CHAT, Conversation.DIRECT],
     ).exclude(Exists(Message.objects.filter(conversation=OuterRef("pk"))))
     erased_family = Q(kind=Conversation.DOJO_CHAT, family__isnull=True)
     # A session's team channel goes REMOVE_AFTER_DAYS after the session.
@@ -633,6 +634,16 @@ def remove_old_messages(now: datetime | None = None) -> int:
     with disable_auditlog():
         Conversation.objects.filter(Q(pk__in=empty.values("pk")) | erased_family | past_session).delete()
     return removed
+
+
+def remove_visitor_requests(now: datetime | None = None) -> int:
+    """The `visitor_request` rule: a visitor's message that was never
+    confirmed, `conversations.visitors.REQUEST_HOURS` after it was written."""
+    from conversations.models import VisitorRequest
+    from conversations.visitors import REQUEST_HOURS
+
+    cutoff = (now or timezone.now()) - timedelta(hours=REQUEST_HOURS)
+    return VisitorRequest.objects.filter(created_at__lt=cutoff).delete()[0]
 
 
 def remove_old_notifications() -> int:

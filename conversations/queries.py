@@ -68,11 +68,15 @@ def family_chats(user: User) -> QuerySet[Conversation]:
 
 
 def team_chats(user: User, dojo_ids: list[int] | None = None) -> QuerySet[Conversation]:
-    """The dojo chats `user` reads as a team member (not their own family's),
-    with at least one message."""
+    """The dojo chats `user` reads as a team member (not their own family's)
+    and the visitor chats, with at least one message."""
     ids = access.team_dojo_ids(user) if dojo_ids is None else dojo_ids
     return (
-        Conversation.objects.filter(dojo_id__in=ids, kind=Conversation.DOJO_CHAT, last_message_at__isnull=False)
+        Conversation.objects.filter(
+            dojo_id__in=ids,
+            kind__in=[Conversation.DOJO_CHAT, Conversation.VISITOR_CHAT],
+            last_message_at__isnull=False,
+        )
         .exclude(family=user)
         .select_related("dojo", "family")
         .alias(read_at=Coalesce(_read_at(user), _epoch(), output_field=DateTimeField()))
@@ -186,6 +190,8 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
             title = names.get(conversation.pk, "")
         elif side == Side.FAMILY:
             title = conversation.dojo.name
+        elif conversation.kind == Conversation.VISITOR_CHAT:
+            title = conversation.visitor_name
         else:
             family_account = conversation.family
             title = family_account.get_full_name() if family_account else ""
@@ -258,6 +264,8 @@ def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
         return direct_names([conversation.pk], viewer).get(conversation.pk, "")
     if side == Side.FAMILY:
         return conversation.dojo.name
+    if conversation.kind == Conversation.VISITOR_CHAT:
+        return conversation.visitor_name
     family = conversation.family
     return (family.get_full_name() or family.get_username()) if family else ""
 
@@ -734,12 +742,14 @@ def _other_side_reads(conversation: Conversation, side: str) -> list[datetime]:
 
 
 def _family_deliveries(conversation: Conversation, ids: list[int]) -> dict[int, Delivery]:
-    if conversation.family_id is None:
+    """What reached the family (or a visitor chat's visitor) of each team message."""
+    if conversation.kind == Conversation.VISITOR_CHAT:
+        rows = Delivery.objects.filter(message_id__in=ids, user__isnull=True)
+    elif conversation.family_id is None:
         return {}
-    return {
-        d.message_id: d
-        for d in Delivery.objects.filter(message_id__in=ids, user_id=conversation.family_id).select_related("mail")
-    }
+    else:
+        rows = Delivery.objects.filter(message_id__in=ids, user_id=conversation.family_id)
+    return {d.message_id: d for d in rows.select_related("mail")}
 
 
 def _arrived(delivery: Delivery) -> bool:
@@ -800,7 +810,8 @@ def readable_conversation_ids(user: User) -> list[int]:
     team_ids = access.team_dojo_ids(user)
     ids |= set(
         Conversation.objects.filter(
-            dojo_id__in=team_ids, kind__in=[Conversation.DOJO_CHAT, *Conversation.GROUP_KINDS]
+            dojo_id__in=team_ids,
+            kind__in=[Conversation.DOJO_CHAT, Conversation.VISITOR_CHAT, *Conversation.GROUP_KINDS],
         ).values_list("pk", flat=True)
     )
     ids |= set(team_space_chats(user).values_list("pk", flat=True))

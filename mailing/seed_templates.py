@@ -2722,6 +2722,135 @@ Lire et répondre : {{ chat.chat_url }}
             ),
         },
     },
+    {
+        "key": "chat_visitor_confirm",
+        "category": MailCategory.SERVICE,
+        "description": "Someone without an account wrote to a dojo from its page: the link that sends the message "
+        "(conversations.visitors). Variables: dojo_name, message, confirm_url, hours.",
+        "subject": {
+            "en-us": "Confirm your message to {{ dojo_name }}",
+            "nl-be": "Bevestig je bericht aan {{ dojo_name }}",
+            "fr-be": "Confirmez votre message au {{ dojo_name }}",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+You wrote to {{ dojo_name }} on the CoderDojo Belgium site:
+
+{{ message }}
+
+To send it to the dojo's team, open this link and press the button (it works for {{ hours }} hours):
+{{ confirm_url }}
+
+The team's answer will come to this address, and you can answer it by mail.
+Didn't write this? Then ignore this mail: nothing is sent.
+""",
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Je schreef aan {{ dojo_name }} op de site van CoderDojo Belgium:
+
+{{ message }}
+
+Open deze link en druk op de knop om het naar het team van de dojo te sturen (hij werkt {{ hours }} uur):
+{{ confirm_url }}
+
+Het antwoord van het team komt naar dit adres, en je kunt erop antwoorden per mail.
+Schreef jij dit niet? Negeer deze mail dan: er wordt niets verstuurd.
+""",
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+Vous avez écrit au {{ dojo_name }} sur le site de CoderDojo Belgium :
+
+{{ message }}
+
+Pour l'envoyer à l'équipe du dojo, ouvrez ce lien et appuyez sur le bouton (il fonctionne {{ hours }} heures) :
+{{ confirm_url }}
+
+La réponse de l'équipe arrivera à cette adresse, et vous pourrez y répondre par mail.
+Vous n'avez pas écrit ce message ? Ignorez ce mail : rien n'est envoyé.
+""",
+            ),
+        },
+    },
+    {
+        "key": "chat_visitor_messages",
+        "category": MailCategory.SERVICE,
+        "description": "A dojo's team answered someone without an account who wrote to it (a visitor chat, "
+        "conversations.visitors). Variables: dojo_name, messages (author, text, time), reply_by_mail, dojo_url, "
+        "write_url, stop_url.",
+        "subject": {
+            "en-us": "{{ dojo_name }} answered your message",
+            "nl-be": "{{ dojo_name }} antwoordde op je bericht",
+            "fr-be": "Le {{ dojo_name }} a répondu à votre message",
+        },
+        "body": {
+            "en-us": _body(
+                "en-us",
+                """
+Hi {{ recipient_name }},
+
+The team of {{ dojo_name }} wrote to you:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+{% if reply_by_mail %}Answer this mail to write back: your answer goes to the dojo's team.
+{% else %}To write back: {{ write_url }}
+{% endif %}
+The dojo: {{ dojo_url }}
+
+No more mail from this dojo's team about your message: {{ stop_url }}
+""",
+            ),
+            "nl-be": _body(
+                "nl-be",
+                """
+Hallo {{ recipient_name }},
+
+Het team van {{ dojo_name }} schreef je:
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }}:
+{{ message.text }}
+{% endfor %}
+{% if reply_by_mail %}Antwoord op deze mail om terug te schrijven: je antwoord gaat naar het team van de dojo.
+{% else %}Terugschrijven: {{ write_url }}
+{% endif %}
+De dojo: {{ dojo_url }}
+
+Geen mails meer van het team van deze dojo over je bericht: {{ stop_url }}
+""",
+            ),
+            "fr-be": _body(
+                "fr-be",
+                """
+Bonjour {{ recipient_name }},
+
+L'équipe du {{ dojo_name }} vous a écrit :
+{% for message in messages %}
+{{ message.author }}, {{ message.time|date:"j F H:i" }} :
+{{ message.text }}
+{% endfor %}
+{% if reply_by_mail %}Répondez à ce mail pour lui écrire : votre réponse va à l'équipe du dojo.
+{% else %}Pour lui répondre : {{ write_url }}
+{% endif %}
+Le dojo : {{ dojo_url }}
+
+Plus de mails de l'équipe de ce dojo au sujet de votre message : {{ stop_url }}
+""",
+            ),
+        },
+    },
 ]
 
 
@@ -2784,6 +2913,28 @@ _session_notice = {
     "can_reply": True,
 }
 SAMPLE_CONTEXT = {
+    "chat_visitor_confirm": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "message": "Hello! Is there room for a 9-year-old on Saturday?",
+        "confirm_url": "https://coolregistration.localhost/chat/visitor/confirm/abc/",
+        "hours": 48,
+    },
+    "chat_visitor_messages": {
+        **_common,
+        "dojo_name": "CoderDojo Ghent",
+        "messages": [
+            {
+                "author": "Anna",
+                "text": "Hi! Yes, there's room: sign up on the session's page.",
+                "time": datetime(2026, 12, 1, 10, 52),
+            },
+        ],
+        "reply_by_mail": True,
+        "dojo_url": "https://coolregistration.localhost/dojos/1/",
+        "write_url": "https://coolregistration.localhost/dojos/1/message/",
+        "stop_url": "https://coolregistration.localhost/chat/visitor/stop/abc/",
+    },
     "registration_confirmed": {**_common, **_event, **_answers},
     "waitlist_promoted": {**_common, **_event, **_answers},
     "place_removed": {**_common, **_event, "was_waiting": False},

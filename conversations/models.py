@@ -14,6 +14,10 @@
 - **Announcement group** (phase 3): a session's families (kept in step with
   its bookings, `include_waiting` for the waiting list) or families the team
   picked. The same rules as Announcements.
+- **Visitor chat**: someone without an account who wrote to the dojo from
+  its page (`conversations.visitors`): read and answered by the dojo's whole
+  team like a dojo chat; the visitor gets the answers by email and answers
+  by email. One per dojo and email address.
 Families never see each other: no member list, no answers of others.
 
 Every change goes through `conversations.services`; who may read or write is
@@ -47,12 +51,14 @@ class Conversation(models.Model):
     DIRECT = "direct"
     ANNOUNCEMENTS = "announcements"
     ANNOUNCEMENT_GROUP = "announcement_group"
+    VISITOR_CHAT = "visitor_chat"
     KIND_CHOICES = [
         (DOJO_CHAT, _("Dojo chat")),
         (TEAM_CHANNEL, _("Team channel")),
         (DIRECT, _("Direct message")),
         (ANNOUNCEMENTS, _("Announcements")),
         (ANNOUNCEMENT_GROUP, _("Announcement group")),
+        (VISITOR_CHAT, _("Visitor")),
     ]
     TEAM_KINDS = (TEAM_CHANNEL, DIRECT)
     GROUP_KINDS = (ANNOUNCEMENTS, ANNOUNCEMENT_GROUP)
@@ -109,14 +115,33 @@ class Conversation(models.Model):
     reported_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+    # A visitor chat's visitor (`conversations.visitors`): no account, only
+    # what they typed in the form and confirmed from their mailbox.
+    visitor_name = models.CharField(max_length=100, blank=True)
+    # NULL, not "", outside visitor chats: MySQL never counts NULLs as duplicates
+    # in the one-chat-per-visitor constraint below.
+    visitor_email = models.EmailField(  # noqa: DJ001
+        max_length=254, null=True, blank=True, help_text="A visitor chat's address, lowercase. Empty otherwise."
+    )
+    visitor_language = models.CharField(max_length=10, blank=True, help_text="The language the visitor wrote in.")
+    visitor_blocked_at = models.DateTimeField(
+        null=True, blank=True, help_text="The team blocked the address: nothing more from it reaches the dojo."
+    )
+    visitor_stopped_at = models.DateTimeField(
+        null=True, blank=True, help_text="The visitor asked for no more mail from this chat."
+    )
 
     class Meta:
         ordering = ["-last_message_at", "-pk"]
-        # One dojo chat per dojo and family. MySQL has no conditional unique
-        # constraints; kinds without a family leave it NULL, which MySQL never
-        # counts as a duplicate.
+        # One dojo chat per dojo and family, one visitor chat per dojo and
+        # address. MySQL has no conditional unique constraints; the other
+        # kinds leave family and visitor_email NULL, which MySQL never counts
+        # as a duplicate.
         constraints = [
-            models.UniqueConstraint(fields=["dojo", "family", "kind"], name="conversations_one_chat_per_family")
+            models.UniqueConstraint(fields=["dojo", "family", "kind"], name="conversations_one_chat_per_family"),
+            models.UniqueConstraint(
+                fields=["dojo", "kind", "visitor_email"], name="conversations_one_chat_per_visitor"
+            ),
         ]
 
     def __str__(self) -> str:
@@ -132,8 +157,15 @@ class Conversation(models.Model):
         return self.kind in self.GROUP_KINDS
 
     @property
+    def is_visitor_chat(self) -> bool:
+        return self.kind == self.VISITOR_CHAT
+
+    @property
     def is_closed(self) -> bool:
-        """A session's channel or families group is read-only from 30 days after the session."""
+        """A session's channel or families group is read-only from 30 days
+        after the session; a visitor chat once the team blocked the address."""
+        if self.kind == self.VISITOR_CHAT:
+            return self.visitor_blocked_at is not None
         return bool(
             self.follows in (self.SESSION_TEAM, self.SESSION_FAMILIES)
             and self.event_id
@@ -298,7 +330,11 @@ class Delivery(models.Model):
     ]
 
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="deliveries")
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    # Empty for the visitor of a visitor chat, who has no account: told at
+    # the chat's `visitor_email`.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
     outcome = models.CharField(max_length=20, choices=OUTCOME_CHOICES, default=PENDING)
     # A picked announcement group's message to a family that hadn't heard from
     # the dojo in 30 days: counts towards MESSAGES_TEAM_FIRST_PER_DAY.
@@ -317,6 +353,26 @@ class Delivery(models.Model):
 
     def __str__(self) -> str:
         return f"Delivery {self.pk}"
+
+
+class VisitorRequest(models.Model):
+    """A message someone without an account wrote to a dojo from its page,
+    waiting until they confirm it from their mailbox
+    (`conversations.visitors`). Only then does it reach the dojo, as a
+    message in the visitor chat; the request is deleted then, or
+    `visitors.REQUEST_HOURS` after it was made."""
+
+    dojo = models.ForeignKey("dojos.Dojo", on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=100)
+    email = models.EmailField(max_length=254)
+    language = models.CharField(max_length=10, blank=True)
+    body = models.TextField()
+    # SHA-256 of the confirmation link's token: the link itself is only in the mail.
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    def __str__(self) -> str:
+        return f"Visitor request {self.pk}"
 
 
 class PushSubscription(models.Model):

@@ -12,6 +12,9 @@ twice. Each mail is posted only when:
 - its From is the token's account's current address, and our mail server
   saw it pass DMARC, or SPF and DKIM (`Authentication-Results`, unless
   MESSAGES_REPLY_REQUIRE_AUTHENTICATION is off: the devcontainer only);
+- or, for a visitor chat's address ("v"), its From is the chat's visitor
+  address (and it passed the same check), the team didn't block it, and the
+  visitor's text lands in that chat (`visitors.write_from_visitor`);
 - the account may still write there: a family to its dojo (a tile mail's
   answer, or an answer to a group's announcement, lands in its dojo chat,
   never in the group), a team member to a family's dojo chat or a team chat
@@ -128,6 +131,8 @@ class ReplyProcessor:
         if is_auto_reply(mail):
             raise ReplyError(AUTO_REPLY, "an auto-reply")
         target = self.target(mail)
+        if target.kind == reply_tokens.VISITOR:
+            return self.post_as_visitor(mail, target)
         user = User.objects.filter(pk=target.user_id, is_active=True).first()
         if user is None:
             raise ReplyError(NO_ACCOUNT, "no such account")
@@ -145,6 +150,34 @@ class ReplyProcessor:
             text,
             side=side,
             mail=answered_mail(mail, user),
+            dropped=attachment_count(mail),
+        )
+
+    def post_as_visitor(self, mail: Mail, target: reply_tokens.ReplyTarget) -> Message | None:
+        """A visitor answered the team's mail: into their visitor chat."""
+        from .visitors import write_from_visitor
+
+        conversation = (
+            Conversation.objects.select_related("dojo")
+            .filter(pk=target.target_id, kind=Conversation.VISITOR_CHAT)
+            .first()
+        )
+        if conversation is None:
+            raise ReplyError(NO_ACCESS, "no visitor chat to answer in")
+        if not same_address(parseaddr(str(mail.get("From") or ""))[1], conversation.visitor_email or ""):
+            raise ReplyError(WRONG_SENDER, "sent from another address than the visitor's")
+        if settings.MESSAGES_REPLY_REQUIRE_AUTHENTICATION and not passed_authentication(mail):
+            raise ReplyError(NOT_AUTHENTICATED, "the sender wasn't authenticated")
+        if conversation.visitor_blocked_at is not None:
+            raise ReplyError(NO_ACCESS, "the dojo blocked this address")
+        text = reply_text(mail)[: services.MAX_LENGTH].strip()
+        if not text:
+            return None
+        return write_from_visitor(
+            conversation,
+            text,
+            by_email=True,
+            mail=answered_visitor_mail(mail, conversation),
             dropped=attachment_count(mail),
         )
 
@@ -243,5 +276,19 @@ def answered_mail(mail: Mail, user: User) -> EmailMessage | None:
         .filter(user=user, message_id__in=ids)
         .only("pk", "subject", "user_id")
         .order_by("-created_at")
+        .first()
+    )
+
+
+def answered_visitor_mail(mail: Mail, conversation: Conversation) -> EmailMessage | None:
+    """The mail of ours the visitor answered, from In-Reply-To and References."""
+    ids = re.findall(r"<[^<>\s]+>", f"{mail.get('In-Reply-To') or ''} {mail.get('References') or ''}")
+    if not ids or not conversation.visitor_email:
+        return None
+    return (
+        EmailMessage.objects.filter(
+            user__isnull=True, recipient__iexact=conversation.visitor_email, message_id__in=ids
+        )
+        .order_by("-pk")
         .first()
     )

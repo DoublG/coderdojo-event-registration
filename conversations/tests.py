@@ -35,6 +35,7 @@ from .models import (
     Reaction,
     SavedMessage,
     Side,
+    VisitorRequest,
 )
 from .services import ConversationError
 
@@ -2197,3 +2198,241 @@ class ChatInAdminAreaTests(ChatTestMixin, TestCase):
         response = self.client.get(reverse("chat_conversation", args=[channel.pk]))
         self.assertTemplateUsed(response, self.ADMIN)
         self.assertContains(response, reverse("chat_dojo", args=[self.dojo.pk]))
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS, **REPLY_SETTINGS)
+class VisitorChatTests(ChatTestMixin, TestCase):
+    """Someone without an account writes to a dojo from its page
+    (conversations.visitors, DATA_MODEL_MESSAGES.md §32 decision 21)."""
+
+    def setUp(self):
+        super().setUp()
+        call_command("load_mail_templates", stdout=StringIO())
+        self.later = timezone.now() + timedelta(minutes=11)
+
+    def write(self, email="an@example.com", message="Is there room for a 9-year-old?", **extra):
+        data = {"name": "An  Janssens", "email": email, "message": message, **extra}
+        return self.client.post(reverse("chat_visitor_write", args=[self.dojo.pk]), data, REMOTE_ADDR="10.0.0.1")
+
+    def confirm_link(self, email="an@example.com"):
+        mail = EmailMessage.objects.filter(recipient=email, template_key="chat_visitor_confirm").latest("pk")
+        return mail.body.split("/chat/visitor/confirm/")[1].split("/")[0]
+
+    def send_confirmed(self, email="an@example.com", message="Is there room for a 9-year-old?"):
+        self.write(email, message)
+        token = self.confirm_link(email)
+        self.client.post(reverse("chat_visitor_confirm", args=[token]))
+        return Conversation.objects.get(dojo=self.dojo, kind=Conversation.VISITOR_CHAT, visitor_email=email)
+
+    def test_the_dojo_page_offers_the_form_when_logged_out_and_the_chat_when_logged_in(self):
+        page = self.client.get(reverse("dojo_detail", args=[self.dojo.pk]))
+        self.assertContains(page, reverse("chat_visitor_write", args=[self.dojo.pk]))
+        self.client.force_login(self.parent)
+        self.assertRedirects(
+            self.client.get(reverse("chat_visitor_write", args=[self.dojo.pk])),
+            reverse("chat_with_dojo", args=[self.dojo.pk]),
+            fetch_redirect_response=False,
+        )
+
+    def test_a_dojo_that_isnt_public_has_no_form(self):
+        draft = make_dojo("Draft", champion=make_champion(username="c2", email="c2@example.com"), status=Dojo.DRAFT)
+        self.assertEqual(self.client.get(reverse("chat_visitor_write", args=[draft.pk])).status_code, 404)
+
+    def test_the_form_only_mails_a_confirmation_link(self):
+        response = self.write(email="AN@Example.com")
+        self.assertRedirects(response, reverse("chat_visitor_write", args=[self.dojo.pk]) + "?sent=1")
+        request = VisitorRequest.objects.get()
+        self.assertEqual((request.email, request.name), ("an@example.com", "An Janssens"))
+        mail = EmailMessage.objects.get(template_key="chat_visitor_confirm")
+        self.assertEqual((mail.recipient, mail.user), ("an@example.com", None))
+        self.assertIn("Is there room for a 9-year-old?", mail.body)
+        self.assertFalse(Conversation.objects.filter(kind=Conversation.VISITOR_CHAT).exists())
+        self.assertFalse(Notification.objects.exists())
+        self.assertContains(self.client.get(response.url), "Check your mailbox")
+
+    def test_a_robot_filling_the_hidden_field_gets_the_same_page_and_nothing_happens(self):
+        response = self.write(website="http://spam.example")
+        self.assertRedirects(response, reverse("chat_visitor_write", args=[self.dojo.pk]) + "?sent=1")
+        self.assertFalse(VisitorRequest.objects.exists())
+        self.assertFalse(EmailMessage.objects.exists())
+
+    def test_opening_the_link_sends_nothing_the_button_does(self):
+        self.write()
+        token = self.confirm_link()
+        page = self.client.get(reverse("chat_visitor_confirm", args=[token]))
+        self.assertContains(page, "Send the message")
+        self.assertFalse(Conversation.objects.filter(kind=Conversation.VISITOR_CHAT).exists())
+        done = self.client.post(reverse("chat_visitor_confirm", args=[token]))
+        self.assertContains(done, "Your message was sent")
+        chat = Conversation.objects.get(kind=Conversation.VISITOR_CHAT)
+        self.assertEqual(
+            (chat.visitor_name, chat.visitor_email, chat.needs_answer), ("An Janssens", "an@example.com", True)
+        )
+        message = chat.messages.get()
+        self.assertEqual((message.author, message.author_name, message.side), (None, "An Janssens", Side.FAMILY))
+        self.assertFalse(VisitorRequest.objects.exists())
+        self.assertEqual(set(Notification.objects.values_list("recipient__username", flat=True)), {"champ", "mentor"})
+        self.assertEqual(set(Delivery.objects.values_list("user__username", flat=True)), {"champ", "mentor"})
+        again = self.client.post(reverse("chat_visitor_confirm", args=[token]))
+        self.assertEqual(again.status_code, 400)
+        self.assertEqual(chat.messages.count(), 1)
+
+    def test_an_expired_link_does_nothing(self):
+        self.write()
+        token = self.confirm_link()
+        VisitorRequest.objects.update(created_at=timezone.now() - timedelta(hours=49))
+        self.assertEqual(self.client.get(reverse("chat_visitor_confirm", args=[token])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("chat_visitor_confirm", args=[token])).status_code, 400)
+        self.assertFalse(Conversation.objects.filter(kind=Conversation.VISITOR_CHAT).exists())
+        from privacy.retention import remove_visitor_requests
+
+        self.assertEqual(remove_visitor_requests(), 1)
+
+    def test_writing_again_lands_in_the_same_chat(self):
+        chat = self.send_confirmed()
+        self.send_confirmed(message="And for her brother?")
+        self.assertEqual(Conversation.objects.filter(kind=Conversation.VISITOR_CHAT).count(), 1)
+        self.assertEqual(chat.messages.count(), 2)
+
+    def test_the_team_reads_it_in_its_inbox_nobody_else_does(self):
+        chat = self.send_confirmed()
+        self.client.force_login(self.mentor)
+        inbox = self.client.get(reverse("chat_dojo", args=[self.dojo.pk]))
+        self.assertContains(inbox, "An Janssens")
+        page = self.client.get(reverse("chat_conversation", args=[chat.pk]))
+        self.assertContains(page, "an@example.com")
+        self.assertContains(page, "Block this address")
+        self.client.force_login(self.parent)
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[chat.pk])).status_code, 404)
+        other = make_champion(username="other", email="other@example.com")
+        make_dojo("Bruges", champion=other)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(reverse("chat_conversation", args=[chat.pk])).status_code, 404)
+
+    def test_the_teams_answer_is_mailed_to_the_visitor_who_answers_by_email(self):
+        chat = self.send_confirmed()
+        services.write(chat, self.mentor, "Yes! Sign up on the session's page.", side=Side.TEAM)
+        chat.refresh_from_db()
+        self.assertFalse(chat.needs_answer)
+        delivery = Delivery.objects.get(user__isnull=True)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(template_key="chat_visitor_messages")
+        self.assertEqual(mail.recipient, "an@example.com")
+        self.assertIn("Sign up on the session's page.", mail.body)
+        self.assertIn("/chat/visitor/stop/", mail.body)
+        self.assertTrue(mail.reply_to.startswith("reply+v"))
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.outcome, Delivery.MAILED)
+
+        from .testing import reply_mail
+
+        self.assertEqual(
+            self.process(reply_mail("someone@else.example", mail.reply_to, "Hi", authentication=PASSED)), 0
+        )
+        self.assertEqual(
+            self.process(reply_mail("an@example.com", mail.reply_to, "Great, thanks!", authentication=PASSED)), 1
+        )
+        answer = chat.messages.latest("pk")
+        self.assertEqual((answer.body, answer.author, answer.by_email), ("Great, thanks!", None, True))
+        chat.refresh_from_db()
+        self.assertTrue(chat.needs_answer)
+
+    def process(self, *mails):
+        from .replies import ReplyProcessor
+
+        start = max(_FakeReplyMailbox.messages, default=0) + 1
+        _FakeReplyMailbox.messages = {start + i: mail for i, mail in enumerate(mails)}
+        return ReplyProcessor(mailbox_class=_FakeReplyMailbox).process()
+
+    def test_the_visitor_can_stop_the_mails_until_they_write_again(self):
+        chat = self.send_confirmed()
+        services.write(chat, self.mentor, "Hello!", side=Side.TEAM)
+        announce.announce_due(now=self.later)
+        mail = EmailMessage.objects.get(template_key="chat_visitor_messages")
+        token = mail.body.split("/chat/visitor/stop/")[1].split("/")[0]
+        self.assertContains(self.client.get(reverse("chat_visitor_stop", args=[token])), "Stop the mails")
+        self.client.post(reverse("chat_visitor_stop", args=[token]))
+        chat.refresh_from_db()
+        self.assertIsNotNone(chat.visitor_stopped_at)
+        services.write(chat, self.mentor, "Anything else?", side=Side.TEAM)
+        self.assertFalse(Delivery.objects.filter(user__isnull=True, outcome=Delivery.PENDING).exists())
+        self.send_confirmed(message="One more question")
+        chat.refresh_from_db()
+        self.assertIsNone(chat.visitor_stopped_at)
+        self.assertEqual(self.client.get(reverse("chat_visitor_stop", args=["nonsense"])).status_code, 404)
+
+    def test_blocking_closes_the_chat_and_keeps_the_address_out(self):
+        chat = self.send_confirmed()
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("chat_visitor_block", args=[chat.pk]), {"action": "block"})
+        chat.refresh_from_db()
+        self.assertIsNotNone(chat.visitor_blocked_at)
+        self.assertFalse(chat.needs_answer)
+        with self.assertRaises(ConversationError):
+            services.write(chat, self.mentor, "Hello?", side=Side.TEAM)
+        self.client.logout()
+        self.write(message="Spam again")
+        self.assertFalse(VisitorRequest.objects.exists())
+        self.assertFalse(EmailMessage.objects.filter(template_key="chat_visitor_confirm").count() > 1)
+        self.assertEqual(chat.messages.count(), 1)
+        self.client.force_login(self.parent)
+        self.assertEqual(
+            self.client.post(reverse("chat_visitor_block", args=[chat.pk]), {"action": "unblock"}).status_code, 404
+        )
+        self.client.force_login(self.champion)
+        self.client.post(reverse("chat_visitor_block", args=[chat.pk]), {"action": "unblock"})
+        chat.refresh_from_db()
+        self.assertIsNone(chat.visitor_blocked_at)
+
+    def test_too_many_forms_from_one_address_or_one_client(self):
+        for _ in range(3):
+            self.write(email="an@example.com")
+        self.assertContains(self.write(email="an@example.com"), "Too many messages for now")
+        self.assertEqual(VisitorRequest.objects.count(), 3)
+        cache.clear()
+        for number in range(5):
+            self.write(email=f"v{number}@example.com")
+        self.assertContains(self.write(email="new@example.com"), "Too many messages for now")
+        # The proxy's own address counts, not one the client sent along.
+        self.client.post(
+            reverse("chat_visitor_write", args=[self.dojo.pk]),
+            {"name": "X", "email": "x@example.com", "message": "Hi"},
+            REMOTE_ADDR="10.0.0.1",
+            HTTP_X_FORWARDED_FOR="1.2.3.4, 10.0.0.1",
+        )
+        self.assertFalse(VisitorRequest.objects.filter(email="x@example.com").exists())
+
+    def test_a_dojo_gets_a_limited_number_of_new_visitor_chats_a_day_counted_on_confirming(self):
+        from . import visitors
+
+        with override_settings(MESSAGES_VISITOR_CHATS_PER_DAY=2):
+            tokens = []
+            for number in range(3):
+                cache.clear()
+                self.write(email=f"v{number}@example.com")
+                tokens.append(self.confirm_link(f"v{number}@example.com"))
+            self.assertEqual(VisitorRequest.objects.count(), 3)  # forms alone use up nothing
+            visitors.confirm(tokens[0])
+            visitors.confirm(tokens[1])
+            with self.assertRaises(visitors.VisitorError):
+                visitors.confirm(tokens[2])
+            self.assertTrue(VisitorRequest.objects.filter(email="v2@example.com").exists())
+
+    def test_retention_removes_an_empty_visitor_chat(self):
+        from privacy.retention import remove_old_messages
+
+        chat = self.send_confirmed()
+        Conversation.objects.filter(pk=chat.pk).update(created_at=timezone.now() - timedelta(days=400))
+        Message.objects.filter(conversation=chat).update(created_at=timezone.now() - timedelta(days=400))
+        remove_old_messages()
+        self.assertFalse(Conversation.objects.filter(pk=chat.pk).exists())
+
+    def test_an_export_by_address_finds_the_visitor_chat(self):
+        from accounts.models import User as Account
+        from privacy.export import export_person
+
+        chat = self.send_confirmed(email="parent@example.com")
+        services.write(chat, self.mentor, "Hello!", side=Side.TEAM)
+        data = export_person(Account.objects.get(username="parent"))
+        text = json.dumps(data, default=str)
+        self.assertIn("Is there room for a 9-year-old?", text)

@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Check your mailbox" %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}info-page-root{% endblock %}
+{% block extra_style %}{% include "conversations/partials/_visitor_style.html" %}{% endblock %}
+
+{% block content %}
+{% comment %}After the visitor's form (conversations.views.chat_visitor_write): the message waits for its confirmation.{% endcomment %}
+<div class="shell">
+  <h1 class="display-lg">{% translate "Check your mailbox" %}</h1>
+  <div class="cd-card">
+    <p class="body-lg">{% blocktranslate with name=dojo.name %}We sent you a mail. Open the link in it to send your message to {{ name }}.{% endblocktranslate %}</p>
+    <p class="body">{% translate "The link works for two days. No mail? Look in your spam folder, or check the address and write again." %}</p>
+    <p class="body"><a href="{% url 'dojo_detail' dojo_id=dojo.id %}">{% blocktranslate with name=dojo.name %}Back to {{ name }}{% endblocktranslate %}</a></p>
+  </div>
+</div>
+{% endblock %}

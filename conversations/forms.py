@@ -63,6 +63,26 @@ class EditMessageForm(forms.Form):
     body = forms.CharField(label=_("Message"), max_length=MAX_LENGTH, widget=forms.Textarea(attrs={"rows": 3}))
 
 
+class VisitorMessageForm(forms.Form):
+    """Someone without an account writes to a dojo from its page
+    (`views.chat_visitor_write`, `conversations.visitors`). `website` is a
+    honeypot: hidden from people, filled in by robots."""
+
+    name = forms.CharField(label=_("Your name"), max_length=100)
+    email = forms.EmailField(
+        label=_("Your email address"),
+        max_length=254,
+        help_text=_("You confirm your message from this mailbox, and the team's answers arrive here."),
+    )
+    message = forms.CharField(
+        label=_("Your message"),
+        max_length=MAX_LENGTH,
+        widget=forms.Textarea(attrs={"rows": 7}),
+        help_text=_("Please don't write health information about a child here."),
+    )
+    website = forms.CharField(required=False, widget=forms.TextInput(attrs={"autocomplete": "off", "tabindex": "-1"}))
+
+
 class ReportChatForm(forms.Form):
     reason = forms.CharField(
         label=_("What's wrong?"),

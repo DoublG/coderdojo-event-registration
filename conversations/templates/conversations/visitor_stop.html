@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "No more mail" %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}info-page-root{% endblock %}
+{% block extra_style %}{% include "conversations/partials/_visitor_style.html" %}{% endblock %}
+
+{% block content %}
+{% comment %}The link in the team's answers to a visitor (conversations.views.chat_visitor_stop).{% endcomment %}
+<div class="shell">
+  <h1 class="display-lg">{% translate "No more mail" %}</h1>
+  <div class="cd-card">
+    {% if done %}
+      <p class="body-lg">{% blocktranslate with name=dojo.name %}Done: you get no more mail from {{ name }}'s team about your message. If you write to the dojo again, its answers come to you again.{% endblocktranslate %}</p>
+    {% else %}
+      <form class="cd-form" method="post">
+        {% csrf_token %}
+        <p class="body-lg">{% blocktranslate with name=dojo.name %}Stop the mails from {{ name }}'s team about your message?{% endblocktranslate %}</p>
+        <div class="cd-form__actions"><button type="submit" class="cd-btn cd-btn--primary label">{% translate "Stop the mails" %}</button></div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

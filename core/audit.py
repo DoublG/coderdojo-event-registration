@@ -114,7 +114,10 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     # A chat between a dojo and a family (DATA_MODEL_MESSAGES.md §32): when it
     # started, and who reported it and why; opening a reported chat is an
     # access entry. Not the bookkeeping every message changes, nor the messages.
-    "conversations.Conversation": {"exclude_fields": ["last_message_at", "needs_answer"]},
+    "conversations.Conversation": {
+        # A visitor's name and address are in the row itself; the log records only who blocked it, and when.
+        "exclude_fields": ["last_message_at", "needs_answer", "visitor_name", "visitor_email", "visitor_language"]
+    },
 }
 
 
