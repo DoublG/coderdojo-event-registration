@@ -24,14 +24,21 @@ from .models import Badge, Belt, Event, NinjaBadge, Registration, RegistrationAn
 from .search import CACHE_KEY, upcoming_available_events
 
 
+def _day_at(days, hour=10):
+    """`days` from today at `hour` o'clock local time: test sessions that must
+    fall on one day stay on it whatever time the tests run."""
+    local = timezone.localtime(timezone.now() + timedelta(days=days))
+    return local.replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
 def _future_event(dojo, **kwargs):
-    now = timezone.now()
+    start = kwargs.get("start_time") or _day_at(7)
     defaults = {
         "name": "Session",
         "dojo": dojo,
         "status": Event.OPEN,
-        "start_time": now + timedelta(days=7),
-        "end_time": now + timedelta(days=7, hours=2),
+        "start_time": start,
+        "end_time": start + timedelta(hours=2),
         "places": 10,
     }
     defaults.update(kwargs)
@@ -115,7 +122,7 @@ class EventListSameDojoGroupingTests(TestCase):
     def test_same_day_same_dojo_events_are_clustered_and_marked(self):
         dojo = make_dojo("Ghent")
         other = make_dojo("Antwerp")
-        now = timezone.now()
+        now = _day_at(0)  # 10:00: the sessions below stay on their days
         morning = _future_event(dojo, name="Morning", start_time=now + timedelta(days=7, hours=1))
         between = _future_event(other, name="Between", start_time=now + timedelta(days=7, hours=2))
         afternoon = _future_event(dojo, name="Afternoon", start_time=now + timedelta(days=7, hours=3))
@@ -139,7 +146,7 @@ class EventListSameDojoGroupingTests(TestCase):
 
     def test_clustering_stays_within_each_day(self):
         dojo = make_dojo("Ghent")
-        now = timezone.now()
+        now = _day_at(0)  # 10:00: the sessions below stay on their days
         today_event = _future_event(dojo, name="Day 1", start_time=now + timedelta(days=7))
         tomorrow_event = _future_event(dojo, name="Day 2", start_time=now + timedelta(days=8))
 
@@ -151,7 +158,7 @@ class EventListSameDojoGroupingTests(TestCase):
     def test_clustering_never_moves_an_event_to_a_different_page(self):
         dojo = make_dojo("Ghent")
         other = make_dojo("Antwerp")
-        now = timezone.now()
+        now = _day_at(0)  # 10:00: the sessions below stay on their days
         # 20 events the same day at `dojo`, filling page 1, plus one more
         # event at `other` later that same day that must land on page 2.
         for i in range(20):

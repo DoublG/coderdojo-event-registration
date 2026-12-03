@@ -230,7 +230,10 @@ class DojoDetailViewTests(TestCase):
 
     def test_shows_every_session_on_the_soonest_date_with_one(self):
         dojo = make_dojo("Ghent")
-        day = timezone.now() + timedelta(days=2)
+        # 10:00 in two days: its other sessions stay on that day at any hour.
+        day = timezone.localtime(timezone.now() + timedelta(days=2)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
         morning = Event.objects.create(
             name="Morning", dojo=dojo, status=Event.OPEN, places=10, start_time=day, end_time=day
         )
@@ -266,7 +269,10 @@ class DojoDetailViewTests(TestCase):
 
     def test_sign_up_shortcut_only_shown_for_a_single_next_session(self):
         dojo = make_dojo("Ghent")
-        day = timezone.now() + timedelta(days=2)
+        # 10:00 in two days: its other sessions stay on that day at any hour.
+        day = timezone.localtime(timezone.now() + timedelta(days=2)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
         event = Event.objects.create(
             name="Only session", dojo=dojo, status=Event.OPEN, places=10, start_time=day, end_time=day
         )
