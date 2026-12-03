@@ -148,19 +148,11 @@ def dojo_event_team_self(request, dojo_id, event_id, action):
     dojo, since it only ever changes their own place."""
     access = require_dojo_access(request, dojo_id)
     event = get_object_or_404(Event, id=event_id, dojo=access.dojo)
-    if action not in ("join", "leave", "accept", "decline"):
+    if action not in session_team.SELF_ACTIONS:
         raise Http404
     if request.method == "POST":
         try:
-            if action in ("accept", "decline"):
-                invitation = session_team.open_invitation(event, access.membership)
-                if invitation is None:
-                    raise session_team.TeamError(_("There's no invitation to answer any more."))
-                getattr(session_team, action)(invitation, request.user)
-                changed = True
-            else:
-                change = session_team.join_team if action == "join" else session_team.leave_team
-                changed = change(event, access.membership)
+            changed = session_team.act_for_self(event, access.membership, request.user, action)
         except session_team.TeamError as problem:
             messages.error(request, str(problem))
         else:

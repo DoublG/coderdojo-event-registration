@@ -10,12 +10,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from accounts.models import Ninja
 from content.cache import promotions_showing
 from content.models import FAQ, Promotion
 from core.caching import cached
-from dojos.access import dojo_role
+from dojos.access import dojo_role, managing_membership
 from dojos.models import Dojo, DojoMembership
 
 from . import registrations, session_team
@@ -174,8 +175,50 @@ def event_detail(request, event_id):
             "event": event,
             "faqs": faqs,
             "all_registered": all_registered,
+            "public_team": session_team.public_team(event),
+            "helper": _helper_context(request.user, event),
         },
     )
+
+
+def _helper_context(user, event):
+    """For a champion or mentor of the session's dojo (`managing_membership`:
+    active, valid background check): their place on its team, for the
+    "Help at this session" card. None for everyone else."""
+    membership = managing_membership(user, event.dojo)
+    if membership is None:
+        return None
+    return {
+        "on_team": event.team.filter(pk=membership.pk).exists(),
+        "invitation": session_team.open_invitation(event, membership),
+        "can_change": session_team.takes_invitations(event),
+    }
+
+
+@login_required
+def event_team_help(request, event_id, action):
+    """A champion or mentor puts themselves on the session's team, takes
+    themselves off, or answers their invitation, from its public page (POST;
+    events.session_team.act_for_self). A 404 for anyone else."""
+    event = get_object_or_404(Event.objects.visible(), id=event_id)
+    membership = managing_membership(request.user, event.dojo)
+    if membership is None or action not in session_team.SELF_ACTIONS:
+        raise Http404
+    if request.method == "POST":
+        try:
+            if session_team.act_for_self(event, membership, request.user, action):
+                messages.success(request, HELP_MESSAGES[action])
+        except session_team.TeamError as problem:
+            messages.error(request, str(problem))
+    return redirect(reverse("event_detail", kwargs={"event_id": event.pk}) + "#help")
+
+
+HELP_MESSAGES = {
+    "join": gettext_lazy("Thanks! You're on this session's team."),
+    "accept": gettext_lazy("Thanks! You're on this session's team."),
+    "leave": gettext_lazy("You're off this session's team."),
+    "decline": gettext_lazy("Thanks for letting the team know."),
+}
 
 
 def _registrations_of(event, account):

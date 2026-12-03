@@ -40,6 +40,15 @@
   .eventdetail-root .markdown-content h4,
   .eventdetail-root .markdown-content h5,
   .eventdetail-root .markdown-content h6 { font-size: 16px; }
+  .eventdetail-root .event-team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
+  .eventdetail-root .event-team .cd-mentor__avatar { width: 48px; height: 48px; flex-shrink: 0; }
+  .eventdetail-root .event-team p { margin: 0; color: var(--ink); }
+  .eventdetail-root .event-team .cd-mentor__role { color: var(--ink-muted); }
+  .eventdetail-root .event-help { margin-top: var(--space-4); padding: var(--space-5); }
+  .eventdetail-root .event-help h2 { margin: 0 0 var(--space-2); color: var(--ink); }
+  .eventdetail-root .event-help p { margin: 0 0 var(--space-3); color: var(--ink); }
+  .eventdetail-root .event-help__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .eventdetail-root .event-help__actions form { margin: 0; }
   @media (max-width: 800px) {
     .eventdetail-root .event-layout { flex-direction: column; }
     .eventdetail-root .event-side { position: static; width: 100%; flex-basis: auto; }
@@ -96,6 +105,27 @@
             </section>
           {% endif %}
         {% endwith %}
+
+        {% comment %}
+        Who runs the session: its team that said yes, only those who let their
+        profile be shown (events.session_team.public_team).
+        {% endcomment %}
+        {% if public_team %}
+          <section>
+            <h2 class="heading-lg section-title">{% translate "Who's helping" %}</h2>
+            <ul class="event-team">
+              {% for member in public_team %}
+                <li class="cd-mentor">
+                  {% include "dojos/partials/_mentor_avatar.html" with mentor=member %}
+                  <div>
+                    <p class="cd-mentor__name heading-sm">{{ member.name }}</p>
+                    <p class="cd-mentor__role body-sm">{{ member.get_role_display }}{% if member.title %}, {{ member.title }}{% endif %}</p>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
 
         {% if faqs %}
           <section>
@@ -155,6 +185,39 @@
             </p>
           {% endif %}
         </div>
+
+        {% comment %}
+        A champion or mentor of the dojo signs up to help (or answers an
+        invitation) here; no invitation is needed (events.views.event_team_help).
+        {% endcomment %}
+        {% if helper %}
+          <section class="cd-card event-help" id="help" aria-labelledby="help-heading">
+            <h2 class="heading-sm" id="help-heading">{% translate "Helping at this session" %}</h2>
+            {% if messages %}
+              <div class="cd-form__notes" role="status">
+                {% for message in messages %}<p class="cd-form__note cd-form__note--{% if message.level_tag == 'error' %}error{% else %}success{% endif %} caption">{{ message }}</p>{% endfor %}
+              </div>
+            {% endif %}
+            <p class="body-sm">
+              {% if helper.on_team %}{% translate "You're on this session's team." %}
+              {% elif helper.invitation %}{% translate "You're invited to this session's team." %}
+              {% elif helper.can_change %}{% translate "Want to help? Put yourself on the team: no invitation needed." %}
+              {% else %}{% translate "You're not on this session's team." %}{% endif %}
+            </p>
+            {% if helper.can_change %}
+              <div class="event-help__actions">
+                {% if helper.on_team %}
+                  <form method="post" action="{% url 'event_team_help' event_id=event.id action='leave' %}">{% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "Take me off the team" %}</button></form>
+                {% elif helper.invitation %}
+                  <form method="post" action="{% url 'event_team_help' event_id=event.id action='accept' %}">{% csrf_token %}<button type="submit" class="cd-btn cd-btn--secondary label">{% translate "I'll be there" %}</button></form>
+                  <form method="post" action="{% url 'event_team_help' event_id=event.id action='decline' %}">{% csrf_token %}<button type="submit" class="cd-btn cd-btn--ghost label">{% translate "I can't" %}</button></form>
+                {% else %}
+                  <form method="post" action="{% url 'event_team_help' event_id=event.id action='join' %}">{% csrf_token %}<button type="submit" class="cd-btn cd-btn--secondary label">{% translate "Put me on the team" %}</button></form>
+                {% endif %}
+              </div>
+            {% endif %}
+          </section>
+        {% endif %}
       </aside>
     </div>
 

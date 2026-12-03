@@ -2691,6 +2691,59 @@ class SessionTeamInvitationTests(TestCase):
         self.assertTrue(session_team.join_team(self.event, self.membership))
         self.assertFalse(TeamInvitation.objects.exists())
 
+    def test_the_public_page_shows_who_said_yes_and_allows_it(self):
+        from django.urls import reverse
+
+        from dojos.testing import add_member, make_mentor
+
+        from . import session_team
+
+        hidden = make_mentor(username="inv-hidden", first_name="Hugo", show_on_team_pages=False)
+        add_member(self.dojo, hidden, DojoMembership.MENTOR)
+        self._save_form([self.membership, self.dojo.memberships.get(user=hidden)])
+        page = reverse("event_detail", kwargs={"event_id": self.event.pk})
+        self.assertNotContains(self.client.get(page), "Who&#x27;s helping")  # invited isn't yes
+        session_team.accept(self._invitation(), self.mentor)
+        session_team.accept(TeamInvitation.objects.get(membership__user=hidden), hidden)
+        response = self.client.get(page)
+        self.assertEqual(response.context["public_team"], [self.membership])
+        self.assertContains(response, "Mia")
+        self.assertNotContains(response, "Hugo")
+
+    def test_a_mentor_signs_up_to_help_from_the_public_page(self):
+        from django.urls import reverse
+
+        page = reverse("event_detail", kwargs={"event_id": self.event.pk})
+        self.client.force_login(self.mentor)
+        self.assertContains(self.client.get(page), "Put me on the team")
+        url = reverse("event_team_help", kwargs={"event_id": self.event.pk, "action": "join"})
+        self.assertRedirects(self.client.post(url), page + "#help", fetch_redirect_response=False)
+        self.assertTrue(self.event.team.filter(pk=self.membership.pk).exists())
+        self.assertContains(self.client.get(page), "Take me off the team")
+        self.client.post(reverse("event_team_help", kwargs={"event_id": self.event.pk, "action": "leave"}))
+        self.assertFalse(self.event.team.exists())
+
+    def test_answering_an_invitation_from_the_public_page(self):
+        from django.urls import reverse
+
+        self._save_form([self.membership])
+        self.client.force_login(self.mentor)
+        self.client.post(reverse("event_team_help", kwargs={"event_id": self.event.pk, "action": "accept"}))
+        self.assertEqual(self._invitation().status, TeamInvitation.ACCEPTED)
+
+    def test_only_the_dojos_champion_and_mentors_get_the_help_card(self):
+        from django.urls import reverse
+
+        page = reverse("event_detail", kwargs={"event_id": self.event.pk})
+        parent = User.objects.create(username="inv-parent")
+        self.client.force_login(parent)
+        self.assertIsNone(self.client.get(page).context["helper"])
+        url = reverse("event_team_help", kwargs={"event_id": self.event.pk, "action": "join"})
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.mentor)
+        bad = reverse("event_team_help", kwargs={"event_id": self.event.pk, "action": "boss"})
+        self.assertEqual(self.client.post(bad).status_code, 404)
+
     def test_an_invitation_to_a_cancelled_session_cant_be_accepted(self):
         from . import session_team
 

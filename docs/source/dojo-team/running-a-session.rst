@@ -100,11 +100,19 @@ again. Saving the form again doesn't mail anyone twice. For a session that
 has started or is cancelled, the form just records who ran it, with no
 invitations.
 
-**Putting yourself on it.** A champion or mentor doesn't need an
-invitation: the **Your part** section of the **Team** card has **Put me on
-the team** and, once you're on it, **Take me off the team**. It only ever
-changes your own place, works until the session starts, and not for a
-cancelled session.
+**Putting yourself on it.** A champion or mentor never needs an
+invitation; it only makes it quicker. On the session's public page, the
+**Helping at this session** card has **Put me on the team** (or, with an
+invitation, **I'll be there** and **I can't**), and once you're on it,
+**Take me off the team**. The **Your part** section of the **Team** card on
+the session's admin page does the same. It only ever changes your own
+place, works until the session starts, and not for a cancelled session.
+Joining also works after you said no to an invitation.
+
+**Who families see.** The session's public page lists its team under
+**Who's helping**: only those who said yes or put themselves on, and only
+if they let their profile be shown on the team pages (the same choice as
+your dojo's team page).
 
 Being on the team puts you on the session's attendance list, which records
 who was there.

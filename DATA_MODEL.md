@@ -477,6 +477,11 @@ erDiagram
   open one counts as accepted); refused for a session that started or is
   cancelled, for dormant memberships, youth mentors and another dojo's
   membership. Who was actually there is still `TeamAttendance`.
+  The same buttons are on the session's **public page**
+  (`events.views.event_team_help`, `session_team.act_for_self`, for a
+  `dojos.access.managing_membership` only), which also lists the team under
+  *Who's helping* (`session_team.public_team`: `Event.team` members whose
+  `User.show_on_team_pages` is on, the dojo team page's own choice).
 - **Places:** `Event.places_left` = `places` − confirmed registrations
   (those with `waiting_list=False`). When a confirmed place is cancelled,
   the next person on the waiting list is promoted and the dojo's team (its

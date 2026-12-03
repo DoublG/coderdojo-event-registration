@@ -234,6 +234,38 @@ def leave_team(event: Event, membership: "DojoMembership") -> bool:
     return True
 
 
+SELF_ACTIONS = ("join", "leave", "accept", "decline")
+
+
+def act_for_self(event: Event, membership: "DojoMembership", user: "User", action: str) -> bool:
+    """A champion or mentor's own button on a session's page (its public
+    page or its admin page): put themselves on or off the team, or answer
+    their invitation. Whether it changed anything."""
+    if action in ("accept", "decline"):
+        invitation = open_invitation(event, membership)
+        if invitation is None:
+            raise TeamError(_("There's no invitation to answer any more."))
+        (accept if action == "accept" else decline)(invitation, user)
+        return True
+    if action == "join":
+        return join_team(event, membership)
+    if action == "leave":
+        return leave_team(event, membership)
+    raise TeamError(_("Unknown action."))
+
+
+def public_team(event: Event) -> list["DojoMembership"]:
+    """The team the session's public page shows: who said yes (`Event.team`)
+    and lets their profile be shown (`User.show_on_team_pages`, the same
+    choice as the dojo's team page), the champion first, then mentors and
+    youth mentors."""
+    return list(
+        event.team.filter(user__show_on_team_pages=True)
+        .select_related("user__ninja")
+        .order_by("role", "user__first_name")
+    )
+
+
 def open_invitation(event: Event, membership: "DojoMembership") -> TeamInvitation | None:
     """The member's invitation to this session that's still to be answered."""
     invitation = event.team_invitations.filter(membership=membership, status=TeamInvitation.INVITED).first()

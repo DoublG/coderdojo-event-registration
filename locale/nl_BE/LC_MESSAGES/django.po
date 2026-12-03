@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 07:40+0000\n"
+"POT-Creation-Date: 2026-12-03 07:51+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -1087,7 +1087,7 @@ msgstr "Komende sessies"
 #: accounts/templates/accounts/child_detail.html:150
 #: accounts/templates/accounts/child_detail.html:196
 #: dojos/templates/dojos/dojo_event_list.html:23 events/forms.py:64
-#: events/forms.py:162 events/templates/events/event_detail.html:122
+#: events/forms.py:162 events/templates/events/event_detail.html:153
 #: events/templates/events/event_list.html:70
 msgid "Date"
 msgstr "Datum"
@@ -1145,7 +1145,7 @@ msgstr "%(child)s uitschrijven voor %(event)s?"
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
 #: dojos/templates/dojos/dojo_event_detail.html:63
 #: dojos/templates/dojos/dojo_event_list.html:41 events/models.py:56
-#: events/templates/events/event_detail.html:143
+#: events/templates/events/event_detail.html:174
 msgid "Cancelled"
 msgstr "Geannuleerd"
 
@@ -8963,7 +8963,7 @@ msgstr "Dojo's"
 
 #: core/templates/core/menu.html:23 dojos/forms.py:242
 #: dojos/templates/dojos/dojo_list.html:47 events/forms.py:71
-#: events/templates/events/event_detail.html:134
+#: events/templates/events/event_detail.html:165
 #: events/templates/events/event_list.html:78
 msgid "Language"
 msgstr "Taal"
@@ -9222,7 +9222,7 @@ msgstr ""
 #: dojos/forms.py:224 dojos/forms.py:269
 #: dojos/templates/dojos/dojo_list.html:40
 #: dojos/templates/dojos/partials/_event_form_fields.html:38 events/forms.py:56
-#: events/templates/events/event_detail.html:126
+#: events/templates/events/event_detail.html:157
 #: events/templates/events/event_list.html:59
 msgid "Location"
 msgstr "Locatie"
@@ -9509,7 +9509,7 @@ msgstr ""
 msgid "You're now the champion of %(dojo)s."
 msgstr "Je bent nu de champion van %(dojo)s."
 
-#: dojos/team.py:259 dojos/views/team_pages.py:204
+#: dojos/team.py:259 dojos/views/team_pages.py:204 events/session_team.py:254
 msgid "Unknown action."
 msgstr "Onbekende actie."
 
@@ -9896,7 +9896,7 @@ msgstr "Sessies in het %(languages)s"
 
 #: dojos/templates/dojos/dojo_detail.html:112
 #: dojos/templates/dojos/dojo_detail.html:147
-#: events/templates/events/event_detail.html:151
+#: events/templates/events/event_detail.html:182
 #: pages/templates/pages/home.html:74 pages/templates/pages/home.html:207
 msgid "Sign up now"
 msgstr "Schrijf je nu in"
@@ -9982,7 +9982,7 @@ msgid "To be confirmed"
 msgstr "Nog te bevestigen"
 
 #: dojos/templates/dojos/dojo_detail.html:244
-#: events/templates/events/event_detail.html:130
+#: events/templates/events/event_detail.html:161
 msgid "Ages"
 msgstr "Leeftijd"
 
@@ -10172,6 +10172,7 @@ msgid "Your part"
 msgstr "Jouw rol"
 
 #: dojos/templates/dojos/dojo_event_detail.html:142
+#: events/templates/events/event_detail.html:204
 #: events/templates/events/team_invitation.html:46
 msgid "You're on this session's team."
 msgstr "Je staat in het team van deze sessie."
@@ -10182,28 +10183,34 @@ msgid "%(name)s invited you to this session's team."
 msgstr "%(name)s nodigde je uit voor het team van deze sessie."
 
 #: dojos/templates/dojos/dojo_event_detail.html:143
+#: events/templates/events/event_detail.html:205
 msgid "You're invited to this session's team."
 msgstr "Je bent uitgenodigd voor het team van deze sessie."
 
 #: dojos/templates/dojos/dojo_event_detail.html:144
+#: events/templates/events/event_detail.html:207
 msgid "You're not on this session's team."
 msgstr "Je staat niet in het team van deze sessie."
 
 #: dojos/templates/dojos/dojo_event_detail.html:150
+#: events/templates/events/event_detail.html:215
 #: events/templates/events/team_invitation.html:52
 msgid "I can't"
 msgstr "Ik kan niet"
 
 #: dojos/templates/dojos/dojo_event_detail.html:153
+#: events/templates/events/event_detail.html:214
 #: events/templates/events/team_invitation.html:51
 msgid "I'll be there"
 msgstr "Ik ben erbij"
 
 #: dojos/templates/dojos/dojo_event_detail.html:158
+#: events/templates/events/event_detail.html:212
 msgid "Take me off the team"
 msgstr "Haal me uit het team"
 
 #: dojos/templates/dojos/dojo_event_detail.html:158
+#: events/templates/events/event_detail.html:217
 msgid "Put me on the team"
 msgstr "Zet me in het team"
 
@@ -11099,7 +11106,7 @@ msgid "Choose a template"
 msgstr "Kies een sjabloon"
 
 #: dojos/templates/dojos/partials/_event_form_fields.html:73
-#: events/templates/events/event_detail.html:82
+#: events/templates/events/event_detail.html:91
 msgid "About this session"
 msgstr "Over deze sessie"
 
@@ -11347,23 +11354,19 @@ msgstr "Mail over de nieuwe datum of uren"
 msgid "Mail about the new number of places"
 msgstr "Mail over het nieuwe aantal plaatsen"
 
-#: dojos/views/event_pages.py:158
-msgid "There's no invitation to answer any more."
-msgstr "Er is geen uitnodiging meer om op te antwoorden."
-
-#: dojos/views/event_pages.py:173 dojos/views/event_pages.py:174
+#: dojos/views/event_pages.py:165 dojos/views/event_pages.py:166
 msgid "You're on this session's team now."
 msgstr "Je staat nu in het team van deze sessie."
 
-#: dojos/views/event_pages.py:175
+#: dojos/views/event_pages.py:167 events/views.py:219
 msgid "You're off this session's team."
 msgstr "Je staat niet meer in het team van deze sessie."
 
-#: dojos/views/event_pages.py:176
+#: dojos/views/event_pages.py:168
 msgid "You said no. The team that invited you gets a notification."
 msgstr "Je zei nee. Wie je uitnodigde krijgt een melding."
 
-#: dojos/views/event_pages.py:185
+#: dojos/views/event_pages.py:177
 #, python-format
 msgid "Invitation mailed to %(names)s: they're on the team once they say yes."
 msgstr ""
@@ -11665,7 +11668,7 @@ msgstr "Plaats op de kaart"
 msgid "Aimed at"
 msgstr "Voor"
 
-#: events/forms.py:254 events/templates/events/event_detail.html:90
+#: events/forms.py:254 events/templates/events/event_detail.html:99
 msgid "Pathways this session covers"
 msgstr "Leertrajecten in deze sessie"
 
@@ -12092,12 +12095,12 @@ msgstr "De vragen voor deze sessie zijn gewijzigd, kijk ze opnieuw na."
 msgid "That question isn't one of this session's."
 msgstr "Die vraag hoort niet bij deze sessie."
 
-#: events/registrations.py:66 events/views.py:206
+#: events/registrations.py:66 events/views.py:249
 msgid "Registrations for this session haven't opened yet."
 msgstr "De inschrijvingen voor deze sessie zijn nog niet open."
 
 #: events/registrations.py:67 events/templates/events/event_signup.html:85
-#: events/views.py:208
+#: events/views.py:251
 msgid "Registrations for this session are closed."
 msgstr "De inschrijvingen voor deze sessie zijn gesloten."
 
@@ -12123,9 +12126,9 @@ msgid "No place is free."
 msgstr "Er is geen plaats vrij."
 
 # | msgid "No past sessions yet."
-#: events/registrations.py:203 events/session_team.py:298
-#: events/templates/events/event_detail.html:68
-#: events/templates/events/event_detail.html:154
+#: events/registrations.py:203 events/session_team.py:330
+#: events/templates/events/event_detail.html:77
+#: events/templates/events/event_detail.html:185
 msgid "This session is cancelled."
 msgstr "Deze sessie is geannuleerd."
 
@@ -12199,59 +12202,67 @@ msgstr "%(name)s helpt mee op %(event)s op %(day)s."
 msgid "%(name)s can't help at %(event)s on %(day)s."
 msgstr "%(name)s kan niet helpen op %(event)s op %(day)s."
 
-#: events/session_team.py:262
+#: events/session_team.py:247
+msgid "There's no invitation to answer any more."
+msgstr "Er is geen uitnodiging meer om op te antwoorden."
+
+#: events/session_team.py:294
 msgid "This invitation is for someone else."
 msgstr "Deze uitnodiging is voor iemand anders."
 
-#: events/session_team.py:264 events/templates/events/team_invitation.html:57
+#: events/session_team.py:296 events/templates/events/team_invitation.html:57
 msgid "The team withdrew this invitation."
 msgstr "Het team heeft deze uitnodiging ingetrokken."
 
-#: events/session_team.py:266
+#: events/session_team.py:298
 msgid "You already answered this invitation."
 msgstr "Je hebt deze uitnodiging al beantwoord."
 
-#: events/session_team.py:268
+#: events/session_team.py:300
 msgid "This session has started or is cancelled."
 msgstr "Deze sessie is begonnen of geannuleerd."
 
-#: events/session_team.py:270
+#: events/session_team.py:302
 msgid "You're not on this dojo's team any more."
 msgstr "Je staat niet meer in het team van deze dojo."
 
-#: events/session_team.py:294
+#: events/session_team.py:326
 msgid "You're not on this dojo's team."
 msgstr "Je staat niet in het team van deze dojo."
 
-#: events/session_team.py:296
+#: events/session_team.py:328
 msgid "Only the champion and mentors can put themselves on a session's team."
 msgstr ""
 "Alleen de champion en de mentors kunnen zichzelf in het team van een sessie "
 "zetten."
 
-#: events/session_team.py:300
+#: events/session_team.py:332
 msgid "This session has already started."
 msgstr "Deze sessie is al begonnen."
 
-#: events/templates/events/event_detail.html:68
+#: events/templates/events/event_detail.html:77
 msgid ""
 "It won't take place. If your child was signed up, there's nothing you need "
 "to do."
 msgstr ""
 "Ze gaat niet door. Was je kind ingeschreven, dan hoef je niets te doen."
 
-#: events/templates/events/event_detail.html:102
+#: events/templates/events/event_detail.html:116
+msgid "Who's helping"
+msgstr "Wie helpt er mee"
+
+#: events/templates/events/event_detail.html:133
 #: pathways/templates/pathways/pathway_detail.html:123
 msgid "Questions"
 msgstr "Vragen"
 
-#: events/templates/events/event_detail.html:139
+#: events/templates/events/event_detail.html:170
 #: events/templates/events/partials/_event_row.html:28
 #, python-format
 msgid "Register on %(host)s"
 msgstr "Inschrijven op %(host)s"
 
-#: events/templates/events/event_detail.html:140
+#: events/templates/events/event_detail.html:171
 msgid ""
 "Registration for this event happens on its own website, not on CoderDojo "
 "Belgium."
@@ -12259,43 +12270,51 @@ msgstr ""
 "Inschrijven voor dit evenement gebeurt op de eigen website ervan, niet op "
 "CoderDojo Belgium."
 
-#: events/templates/events/event_detail.html:145
+#: events/templates/events/event_detail.html:176
 msgid "Already signed up"
 msgstr "Al ingeschreven"
 
 # | msgid "Registering another child?"
-#: events/templates/events/event_detail.html:147
+#: events/templates/events/event_detail.html:178
 msgid "Registrations not open yet"
 msgstr "Inschrijvingen nog niet open"
 
-#: events/templates/events/event_detail.html:149
+#: events/templates/events/event_detail.html:180
 #: events/templates/events/event_signup.html:71
 #: events/templates/events/partials/_event_row.html:32
 msgid "Registrations closed"
 msgstr "Inschrijvingen gesloten"
 
-#: events/templates/events/event_detail.html:154
+#: events/templates/events/event_detail.html:185
 msgid "Every child on your account is already signed up"
 msgstr "Al je kinderen zijn al ingeschreven"
 
 # | msgid "Registering another child?"
-#: events/templates/events/event_detail.html:154
+#: events/templates/events/event_detail.html:185
 #, python-format
 msgid "Registrations open on %(when)s"
 msgstr "Inschrijvingen openen op %(when)s"
 
-#: events/templates/events/event_detail.html:154
+#: events/templates/events/event_detail.html:185
 msgid "This session isn't accepting new registrations"
 msgstr "Deze sessie aanvaardt geen nieuwe inschrijvingen"
 
-#: events/templates/events/event_detail.html:154
+#: events/templates/events/event_detail.html:185
 #, python-format
 msgid "%(left)s of %(total)s spots left"
 msgstr "nog %(left)s van de %(total)s plaatsen vrij"
 
-#: events/templates/events/event_detail.html:154
+#: events/templates/events/event_detail.html:185
 msgid "Full — join the waitlist"
 msgstr "Volzet: zet je op de wachtlijst"
+
+#: events/templates/events/event_detail.html:197
+msgid "Helping at this session"
+msgstr "Meehelpen op deze sessie"
+
+#: events/templates/events/event_detail.html:206
+msgid "Want to help? Put yourself on the team: no invitation needed."
+msgstr "Wil je helpen? Zet jezelf in het team: je hebt geen uitnodiging nodig."
 
 #: events/templates/events/event_list.html:3
 #: events/templates/events/event_list.html:52
@@ -12593,13 +12612,17 @@ msgstr "Deze sessie is begonnen of geannuleerd: de uitnodiging is afgesloten."
 msgid "Open the session in your dojo's admin area"
 msgstr "Open de sessie in het beheer van je dojo"
 
-#: events/views.py:299
-msgid "Thanks! You're on the session's team."
-msgstr "Bedankt! Je staat in het team van de sessie."
+#: events/views.py:217 events/views.py:218
+msgid "Thanks! You're on this session's team."
+msgstr "Bedankt! Je staat in het team van deze sessie."
 
-#: events/views.py:301
+#: events/views.py:220 events/views.py:344
 msgid "Thanks for letting the team know."
 msgstr "Bedankt om het team te laten weten."
+
+#: events/views.py:342
+msgid "Thanks! You're on the session's team."
+msgstr "Bedankt! Je staat in het team van de sessie."
 
 #: geo/templates/geo/widgets/point_picker.html:8
 #, python-brace-format
