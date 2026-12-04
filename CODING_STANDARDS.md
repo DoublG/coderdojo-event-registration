@@ -301,13 +301,15 @@ exceptions.
 | `events.views.event_signup` | 22 | 11 | `events.forms.SignUpForm` reads and checks the ticked children |
 | `dojos.views.dojo_team_action` | 21 | 12 | `TEAM_ACTIONS`: a small handler per action, with what it needs |
 
-**Maintainability index** (radon, 0–100, A above 19): every module ranks A **except two of the chat's**:
-`conversations/services.py` (0.0, 1,560 lines: every change to a chat) and `conversations/queries.py` (5.8,
-910 lines). The chat's views (`conversations/views.py`, 0.0) became a package by area on 4 December 2026
-(`conversations/views/`: the shared helpers, the chat app, team chats, groups, visitors), each module 22 or
-more. **Split those two next**, by the sections they already have (writing, team chats, groups,
-polls, reading, push), the way `mailing/manage/` was; the tests that patch `services._broadcast` and
-`services.MAX_GROUP_FAMILIES` then patch the module that holds them. The three large views modules that
+**Maintainability index** (radon, 0–100, A above 19): every module ranks A. The chat's three large modules
+ranked C (`conversations/services.py` 0.0, 1,560 lines; `views.py` 0.0; `queries.py` 5.8) and became
+packages by area on 4 December 2026, each module re-exporting from `__init__.py` so callers didn't change:
+`conversations/services/` (base, unread, live, team, opening, writing, polls, changes, reading, saved,
+devices; the lowest `writing.py` 25.1), `conversations/queries/` (lists, bubbles, timeline, search; the
+lowest `bubbles.py` 22.4) and `conversations/views/` (the shared helpers, the chat app, team chats, groups,
+visitors; the lowest `chats.py` 22.4). A test that patches a name patches the module that holds it
+(`services.live._broadcast`, `services.team.MAX_GROUP_FAMILIES`), and a module of a package calls a
+name through its module when a test patches it (`live._broadcast`). The three large views modules that
 were lowest on 2 October (`mailing/manage.py` 24.6, `accounts/views.py` 24.9, `dojos/views.py` 26.0) are
 packages by area too (`dojos/views/`, `accounts/views/`, `mailing/manage/` and `campaigns/manage/`).
 

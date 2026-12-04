@@ -916,9 +916,8 @@ Ruff's <code>C901</code> doesn't count <code>and</code>/<code>or</code>, compreh
 let them through. They were split on 4 December 2026, the behaviour unchanged and the whole suite as the check
 (<code>bubbles</code> 51 to 2, the report settings' <code>to_viewer</code> 31 to 10, the chat list 29 to 9); the
 highest of the site is now 20, and a gate that counts as radon does fails any new one. The chat's views became a
-package by area, as the three large views modules did in October. Two of the chat's modules still rank C for
-maintainability (<code>conversations/services.py</code> and <code>queries.py</code>, 1,560 and 910 lines): the next
-to split.</p>
+package by area, as the three large views modules did in October, and so did its services and queries
+(1,560 and 910 lines, both ranked C for maintainability): every module of the site ranks A again.</p>
 {chart("complexity-ranks", "Cyclomatic complexity of every function (radon).", QUALITY_CHARTS)}
 {
         chart(

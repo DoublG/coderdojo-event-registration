@@ -1164,7 +1164,7 @@ class AnnouncementTests(ChatTestMixin, TestCase):
         services.write(announcements, self.champion, "Doors open at 13:30", side=Side.TEAM)
         services.sync_members(announcements)
         self.assertTrue(announcements.participants.filter(user=self.other_parent).exists())
-        with mock.patch.object(services, "_broadcast") as broadcast, self.captureOnCommitCallbacks(execute=True):
+        with mock.patch.object(services.live, "_broadcast") as broadcast, self.captureOnCommitCallbacks(execute=True):
             services.mark_read(announcements, self.parent, Side.FAMILY)
         readers = set(broadcast.call_args.args[2])
         self.assertIn(self.champion.pk, readers)
@@ -1173,7 +1173,7 @@ class AnnouncementTests(ChatTestMixin, TestCase):
     def test_live_updates_go_out_in_one_trip(self):
         layer = mock.Mock()
         layer.group_send = mock.AsyncMock()
-        with mock.patch.object(services, "get_channel_layer", return_value=layer):
+        with mock.patch.object(services.live, "get_channel_layer", return_value=layer):
             services._broadcast(1, 2, [self.parent.pk, self.other_parent.pk, self.parent.pk], new=True)
         self.assertEqual(
             sorted(call.args[0] for call in layer.group_send.await_args_list),
@@ -1357,7 +1357,7 @@ class AnnouncementTests(ChatTestMixin, TestCase):
         )
         group = Conversation.objects.get(kind=Conversation.ANNOUNCEMENT_GROUP, follows=Conversation.MANUAL)
         self.assertEqual(set(services.group_families(group)), {self.parent, self.other_parent})
-        with patch.object(services, "MAX_GROUP_FAMILIES", 1):
+        with patch.object(services.team, "MAX_GROUP_FAMILIES", 1):
             with self.assertRaises(ConversationError):
                 services.create_group(self.dojo, self.mentor, "Too big", [self.ninja, self.other_child])
         stranger, stranger_child = make_family("stranger")

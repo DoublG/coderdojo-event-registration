@@ -327,7 +327,7 @@ any of those mails by email** and the answer lands in the chat.
     `django.contrib.messages`), in the domain layer of `[tool.importlinter]`. It reads
     `mailing.EmailMessage` for the tiles; `mailing` never imports it and gets the reply address
     through a hook `conversations` registers in its `AppConfig.ready()`. Every change goes through
-    `conversations/services.py` (`write`, `edit`, `delete`, `react`, `pin`, `mark_read`, `mark_done`,
+    `conversations/services/` (a package by area; `write`, `edit`, `delete`, `react`, `pin`, `mark_read`, `mark_done`,
     `mute`, `archive`, `report`, `create_group`, `start_direct`, `add_members`, `leave`, `vote`,
     `schedule`, `cancel_scheduled`,
     `sync_members`, `post_email_reply`; `ConversationError` with a user-facing message); views,

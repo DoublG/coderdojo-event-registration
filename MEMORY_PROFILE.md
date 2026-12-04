@@ -308,7 +308,7 @@ follows the language it's shown in). The page figures above were measured before
 
 ### 3. The chat's Announcements, for the team: fixed on 4 December 2026 (1.6 MB to 0.8 MB)
 
-[`conversations/queries.py`](conversations/queries.py), `_group_summaries`: under each message in
+[`conversations/queries/bubbles.py`](conversations/queries/bubbles.py), `_group_summaries`: under each message in
 Announcements or an announcement group, the team sees how many families it reached and how (mailed, pushed,
 not told, undeliverable). It read every `Delivery` of the page's messages with `select_related("mail")`, so
 every family's copy of every mail came along, subject and body included: 50 messages × 64 families, 1.6 MB,
