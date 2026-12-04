@@ -265,7 +265,36 @@ keep counts twice (two children). At 180000 two grown children add at most about
 at 220000 it would be about 120 MiB, past 512, which is why 200000 was lowered to 160000 on 7 October 2026.
 **To do on production:** change `--max-memory-per-child 160000` to `180000` in both commands of Level27's
 *celery* worker component (`LEVEL27_DEPLOYMENT.md`), then watch the Celery role's `process_memory_bytes`
-and the worker log's "exceeded memory limit" lines for a week. The history:
+and the worker log's "exceeded memory limit" lines for a week.
+
+**What a child's memory is, and what was cut from it** (4 December 2026). The limit compares the child's
+*peak RSS* (billiard reads `ru_maxrss`, since psutil isn't installed), and RSS counts the pages a forked
+child still shares with its parent. Of an idle child's 152 MiB only **15 MiB were its own**; 137 MiB were
+the site the parent had loaded before forking, which the component's memory (`memory.high`) counts once,
+not per child. So the limit really reads "the whole loaded site plus what one task adds", and making the
+loaded site smaller gives the tasks room. Two things were loaded that a worker never uses:
+Celery's Django fixup ran Django's system checks at start-up, which import the whole URLconf (every view,
+the API, the admin): skipped now (`CELERY_SKIP_CHECKS`, set in `website/celery.py`; `manage.py check` still
+runs in the deploy and in CI). And `daphne` and the debug toolbar were in `INSTALLED_APPS` with DEBUG off
+too: daphne's app imports its server (Twisted, Autobahn, pyOpenSSL), the toolbar `django.test` and jinja2;
+both are now there with DEBUG on only (production serves with gunicorn and uvicorn). Measured on a real
+`mailing` worker with DEBUG off and five of the scheduled jobs (MiB; *own* is the child's private memory,
+USS from `/proc/<pid>/smaps_rollup`):
+
+| Child | RSS idle | Own idle | RSS after the jobs | Own after the jobs |
+|---|---:|---:|---:|---:|
+| Before | 152 | 15 | 176 | 47 |
+| Without the start-up checks | 136 | 15 | 165 | 49 |
+| Also without daphne and the toolbar (now) | **123** | 16 | **151** | 49 |
+
+A web process (Django and the URLconf, as a gunicorn worker loads them) went from 120–123 to **103 MiB**
+(RssAnon), each of the web workers. The development figures include numpy, which Autobahn imports when it's
+installed (the dev requirements have it, production's don't), so production saves about 6 MiB less per
+process. `gc.freeze()` before forking was already there (`website/celery.py`) and adds nothing here. What
+the jobs add is the peak during a job that the allocator keeps, not data kept: after the five jobs only 1.2
+MB of Python objects were left in the child; nearly all of the growth is the engagement rebuild (27 MiB on
+the dev data). At 180000 that leaves a child about 50 MiB above its new start instead of about 24.
+The history:
 
 This section's earlier measurements used `--max-memory-per-child 200000` (200 MB,
 compared with the child's peak RSS after each task). **Production's actual worker component commands use
@@ -838,6 +867,9 @@ In order of urgency.
    **To do on production:** `--max-memory-per-child 180000` in both commands of the *celery* worker
    component in Level27's panel ([Memory per component](#memory-per-component)): above the 162 MiB the
    children peaked at under load, and still inside the component's 512 MiB with two grown children.
+   Most of a child's RSS is shared with its parent: workers now skip Django's start-up checks, and
+   daphne and the debug toolbar load only with DEBUG on, so an idle child is at 123 MiB (fixed on
+   4 December 2026, [Memory per component](#memory-per-component)).
 12. **`/metrics/` added up memory of stopped processes** (monitoring). **Fixed on 4 December 2026:** a
    Celery child removes its report when it exits, and reports of processes that are gone are left out;
    Celery showed 1.2–1.6 GB under load, really about 450 MB.

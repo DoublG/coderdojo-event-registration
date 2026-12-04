@@ -321,7 +321,20 @@ to nothing, if a dojo ever has thousands of families.
 The same page told every family with the chat app open that one family had read, one Redis round trip per
 family: 557 ms against 95 ms without the live updates, now 148 ms (`CAPACITY.md`, "With the chat").
 
-### 4. Fine as they are
+### 4. Before any function runs: what every process loads (4 December 2026)
+
+The profile above counts what functions take; a process first takes what it imports. With DEBUG off, a
+process that has loaded the site holds about 120 MiB of its own (RssAnon) before serving anything: Django
+itself 22 MiB, our apps 14 MiB together, redis 7.5 MiB, pydantic and django-ninja 6 MiB, celery and kombu
+5 MiB, webauthn and pyasn1 4 MiB (charged per top-level package by an import hook). Two were loaded for
+nothing: `daphne` (Twisted, Autobahn, pyOpenSSL; about 15 MiB) and the debug toolbar (`django.test`,
+jinja2, pstats; about 5 MiB) were in `INSTALLED_APPS` with DEBUG off too, and are now added only with
+DEBUG on (`website/settings.py`): a web process is at 103 MiB. A Celery worker also loaded the whole
+URLconf through Django's system checks at start-up; it skips them now (`website/celery.py`), and a forked
+child starts at 123 MiB RSS instead of 152. Why that matters for Celery's per-child limit, and the
+measurements: `CAPACITY.md`, "Memory per component".
+
+### 5. Fine as they are
 
 | Function or job | Peak | Why it's fine |
 |---|---:|---|
@@ -371,6 +384,9 @@ These follow from what was measured; they're how the functions that are fine alr
   fails on a `lazy()` call inside a function.
 - **Keep data in the cache, not in the process.** The caches are in Redis (`core/caching.py`); a
   module-level dict that fills up with data lives as long as the worker and is copied per worker.
+- **Load in a process only what it uses.** A development tool goes in `INSTALLED_APPS` with DEBUG on only;
+  an import made at start-up stays in every web worker and every Celery child (the children share it with
+  their parent, but Celery's memory limit counts it).
 - **Look at "own peak" to find the function to change**: its callers repeat its peak, its own peak is where
   the memory is taken.
 
