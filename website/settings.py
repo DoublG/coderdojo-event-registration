@@ -465,11 +465,7 @@ CELERY_TASK_ROUTES = {
 # Application definition
 
 INSTALLED_APPS = [
-    # Must be first — this is what makes `manage.py runserver` transparently
-    # serve over ASGI (via Daphne) instead of the default WSGI dev server,
-    # which is what lets notifications/consumers.py's WebSocket route work
-    # with zero changes to how the devcontainer/docs already invoke runserver.
-    "daphne",
+    # daphne goes first with DEBUG on (below the list).
     # Django's admin with pages.admin_site.AdminSite as admin.site: it applies
     # the organisation's sign-in policy (accounts.sign_in) to /admin/.
     "pages.admin_apps.AdminConfig",
@@ -480,7 +476,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "django.contrib.staticfiles",
     "django.contrib.gis",
-    "debug_toolbar",
+    # debug_toolbar here with DEBUG on (below).
     "core",
     "geo",
     "accounts",
@@ -553,8 +549,19 @@ MIDDLEWARE = [
     # MessageMiddleware (it leaves a message when it logs someone out).
     "accounts.middleware.SignInRequirementMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]
+
+# Development tools, only with DEBUG on. Production serves the site with
+# gunicorn and uvicorn and never shows the toolbar, but loading them costs
+# every process memory: daphne's app imports its server (Twisted, Autobahn,
+# pyOpenSSL), the toolbar django.test and jinja2. In a Celery child that was
+# about 13 MB of the limit that recycles it (CAPACITY.md, "Memory per component").
+if DEBUG:
+    # First: its runserver replaces Django's and serves the site over ASGI, so
+    # the WebSockets (notifications, the chat) work under `manage.py runserver`.
+    INSTALLED_APPS.insert(0, "daphne")
+    INSTALLED_APPS.insert(INSTALLED_APPS.index("django.contrib.gis") + 1, "debug_toolbar")
+    MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
 
 if SILK_ENABLED:
     INSTALLED_APPS.append("silk")
@@ -599,7 +606,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "website.wsgi.application"
-# What `daphne` (see INSTALLED_APPS) actually serves `runserver` through —
+# What `daphne` (in INSTALLED_APPS with DEBUG on) serves `runserver` through,
+# and what gunicorn's uvicorn workers serve in production (main.py) —
 # website/asgi.py routes plain HTTP requests through Django as usual and
 # WebSocket connections (notifications/routing.py) through Channels.
 # WSGI_APPLICATION is left in place for any WSGI-only tooling; it's not
