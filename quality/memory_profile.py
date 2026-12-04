@@ -351,7 +351,9 @@ class Workload:
             return row if row is not None else 0
 
         template = EmailTemplate.objects.order_by("pk").first()
+        chat = self.prepare_chats(dojo)
         return {
+            **chat,
             "dojo_id": dojo.pk,
             "event_id": past.pk,
             "registration_id": first(Registration.objects.filter(event=past)),
@@ -377,6 +379,70 @@ class Workload:
             "kind": "awards",
             "dojo_mailing": first(Campaign.objects.filter(dojo=dojo)),
         }
+
+    def prepare_chats(self, dojo):
+        """The chats of the champion's dojo: its #team channel (the
+        `conversation_id` of the team's chat pages, the busiest chat), the
+        family's dojo chat (made when the seed gave it none), a visitor
+        chat, and a visitor's message waiting for its confirmation."""
+        from conversations import services, visitors
+        from conversations.models import Conversation, Message
+
+        family = self.people["family"]
+        team = services.team_channel(dojo)
+        self.family_chat = services.dojo_chat(dojo, family)
+        if not self.family_chat.messages.exists():
+            services.write(self.family_chat, family, "Hello, is there still a place on Saturday?", side="family")
+        self.visitor_chat = (
+            Conversation.objects.filter(dojo=dojo, kind=Conversation.VISITOR_CHAT).order_by("pk").first()
+        )
+        self.announcements = services.announcements(dojo)
+        request = visitors.request_message(
+            dojo,
+            name="Memory Visitor",
+            email="memory-visitor@scale.example",
+            body="Is there a place?",
+            language="nl-be",
+            client="memory-profile",
+        )
+        import secrets
+
+        from conversations.models import VisitorRequest
+
+        # The token is only in the confirmation mail: give the request a known one.
+        self.visitor_token = secrets.token_urlsafe(32)
+        VisitorRequest.objects.filter(pk=request.pk).update(token_hash=visitors._hash(self.visitor_token))
+        latest = Message.objects.filter(conversation=team).order_by("-pk").first()
+        return {
+            "conversation_id": team.pk,
+            "message_id": latest.pk if latest else 0,
+            "family_id": family.pk,
+            "token": self.visitor_token,
+        }
+
+    def chat_pages(self):
+        """The chat as each side sees it, beyond the routes' own sample
+        values: the family's chat with its dojo and Announcements, the
+        team's view of that chat and of a visitor chat, and a visitor's
+        pages without an account."""
+        from conversations import visitors
+
+        dojo_id = self.values["dojo_id"]
+        out = [
+            ("family", "/chat/", "chat_home (family)"),
+            ("family", f"/chat/{self.family_chat.pk}/", "chat_conversation (family's dojo chat)"),
+            ("family", f"/chat/dojo/{dojo_id}/", "chat_with_dojo (family)"),
+            ("family", f"/chat/{self.announcements.pk}/", "chat_conversation (Announcements, family)"),
+            ("champion", f"/chat/{self.family_chat.pk}/", "chat_conversation (team, a family's chat)"),
+            ("champion", f"/chat/{self.announcements.pk}/", "chat_conversation (team, Announcements)"),
+            ("anonymous", f"/dojos/{dojo_id}/message/", "chat_visitor_write"),
+        ]
+        if self.visitor_chat is not None:
+            out.append(("champion", f"/chat/{self.visitor_chat.pk}/", "chat_conversation (team, a visitor chat)"))
+            out.append(
+                ("anonymous", f"/chat/visitor/stop/{visitors.stop_token(self.visitor_chat)}/", "chat_visitor_stop")
+            )
+        return out
 
     def client(self, persona):
         if persona == "api":
@@ -449,6 +515,8 @@ class Workload:
                 persona = "organisation"
             elif route.startswith("dojos/") and params:
                 persona = "champion"
+            elif route.startswith("chat/"):
+                persona = "champion"  # the team's side; the family's in chat_pages()
             elif route.startswith(("account/", "events/", "mail/", "notifications/")):
                 persona = "family"
             else:
@@ -457,7 +525,7 @@ class Workload:
         # Public pages logged in as a family too: the navigation is built per account.
         for url in ("/", "/dojos/", "/events/"):
             out.append(("family", url, "logged in"))
-        return out
+        return out + self.chat_pages()
 
     def visit_pages(self, measured):
         clients = {persona: self.client(persona) for persona in (*self.people, "api")}
@@ -509,6 +577,37 @@ class Workload:
             row["status"] = champion.post(
                 f"{base}/{values['registration_id']}/", {"attended": "present"}, HTTP_HX_REQUEST="true"
             ).status_code
+        self.chat_writes(champion)
+
+    def chat_writes(self, champion):
+        """A family writes to its dojo and the team answers (the pages, as
+        htmx sends them), a message on #team, an announcement, and a
+        visitor's message confirmed from the link."""
+        family = self.client("family")
+        chat = self.family_chat.pk
+        for persona, client, url, text in (
+            ("family", family, f"/chat/{chat}/send/", "Can my son start with Python?"),
+            ("champion", champion, f"/chat/{chat}/send/", "Scratch first is fine, the mentors help him choose."),
+            ("champion", champion, f"/chat/{self.values['conversation_id']}/send/", "Who brings the cables?"),
+            ("champion", champion, f"/chat/{self.announcements.pk}/send/", "Next session: Saturday at 14:00."),
+        ):
+            with self.tracer.measure("write", f"POST chat message ({persona}, {url})") as row:
+                row["status"] = client.post(url, {"body": text}, HTTP_HX_REQUEST="true").status_code
+        with self.tracer.measure("write", "POST visitor's message from the dojo page (page)") as row:
+            row["status"] = (
+                self.client("anonymous")
+                .post(
+                    f"/dojos/{self.values['dojo_id']}/message/",
+                    {
+                        "name": "Memory Visitor",
+                        "email": "memory-visitor2@scale.example",
+                        "message": "Is there a place?",
+                    },
+                )
+                .status_code
+            )
+        with self.tracer.measure("write", "POST confirm a visitor's message (page)") as row:
+            row["status"] = self.client("anonymous").post(f"/chat/visitor/confirm/{self.visitor_token}/").status_code
 
     def segments_and_campaigns(self):
         from campaigns import services
@@ -537,9 +636,12 @@ class Workload:
         names = sorted({entry["task"] for entry in settings.CELERY_BEAT_SCHEDULE.values()})
         destructive = {"privacy.tasks.apply_retention"}
         for name in [n for n in names if n not in destructive] + sorted(destructive & set(names)):
+            # A worker imports every app's tasks.py at start (autodiscover); here
+            # a module nothing imported yet would leave its jobs out unseen.
+            importlib.import_module(name.rsplit(".", 1)[0])
             task = app.tasks.get(name)
             if task is None:
-                continue
+                sys.exit(f"Beat job {name} isn't a registered task.")
             with self.tracer.measure("job", name):
                 task.apply()
                 # apply() swallows a task's exception into its result.
@@ -562,6 +664,7 @@ class Workload:
 
 def database_size():
     from accounts.models import Ninja, User
+    from conversations.models import Delivery, Message
     from dojos.models import Dojo
     from events.models import Event, Registration
     from mailing.models import EmailMessage
@@ -573,6 +676,8 @@ def database_size():
         "sessions": Event.objects.count(),
         "registrations": Registration.objects.count(),
         "mails": EmailMessage.objects.count(),
+        "chat_messages": Message.objects.count(),
+        "chat_deliveries": Delivery.objects.count(),
     }
 
 

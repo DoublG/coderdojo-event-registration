@@ -1,23 +1,30 @@
 {
   "tables": {
     "accounts_guardianship": 194,
-    "accounts_ninja": 242,
-    "accounts_user": 519,
-    "auditlog_logentry": 525,
-    "django_session": 981,
+    "accounts_ninja": 237,
+    "accounts_user": 569,
+    "auditlog_logentry": 541,
+    "conversations_conversation": 601,
+    "conversations_delivery": 227,
+    "conversations_message": 566,
+    "conversations_participant": 176,
+    "conversations_reaction": 209,
+    "django_session": 1062,
     "events_event": 281,
     "events_event_pathways": 140,
     "events_event_team": 146,
-    "events_ninjabadge": 366,
-    "events_ninjabelt": 235,
-    "events_ninjaengagement": 281,
-    "events_registration": 232,
+    "events_ninjabadge": 381,
+    "events_ninjabelt": 244,
+    "events_ninjaengagement": 279,
+    "events_registration": 239,
     "events_registration_pathways": 163,
+    "events_registrationanswer": 228,
     "events_registrationcancellation": 184,
     "events_teamattendance": 174,
+    "events_teaminvitation": 171,
     "mailing_consentevent": 191,
-    "mailing_emailmessage": 1303,
-    "mailing_mailpreference": 219
+    "mailing_emailmessage": 1383,
+    "mailing_mailpreference": 221
   },
-  "mail_content_bytes": 557
+  "mail_content_bytes": 586
 }

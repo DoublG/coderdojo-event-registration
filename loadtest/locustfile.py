@@ -135,6 +135,19 @@ class Family(SiteUser):
         self.client.get("/account/mail/", name="/account/mail/")
 
     @task(2)
+    def chat(self):
+        """The family opens its chat with the dojo (chat_with_dojo opens or
+        makes it) and now and then writes in it, as htmx sends it."""
+        self.client.get(f"/chat/dojo/{self.family['dojo']}/", name="/chat/dojo/<id>/")
+        if self.family.get("chat") and random.random() < 0.3:
+            self.post(
+                f"/chat/{self.family['chat']}/send/",
+                {"body": "Is there still a place on Saturday?"},
+                name="/chat/<id>/send/ [POST] (family)",
+                headers={"HX-Request": "true"},
+            )
+
+    @task(2)
     def book(self):
         if not self.family["events"]:
             return
@@ -189,6 +202,23 @@ class DojoTeam(SiteUser):
     @task(2)
     def attendance(self):
         self.client.get(self.base, name="/dojos/<id>/events/<id>/attendance/")
+
+    @task(2)
+    def chats(self):
+        """The team's inbox in the dojo's admin area, one family's chat,
+        and sometimes an answer."""
+        self.client.get(f"/dojos/{self.member['dojo']}/chats/", name="/dojos/<id>/chats/")
+        if not self.member.get("chats"):
+            return
+        chat = random.choice(self.member["chats"])
+        self.client.get(f"/chat/{chat}/", name="/chat/<id>/ (team)")
+        if random.random() < 0.3:
+            self.post(
+                f"/chat/{chat}/send/",
+                {"body": "Yes, there is: sign up on the session's page."},
+                name="/chat/<id>/send/ [POST] (team)",
+                headers={"HX-Request": "true"},
+            )
 
     @task(4)
     def mark(self):

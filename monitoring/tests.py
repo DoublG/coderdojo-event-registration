@@ -310,6 +310,18 @@ class SeedScaleTests(TestCase):
         )
         self.assertTrue(NinjaEngagement.objects.exists())
         self.assertTrue(self.client.login(username="family0", password="scale-test"))
+        # Chat, team invitations and sign-up answers (capacity.chat_volumes).
+        from conversations.models import Conversation, Delivery, Message
+        from events.models import TeamInvitation
+
+        kinds = set(Conversation.objects.values_list("kind", flat=True))
+        self.assertLessEqual({Conversation.TEAM_CHANNEL, Conversation.ANNOUNCEMENTS, Conversation.VISITOR_CHAT}, kinds)
+        self.assertEqual(
+            Message.objects.filter(conversation__kind=Conversation.TEAM_CHANNEL, conversation__event=None).count(),
+            TINY.dojos * TINY.team_channel_messages_per_dojo,
+        )
+        self.assertTrue(Delivery.objects.filter(user__isnull=True).exists())  # the visitors'
+        self.assertEqual(TeamInvitation.objects.count(), Event.team.through.objects.count())
 
         with self.assertRaisesMessage(CommandError, "already has dojos"):
             call_command("seed_scale", "--scenario", "tiny", stdout=StringIO())

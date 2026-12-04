@@ -927,14 +927,19 @@ celery -A website worker -n periodic-load@%h -Q periodic -c 1 -B --scheduler dja
 celery -A website worker -n mailing-load@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 160000 &
 
 # 4. Load, sampling /metrics/ as it goes; the names are the ones loadtest/charts.py draws
-python manage.py shell -c "exec(open('loadtest/prepare.py').read())" > /tmp/loadtest.json
+python manage.py shell --no-imports -c "exec(open('loadtest/prepare.py').read())" > /tmp/loadtest.json
 export LOCUST=<venv>/bin/locust LOADTEST_HOST=http://coolregistration.localhost:8001 \
        LOADTEST_DATA=/tmp/loadtest.json LOADTEST_OUT=loadtest-out LOADTEST_WORKERS=4
-LOADTEST_LABEL="4 workers, 300 users" loadtest/run.sh D300w4 300 20 4m
+#   gunicorn.conf.py's cap is production's (8 per worker): LOADTEST_LIMIT only labels a run, so
+#   restart gunicorn with UVICORN_LIMIT_CONCURRENCY=<cap> before each run (100000 for "no cap"), and
+#   between two rushes delete the rush sessions' registrations so each starts empty.
+LOADTEST_LABEL="4 workers, 300 users" loadtest/run.sh D300w4 300 20 4m              # cap 100000
 LOADTEST_CLOSE=1 LOADTEST_LIMIT=25 LOADTEST_LABEL="300 users, cap 25" loadtest/run.sh M-l25 300 20 3m
 LOADTEST_CLOSE=1 LOADTEST_LIMIT=25 LOADTEST_LABEL="Rush, cap 25" loadtest/run.sh G-rush-l25 500 50 2m rush
-#   (for "no cap" or another cap, restart gunicorn with UVICORN_LIMIT_CONCURRENCY=...; between two
-#    rushes, delete the rush sessions' registrations so each starts empty)
+LOADTEST_CLOSE=1 LOADTEST_LIMIT=8 LOADTEST_LABEL="300 users, cap 8 (production's)" loadtest/run.sh M-l8 300 20 3m
+LOADTEST_CLOSE=1 LOADTEST_LIMIT=8 LOADTEST_LABEL="Rush, cap 8 (production's)" loadtest/run.sh G-rush-l8 500 50 2m rush
+#   Restarting gunicorn leaves the old workers' memory reports in /metrics/ for up to 150 s: read a
+#   run's memory from its second half, or per process from /proc/<pid>/smaps_rollup.
 
 # 5. The summary and the charts (commit loadtest/results/ and loadtest/charts/)
 python3 loadtest/summarize.py loadtest-out > loadtest/results/$(date +%F).json
