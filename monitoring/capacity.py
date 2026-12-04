@@ -46,6 +46,23 @@ class Scenario:
     campaigns_per_family: int = 6
     dojo_mailings_per_family: int = 6
     journeys_per_family: int = 1
+    # Chat (conversations, DATA_MODEL_MESSAGES.md §32), best estimates until
+    # production has figures: the share of families that write with their
+    # dojo in a year and the messages in such a chat, the dojo's #team and
+    # session channels, Announcements, visitor chats, reactions, and the
+    # share of the people told about a message who get a mail (the rest read
+    # it in time, have it pushed or get the daily summary).
+    chat_family_share: float = 0.4
+    messages_per_family_chat: int = 6
+    team_channel_messages_per_dojo: int = 150
+    messages_per_session_channel: int = 5
+    announcements_per_dojo: int = 24
+    visitor_chats_per_dojo: int = 12
+    messages_per_visitor_chat: int = 3
+    reactions_per_message: float = 0.3
+    chat_mail_share: float = 0.35
+    # Yes/no sign-up questions: the share of sessions that ask one.
+    sessions_with_question: float = 0.4
 
     @property
     def sessions(self) -> int:
@@ -66,6 +83,47 @@ class Scenario:
     @property
     def mail_per_year(self) -> int:
         return round(sum(mail_breakdown(self).values()))
+
+    @property
+    def families_per_dojo(self) -> float:
+        return self.families / self.dojos
+
+
+def chat_volumes(s: Scenario) -> dict[str, float]:
+    """Chat rows a year of `s` writes. Messages go after a year
+    (`MESSAGES_RETENTION_DAYS`), and with them their deliveries and
+    reactions, so these are also about what the tables hold at any time.
+    A family's message tells the dojo's team, the team's answer the family;
+    a channel's message its other members; an announcement every family of
+    the dojo."""
+    team = s.team_per_session + 1
+    family_chats = s.families * s.chat_family_share
+    family_messages = family_chats * s.messages_per_family_chat
+    team_messages = s.dojos * s.team_channel_messages_per_dojo
+    session_messages = s.sessions * s.messages_per_session_channel
+    announcements = s.dojos * s.announcements_per_dojo
+    visitor_chats = s.dojos * s.visitor_chats_per_dojo
+    visitor_messages = visitor_chats * s.messages_per_visitor_chat
+    messages = family_messages + team_messages + session_messages + announcements + visitor_messages
+    deliveries = (
+        (family_messages + visitor_messages) / 2 * (team + 1)
+        + team_messages * (team - 1)
+        + session_messages * (s.team_per_session - 1)
+        + announcements * s.families_per_dojo
+    )
+    return {
+        "conversations": family_chats + visitor_chats + s.dojos * 2 + s.sessions,
+        "participants": (
+            family_chats * (1 + team)
+            + visitor_chats * team
+            + s.dojos * (team + s.families_per_dojo)
+            + s.sessions * s.team_per_session
+        ),
+        "messages": messages,
+        "deliveries": deliveries,
+        "reactions": messages * s.reactions_per_message,
+        "mail": deliveries * s.chat_mail_share,
+    }
 
 
 # Three sizes to plan for. "today" is roughly CoderDojo Belgium's current
@@ -88,6 +146,7 @@ def mail_breakdown(s: Scenario) -> dict[str, float]:
         "dojo mailings": s.families * s.dojo_mailings_per_family,
         "journeys": s.families * s.journeys_per_family,
         "account mail (sign-up, logins, resets)": s.new_families * 3 + s.families * 0.5,
+        "chat mail": chat_volumes(s)["mail"],
     }
 
 
@@ -132,6 +191,15 @@ GROWTH: dict[str, tuple[str, Callable[[Scenario], float]]] = {
     "auditlog_logentry": ("yearly", _audit_entries),
     "notifications_notification": ("yearly", lambda s: s.sessions * 2),
     "django_session": ("level", lambda s: s.families * 0.3),
+    "events_teaminvitation": ("yearly", lambda s: s.sessions * s.team_per_session),
+    "events_eventquestion": ("yearly", lambda s: s.sessions * s.sessions_with_question),
+    "events_registrationanswer": ("yearly", lambda s: s.bookings * s.sessions_with_question),
+    # Chat: removed a year after it was written (privacy.retention.remove_old_messages).
+    "conversations_conversation": ("level", lambda s: chat_volumes(s)["conversations"]),
+    "conversations_participant": ("level", lambda s: chat_volumes(s)["participants"]),
+    "conversations_message": ("level", lambda s: chat_volumes(s)["messages"]),
+    "conversations_delivery": ("level", lambda s: chat_volumes(s)["deliveries"]),
+    "conversations_reaction": ("level", lambda s: chat_volumes(s)["reactions"]),
 }
 
 

@@ -32,6 +32,7 @@ from django.utils import timezone
 
 from accounts.models import Guardianship, Ninja, User
 from applications.models import Application
+from conversations.models import Conversation, Delivery, Message, Participant, Reaction, Side
 from core.audit import without_audit_log
 from dojos.models import Dojo, DojoMembership
 from events import engagement
@@ -39,11 +40,14 @@ from events.models import (
     Badge,
     Belt,
     Event,
+    EventQuestion,
     NinjaBadge,
     NinjaBelt,
     Registration,
+    RegistrationAnswer,
     RegistrationCancellation,
     TeamAttendance,
+    TeamInvitation,
 )
 from mailing.categories import MailCategory
 from mailing.models import ConsentEvent, EmailMessage, MailPreference
@@ -66,7 +70,19 @@ MAIL_TEMPLATES = {
     "dojo mailings": ("dojo_message", MailCategory.DOJO_NEWS),
     "journeys": ("campaign_girlz", MailCategory.NEWSLETTER),
     "account mail (sign-up, logins, resets)": ("login_link", MailCategory.SERVICE),
+    "chat mail": ("chat_messages", MailCategory.MESSAGES),
 }
+CHAT_TEXTS = [
+    "Hello, is there still a place for my daughter on Saturday?",
+    "Yes, there is! Sign her up on the session's page; we have laptops.",
+    "Thanks, see you then!",
+    "Who can bring the extension cords this week?",
+    "I can, and I'll bring a few spare mice too.",
+    "Next session is on Saturday at 14:00 in the library. Bring a charged laptop if you have one.",
+    "Can my son start with Python, or should he begin with Scratch?",
+    "Scratch first is fine, he can move on when he's ready. The mentors will help him choose.",
+]
+EMOJI = ["👍", "❤️", "😂", "🎉"]
 
 
 def chunks(items, size=BATCH):
@@ -106,6 +122,8 @@ class Command(BaseCommand):
         self.make_families()
         self.make_sessions()
         self.make_bookings()
+        self.make_questions_and_invitations()
+        self.make_chats()
         self.make_awards()
         self.make_mail()
         self.make_consents()
@@ -340,6 +358,201 @@ class Command(BaseCommand):
         )
         self.step("bookings", len(self.registrations))
         self.step("cancellations", len(cancellations))
+
+    def make_questions_and_invitations(self):
+        """The session form's team invitations, all answered, and a yes/no
+        sign-up question on some sessions with an answer per booking."""
+        rng, s = self.rng, self.s
+        Team = Event.team.through
+        invitations = [
+            TeamInvitation(
+                event_id=row.event_id,
+                membership_id=row.dojomembership_id,
+                status=TeamInvitation.ACCEPTED,
+                invited_at=self.now - timedelta(days=rng.randint(1, 365 * self.years)),
+            )
+            for row in Team.objects.all()
+        ]
+        TeamInvitation.objects.bulk_create(invitations, batch_size=BATCH)
+        asked = [e for e in self.events if rng.random() < s.sessions_with_question]
+        questions = EventQuestion.objects.bulk_create(
+            [
+                EventQuestion(id=self.next_id(EventQuestion), event=e, text="May we take photos of your child?")
+                for e in asked
+            ]
+        )
+        by_event = {q.event_id: q.id for q in questions}
+        answers = [
+            RegistrationAnswer(registration_id=pk, question_id=by_event[event_id], answer=rng.random() < 0.8)
+            for pk, event_id in Registration.objects.filter(event_id__in=by_event).values_list("pk", "event_id")
+        ]
+        RegistrationAnswer.objects.bulk_create(answers, batch_size=BATCH)
+        self.step("team invitations", len(invitations))
+        self.step("sign-up answers", len(answers))
+
+    def make_chats(self):
+        """A year of chat (capacity.chat_volumes): families with their dojo,
+        the #team and session channels, Announcements and visitor chats, with
+        the participants, deliveries and reactions they write. Messages spread
+        over the year (retention keeps one); a few families wrote in the last
+        half hour, so the mail job has work."""
+        rng, s = self.rng, self.s
+        span = 365 * min(self.years, 1)
+        households = {}
+        for ninja in self.ninjas:
+            households.setdefault(ninja.home_dojo_id, set()).add(self.ninja_family[ninja.id])
+        conversations, participants, messages, deliveries, reactions = [], [], [], [], []
+        team_names = dict(User.objects.filter(id__in=self.volunteer_ids).values_list("id", "first_name"))
+
+        def conversation(dojo, kind, **fields):
+            row = Conversation(
+                id=self.next_id(Conversation),
+                dojo=dojo,
+                kind=kind,
+                created_at=self.now - timedelta(days=span),
+                **fields,
+            )
+            conversations.append(row)
+            return row
+
+        def write(conv, count, authors, told, recent=False):
+            """`count` messages in `conv`: authors is [(user_id, side)], told
+            (author side -> recipients) who gets a delivery."""
+            times = sorted(self.now - timedelta(seconds=rng.randint(60, span * 86400)) for _ in range(count))
+            if recent:
+                times[-1] = self.now - timedelta(minutes=rng.randint(1, 30))
+            for n, at in enumerate(times):
+                author, side = authors[n % len(authors)]
+                message = Message(
+                    id=self.next_id(Message),
+                    conversation_id=conv.id,
+                    author_id=author,
+                    side=side,
+                    author_name=team_names.get(author, "Family") if author else conv.visitor_name,
+                    body=rng.choice(CHAT_TEXTS),
+                    created_at=at,
+                )
+                messages.append(message)
+                pending = at > self.now - timedelta(minutes=settings.MESSAGES_MAIL_DELAY_MINUTES + 30)
+                for user_id in told[side]:
+                    if user_id == author:
+                        continue
+                    if pending:
+                        outcome = Delivery.PENDING
+                    else:
+                        outcome = Delivery.MAILED if rng.random() < s.chat_mail_share else Delivery.READ
+                    deliveries.append(
+                        Delivery(
+                            message_id=message.id,
+                            user_id=user_id,
+                            outcome=outcome,
+                            created_at=at,
+                            decided_at=None if pending else at + timedelta(minutes=10),
+                        )
+                    )
+                for _ in range(int(s.reactions_per_message + rng.random())):
+                    if told[side]:
+                        reactions.append(
+                            Reaction(
+                                message_id=message.id,
+                                user_id=rng.choice(told[side]) or author,
+                                emoji=rng.choice(EMOJI),
+                            )
+                        )
+            conv.last_message_at = times[-1]
+            conv.needs_answer = authors[(count - 1) % len(authors)][1] == Side.FAMILY and conv.kind in (
+                Conversation.DOJO_CHAT,
+                Conversation.VISITOR_CHAT,
+            )
+
+        def join(conv, user_ids, side, read=True):
+            for user_id in user_ids:
+                participants.append(
+                    Participant(
+                        conversation_id=conv.id,
+                        user_id=user_id,
+                        side=side,
+                        last_read_at=conv.last_message_at if read and rng.random() < 0.85 else None,
+                    )
+                )
+
+        sessions_by_dojo = {}
+        team_by_event = {}
+        for event_id, membership_id in Event.team.through.objects.values_list("event_id", "dojomembership_id"):
+            team_by_event.setdefault(event_id, []).append(membership_id)
+        user_of = {m.id: m.user_id for members in self.teams.values() for m in members}
+        for event in self.events:
+            sessions_by_dojo.setdefault(event.dojo_id, []).append(event)
+        for dojo in self.dojos:
+            team = [m.user_id for m in self.teams[dojo.id]]
+            families = sorted(households.get(dojo.id, ()))
+            family_users = [self.guardians[i][0] for i in families]
+            # Families writing with the dojo.
+            for i in families:
+                if rng.random() >= s.chat_family_share:
+                    continue
+                family = self.guardians[i][0]
+                conv = conversation(dojo, Conversation.DOJO_CHAT, family_id=family)
+                write(
+                    conv,
+                    s.messages_per_family_chat,
+                    [(family, Side.FAMILY), (rng.choice(team), Side.TEAM)],
+                    {Side.FAMILY: team, Side.TEAM: [family]},
+                    recent=rng.random() < 0.02,
+                )
+                join(conv, [family], Side.FAMILY)
+                join(conv, team, Side.TEAM)
+            # The #team channel.
+            conv = conversation(dojo, Conversation.TEAM_CHANNEL, follows=Conversation.DOJO_TEAM, title="team")
+            write(conv, s.team_channel_messages_per_dojo, [(u, Side.TEAM) for u in team], {Side.TEAM: team})
+            join(conv, team, Side.TEAM)
+            # A channel per session, its team.
+            for event in sessions_by_dojo[dojo.id]:
+                members = [user_of[m] for m in team_by_event.get(event.id, [])]
+                if not members:
+                    continue
+                conv = conversation(
+                    dojo,
+                    Conversation.TEAM_CHANNEL,
+                    follows=Conversation.SESSION_TEAM,
+                    event_id=event.id,
+                    title=event.name[:80],
+                )
+                write(conv, s.messages_per_session_channel, [(u, Side.TEAM) for u in members], {Side.TEAM: members})
+                join(conv, members, Side.TEAM)
+            # Announcements to every family of the dojo.
+            conv = conversation(dojo, Conversation.ANNOUNCEMENTS, follows=Conversation.DOJO_FAMILIES)
+            write(conv, s.announcements_per_dojo, [(team[0], Side.TEAM)], {Side.TEAM: family_users})
+            join(conv, family_users, Side.FAMILY, read=False)
+            join(conv, team, Side.TEAM)
+            # Visitors without an account.
+            for n in range(s.visitor_chats_per_dojo):
+                conv = conversation(
+                    dojo,
+                    Conversation.VISITOR_CHAT,
+                    visitor_name=f"Visitor {n}",
+                    visitor_email=f"visitor{dojo.id}-{n}@scale.example",
+                    visitor_language=rng.choice(LANGUAGES),
+                )
+                write(
+                    conv,
+                    s.messages_per_visitor_chat,
+                    [(None, Side.FAMILY), (rng.choice(team), Side.TEAM)],
+                    {Side.FAMILY: team, Side.TEAM: [None]},
+                )
+                join(conv, team, Side.TEAM)
+        for model, rows in (
+            (Conversation, conversations),
+            (Message, messages),
+            (Participant, participants),
+            (Delivery, deliveries),
+            (Reaction, reactions),
+        ):
+            for batch in chunks(rows):
+                model.objects.bulk_create(batch, ignore_conflicts=model is Reaction)
+        self.step("chats", len(conversations))
+        self.step("chat messages", len(messages))
+        self.step("chat deliveries", len(deliveries))
 
     def make_awards(self):
         rng = self.rng

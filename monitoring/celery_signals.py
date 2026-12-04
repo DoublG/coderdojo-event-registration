@@ -4,7 +4,7 @@
 import time
 from typing import Any
 
-from celery.signals import beat_init, task_postrun, task_prerun, worker_ready
+from celery.signals import beat_init, task_postrun, task_prerun, worker_process_shutdown, worker_ready
 
 from . import recorder
 
@@ -30,6 +30,13 @@ def _task_finished(task_id: str | None = None, task: Any = None, state: str | No
 @worker_ready.connect
 def _worker_started(**kwargs: Any) -> None:
     recorder.start_reporting("celery-parent")
+
+
+@worker_process_shutdown.connect
+def _child_exits(**kwargs: Any) -> None:
+    """A recycled child (--max-tasks-per-child, --max-memory-per-child)
+    exits without atexit: its report goes now, not 150 s later."""
+    recorder.stop_reporting()
 
 
 @beat_init.connect

@@ -229,18 +229,20 @@ the panel, the two commands, in full:</p>
 <h3>periodic (beat embedded, queue <code>periodic</code>)</h3>
 <pre>cd /var/python/py10102/app && nice -n 10 celery -A website worker -n periodic@%h -Q periodic -c 1 -B \\
   --scheduler django_celery_beat.schedulers:DatabaseScheduler \\
-  --max-tasks-per-child 100 --max-memory-per-child 160000 -l WARNING</pre>
+  --max-tasks-per-child 100 --max-memory-per-child 180000 -l WARNING</pre>
 <h3>mailing (default queue <code>celery</code>)</h3>
 <pre>cd /var/python/py10102/app && nice -n 10 celery -A website worker -n mailing@%h -Q celery -c 1 \\
-  --max-tasks-per-child 100 --max-memory-per-child 160000 -l INFO</pre>
+  --max-tasks-per-child 100 --max-memory-per-child 180000 -l INFO</pre>
 <p>Both match the documented worker design (one queue each, concurrency 1, beat only on <code>periodic</code>)
 with three production-only hardening flags not present in the devcontainer's version:</p>
 <ul>
 <li><b><code>nice -n 10</code></b> &mdash; lower CPU priority, since both workers share the machine with
 gunicorn and Apache.</li>
-<li><b><code>--max-tasks-per-child 100</code> and <code>--max-memory-per-child 160000</code></b> (156 MiB)
-&mdash; each worker process is recycled after 100 tasks or once its child exceeds ~156 MB, on top of the
-whole component's 512 MiB kill limit.</li>
+<li><b><code>--max-tasks-per-child 100</code> and <code>--max-memory-per-child 180000</code></b> (176 MiB)
+&mdash; each worker process is recycled after 100 tasks or once its child exceeds ~176 MiB, on top of the
+whole component's 512 MiB kill limit. Raised from 160000 on 4 December 2026: a child that has loaded the
+site is at 152&ndash;155 MiB before its first task, so it was replaced after almost every task; under load the children peaked at 162 MiB, and two children at
+176 MiB still leave the component under its 512 MiB.</li>
 <li><b><code>periodic</code> logs at <code>WARNING</code>, <code>mailing</code> at <code>INFO</code></b>
 &mdash; the periodic worker's 10-second dispatcher would flood the log at <code>INFO</code>.</li>
 </ul>

@@ -241,34 +241,9 @@ def event_signup(request, event_id):
     ticked = []
     # The session's yes/no questions (events.questions), answered per child.
     questions = list(event.questions.all())
-
     if request.method == "POST":
         form = SignUpForm(request.POST, children=Ninja.objects.signable_by(guardian), questions=questions)
-        if not event.registration_open:
-            error = (
-                _("Registrations for this session haven't opened yet.")
-                if event.registration_not_yet_open
-                else _("Registrations for this session are closed.")
-            )
-        elif not form.is_valid():
-            error = form.non_field_errors()[0]
-        else:
-            # Places, positions and "already signed up" are decided under the
-            # session's lock (events.registrations), not from what this page read.
-            try:
-                results = registrations.sign_up(
-                    event, form.cleaned_data["selected"], answers=form.cleaned_data["answers"]
-                )
-            except registrations.RegistrationError as problem:
-                error = str(problem)
-                if isinstance(problem, registrations.QuestionsChanged):
-                    # Shown again with the questions as they are now.
-                    questions = list(event.questions.all())
-        if results and questions:
-            given = form.cleaned_data["answers"]
-            for result in results:
-                child_answers = given.get(result["child"].id, {})
-                result["answers"] = [(q, child_answers[q.id]) for q in questions if q.id in child_answers]
+        results, error, questions = _sign_up(event, form, questions)
 
     # Read after a sign-up, so the children just signed up show as such
     # (e.g. back on this form through the browser's back button).
@@ -285,9 +260,6 @@ def event_signup(request, event_id):
         }
         for child in Ninja.objects.signable_by(guardian)
     ]
-    all_registered = bool(children) and all(entry["registration"] for entry in children)
-
-    any_waitlisted = bool(results) and any(r["waiting_list"] for r in results)
     return render(
         request,
         "events/event_signup.html",
@@ -297,14 +269,41 @@ def event_signup(request, event_id):
             "closed": not event.registration_open,
             "guardian": guardian,
             "children": children,
-            "all_registered": all_registered,
+            "all_registered": bool(children) and all(entry["registration"] for entry in children),
             "results": results,
-            "any_waitlisted": any_waitlisted,
+            "any_waitlisted": bool(results) and any(r["waiting_list"] for r in results),
             "error": error,
             "ticked": ticked,
             "has_questions": bool(questions),
         },
     )
+
+
+def _sign_up(event, form, questions):
+    """The posted sign-up: (results, error, questions). Places, positions and
+    "already signed up" are decided under the session's lock
+    (events.registrations), not from what the page read; the questions come
+    back as they are now when they changed meanwhile."""
+    if not event.registration_open:
+        error = (
+            _("Registrations for this session haven't opened yet.")
+            if event.registration_not_yet_open
+            else _("Registrations for this session are closed.")
+        )
+        return None, error, questions
+    if not form.is_valid():
+        return None, form.non_field_errors()[0], questions
+    try:
+        results = registrations.sign_up(event, form.cleaned_data["selected"], answers=form.cleaned_data["answers"])
+    except registrations.RegistrationError as problem:
+        if isinstance(problem, registrations.QuestionsChanged):
+            questions = list(event.questions.all())
+        return None, str(problem), questions
+    given = form.cleaned_data["answers"]
+    for result in results if questions else []:
+        child_answers = given.get(result["child"].id, {})
+        result["answers"] = [(q, child_answers[q.id]) for q in questions if q.id in child_answers]
+    return results, None, questions
 
 
 def _question_fields(questions, child, form):

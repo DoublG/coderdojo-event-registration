@@ -52,9 +52,9 @@ stop_web() {
 }
 
 celery -A website worker -n periodic-load@%h -Q periodic -c 1 -B --scheduler django_celery_beat.schedulers:DatabaseScheduler \
-    --max-tasks-per-child 100 --max-memory-per-child 200000 -l WARNING > "$OUT/celery-periodic-$PREFIX.log" 2>&1 &
+    --max-tasks-per-child 100 --max-memory-per-child 180000 -l WARNING > "$OUT/celery-periodic-$PREFIX.log" 2>&1 &
 PERIODIC=$!
-celery -A website worker -n mailing-load@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 200000 \
+celery -A website worker -n mailing-load@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 180000 \
     -l WARNING > "$OUT/celery-mailing-$PREFIX.log" 2>&1 &
 MAILING=$!
 

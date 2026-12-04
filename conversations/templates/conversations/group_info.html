@@ -4,7 +4,7 @@
 {% block chat_heading %}{% translate "Families" %}{% endblock %}
 {% block chat_back %}<p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>{% endblock %}
 {% block chat_body %}
-{% comment %}The families in Announcements or an announcement group, for the dojo's team (conversations.views._group_info). Families themselves never see this list.{% endcomment %}
+{% comment %}The families in Announcements or an announcement group, for the dojo's team (conversations.views.groups._group_info). Families themselves never see this list.{% endcomment %}
   <p class="body-sm">
     {% if conversation.follows == "dojo_families" %}{% translate "Every family of your dojo: the parents and legal guardians of its children and of children booked at its sessions this year. Families who left aren't added back." %}
     {% elif conversation.follows == "session_families" %}{% if conversation.include_waiting %}{% translate "The families with a place at this session, or on its waiting list. It follows the bookings." %}{% else %}{% translate "The families with a place at this session. It follows the bookings." %}{% endif %}

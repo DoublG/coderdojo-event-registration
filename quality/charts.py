@@ -62,9 +62,12 @@ def complexity_ranks(summary):
 
 def most_complex(summary, count=12):
     functions = summary["complexity"]["most_complex"][:count]
+    over = sum(1 for f in summary["complexity"]["most_complex"] if f["kind"] == "site" and f["complexity"] > 20)
     fig, ax = figure(
-        "Only seed code is over 20: every function of the site stays under it",
-        "Cyclomatic complexity per function; seeders and import commands only run on a developer's machine.",
+        f"{over} functions of the site are over 20"
+        if over
+        else "Only seed code is over 20: every function of the site stays under it",
+        "Cyclomatic complexity per function (radon); seeders and import commands only run on a developer's machine.",
         height=0.34 * count + 1.8,
     )
     labels = [f"{f['path'].rsplit('/', 1)[-1]}: {f['name']}" for f in reversed(functions)]
@@ -72,7 +75,7 @@ def most_complex(summary, count=12):
     bars = ax.barh(labels, [f["complexity"] for f in reversed(functions)], color=colours, height=0.6)
     ax.bar_label(bars, padding=3, fontsize=9, color=INK)
     ax.axvline(20, color=INK_2, linestyle=(0, (4, 3)), linewidth=1.2)
-    ax.text(20.5, count - 0.45, "over 20 fails the lint (seed code excepted)", color=INK_2, fontsize=8.5)
+    ax.text(20.5, count - 0.45, "20: split it (the gate)", color=INK_2, fontsize=8.5)
     ax.set_xlabel("cyclomatic complexity")
     ax.grid(axis="y", visible=False)
     from matplotlib.patches import Patch

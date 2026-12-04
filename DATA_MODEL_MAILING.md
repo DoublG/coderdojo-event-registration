@@ -515,8 +515,8 @@ those when it still finds them.)
   rebuild, is started by beat but only enqueues its real work on the
   default queue.
 - **The commands** live in the panel, not in the repo:
-  - `cd /var/python/py10102/app && nice -n 10 celery -A website worker -n periodic@%h -Q periodic -c 1 -B --scheduler django_celery_beat.schedulers:DatabaseScheduler --max-tasks-per-child 100 --max-memory-per-child 160000 -l WARNING`
-  - `cd /var/python/py10102/app && nice -n 10 celery -A website worker -n mailing@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 160000 -l INFO`
+  - `cd /var/python/py10102/app && nice -n 10 celery -A website worker -n periodic@%h -Q periodic -c 1 -B --scheduler django_celery_beat.schedulers:DatabaseScheduler --max-tasks-per-child 100 --max-memory-per-child 180000 -l WARNING`
+  - `cd /var/python/py10102/app && nice -n 10 celery -A website worker -n mailing@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 180000 -l INFO`
   - The `cd` is needed: the scripts start in the home directory, where
     `celery -A website` can't find the project. The settings read
     `~/app/.env` themselves (`environ.Env.read_env`). `celery` comes from
@@ -534,13 +534,16 @@ those when it still finds them.)
     enforce `CELERY_TASK_TIME_LIMIT`, and a hung SMTP or IMAP connection
     would then block the queue for good. Prefork is worth the extra
     process.
-  - `--max-memory-per-child 160000` (160 MB) and `--max-tasks-per-child 100`
-    recycle the child before it grows. An idle child is about 143 MB (all
-    of Django), so it's replaced after any task that grew it by more than
-    about 17 MB (in practice the nightly engagement rebuild and big
-    campaign chunks); a big campaign resolve or engagement rebuild can't
+  - `--max-memory-per-child 180000` (176 MiB; 160000 until 4 December
+    2026, `CAPACITY.md`) and `--max-tasks-per-child 100`
+    recycle the child before it grows. An idle child is about 152–155 MiB
+    (all of Django and the site), so at 160000 it was replaced after almost
+    every task under load; now only after a task that grew it by more than
+    about 20 MiB (children peaked at 162 MiB under load; in practice the
+    nightly engagement rebuild and big campaign chunks); a big campaign resolve or engagement rebuild can't
     keep its memory afterwards. 200 MB (until 7 October 2026) let two
-    children grow past what the component has room for.
+    children grow past what the component has room for; 180000 lets
+    two grown children add about 42 MiB to the 411 MiB idle.
   - `website.celery.freeze_before_fork` calls `gc.freeze()` in the parent
     before every fork, so the children (and embedded beat) keep sharing
     the parent's loaded Django instead of copying it as the garbage

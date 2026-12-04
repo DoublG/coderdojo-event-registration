@@ -116,63 +116,73 @@ def summary(cases):
     counts = defaultdict(int)
     for case in cases:
         counts[case.outcome] += 1
-    total = len(cases)
-    took = f"{duration(sum(c.seconds for c in cases))} of test time"
-    broken = counts["failed"] + counts["error"]
-    if not total:
-        headline = "⚠️ No test results were found."
-    elif broken:
-        parts = [
-            f"{counts['failed']:,} failed" if counts["failed"] else "",
-            plural(counts["error"], "error", "errors") if counts["error"] else "",
-        ]
-        headline = f"❌ **{', '.join(p for p in parts if p)}** of {plural(total, 'test', 'tests')} ({took})"
-    else:
-        headline = f"✅ **All {plural(total, 'test', 'tests')} passed** ({took})"
-    if counts["skipped"]:
-        headline += f", {counts['skipped']} skipped"
-    out = ["## Test results", "", headline, ""]
-
-    per_app = defaultdict(lambda: defaultdict(float))
-    for case in cases:
-        app = per_app[case.app]
-        app["tests"] += 1
-        app[case.outcome] += 1
-        app["seconds"] += case.seconds
-    if per_app:
-        out += ["| App | Tests | Failed | Skipped | Time |", "|---|---:|---:|---:|---:|"]
-        for name, app in sorted(per_app.items()):
-            failed = int(app["failed"] + app["error"])
-            out.append(
-                f"| `{name}` | {int(app['tests']):,} | {'❌ ' + str(failed) if failed else '0'} "
-                f"| {int(app['skipped'])} | {duration(app['seconds'])} |"
-            )
-        out.append("")
-
-    if broken:
-        out += ["### Failed tests", ""]
-        for case in [c for c in cases if c.outcome in ("failed", "error")]:
-            details = case.details.splitlines()
-            if len(details) > MAX_TRACEBACK_LINES:
-                details = ["…"] + details[-MAX_TRACEBACK_LINES:]
-            out += [
-                f"<details><summary><code>{html.escape(case.label)}</code>: "
-                f"{html.escape(case.message[:200] or case.outcome)}</summary>",
-                "",
-                "```",
-                *details,
-                "```",
-                "",
-                "</details>",
-                "",
-            ]
-
+    out = ["## Test results", "", headline(counts, cases), ""]
+    out += per_app_table(cases)
+    if counts["failed"] + counts["error"]:
+        out += failed_tests(cases)
     slowest = sorted(cases, key=lambda c: c.seconds, reverse=True)[:SLOWEST]
     if slowest:
         out += ["<details><summary>The slowest tests</summary>", "", "| Test | Time |", "|---|---:|"]
         out += [f"| `{c.label}` | {c.seconds:.1f} s |" for c in slowest]
         out += ["", "</details>", ""]
     return "\n".join(out)
+
+
+def headline(counts, cases):
+    total = len(cases)
+    took = f"{duration(sum(c.seconds for c in cases))} of test time"
+    if not total:
+        text = "⚠️ No test results were found."
+    elif counts["failed"] + counts["error"]:
+        parts = [
+            f"{counts['failed']:,} failed" if counts["failed"] else "",
+            plural(counts["error"], "error", "errors") if counts["error"] else "",
+        ]
+        text = f"❌ **{', '.join(p for p in parts if p)}** of {plural(total, 'test', 'tests')} ({took})"
+    else:
+        text = f"✅ **All {plural(total, 'test', 'tests')} passed** ({took})"
+    if counts["skipped"]:
+        text += f", {counts['skipped']} skipped"
+    return text
+
+
+def per_app_table(cases):
+    per_app = defaultdict(lambda: defaultdict(float))
+    for case in cases:
+        app = per_app[case.app]
+        app["tests"] += 1
+        app[case.outcome] += 1
+        app["seconds"] += case.seconds
+    if not per_app:
+        return []
+    out = ["| App | Tests | Failed | Skipped | Time |", "|---|---:|---:|---:|---:|"]
+    for name, app in sorted(per_app.items()):
+        failed = int(app["failed"] + app["error"])
+        out.append(
+            f"| `{name}` | {int(app['tests']):,} | {'❌ ' + str(failed) if failed else '0'} "
+            f"| {int(app['skipped'])} | {duration(app['seconds'])} |"
+        )
+    return [*out, ""]
+
+
+def failed_tests(cases):
+    out = ["### Failed tests", ""]
+    for case in [c for c in cases if c.outcome in ("failed", "error")]:
+        details = case.details.splitlines()
+        if len(details) > MAX_TRACEBACK_LINES:
+            details = ["…"] + details[-MAX_TRACEBACK_LINES:]
+        out += [
+            f"<details><summary><code>{html.escape(case.label)}</code>: "
+            f"{html.escape(case.message[:200] or case.outcome)}</summary>",
+            "",
+            "```",
+            *details,
+            "```",
+            "",
+            "</details>",
+            "",
+        ]
+    return out
 
 
 def main(argv):

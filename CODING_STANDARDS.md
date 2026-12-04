@@ -2,7 +2,7 @@
 
 How code is written, checked and measured here: the standards, the linting and formatting setup, the
 tests and what they cover, and how complex the code is. For developers (and AI agents) changing the code.
-Measured on **2 October 2026**; rerun the measurements ([Measuring again](#measuring-again)) every quarter.
+Measured on **4 December 2026** (with the chat; the figures of 2 October 2026 where a change is shown); rerun the measurements ([Measuring again](#measuring-again)) every quarter.
 
 The conventions themselves, with their reasons, live in [`CLAUDE.md`](CLAUDE.md): that file is the
 authority, and this one gathers the standards, the tools that enforce them and the figures. The data model
@@ -14,15 +14,16 @@ and capacity in [`CAPACITY.md`](CAPACITY.md), memory per function in [`MEMORY_PR
 - **Lint, format and security rules are enforced** on every push and pull request by Ruff (`ruff check`,
   `ruff format --check`, `ruff check --extend-select S`), with `mypy`, `pip-audit`, `manage.py check --deploy`
   and CodeQL alongside. The editor in the devcontainer formats and sorts imports on save with the same Ruff.
-- **1,191 tests** (13,700 lines of test code for 26,200 lines of code, 6 October 2026) run on every change, with a summary on
+- **1,704 tests** (19,900 lines of test code for 38,800 lines of code, 4 December 2026) run on every change, with a summary on
   each run's page and failures marked on the line where they failed. About twenty **guard tests** fail when
   new code forgets a project rule (privacy, audit log, admin, translations, security headers, ...).
-- **Coverage: 94% of the site's code** (statements and branches); 87% counting the seeders and import
+- **Coverage: 93% of the site's code** (statements and branches); 88% counting the seeders and import
   commands that only run on a developer's machine. What isn't covered is mostly error paths of business
   rules, the ASGI routing glue and a few segment attributes.
-- **Complexity is low and kept low:** an average cyclomatic complexity of 3.2, 85% of the 1,413 functions
-  rank A, and **no function of the site is over 20** (the six that were were split on 2 October 2026); Ruff's
-  `C901` fails any new one, seed code excepted.
+- **Complexity is low and kept low:** an average cyclomatic complexity of 3.4, 83% of the 2,230 functions
+  rank A, and **no function of the site is over 20**. Ten had grown past it with the chat (Ruff's `C901`
+  counts fewer paths and let them through); they were split on 4 December 2026, and the Code audit now runs
+  `quality/complexity_gate.py`, which fails any new one as radon counts it, seed code excepted.
 - **The apps are layered:** `lint-imports` (import-linter) fails an app that imports a layer above its own,
   locally and in CI ([Layers between the apps](#layers-between-the-apps)).
 - **Types are checked:** mypy checks every module that isn't a view, form, admin, model, template tag,
@@ -151,13 +152,12 @@ in `pyproject.toml`:
 | Workflow | Checks |
 |---|---|
 | **Tests** (`tests.yml`) | missing migrations; the whole test suite against MySQL 8.4 and Redis 7.2; the results summary |
-| **Code audit** (`audit.yml`) | `ruff check`, `ruff format --check`, the security rules, `pip-audit` over both requirement files, `manage.py check --deploy` with `DEBUG` off, CodeQL |
+| **Code audit** (`audit.yml`) | `ruff check`, `ruff format --check`, the complexity gate (`quality/complexity_gate.py`), the security rules, `pip-audit` over both requirement files, `manage.py check --deploy` with `DEBUG` off, CodeQL |
 | **Deploy to demo** (`deploy-demo.yml`) | on a push to `demo`: the Tests workflow, then `scripts/deploy.sh` to Level27 when it passes |
 | **Help centre** (`docs.yml`) | the Sphinx build with warnings as errors, in three languages |
 
-**Not checked automatically**, on purpose for now: types (no mypy or pyright: the code isn't annotated
-throughout, and a partial check gives false comfort), a minimum coverage, and complexity limits (see their
-sections: they're measured, not gated).
+**Not checked automatically**, on purpose for now: a minimum coverage (measured, not gated; see its
+section).
 
 ## Tests
 
@@ -210,10 +210,13 @@ tests, migrations and tooling left out).
 
 | | Statements | Branches | Covered (statements and branches) | Lines only |
 |---|---:|---:|---:|---:|
-| The site's own code | 11,555 | 2,298 | **94%** | 95% |
-| Seeders and import commands (development only) | 1,764 | 584 | 51% | 52% |
-| Other management commands | 222 | 56 | 58% | 60% |
-| **Everything** | 13,541 | 2,938 | **87%** (1,455 lines and 697 branches not run) | 89% |
+| The site's own code | 18,777 | 4,140 | **93%** (94% on 2 October) | 95% |
+| Seeders and import commands (development only) | 1,919 | 642 | 52% | 54% |
+| Other management commands | 265 | 64 | 49% | 51% |
+| **Everything** | 20,961 | 4,846 | **88%** (1,997 lines and 1,007 branches not run) | 90% |
+
+The chat (`conversations`, 3,500 statements, new since October) is at 89%: what's left is mostly the
+error paths of push and of reading replies from the mailbox, and a few pages' no-JavaScript fallbacks.
 
 **What's covered well:** the business rules and their services (registrations, teams, awards, onboarding,
 mail, privacy, sign-in), every page's gating, the API, monitoring, and every guard rule above. Most apps' own
@@ -228,7 +231,7 @@ code is at 91–99%.
 | Segment attributes | `campaigns/segmentation/attributes/changes.py` (66%), `event.py` (71%) | the validation and sentence of "stage changed" and event rules. Close when touching segments. |
 | Admin actions | `applications/admin.py` (80%), `mailing/admin.py` (89%) | the technical fallback; the dashboard pages are covered. Low priority. |
 | Error paths of outside services | `mailing/bounce.py` (90%), `geo/geocoding.py` (83%) | mailbox and Nominatim failures; partly covered with mocks. |
-| Routing glue | `website/asgi.py`, `notifications/routing.py` (0%) | loaded by the server, not by tests (consumers are tested directly). A smoke test could import them. |
+| Routing glue | `website/asgi.py`, `notifications/routing.py`, `conversations/routing.py` (0%) | loaded by the server, not by tests (consumers are tested directly). A smoke test could import them. |
 | Thin task wrappers | `*/tasks.py` (60–80%) | one-line Celery wrappers around tested functions. Leave. |
 
 **How we use coverage** (good practice):
@@ -248,22 +251,44 @@ code is at 91–99%.
 
 Measured with **radon**: cyclomatic complexity per function (the number of independent paths through it) and
 the maintainability index per module, over the same code as coverage (tests and migrations left out):
-25,000 lines in 335 files.
+38,800 lines in 409 files.
 
 ![Complexity ranks](quality/charts/complexity-ranks.png)
 
-| Rank | Complexity | Functions | Meaning |
-|---|---|---:|---|
-| A | 1–5 | 1,200 (85%) | simple |
-| B | 6–10 | 161 | fine |
-| C | 11–20 | 47 | review when you change it |
-| D | 21–30 | 2 | seeders |
-| E, F | over 30 | 3 | seeders |
+| Rank | Complexity | Functions | Before the split (4 Dec) | Meaning |
+|---|---|---:|---:|---|
+| A | 1–5 | 1,846 (83%) | 1,825 | simple |
+| B | 6–10 | 288 | 271 | fine |
+| C | 11–20 | 90 | 81 | review when you change it |
+| D | 21–30 | 2 | 10 | seeders (before: 8 of the site's) |
+| E, F | over 30 | 4 | 6 | seeders (before: 2 of the site's) |
 
-Average: **3.2**. Every function over 20 is seed code; the highest of the site itself is 18
+Average: **3.41** (3.44 before the split, 3.2 on 2 October). Every function over 20 is seed code; the
+highest of the site itself is 20 (`conversations.queries._listed_chats`), then 19
 (`accounts.sign_in.requirements_for`).
 
 ![The most complex functions](quality/charts/most-complex.png)
+
+**The ten that had grown past 20, split on 4 December 2026** (the behaviour unchanged; the whole suite,
+1,704 tests, as the check). They came with the chat, the report settings and the sign-up questions, and Ruff
+let them through: mccabe doesn't count `and`/`or`, comprehensions or conditional expressions, so `bubbles` was
+15 to Ruff and 51 to radon.
+
+| Function | Before | After | How |
+|---|---:|---:|---|
+| `conversations.queries.bubbles` | 51 | 2 | `_BubbleLookups`: everything for a page of messages fetched once (`gather`, at most 15), then one small method per part of a bubble (reactions, ticks, what the viewer may do) |
+| `reports.config.to_viewer` | 31 | 10 | `_map_columns`, shared with `to_stored`, renames the columns in the lists, settings and sort; `_viewer_filter` per filter |
+| `conversations.queries.chat_list` | 29 | 9 | `_listed_chats` (each section's chats), `_with_pins_and_archive`, and `_title`, now shared with `chat_title` instead of a copy |
+| `conversations.queries.link_previews` | 25 | 18 | `_linked_pages` (the links in a message) and `_card` |
+| `conversations.services._checked_body` | 25 | 4 | one check per concern: the text, who posts, quote and thread, the send time |
+| `conversations.views._page` | 25 | 11 | `_open_chat` (the open chat's context) and `_answering` |
+| `conversations.announce._announce` | 24 | 6 | `_settled_without_mail` (read, muted, pushed, in tonight's summary) and `_mail_kind` |
+| `reports.config.to_stored` | 24 | 9 | `_map_columns` and `_stored_filter` |
+| `events.views.event_signup` | 22 | 12 | `_sign_up`: the posted sign-up and its errors |
+| `conversations.services._deliver` | 21 | 9 | `_deliveries` and `_tell_the_team` |
+
+`.github/scripts/test_report.py`'s `summary` (22, CI tooling) was split the same day, so the gate has no
+exceptions.
 
 **The six hotspots, split on 2 October 2026** (the behaviour unchanged, the whole suite as the check):
 
@@ -276,15 +301,25 @@ Average: **3.2**. Every function over 20 is seed code; the highest of the site i
 | `events.views.event_signup` | 22 | 11 | `events.forms.SignUpForm` reads and checks the ticked children |
 | `dojos.views.dojo_team_action` | 21 | 12 | `TEAM_ACTIONS`: a small handler per action, with what it needs |
 
-**Maintainability index** (radon, 0–100, A above 19): every module ranks A. The three large views modules
-that were lowest (`mailing/manage.py` 24.6, `accounts/views.py` 24.9, `dojos/views.py` 26.0) are packages by
-area now (`dojos/views/`, `accounts/views/`, `mailing/manage/` and `campaigns/manage/`), each module 46 or
-more; the lowest of the site is `accounts/forms.py` (34.0).
+**Maintainability index** (radon, 0–100, A above 19): every module ranks A. The chat's three large modules
+ranked C (`conversations/services.py` 0.0, 1,560 lines; `views.py` 0.0; `queries.py` 5.8) and became
+packages by area on 4 December 2026, each module re-exporting from `__init__.py` so callers didn't change:
+`conversations/services/` (base, unread, live, team, opening, writing, polls, changes, reading, saved,
+devices; the lowest `writing.py` 25.1), `conversations/queries/` (lists, bubbles, timeline, search; the
+lowest `bubbles.py` 22.4) and `conversations/views/` (the shared helpers, the chat app, team chats, groups,
+visitors; the lowest `chats.py` 22.4). A test that patches a name patches the module that holds it
+(`services.live._broadcast`, `services.team.MAX_GROUP_FAMILIES`), and a module of a package calls a
+name through its module when a test patches it (`live._broadcast`). The three large views modules that
+were lowest on 2 October (`mailing/manage.py` 24.6, `accounts/views.py` 24.9, `dojos/views.py` 26.0) are
+packages by area too (`dojos/views/`, `accounts/views/`, `mailing/manage/` and `campaigns/manage/`).
 
 **Guidelines:**
 
-- Keep functions at A or B. **Over 20 fails the lint** (Ruff `C901`, `max-complexity = 20` in
-  `pyproject.toml`): split it in the change that makes it grow.
+- Keep functions at A or B. **Over 20 fails the Code audit**, counted as this page counts it:
+  `python quality/complexity_gate.py` (radon, every `and`/`or`, comprehension and conditional expression a
+  path). Ruff's `C901` (`max-complexity = 20` in `pyproject.toml`) runs too, but mccabe counts fewer paths:
+  it let `conversations.queries.bubbles` grow to 51 (15 in Ruff's count). Split a function in the change
+  that makes it grow; run the gate before pushing.
 - A views module that gathers several pages grows into a package by area, re-exporting its views from
   `__init__.py` so `urls.py` and other imports don't change (as `dojos/views/` does).
 - Seeders may stay long (they're scripts, exempt from `C901`), but `seed_ninja_history` (56) and
