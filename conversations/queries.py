@@ -158,68 +158,65 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
     """The chat list: {"family": the account's own dojo chats, "team": the
     dojo chats it reads as a team member, needing an answer first,
     "channels" and "direct": its team chats}."""
-    family = list(family_chats(user).order_by(F("last_message_at").desc(nulls_last=True), "-pk"))
-    team_ids = access.team_dojo_ids(user)
-    space_ids = access.managed_dojo_ids(user)
-    if dojo_id is not None:
-        family = [c for c in family if c.dojo_id == dojo_id]
-        team_ids = [d for d in team_ids if d == dojo_id]
-        space_ids = [d for d in space_ids if d == dojo_id]
-    team = list(team_chats(user, team_ids).order_by("-needs_answer", "-last_message_at", "-pk"))
-    space = list(
-        team_space_chats(user, space_ids).order_by(F("last_message_at").desc(nulls_last=True), "title", "-pk")
-    )
-    groups_as_family = list(family_groups(user).order_by("kind", F("last_message_at").desc(nulls_last=True)))
-    groups_as_team = list(team_groups(user, team_ids).order_by("kind", F("last_message_at").desc(nulls_last=True)))
-    if dojo_id is not None:
-        groups_as_family = [c for c in groups_as_family if c.dojo_id == dojo_id]
-    channels = [c for c in space if c.kind == Conversation.TEAM_CHANNEL]
-    direct = [c for c in space if c.kind == Conversation.DIRECT]
-    names = direct_names([c.pk for c in direct], user)
-    last = _last_messages([c.pk for c in family + team + space + groups_as_family + groups_as_team])
+    chats = _listed_chats(user, dojo_id)
+    every = [c for items in chats.values() for c, _side in items]
+    names = direct_names([c.pk for c, _side in chats["direct"]], user)
+    last = _last_messages([c.pk for c in every])
 
     def row(conversation: Conversation, side: str) -> ListRow:
         message = last.get(conversation.pk)
-        if conversation.kind == Conversation.ANNOUNCEMENTS:
-            title = str(_("Announcements"))
-        elif conversation.kind == Conversation.ANNOUNCEMENT_GROUP:
-            title = conversation.title
-        elif conversation.kind == Conversation.TEAM_CHANNEL:
-            title = f"#{conversation.title}"
-        elif conversation.kind == Conversation.DIRECT:
-            title = names.get(conversation.pk, "")
-        elif side == Side.FAMILY:
-            title = conversation.dojo.name
-        elif conversation.kind == Conversation.VISITOR_CHAT:
-            title = conversation.visitor_name
-        else:
-            family_account = conversation.family
-            title = family_account.get_full_name() if family_account else ""
         return ListRow(
             conversation=conversation,
             side=side,
-            title=title,
+            title=_title(conversation, side, names.get(conversation.pk, "")),
             preview=_preview(message),
             preview_at=message.created_at if message else None,
             unread=bool(getattr(conversation, "unread", False)),
         )
 
-    sections = {
-        "family": [row(c, Side.FAMILY) for c in family],
-        "team": [row(c, Side.TEAM) for c in team],
-        "channels": [row(c, Side.TEAM) for c in channels],
-        "direct": [row(c, Side.TEAM) for c in direct],
-        "family_groups": [row(c, Side.FAMILY) for c in groups_as_family],
-        "team_groups": [row(c, Side.TEAM) for c in groups_as_team],
-    }
-    # Someone's own pins and archive: pinned chats on top, archived ones in
-    # their own section, out of the others.
+    sections = {key: [row(c, side) for c, side in items] for key, items in chats.items()}
     flags = {
         conversation_id: (pinned, archived)
         for conversation_id, pinned, archived in Participant.objects.filter(
-            user=user, conversation_id__in=[c.pk for c in family + team + space + groups_as_family + groups_as_team]
+            user=user, conversation_id__in=[c.pk for c in every]
         ).values_list("conversation_id", "pinned", "archived")
     }
+    return _with_pins_and_archive(sections, flags)
+
+
+def _listed_chats(user: User, dojo_id: int | None) -> dict[str, list[tuple[Conversation, str]]]:
+    """Each section's chats, in order, with the side the user reads them
+    from; only `dojo_id`'s in a dojo's admin area."""
+    team_ids = access.team_dojo_ids(user)
+    space_ids = access.managed_dojo_ids(user)
+    if dojo_id is not None:
+        team_ids = [d for d in team_ids if d == dojo_id]
+        space_ids = [d for d in space_ids if d == dojo_id]
+    latest = F("last_message_at").desc(nulls_last=True)
+    family = list(family_chats(user).order_by(latest, "-pk"))
+    groups_as_family = list(family_groups(user).order_by("kind", latest))
+    if dojo_id is not None:
+        family = [c for c in family if c.dojo_id == dojo_id]
+        groups_as_family = [c for c in groups_as_family if c.dojo_id == dojo_id]
+    space = list(team_space_chats(user, space_ids).order_by(latest, "title", "-pk"))
+    as_team = [
+        ("team", list(team_chats(user, team_ids).order_by("-needs_answer", "-last_message_at", "-pk"))),
+        ("channels", [c for c in space if c.kind == Conversation.TEAM_CHANNEL]),
+        ("direct", [c for c in space if c.kind == Conversation.DIRECT]),
+    ]
+    return {
+        "family": [(c, Side.FAMILY) for c in family],
+        **{key: [(c, Side.TEAM) for c in items] for key, items in as_team},
+        "family_groups": [(c, Side.FAMILY) for c in groups_as_family],
+        "team_groups": [(c, Side.TEAM) for c in team_groups(user, team_ids).order_by("kind", latest)],
+    }
+
+
+def _with_pins_and_archive(
+    sections: dict[str, list[ListRow]], flags: dict[int, tuple[bool, bool]]
+) -> dict[str, list[ListRow]]:
+    """Someone's own pins and archive: pinned chats on top, archived ones in
+    their own section, out of the others."""
     pinned_rows: list[ListRow] = []
     archived_rows: list[ListRow] = []
     for key, rows in sections.items():
@@ -238,6 +235,26 @@ def chat_list(user: User, dojo_id: int | None = None) -> dict[str, list[ListRow]
     return sections
 
 
+def _title(conversation: Conversation, side: str, direct_name: str) -> str:
+    """A chat's name for someone on `side`; a direct message's is the other
+    members' names (`direct_names`)."""
+    kind = conversation.kind
+    if kind == Conversation.ANNOUNCEMENTS:
+        return str(_("Announcements"))
+    if kind == Conversation.ANNOUNCEMENT_GROUP:
+        return conversation.title
+    if kind == Conversation.TEAM_CHANNEL:
+        return f"#{conversation.title}"
+    if kind == Conversation.DIRECT:
+        return direct_name
+    if side == Side.FAMILY:
+        return conversation.dojo.name
+    if kind == Conversation.VISITOR_CHAT:
+        return conversation.visitor_name
+    family = conversation.family
+    return (family.get_full_name() or family.get_username()) if family else ""
+
+
 def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
     """A direct message's name: the other members' names."""
     names: dict[int, list[str]] = defaultdict(list)
@@ -254,20 +271,8 @@ def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
 
 def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
     """The open chat's name for `viewer`."""
-    if conversation.kind == Conversation.ANNOUNCEMENTS:
-        return str(_("Announcements"))
-    if conversation.kind == Conversation.ANNOUNCEMENT_GROUP:
-        return conversation.title
-    if conversation.kind == Conversation.TEAM_CHANNEL:
-        return f"#{conversation.title}"
-    if conversation.kind == Conversation.DIRECT:
-        return direct_names([conversation.pk], viewer).get(conversation.pk, "")
-    if side == Side.FAMILY:
-        return conversation.dojo.name
-    if conversation.kind == Conversation.VISITOR_CHAT:
-        return conversation.visitor_name
-    family = conversation.family
-    return (family.get_full_name() or family.get_username()) if family else ""
+    direct = direct_names([conversation.pk], viewer) if conversation.kind == Conversation.DIRECT else {}
+    return _title(conversation, side, direct.get(conversation.pk, ""))
 
 
 def _last_messages(conversation_ids: list[int]) -> dict[int, Message]:
@@ -477,97 +482,153 @@ def _answered_subjects(messages: list[Message]) -> dict[int, str]:
 
 
 def bubbles(conversation: Conversation, messages: list[Message], viewer: User, side: str) -> list[Bubble]:
-    ids = [m.pk for m in messages]
-    reactions: dict[int, list[Reaction]] = defaultdict(list)
-    for reaction in Reaction.objects.filter(message_id__in=ids).select_related("user"):
-        reactions[reaction.message_id].append(reaction)
-    reads = _other_side_reads(conversation, side)
-    deliveries = _family_deliveries(conversation, ids) if side == Side.TEAM and not conversation.is_team_chat else {}
-    team_reads = _member_reads(conversation) if conversation.is_team_chat else {}
-    replies = _reply_counts(ids) if conversation.is_team_chat else {}
-    polls = _polls(ids, viewer) if conversation.is_team_chat else {}
-    attachments: dict[int, list[Attachment]] = defaultdict(list)
-    if conversation.is_team_chat:
-        for attachment in Attachment.objects.filter(message_id__in=ids).order_by("pk"):
-            attachments[attachment.message_id].append(attachment)
-    previews = link_previews([m for m in messages if not m.is_deleted])
-    answered = _answered_subjects(messages)
-    groups = _group_summaries(conversation, ids) if conversation.is_group and side == Side.TEAM else {}
-    saved = (
-        dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
-        if conversation.is_team_chat
-        else {}
-    )
-    mention_names: dict[int, list[str]] = defaultdict(list)
-    if conversation.is_team_chat:
-        from .services import mention_handles
+    """The messages as the viewer's page shows them: what's gathered once for
+    all of them (`_BubbleLookups`), then each bubble from it."""
+    lookups = _BubbleLookups.gather(conversation, messages, viewer, side)
+    return [lookups.bubble(message) for message in messages]
 
-        for mention in Mention.objects.filter(message_id__in=ids).select_related("user"):
-            mention_names[mention.message_id].extend(mention_handles(mention.user))
-    now = timezone.now()
-    from .services import DELETE_HOURS, EDIT_MINUTES
 
-    result = []
-    for message in messages:
+@dataclass
+class _BubbleLookups:
+    """Everything a page of bubbles needs from the database, one query per
+    kind for all the messages together."""
+
+    conversation: Conversation
+    viewer: User
+    side: str
+    now: datetime
+    reactions: dict[int, list[Reaction]]
+    reads: list[datetime]
+    deliveries: dict[int, Delivery]
+    team_reads: dict[int, datetime]
+    replies: dict[int, tuple[int, datetime | None]]
+    polls: dict[int, PollView]
+    attachments: dict[int, list[Attachment]]
+    previews: dict[int, list[dict[str, Any]]]
+    answered: dict[int, str]
+    groups: dict[int, tuple[dict[str, int], int]]
+    saved: dict[int, datetime | None]
+    mention_names: dict[int, list[str]]
+
+    @classmethod
+    def gather(cls, conversation: Conversation, messages: list[Message], viewer: User, side: str) -> "_BubbleLookups":
+        ids = [m.pk for m in messages]
+        team_chat = conversation.is_team_chat
+        reactions: dict[int, list[Reaction]] = defaultdict(list)
+        for reaction in Reaction.objects.filter(message_id__in=ids).select_related("user"):
+            reactions[reaction.message_id].append(reaction)
+        family_side_view = side == Side.TEAM and not team_chat
+        return cls(
+            conversation=conversation,
+            viewer=viewer,
+            side=side,
+            now=timezone.now(),
+            reactions=reactions,
+            reads=_other_side_reads(conversation, side),
+            deliveries=_family_deliveries(conversation, ids) if family_side_view else {},
+            team_reads=_member_reads(conversation) if team_chat else {},
+            replies=_reply_counts(ids) if team_chat else {},
+            polls=_polls(ids, viewer) if team_chat else {},
+            attachments=_attachments(ids) if team_chat else {},
+            previews=link_previews([m for m in messages if not m.is_deleted]),
+            answered=_answered_subjects(messages),
+            groups=_group_summaries(conversation, ids) if conversation.is_group and side == Side.TEAM else {},
+            saved=_saved(viewer, ids) if team_chat else {},
+            mention_names=_mention_names(ids) if team_chat else {},
+        )
+
+    def bubble(self, message: Message) -> Bubble:
+        conversation = self.conversation
+        own = message.author_id == self.viewer.pk
         # In a team chat everyone is on the team's side: "mine" is what I wrote.
-        mine = message.author_id == viewer.pk if conversation.is_team_chat else message.side == side
-        bubble = Bubble(message=message, mine=mine)
+        mine = own if conversation.is_team_chat else message.side == self.side
+        bubble = Bubble(message=message, mine=mine, own=own, team_chat=conversation.is_team_chat)
+        self._reactions(bubble, message)
+        if mine and not message.is_deleted:
+            self._tick(bubble, message)
+        bubble.reply_count, bubble.last_reply_at = self.replies.get(message.pk, (0, None))
+        bubble.mention_names = self.mention_names.get(message.pk, [])
+        bubble.poll = self.polls.get(message.pk)
+        bubble.attachments = self.attachments.get(message.pk, [])
+        if message.pk in self.groups:
+            bubble.group, bubble.answers_count = self.groups[message.pk]
+        bubble.previews = self.previews.get(message.pk, [])
+        bubble.answered_subject = self.answered.get(message.in_reply_to_mail_id or 0, "")
+        bubble.saved = message.pk in self.saved
+        bubble.remind_at = self.saved.get(message.pk)
+        bubble.can_edit, bubble.can_delete = self._permissions(message, own)
+        return bubble
+
+    def _reactions(self, bubble: Bubble, message: Message) -> None:
         counts: dict[str, list[Reaction]] = defaultdict(list)
-        for reaction in reactions[message.pk]:
+        for reaction in self.reactions[message.pk]:
             counts[reaction.emoji].append(reaction)
         bubble.reactions = [
-            (emoji, len(items), any(r.user_id == viewer.pk for r in items))
+            (emoji, len(items), any(r.user_id == self.viewer.pk for r in items))
             for emoji in Reaction.EMOJI
             if (items := counts.get(emoji))
         ]
-        if side == Side.TEAM:
+        if self.side == Side.TEAM:
             bubble.reacted_by = {
                 emoji: [r.user.get_full_name() or r.user.get_username() for r in items]
                 for emoji, items in counts.items()
             }
-        if mine and not message.is_deleted:
-            delivery = deliveries.get(message.pk)
-            if conversation.is_team_chat:
-                others = [read_at for user_id, read_at in team_reads.items() if user_id != message.author_id]
-                bubble.read_count = sum(1 for read_at in others if read_at >= message.created_at)
-                bubble.reader_total = len(team_reads) - (1 if message.author_id in team_reads else 0)
-                read = bubble.read_count > 0
-            else:
-                read = any(read_at >= message.created_at for read_at in reads)
-            if read:
-                bubble.tick = "read"
-            elif (
-                delivery is not None
-                and (delivery.outcome == Delivery.MAILED or delivery.pushed_at)
-                and _arrived(delivery)
-            ):
-                bubble.tick = "delivered"
-            else:
-                bubble.tick = "sent"
-            if side == Side.TEAM and delivery is not None:
-                bubble.delivery, bubble.delivery_at = _delivery_line(delivery)
-        own = message.author_id == viewer.pk
-        bubble.own = own
-        bubble.reply_count, bubble.last_reply_at = replies.get(message.pk, (0, None))
-        bubble.mention_names = mention_names.get(message.pk, [])
-        bubble.team_chat = conversation.is_team_chat
-        bubble.poll = polls.get(message.pk)
-        bubble.attachments = attachments.get(message.pk, [])
-        if message.pk in groups:
-            bubble.group, bubble.answers_count = groups[message.pk]
-        bubble.previews = previews.get(message.pk, [])
-        bubble.answered_subject = answered.get(message.in_reply_to_mail_id or 0, "")
-        bubble.saved = message.pk in saved
-        bubble.remind_at = saved.get(message.pk)
-        bubble.can_edit = (
-            own and not message.is_deleted and (now - message.created_at).total_seconds() < (EDIT_MINUTES * 60)
-        )
-        bubble.can_delete = not message.is_deleted and (
-            (own and (now - message.created_at).total_seconds() < DELETE_HOURS * 3600)
-            or (side == Side.TEAM and not conversation.is_team_chat)
-        )
-        result.append(bubble)
-    return result
+
+    def _tick(self, bubble: Bubble, message: Message) -> None:
+        """Sent, delivered or read, on the viewer's own messages; and the
+        team's line under its message about what reached the family."""
+        delivery = self.deliveries.get(message.pk)
+        if self.conversation.is_team_chat:
+            others = [at for user_id, at in self.team_reads.items() if user_id != message.author_id]
+            bubble.read_count = sum(1 for at in others if at >= message.created_at)
+            bubble.reader_total = len(self.team_reads) - (1 if message.author_id in self.team_reads else 0)
+            read = bubble.read_count > 0
+        else:
+            read = any(at >= message.created_at for at in self.reads)
+        if read:
+            bubble.tick = "read"
+        elif delivery is not None and _reached(delivery):
+            bubble.tick = "delivered"
+        else:
+            bubble.tick = "sent"
+        if self.side == Side.TEAM and delivery is not None:
+            bubble.delivery, bubble.delivery_at = _delivery_line(delivery)
+
+    def _permissions(self, message: Message, own: bool) -> tuple[bool, bool]:
+        """(can edit, can delete): the author within its time, and the team
+        removing a family's message in their chat."""
+        from .services import DELETE_HOURS, EDIT_MINUTES
+
+        if message.is_deleted:
+            return False, False
+        age = (self.now - message.created_at).total_seconds()
+        moderates = self.side == Side.TEAM and not self.conversation.is_team_chat
+        return own and age < EDIT_MINUTES * 60, (own and age < DELETE_HOURS * 3600) or moderates
+
+
+def _reached(delivery: Delivery) -> bool:
+    """Mailed or pushed, and it arrived."""
+    return (delivery.outcome == Delivery.MAILED or bool(delivery.pushed_at)) and _arrived(delivery)
+
+
+def _attachments(ids: list[int]) -> dict[int, list[Attachment]]:
+    found: dict[int, list[Attachment]] = defaultdict(list)
+    for attachment in Attachment.objects.filter(message_id__in=ids).order_by("pk"):
+        found[attachment.message_id].append(attachment)
+    return found
+
+
+def _saved(viewer: User, ids: list[int]) -> dict[int, datetime | None]:
+    return dict(SavedMessage.objects.filter(user=viewer, message_id__in=ids).values_list("message_id", "remind_at"))
+
+
+def _mention_names(ids: list[int]) -> dict[int, list[str]]:
+    from .services import mention_handles
+
+    names: dict[int, list[str]] = defaultdict(list)
+    for mention in Mention.objects.filter(message_id__in=ids).select_related("user"):
+        names[mention.message_id].extend(mention_handles(mention.user))
+    return names
 
 
 def _polls(ids: list[int], viewer: User) -> dict[int, PollView]:
@@ -615,61 +676,59 @@ def _polls(ids: list[int], viewer: User) -> dict[int, PollView]:
 def link_previews(messages: list[Message]) -> dict[int, list[dict[str, Any]]]:
     """A card for each of the site's own public pages a message links to: a
     session (its date) or a dojo. Two queries for the whole page."""
-    from django.urls import Resolver404, resolve
-
     from dojos.models import Dojo
     from events.models import Event
 
-    from .templatetags.chat import URL_RE, is_own_url
-
-    wanted: dict[int, list[tuple[str, int]]] = defaultdict(list)
-    for message in messages:
-        for url in URL_RE.findall(message.body):
-            url = url.rstrip(".,;:!?)]}'\"")
-            if not is_own_url(url):
-                continue
-            try:
-                match = resolve(urlsplit(url).path)
-            except Resolver404:
-                continue
-            if match.url_name == "event_detail":
-                wanted[message.pk].append(("event", int(match.kwargs["event_id"])))
-            elif match.url_name == "dojo_detail":
-                wanted[message.pk].append(("dojo", int(match.kwargs["dojo_id"])))
+    wanted = {m.pk: pages for m in messages if (pages := _linked_pages(m.body))}
     if not wanted:
         return {}
     event_ids = {pk for items in wanted.values() for kind, pk in items if kind == "event"}
     dojo_ids = {pk for items in wanted.values() for kind, pk in items if kind == "dojo"}
-    events = {e.pk: e for e in Event.objects.visible().filter(pk__in=event_ids)} if event_ids else {}
-    dojos = {d.pk: d for d in Dojo.objects.public().filter(pk__in=dojo_ids)} if dojo_ids else {}
+    found = {
+        "event": {e.pk: e for e in Event.objects.visible().filter(pk__in=event_ids)} if event_ids else {},
+        "dojo": {d.pk: d for d in Dojo.objects.public().filter(pk__in=dojo_ids)} if dojo_ids else {},
+    }
     result: dict[int, list[dict[str, Any]]] = {}
     for message_id, items in wanted.items():
-        cards = []
-        for kind, pk in dict.fromkeys(items):
-            if kind == "event" and pk in events:
-                event = events[pk]
-                cards.append(
-                    {
-                        "kind": kind,
-                        "title": event.name,
-                        "when": event.start_time,
-                        "place": event.dojo.name,
-                        "url": reverse("event_detail", args=[pk]),
-                    }
-                )
-            elif kind == "dojo" and pk in dojos:
-                cards.append(
-                    {
-                        "kind": kind,
-                        "title": dojos[pk].name,
-                        "when": None,
-                        "place": "",
-                        "url": reverse("dojo_detail", args=[pk]),
-                    }
-                )
+        cards = [_card(kind, found[kind][pk]) for kind, pk in dict.fromkeys(items) if pk in found[kind]]
         if cards:
             result[message_id] = cards
     return result
+
+
+def _linked_pages(body: str) -> list[tuple[str, int]]:
+    """("event" or "dojo", id) for each of the site's own session and dojo
+    pages `body` links to."""
+    from django.urls import Resolver404, resolve
+
+    from .templatetags.chat import URL_RE, is_own_url
+
+    pages = []
+    for url in URL_RE.findall(body):
+        url = url.rstrip(".,;:!?)]}'\"")
+        if not is_own_url(url):
+            continue
+        try:
+            match = resolve(urlsplit(url).path)
+        except Resolver404:
+            continue
+        if match.url_name == "event_detail":
+            pages.append(("event", int(match.kwargs["event_id"])))
+        elif match.url_name == "dojo_detail":
+            pages.append(("dojo", int(match.kwargs["dojo_id"])))
+    return pages
+
+
+def _card(kind: str, page: Any) -> dict[str, Any]:
+    if kind == "event":
+        return {
+            "kind": kind,
+            "title": page.name,
+            "when": page.start_time,
+            "place": page.dojo.name,
+            "url": reverse("event_detail", args=[page.pk]),
+        }
+    return {"kind": kind, "title": page.name, "when": None, "place": "", "url": reverse("dojo_detail", args=[page.pk])}
 
 
 def _group_summaries(conversation: Conversation, ids: list[int]) -> dict[int, tuple[dict[str, int], int]]:
@@ -685,7 +744,7 @@ def _group_summaries(conversation: Conversation, ids: list[int]) -> dict[int, tu
     summary: dict[int, dict[str, int]] = defaultdict(
         lambda: {"total": 0, "told": 0, "not_notified": 0, "undeliverable": 0}
     )
-    for delivery in Delivery.objects.filter(message_id__in=ids).select_related("mail"):
+    for delivery in Delivery.objects.filter(message_id__in=ids).select_related("mail").only(*DELIVERY_LINE_FIELDS):
         line = summary[delivery.message_id]
         line["total"] += 1
         key, _when = _delivery_line(delivery)
@@ -749,13 +808,18 @@ def _family_deliveries(conversation: Conversation, ids: list[int]) -> dict[int, 
         return {}
     else:
         rows = Delivery.objects.filter(message_id__in=ids, user_id=conversation.family_id)
-    return {d.message_id: d for d in rows.select_related("mail")}
+    return {d.message_id: d for d in rows.select_related("mail").only(*DELIVERY_LINE_FIELDS)}
 
 
 def _arrived(delivery: Delivery) -> bool:
     return delivery.pushed_at is not None or (
         delivery.mail is not None and delivery.mail.status == EmailMessage.Status.SENT
     )
+
+
+# What `_delivery_line` reads: never a mail's subject or body (an Announcements
+# message has a delivery, often with a mail, per family of the dojo).
+DELIVERY_LINE_FIELDS = ("message_id", "pushed_at", "outcome", "mail__status", "mail__sent_at", "mail__created_at")
 
 
 def _delivery_line(delivery: Delivery) -> tuple[str, datetime | None]:

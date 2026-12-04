@@ -2,8 +2,10 @@
 
 How much memory the site's own functions take per call, measured over every page and every background job on
 a database at the size of a year of growth, and which of them are worth refactoring. For developers (and AI
-agents) changing the code. Measured on **3 October 2026**, after that day's two fixes (the engagement rebuild's
-reading of the bookings, the index behind the *Mail queue* count; their before and after are below); rerun it ([Measuring again](#measuring-again)) after
+agents) changing the code. Measured on **4 December 2026**, with the chat and the reports (the first time their
+functions were measured), after that day's fix to the Announcements page; the figures of **3 October 2026**
+stay where they show a change (the engagement rebuild's reading of the bookings, the index behind the *Mail
+queue* count, the award forms); rerun it ([Measuring again](#measuring-again)) after
 a change to a background job or a page that lists many rows, and with the quarterly code-quality measurements
 ([`CODING_STANDARDS.md`](CODING_STANDARDS.md)).
 
@@ -13,10 +15,21 @@ largest figures there come from.
 
 **In short:**
 
-- **747 of the site's functions were measured.** For 643 of them a call never needs more than 100 KB, and
-  only 3 ever need more than 10 MB. Those 3 are one chain: the nightly engagement rebuild.
-- **Pages are light:** across 128 pages a request needs **93 KB at the median** and 2.7 MB at most (the
-  attendance list). No page needs memory that grows with the size of the database.
+- **1,162 of the site's functions were measured** (4 December 2026; 747 in October, before the chat). For 981
+  of them a call never needs more than 100 KB, and **none needs more than 10 MB** any more: the largest is
+  the nightly engagement rebuild at 4.6 MB, which works in batches since 8 October 2026 (33 MB on 3 October,
+  130 MB before that day's refactor).
+- **Pages are light:** across 180 pages a request needs **71 KB at the median** and 2.8 MB at most (a dojo's
+  `#team` chat, 50 messages with their reactions, files and threads; the attendance list, 2.7 MB in October,
+  is 1.3 MB now). No page needs memory that grows with the size of the database.
+- **Fixed on 4 December 2026:** the team's view of a dojo's Announcements read every delivery of the page's
+  messages *with its whole mail*, subject and body included, only to count how each family was told: 1.6 MB
+  for 64 families, growing with the dojo's families. It now reads the six columns it counts with
+  (`conversations.queries.DELIVERY_LINE_FIELDS`): **0.8 MB**. Opening the Announcements also no longer tells
+  every family's open chat app that one family read (`CAPACITY.md`, "With the chat").
+- **The profiler had missed the chat and the reports:** its list of the site's apps (`SITE_APPS` in
+  `quality/memory_profile.py`) predated both, so their functions were never measured, only their pages as a
+  whole. Both are in it now, and the profiler stops when an installed app of ours isn't listed.
 - **Refactored on 3 October 2026:** `events.engagement._registrations_by_ninja` took **128 MB** to read the
   29,400 bookings, because every booking got its own copy of its session and dojo; it now loads every session
   and dojo once and reads the bookings as plain values: **10.8 MB**, in 0.2 s instead of 3.8 s. The children's
@@ -71,18 +84,21 @@ the function that was running. Per function, over all its calls, that gives thre
 
 **The data:** a database made by `manage.py seed_scale --scenario growth --years 1` (the same one as
 [`CAPACITY.md`](CAPACITY.md)), plus `seed_mailing`'s example campaigns: **100 dojos, 8,304 accounts, 8,962
-children, 1,400 sessions, 29,400 bookings and 188,926 mails**.
+children, 1,400 sessions, 29,400 bookings, 285,533 mails, 42,388 chat messages and 281,364 chat deliveries**
+(4 December 2026; in October 188,926 mails and no chat).
 
 **The workload**, with production's settings (`DEBUG`, django-silk and the request metrics off):
 
-1. **Every page once.** Every route of the site whose parameters could be filled in (128 answered 200 or
-   302), opened as the account that would open it: a visitor for the public pages, a family (account
+1. **Every page once.** Every route of the site whose parameters could be filled in (250, 180 of them
+   answered 200 or 302; 128 in October), opened as the account that would open it: a visitor for the public
+   pages, a family (account
    pages, booking, data export), a dojo's champion (the dojo area), an organisation admin (`/manage/…`) and
    an API client with a real token (`/api/v1/…`). Every page was served once before measuring, so imports
    and the template cache don't count, and the data cache (Redis) was emptied in between, so every cached
    part of a page was built once while measured.
 2. **The writes that happen most:** a family booking and cancelling places (service and page), a team
-   marking one child and *Mark all present*.
+   marking one child and *Mark all present*, and chat messages: a family's, a champion's in a dojo chat,
+   `#team` and the Announcements.
 3. **Segments and a campaign:** each of the three example segments resolved, and the *Coolest Projects*
    campaign launched and queued (1,039 mails).
 4. **Every background job** in `CELERY_BEAT_SCHEDULE`, the way beat starts it (Celery runs eagerly, so what
@@ -106,18 +122,41 @@ children, 1,400 sessions, 29,400 bookings and 188,926 mails**.
 
 ## All functions at a glance
 
-| Peak per call | Functions | Share |
-|---|---:|---:|
-| over 10 MB | 3 | 0.4% |
-| 1 to 10 MB | 19 | 2.5% |
-| 100 KB to 1 MB | 82 | 11.0% |
-| up to 100 KB | 643 | 86.1% |
-| **measured** | **747** | |
+| Peak per call | Functions | Share | 3 October 2026 |
+|---|---:|---:|---:|
+| over 10 MB | 0 | 0% | 3 |
+| 1 to 10 MB | 29 | 2.5% | 19 |
+| 100 KB to 1 MB | 152 | 13.1% | 82 |
+| up to 100 KB | 981 | 84.4% | 643 |
+| **measured** | **1,162** | | **747** |
 
 ![The functions with the highest peak](quality/charts/memory-functions.png)
 
-The highest peaks per call (a caller repeats its callee's peak: the middleware and the Celery task wrappers
-are left out; the full list is in `quality/results/memory-2026-10-03.json`):
+The highest peaks per call on 4 December 2026 (a caller repeats its callee's peak: the middleware and the
+Celery task wrappers are left out; the full list is in `quality/results/memory-2026-12-04-fixed.json`, and
+`memory-2026-12-04.json` is the same day before the Announcements fix, without the chat's functions):
+
+| Function | Calls | Peak | Own peak | Kept | Where it peaked |
+|---|---:|---:|---:|---:|---|
+| `events.engagement.rebuild` | 1 | **4.6 MB** (32.9 on 3 Oct) | 3.0 MB | 0 | the nightly engagement rebuild, in batches since 8 October |
+| `privacy.retention.remove_old_messages` | 1 | 4.2 MB | 4.2 MB | 0 | the retention job: a year of seeded messages at once; one day's a day on a running site |
+| `events.engagement._rebuild_batch` | 18 | 3.1 MB | 3.1 MB | 0 | one batch of children |
+| `conversations.views.common._page` | 10 | 2.8 MB | 2.8 MB | 2.0 MB | a dojo's `#team`, 50 messages: rendering them |
+| `events.engagement._marked_events` | 1 | 2.4 MB | 2.4 MB | 0.5 MB | the engagement rebuild |
+| `pages.views.home` | 2 | 2.3 MB | 1.0 MB | 0 | the homepage, cache empty |
+| `events.search.upcoming_available_events` | 3 | 2.2 MB | 2.2 MB | 2.5 MB | the same |
+| `conversations.services._broadcast` | 11 | 1.4 MB | 1.4 MB | 0 | telling the open chat apps, Announcements opened by the team |
+| `dojos.views.attendance.dojo_attendance` | 1 | 1.3 MB | 1.3 MB | 0.8 MB | the Attendance page |
+| `mailing.automated.announce_new_sessions` | 1 | 1.3 MB | 1.3 MB | 0.1 MB | the new-sessions digest |
+| `dojos.views.team_pages.dojo_members` | 1 | 1.2 MB | 1.2 MB | 0.7 MB | the Members page |
+| `mailing.tasks.send_email_batch` | 6 | 1.2 MB | 1.1 MB | 0.3 MB | sending the campaign's mail |
+| `mailing.bounce.BounceProcessor.process` | 1 | 1.1 MB | 1.1 MB | 0 | reading the bounce mailbox |
+| `conversations.services.write` | 4 | 1.0 MB | 0.2 MB | 0 | a champion's Announcement to 64 families |
+| `content.manage.promotion_create` | 1 | 1.0 MB | 1.0 MB | 0 | *New promotion* |
+| `conversations.queries.bubbles` | 11 | 0.9 MB | 0.1 MB | 0 | the Announcements, 50 messages (split on 4 December: `CODING_STANDARDS.md`) |
+| `conversations.queries._group_summaries` | 2 | **0.8 MB** (was 1.6) | 0.8 MB | 0 | how each family was told, for the team |
+
+On **3 October 2026** (`quality/results/memory-2026-10-03.json`):
 
 | Function | Calls | Peak | Own peak | Kept | Where it peaked |
 |---|---:|---:|---:|---:|---|
@@ -143,6 +182,24 @@ are left out; the full list is in `quality/results/memory-2026-10-03.json`):
 ## Pages, writes and background jobs
 
 ![The pages, writes and jobs with the highest peak](quality/charts/memory-steps.png)
+
+4 December 2026 (every route tried; the median over all of them):
+
+| Kind | Measured | Median peak | Highest | Highest at |
+|---|---:|---:|---:|---|
+| Public pages (visitor) | 31 | 54 KB | 2.3 MB | the homepage with an empty cache |
+| Family pages | 42 | 66 KB | 1.8 MB | the upcoming-sessions widget |
+| Dojo area (champion) | 48 | 80 KB | 1.4 MB | the Attendance page |
+| The chat (team, family, visitor, organisation) | 48 | 83 KB | 2.8 MB | a dojo's `#team`, 50 messages; the family's Announcements 0.8 MB |
+| Organisation dashboard | 72 | 79 KB | 1.0 MB | *New promotion* |
+| API (a dojo's app) | 9 | 48 KB | 180 KB | a session's attendance |
+| Writes: booking, attendance, chat messages | 11 | 470 KB | 1.0 MB | an Announcement to 64 families |
+| Segments (up to 7,998 accounts) | 3 | | 0.2 MB | *Everyone active* |
+| Campaign launch and queuing (1,039 mails) | 1 | | 0.9 MB | |
+| Background jobs (and the dispatcher twice more) | 19 | 0.3 MB | 4.6 MB | the engagement rebuild; the retention job 4.3 MB (old chat messages) |
+| Data export, account deletion | 2 | | 0.4 MB | |
+
+3 October 2026, for comparison:
 
 | Kind | Measured | Median peak | Highest | Highest at |
 |---|---:|---:|---:|---|
@@ -249,7 +306,22 @@ translated text changed. **The rule** is guarded by `core.tests.LazyOnlyAtModule
 site's code and fails on any `lazy()` call inside a function (and checks that a text made once still
 follows the language it's shown in). The page figures above were measured before this fix.
 
-### 3. Fine as they are
+### 3. The chat's Announcements, for the team: fixed on 4 December 2026 (1.6 MB to 0.8 MB)
+
+[`conversations/queries.py`](conversations/queries.py), `_group_summaries`: under each message in
+Announcements or an announcement group, the team sees how many families it reached and how (mailed, pushed,
+not told, undeliverable). It read every `Delivery` of the page's messages with `select_related("mail")`, so
+every family's copy of every mail came along, subject and body included: 50 messages × 64 families, 1.6 MB,
+and an Announcement goes to every family of the dojo, so it grows with the dojo. Only the delivery's outcome
+and push time and the mail's status and times are needed: `.only(*DELIVERY_LINE_FIELDS)` reads those six,
+**0.8 MB**. The dojo chat's own delivery line (`_family_deliveries`, one row per message) reads the same
+columns. What's left grows with the families too, but as small rows; counting in the database would take it
+to nothing, if a dojo ever has thousands of families.
+
+The same page told every family with the chat app open that one family had read, one Redis round trip per
+family: 557 ms against 95 ms without the live updates, now 148 ms (`CAPACITY.md`, "With the chat").
+
+### 4. Fine as they are
 
 | Function or job | Peak | Why it's fine |
 |---|---:|---|
@@ -262,8 +334,10 @@ follows the language it's shown in). The page figures above were measured before
 | Segment resolution | 0.2 MB for 7,998 accounts | every rule is a subquery: the database does the work, Python holds a queryset. |
 | `content.manage.promotion_create` | 0.9 MB | its event select lists every upcoming session, drafts included; fine for hundreds, a search field if it grows to thousands. |
 | `pages.audit_views.manage_audit_log` | 0.7 MB | 50 entries a page. |
-| Data export and account deletion | 0.2 MB | one person's rows. |
-| The retention job | 0.4 MB | it reads the accounts due, not all of them. |
+| Data export and account deletion | 0.4 MB | one person's rows. |
+| The retention job | 4.3 MB, 0.4 MB in October | it reads the accounts due, not all of them; the chat's old messages (`remove_old_messages`) are deleted in one statement with their reactions and deliveries, a year's worth on the seeded database, one day's on a running site. |
+| A chat page (`_page`) | 2.8 MB for `#team` | 50 messages a page (`PAGE_SIZE`), older ones loaded on scroll: bounded, mostly rendering. |
+| `conversations.services._broadcast` | 1.4 MB | one event, sent to every reader's group together; grows with a chat's readers. |
 
 ## Seen on the way: time, not memory
 

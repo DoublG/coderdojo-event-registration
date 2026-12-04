@@ -77,6 +77,27 @@ class RecorderTests(TestCase):
         recorder._forget("web")
         self.assertEqual(recorder.processes(), [])
 
+    def test_a_celery_child_that_exits_removes_its_report(self):
+        with mock.patch("monitoring.recorder.threading.Thread"), mock.patch("monitoring.recorder.atexit.register"):
+            mock.patch.object(recorder, "_reporting_pid", None).start()
+            self.addCleanup(mock.patch.stopall)
+            recorder.start_reporting("celery")
+        self.assertEqual(len(recorder.processes()), 1)
+        celery_signals._child_exits()
+        self.assertEqual(recorder.processes(), [])
+
+    def test_a_report_of_a_process_that_is_gone_is_left_out(self):
+        import socket
+
+        connection = get_redis_connection("default")
+        key = f"{recorder.PROCESS_KEY_PREFIX}celery:{socket.gethostname()}:999999999"
+        connection.set(key, json.dumps({"rss": 1, "pss": 1, "max_rss": 1, "at": 0}), ex=60)
+        self.addCleanup(connection.delete, key)
+        elsewhere = f"{recorder.PROCESS_KEY_PREFIX}celery:other-host:999999999"
+        connection.set(elsewhere, json.dumps({"rss": 1, "pss": 1, "max_rss": 1, "at": 0}), ex=60)
+        self.addCleanup(connection.delete, elsewhere)
+        self.assertEqual([p["host"] for p in recorder.processes()], ["other-host"])
+
     def test_a_redis_that_is_down_never_fails_the_request(self):
         with mock.patch("monitoring.recorder.get_redis_connection", side_effect=ConnectionError("down")):
             response = self.client.get(reverse("home"))

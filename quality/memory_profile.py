@@ -64,6 +64,7 @@ SITE_APPS = (
     "applications",
     "campaigns",
     "content",
+    "conversations",
     "core",
     "dojos",
     "events",
@@ -74,6 +75,7 @@ SITE_APPS = (
     "pages",
     "pathways",
     "privacy",
+    "reports",
     "website",
 )
 NOT_SITE = ("tests", "testing", "migrations", "management", "seed_", "seeding", "seed_templates", "seed_translations")
@@ -690,6 +692,10 @@ def main():
 
     if not settings.DATABASES["default"]["NAME"].startswith("test_"):
         sys.exit("memory_profile.py writes to its database: only on a test_ database (DB_NAME=test_memory).")
+    # An app of ours that isn't listed would be left out without a word (the chat was, until 4 December 2026).
+    ours = {name.split(".")[0] for name in settings.INSTALLED_APPS if (ROOT / name.split(".")[0]).is_dir()}
+    if missing := ours - set(SITE_APPS):
+        sys.exit(f"memory_profile.py: add {sorted(missing)} to SITE_APPS.")
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     from website.celery import app
 

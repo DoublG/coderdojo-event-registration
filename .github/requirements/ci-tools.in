@@ -1,5 +1,6 @@
 # The tools the Code audit workflow (audit.yml) installs without the rest of the
-# development set: ruff, import-linter, mypy with django-stubs, and pip-audit.
+# development set: ruff, import-linter, mypy with django-stubs, pip-audit and
+# radon (quality/complexity_gate.py).
 #
 # This is the source: edit it, then run scripts/compile_requirements.sh, which
 # writes .github/requirements/ci-tools.txt from it with every package's hashes (pip-compile from pip-tools;
@@ -16,3 +17,4 @@ django-stubs
 django-stubs-ext
 types-PyYAML
 pip-audit
+radon

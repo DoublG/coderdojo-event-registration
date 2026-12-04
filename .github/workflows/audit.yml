@@ -37,6 +37,8 @@ jobs:
       - run: pip install --require-hashes -r .github/requirements/ci-tools.txt
       - run: ruff check --output-format github .
       - run: ruff format --check .
+      # Complexity as CODING_STANDARDS.md counts it (radon): Ruff's C901 counts fewer paths.
+      - run: python quality/complexity_gate.py
 
   layers:
     runs-on: ubuntu-24.04

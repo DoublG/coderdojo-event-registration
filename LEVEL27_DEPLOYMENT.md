@@ -252,14 +252,14 @@ deploy-time warm shutdown alike). Confirmed directly in the panel (8 Oct 2026) �
 ```sh
 cd /var/python/py10102/app && nice -n 10 celery -A website worker -n periodic@%h -Q periodic -c 1 -B \
   --scheduler django_celery_beat.schedulers:DatabaseScheduler \
-  --max-tasks-per-child 100 --max-memory-per-child 160000 -l WARNING
+  --max-tasks-per-child 100 --max-memory-per-child 180000 -l WARNING
 ```
 
 **`mailing` (default queue `celery`):**
 
 ```sh
 cd /var/python/py10102/app && nice -n 10 celery -A website worker -n mailing@%h -Q celery -c 1 \
-  --max-tasks-per-child 100 --max-memory-per-child 160000 -l INFO
+  --max-tasks-per-child 100 --max-memory-per-child 180000 -l INFO
 ```
 
 Both match `scripts/CLAUDE.md`'s documented worker design (one queue each, concurrency 1, beat only on the
@@ -268,9 +268,15 @@ present in the devcontainer's version of these commands:
 
 - **`nice -n 10`** — lower CPU scheduling priority, since both workers share the same machine as gunicorn
   and Apache.
-- **`--max-tasks-per-child 100`** and **`--max-memory-per-child 160000`** (156 MiB) — each worker process
-  is recycled after 100 tasks or once its child exceeds about 156 MB, a defence against slow memory growth
-  over a long-running process, on top of the whole component's 512 MiB kill limit.
+- **`--max-tasks-per-child 100`** and **`--max-memory-per-child 180000`** (176 MiB) — each worker process
+  is recycled after 100 tasks or once its child exceeds about 176 MiB, a defence against slow memory growth
+  over a long-running process, on top of the whole component's 512 MiB kill limit. **Raised from 160000 on
+  4 December 2026** (`CAPACITY.md`, "Memory per component"): a child that has loaded the site is at
+  152–155 MiB before its first task, so at 156 MiB it was replaced after almost every task under load;
+  under load the children peaked at 162 MiB. Not higher: two children that keep 176 MiB still leave the
+  component under its 512 MiB (`DATA_MODEL_MAILING.md`).
+  The panel was confirmed at 160000 on 8 October 2026; until it's changed there, production still runs
+  160000.
 - **`periodic` logs at `WARNING`, `mailing` at `INFO`** — matching `MAINTENANCE.md`'s note that the
   periodic worker's 10-second dispatcher would flood the log at `INFO` (development keeps `INFO` on both
   since its logs are far smaller and more useful to read while developing).

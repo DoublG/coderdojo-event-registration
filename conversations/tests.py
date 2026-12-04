@@ -1,6 +1,7 @@
 import json
 from datetime import timedelta
 from io import BytesIO, StringIO
+from unittest import mock
 from unittest.mock import patch
 
 from asgiref.sync import sync_to_async
@@ -1156,6 +1157,29 @@ class AnnouncementTests(ChatTestMixin, TestCase):
             end_time=timezone.now() + timedelta(days=3, hours=2),
         )
 
+    def test_a_family_reading_announcements_tells_the_team_not_the_other_families(self):
+        """Read receipts go to the other side only (CAPACITY.md: one live
+        update per family made the page slow at scale)."""
+        announcements = services.announcements(self.dojo)
+        services.write(announcements, self.champion, "Doors open at 13:30", side=Side.TEAM)
+        services.sync_members(announcements)
+        self.assertTrue(announcements.participants.filter(user=self.other_parent).exists())
+        with mock.patch.object(services, "_broadcast") as broadcast, self.captureOnCommitCallbacks(execute=True):
+            services.mark_read(announcements, self.parent, Side.FAMILY)
+        readers = set(broadcast.call_args.args[2])
+        self.assertIn(self.champion.pk, readers)
+        self.assertNotIn(self.other_parent.pk, readers)
+
+    def test_live_updates_go_out_in_one_trip(self):
+        layer = mock.Mock()
+        layer.group_send = mock.AsyncMock()
+        with mock.patch.object(services, "get_channel_layer", return_value=layer):
+            services._broadcast(1, 2, [self.parent.pk, self.other_parent.pk, self.parent.pk], new=True)
+        self.assertEqual(
+            sorted(call.args[0] for call in layer.group_send.await_args_list),
+            sorted([f"chat_user_{self.parent.pk}", f"chat_user_{self.other_parent.pk}"]),
+        )
+
     def test_a_family_finds_its_dojos_announcements(self):
         self.client.force_login(self.parent)
         rows = self.client.get(reverse("chat_home")).context["rows"]
@@ -2133,7 +2157,7 @@ class ChatConsumerTests(TransactionTestCase):
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatInAdminAreaTests(ChatTestMixin, TestCase):
     """A dojo's team reads its chats in the dojo's admin area
-    (conversations.views._shell); a family, and the team's own family chats,
+    (conversations.views.common._shell); a family, and the team's own family chats,
     in the public site's shell."""
 
     ADMIN = "conversations/_admin_base.html"

@@ -10,10 +10,11 @@ reader's open chat app over the channel layer (best effort, like
 the cache; both on commit, so a rolled-back message never shows up.
 """
 
+import asyncio
 import logging
 import os
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
@@ -316,45 +317,60 @@ def _checked_body(
     now: datetime,
 ) -> str:
     """Every rule a new message meets before it's stored; the cleaned text."""
-    if attachment is not None:
-        if not conversation.is_team_chat:
-            raise ConversationError(_("Files can only be shared in team chats."))
-        body = (body or "").strip()
-        if len(body) > MAX_LENGTH:
-            body = _clean_body(body)
-    else:
-        body = _clean_body(body)
-    if (conversation.kind == Conversation.DOJO_CHAT and conversation.family_id is None) or conversation.is_closed:
-        raise ConversationError(_("This chat is closed."))
-    if conversation.is_group:
-        if side != Side.TEAM:
-            raise ConversationError(_("Only the dojo's team posts here. Answer privately: it goes to your own chat."))
-        if about_ninja is not None:
-            raise ConversationError(_("A message to many families can't be about one child."))
+    body = _checked_text(conversation, body, attachment)
+    _check_who_posts(conversation, side, about_ninja)
     if answers is not None:
         _check_answers(conversation, answers, author)
-    if reply_to is not None and reply_to.conversation_id != conversation.pk:
-        raise ConversationError(_("You can only quote a message from this chat."))
+    _check_reply_and_thread(conversation, reply_to, thread_root)
+    _check_about(conversation, about_ninja, about_event)
+    if conversation.is_team_chat:
+        # Checked now, also for a message sent later: @channel where it isn't allowed.
+        mentioned_users(conversation, author, body, list(members(conversation)))
+    if send_at is not None:
+        _check_send_at(conversation, send_at, now)
+    return body
+
+
+def _checked_text(conversation: Conversation, body: str, attachment: "UploadedFile | None") -> str:
+    """The cleaned text; with a file (team chats only) it may be empty."""
+    if attachment is None:
+        return _clean_body(body)
+    if not conversation.is_team_chat:
+        raise ConversationError(_("Files can only be shared in team chats."))
+    body = (body or "").strip()
+    return _clean_body(body) if len(body) > MAX_LENGTH else body
+
+
+def _check_who_posts(conversation: Conversation, side: str, about_ninja: Ninja | None) -> None:
+    """An open chat; in Announcements and groups only the team, never about one child."""
+    if (conversation.kind == Conversation.DOJO_CHAT and conversation.family_id is None) or conversation.is_closed:
+        raise ConversationError(_("This chat is closed."))
+    if conversation.is_group and side != Side.TEAM:
+        raise ConversationError(_("Only the dojo's team posts here. Answer privately: it goes to your own chat."))
+    if conversation.is_group and about_ninja is not None:
+        raise ConversationError(_("A message to many families can't be about one child."))
     if conversation.is_team_chat and about_ninja is not None:
         raise ConversationError(_("A team chat can't be about a child."))
+
+
+def _check_reply_and_thread(conversation: Conversation, reply_to: Message | None, thread_root: Message | None) -> None:
+    if reply_to is not None and reply_to.conversation_id != conversation.pk:
+        raise ConversationError(_("You can only quote a message from this chat."))
     if thread_root is not None and (
         not conversation.is_team_chat
         or thread_root.conversation_id != conversation.pk
         or thread_root.thread_root_id is not None
     ):
         raise ConversationError(_("You can only answer in a thread of a message in this team chat."))
-    _check_about(conversation, about_ninja, about_event)
-    if conversation.is_team_chat:
-        # Checked now, also for a message sent later: @channel where it isn't allowed.
-        mentioned_users(conversation, author, body, list(members(conversation)))
-    if send_at is not None:
-        if not (conversation.is_team_chat or conversation.is_group):
-            raise ConversationError(_("Only a team chat message can be sent later."))
-        if not now + timedelta(minutes=1) <= send_at <= now + timedelta(days=SCHEDULE_MAX_DAYS):
-            raise ConversationError(
-                _("Pick a time between a minute and %(days)s days from now.") % {"days": SCHEDULE_MAX_DAYS}
-            )
-    return body
+
+
+def _check_send_at(conversation: Conversation, send_at: datetime, now: datetime) -> None:
+    if not (conversation.is_team_chat or conversation.is_group):
+        raise ConversationError(_("Only a team chat message can be sent later."))
+    if not now + timedelta(minutes=1) <= send_at <= now + timedelta(days=SCHEDULE_MAX_DAYS):
+        raise ConversationError(
+            _("Pick a time between a minute and %(days)s days from now.") % {"days": SCHEDULE_MAX_DAYS}
+        )
 
 
 def _deliver(conversation: Conversation, message: Message, author: User | None, side: str, now: datetime) -> None:
@@ -375,6 +391,21 @@ def _deliver(conversation: Conversation, message: Message, author: User | None, 
     if conversation.is_group:
         sync_members(conversation, now=now)
     recipients = [r for r in _recipients(conversation, side) if author is None or r.pk != author.pk]
+    Delivery.objects.bulk_create(_deliveries(conversation, message, recipients, side, now))
+    push.queue(message, [r.pk for r in recipients])
+    # A new message brings an archived chat back into the list.
+    archived = Participant.objects.filter(conversation=conversation, archived=True)
+    (archived.exclude(user=author) if author is not None else archived).update(archived=False)
+    _tell_the_team(conversation, message, author, side, recipients)
+    readers = _readers(conversation)
+    transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
+
+
+def _deliveries(
+    conversation: Conversation, message: Message, recipients: list[User], side: str, now: datetime
+) -> list[Delivery]:
+    """A `Delivery` per person to tell; a picked group's message to a family
+    that hadn't heard from the dojo lately is a first contact."""
     first = (
         _not_heard_recently(conversation.dojo, [r.pk for r in recipients], now)
         if conversation.kind == Conversation.ANNOUNCEMENT_GROUP and conversation.follows == Conversation.MANUAL
@@ -387,19 +418,20 @@ def _deliver(conversation: Conversation, message: Message, author: User | None, 
     if conversation.is_visitor_chat and side == Side.TEAM and conversation.visitor_stopped_at is None:
         # The visitor has no account: mailed at the chat's address (`announce`).
         deliveries.append(Delivery(message=message, user=None, created_at=now))
-    Delivery.objects.bulk_create(deliveries)
-    push.queue(message, [r.pk for r in recipients])
-    # A new message brings an archived chat back into the list.
-    archived = Participant.objects.filter(conversation=conversation, archived=True)
-    (archived.exclude(user=author) if author is not None else archived).update(archived=False)
+    return deliveries
+
+
+def _tell_the_team(
+    conversation: Conversation, message: Message, author: User | None, side: str, recipients: list[User]
+) -> None:
+    """The bell for a family's (or visitor's) message or a direct message,
+    and the mentions in a team chat."""
     if side == Side.FAMILY:
         _ring_the_bell(conversation)
     elif conversation.kind == Conversation.DIRECT and author is not None:
         _ring_for_direct(conversation, author, recipients)
     if conversation.is_team_chat and author is not None:
         _record_mentions(message, conversation, author, recipients)
-    readers = _readers(conversation)
-    transaction.on_commit(lambda: _after_change(conversation.pk, message.pk, readers, new=True))
 
 
 SCHEDULE_MAX_DAYS = 60
@@ -1263,8 +1295,14 @@ def mark_read(conversation: Conversation, user: User, side: str, now: datetime |
         message__conversation=conversation, user=user, outcome__in=[Delivery.PENDING, Delivery.SUMMARY]
     ).update(outcome=Delivery.READ, decided_at=now)
     clear_unread(user.pk)
-    # The other side's ticks turn blue.
-    others = [p.user_id for p in conversation.participants.exclude(user=user)]
+    # The other side's ticks turn blue. Only they see this read: in a dojo's
+    # Announcements the families never see each other, so a family reading
+    # tells the team, not every other family (a team chat has one side, and
+    # there every member sees who read).
+    others_rows = conversation.participants.exclude(user=user)
+    if not conversation.is_team_chat:
+        others_rows = others_rows.exclude(side=side)
+    others = list(others_rows.values_list("user_id", flat=True))
     last = conversation.messages.filter(send_at__isnull=True).order_by("-created_at", "-pk").first()
     if last is not None and others:
         transaction.on_commit(lambda: _broadcast(conversation.pk, last.pk, others, new=False))
@@ -1410,13 +1448,17 @@ def _broadcast(conversation_id: int, message_id: int, readers: "Iterable[int]", 
         layer = get_channel_layer()
         if layer is None:
             return
-        for user_id in set(readers):
-            async_to_sync(layer.group_send)(
-                f"chat_user_{user_id}",
-                {"type": "chat.change", "conversation": conversation_id, "message": message_id, "new": new},
-            )
+        event = {"type": "chat.change", "conversation": conversation_id, "message": message_id, "new": new}
+        async_to_sync(_send_to_groups)(layer, [f"chat_user_{user_id}" for user_id in set(readers)], event)
     except Exception:  # noqa: BLE001 - live updates are a nicety, never a failure
         logger.warning("conversations: live update failed", exc_info=True)
+
+
+async def _send_to_groups(layer: Any, groups: list[str], event: dict[str, Any]) -> None:
+    """One trip into the event loop for every reader, the sends side by
+    side: a dojo's Announcements has every family of the dojo as a reader,
+    and one `async_to_sync` per reader cost about 7 ms each (CAPACITY.md)."""
+    await asyncio.gather(*(layer.group_send(group, event) for group in groups))
 
 
 # --- push on phones (phase 6, conversations.push) ------------------------------

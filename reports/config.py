@@ -9,6 +9,7 @@ the dataset doesn't have any more (a report never breaks on a changed
 dataset; the page says what was dropped)."""
 
 import json
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from .datasets.base import COMMON_VALUES, DIMENSION, Dataset
@@ -77,31 +78,9 @@ def to_stored(config: dict[str, Any], dataset: Dataset) -> dict[str, Any]:
     def ref(name: Any) -> Any:
         return COLUMN + names.key_of[name] if isinstance(name, str) and name in names.key_of else name
 
-    stored = {key: value for key, value in config.items() if key not in NOT_STORED}
-    for key in COLUMN_LISTS:
-        if isinstance(stored.get(key), list):
-            stored[key] = [ref(name) for name in stored[key]]
-    for key in COLUMN_DICTS:
-        if isinstance(stored.get(key), dict):
-            stored[key] = {ref(name): value for name, value in stored[key].items()}
-    if isinstance(stored.get("sort"), list):
-        stored["sort"] = [
-            [ref(item[0]), *item[1:]] if isinstance(item, list) and item else item for item in stored["sort"]
-        ]
+    stored = _map_columns({key: value for key, value in config.items() if key not in NOT_STORED}, ref)
     if isinstance(stored.get("filter"), list):
-        filters = []
-        for item in stored["filter"]:
-            if isinstance(item, list) and len(item) >= 3 and item[0] in names.key_of:
-                column_key = names.key_of[item[0]]
-                value = item[2]
-                value = (
-                    [names.value_key(column_key, v) for v in value]
-                    if isinstance(value, list)
-                    else names.value_key(column_key, value)
-                )
-                item = [COLUMN + column_key, item[1], value, *item[3:]]
-            filters.append(item)
-        stored["filter"] = filters
+        stored["filter"] = [_stored_filter(item, names) for item in stored["filter"]]
     if isinstance(stored.get("expressions"), dict):
         stored["expressions"] = {
             name: _replace_quoted(expression, {label: COLUMN + key for label, key in names.key_of.items()})
@@ -109,6 +88,21 @@ def to_stored(config: dict[str, Any], dataset: Dataset) -> dict[str, Any]:
             if isinstance(expression, str)
         }
     return stored
+
+
+def _stored_filter(item: Any, names: _Names) -> Any:
+    """A filter [column label, operator, value(s), ...] with the column and
+    its values as references."""
+    if not (isinstance(item, list) and len(item) >= 3 and item[0] in names.key_of):
+        return item
+    column_key = names.key_of[item[0]]
+    value = item[2]
+    value = (
+        [names.value_key(column_key, v) for v in value]
+        if isinstance(value, list)
+        else names.value_key(column_key, value)
+    )
+    return [COLUMN + column_key, item[1], value, *item[3:]]
 
 
 def to_viewer(
@@ -133,35 +127,11 @@ def to_viewer(
     def label(name: Any) -> Any:
         return names.label_of[name[len(COLUMN) :]] if isinstance(name, str) and name.startswith(COLUMN) else name
 
-    config = dict(stored)
-    for key in COLUMN_LISTS:
-        if isinstance(config.get(key), list):
-            config[key] = [label(name) for name in config[key] if known(name)]
-    for key in COLUMN_DICTS:
-        if isinstance(config.get(key), dict):
-            config[key] = {label(name): value for name, value in config[key].items() if known(name)}
-    if isinstance(config.get("sort"), list):
-        config["sort"] = [
-            [label(item[0]), *item[1:]] if isinstance(item, list) and item else item
-            for item in config["sort"]
-            if not (isinstance(item, list) and item and not known(item[0]))
-        ]
+    config = _map_columns(dict(stored), label, known)
     if isinstance(config.get("filter"), list):
-        filters = []
-        for item in config["filter"]:
-            if isinstance(item, list) and len(item) >= 3 and isinstance(item[0], str) and item[0].startswith(COLUMN):
-                if not known(item[0]):
-                    continue
-                column_key = item[0][len(COLUMN) :]
-                value = item[2]
-                value = (
-                    [names.value_label(column_key, v) for v in value]
-                    if isinstance(value, list)
-                    else names.value_label(column_key, value)
-                )
-                item = [label(item[0]), item[1], value, *item[3:]]
-            filters.append(item)
-        config["filter"] = filters
+        config["filter"] = [
+            _viewer_filter(item, names, label) for item in config["filter"] if not _refers_to_unknown(item, known)
+        ]
     if isinstance(config.get("expressions"), dict):
         expressions = {}
         for name, expression in config["expressions"].items():
@@ -170,6 +140,48 @@ def to_viewer(
                 expressions[name] = _replace_quoted(expression, {ref: label(ref) for ref in refs})
         config["expressions"] = expressions
     return config, sorted(set(missing) - dropped)
+
+
+def _map_columns(
+    config: dict[str, Any], rename: Callable[[Any], Any], keep: Callable[[Any], bool] = lambda name: True
+) -> dict[str, Any]:
+    """Every column named in the column lists, the column settings and the
+    sort, renamed; those `keep` refuses left out."""
+    for key in COLUMN_LISTS:
+        if isinstance(config.get(key), list):
+            config[key] = [rename(name) for name in config[key] if keep(name)]
+    for key in COLUMN_DICTS:
+        if isinstance(config.get(key), dict):
+            config[key] = {rename(name): value for name, value in config[key].items() if keep(name)}
+    if isinstance(config.get("sort"), list):
+        config["sort"] = [
+            [rename(item[0]), *item[1:]] if isinstance(item, list) and item else item
+            for item in config["sort"]
+            if not (isinstance(item, list) and item and not keep(item[0]))
+        ]
+    return config
+
+
+def _is_column_filter(item: Any) -> bool:
+    return isinstance(item, list) and len(item) >= 3 and isinstance(item[0], str) and item[0].startswith(COLUMN)
+
+
+def _refers_to_unknown(item: Any, known: Callable[[Any], bool]) -> bool:
+    return _is_column_filter(item) and not known(item[0])
+
+
+def _viewer_filter(item: Any, names: _Names, label: Callable[[Any], Any]) -> Any:
+    """A stored filter with its column's and values' labels in the current language."""
+    if not _is_column_filter(item):
+        return item
+    column_key = item[0][len(COLUMN) :]
+    value = item[2]
+    value = (
+        [names.value_label(column_key, v) for v in value]
+        if isinstance(value, list)
+        else names.value_label(column_key, value)
+    )
+    return [label(item[0]), item[1], value, *item[3:]]
 
 
 def _replace_quoted(expression: str, mapping: dict[str, str]) -> str:

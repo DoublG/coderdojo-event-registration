@@ -4,7 +4,7 @@
 {% block chat_heading %}{% translate "Chat info" %}{% endblock %}
 {% block chat_back %}<p class="body-sm"><a href="{% url 'chat_conversation' conversation.pk %}">← {{ title }}</a></p>{% endblock %}
 {% block chat_body %}
-{% comment %}Chat info for a dojo chat (conversations.views._dojo_chat_info): who reads it, and your own settings for it.{% endcomment %}
+{% comment %}Chat info for a dojo chat (conversations.views.groups._dojo_chat_info): who reads it, and your own settings for it.{% endcomment %}
   {% if conversation.is_visitor_chat %}
     <p class="body">{% blocktranslate with name=title %}{{ name }} has no account: they wrote to your dojo from its page and confirmed it from their mailbox. Everyone below reads this chat. Your answers go to them by mail (a few minutes after you send them, so you can still correct them) and their answers by mail land here.{% endblocktranslate %}</p>
     <p class="body-sm"><strong>{% translate "Email address" %}:</strong> {{ conversation.visitor_email }}</p>
