@@ -64,7 +64,7 @@
         {% for message in page.object_list %}
           <tr>
             <td class="body-sm log-to">{{ message.recipient|default:"—" }}{% if message.is_test %}<br><span class="caption">{% translate "Test mail" %}</span>{% endif %}</td>
-            <td class="body-sm log-subject">{{ message.subject|default:"—" }}{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
+            <td class="body-sm log-subject">{{ message.subject_shown|default:"—" }}{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
             <td class="body-sm">{{ message.get_category_display }}</td>
             <td class="body-sm">
               {% if message.status == "sent" %}<span class="cd-badge cd-badge--success caption">

@@ -1658,3 +1658,106 @@ class PrivacyExplanationTests(TestCase):
         response = self.client.get(reverse("mail_preferences"))
         self.assertContains(response, "The team of the dojo your child goes to can also write to you")
         self.assertEqual(PRIVACY_WORDING_VERSION, "2026-09-29")
+
+
+class SecretLinksTests(TestCase):
+    """Links that work on their own are hidden in stored mail everywhere but
+    the Django admin, where opening one is recorded (mailing.secret_links)."""
+
+    def setUp(self):
+        from accounts.models import OrganisationRole
+
+        self.site = settings.SITE_URL
+        self.reset = f"{self.site}/password-reset/confirm/MQ/abc-123def/"
+        self.login = f"{self.site}/login/link/MQ/abc-123def/"
+        self.event = f"{self.site}/events/12/"
+        self.admin = User.objects.create(username="orgadmin", email="ann@example.com")
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+
+    def test_token_links_are_hidden_and_other_links_kept(self):
+        from . import secret_links
+
+        text = (
+            f"Reset: {self.reset}. Or log in at {self.login}\n"
+            f"The session: {self.event} and elsewhere https://example.com/password-reset/confirm/MQ/x/"
+        )
+        masked = secret_links.mask(text)
+        self.assertNotIn("abc-123def", masked)
+        self.assertIn("Reset: [link hidden]. Or log in at [link hidden]\n", masked)
+        self.assertIn(self.event, masked)
+        self.assertIn("https://example.com/password-reset/confirm/MQ/x/", masked)
+        self.assertEqual(secret_links.mask("reply+s3cr3t.t0ken@mail.example"), "reply+…@mail.example")
+        self.assertTrue(secret_links.holds_secret("", self.reset))
+        self.assertFalse(secret_links.holds_secret(self.event, ""))
+
+    def test_every_route_with_a_token_is_registered(self):
+        from django.urls import URLPattern, URLResolver, get_resolver
+
+        from . import secret_links
+
+        def routes(patterns):
+            for pattern in patterns:
+                if isinstance(pattern, URLResolver):
+                    yield from routes(pattern.url_patterns)
+                elif isinstance(pattern, URLPattern) and pattern.name:
+                    yield pattern.name, str(pattern.pattern)
+
+        with_token = {
+            name for name, route in routes(get_resolver().url_patterns) if "token>" in route or "uidb64" in route
+        }
+        self.assertTrue(with_token)
+        self.assertEqual(with_token - secret_links.url_names(), set())
+
+    def test_the_mail_log_hides_them(self):
+        EmailMessage.objects.create(
+            category=MailCategory.SERVICE,
+            recipient="an@example.com",
+            subject=f"Your link {self.login}",
+            body=self.login,
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_mail_log"))
+        self.assertContains(response, "Your link [link hidden]")
+        self.assertNotContains(response, "abc-123def")
+
+    def test_the_django_admin_shows_them_and_records_who_looked(self):
+        from auditlog.models import LogEntry
+
+        from accounts.testing import with_admin_access
+
+        secret = EmailMessage.objects.create(
+            category=MailCategory.SERVICE, recipient="an@example.com", subject=f"Reset {self.reset}", body=self.reset
+        )
+        plain = EmailMessage.objects.create(
+            category=MailCategory.SERVICE, recipient="an@example.com", subject="Saturday", body=self.event
+        )
+        superuser = User.objects.create_superuser("root", "root@example.com", "pw")
+        for user in (with_admin_access(self.admin), superuser):
+            self.client.force_login(user)
+            listing = self.client.get(reverse("admin:mailing_emailmessage_changelist"))
+            self.assertEqual(listing.status_code, 200)
+            self.assertContains(listing, "Reset [link hidden]")
+            self.assertNotContains(listing, "abc-123def")
+            page = self.client.get(reverse("admin:mailing_emailmessage_change", args=[secret.pk]))
+            self.assertContains(page, "abc-123def")
+            self.client.get(reverse("admin:mailing_emailmessage_change", args=[plain.pk]))
+        entries = LogEntry.objects.filter(action=LogEntry.Action.ACCESS)
+        self.assertEqual(
+            sorted((e.object_pk, e.actor_id) for e in entries),
+            sorted([(str(secret.pk), self.admin.pk), (str(secret.pk), superuser.pk)]),
+        )
+        self.client.force_login(self.admin)
+        audit = self.client.get(reverse("manage_audit_log"))
+        self.assertEqual(audit.status_code, 200)
+        self.assertIn("Email message", [name for _pk, name in audit.context["types"]])
+
+    def test_a_data_export_hides_them(self):
+        from privacy.export import export_json
+
+        parent = make_family("fam", Ninja.GIRL)
+        EmailMessage.objects.create(
+            user=parent, category=MailCategory.SERVICE, recipient=parent.email, subject="Log in", body=self.login
+        )
+        exported = export_json(parent)
+        self.assertIn("[link hidden]", exported)
+        self.assertNotIn("abc-123def", exported)

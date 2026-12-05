@@ -1,6 +1,10 @@
 from django.contrib import admin
+from django.contrib.admin.utils import unquote
 from django.utils.html import format_html_join
 
+from core.audit import log_access_to
+
+from . import secret_links
 from .models import (
     BlockedDomain,
     BounceRecord,
@@ -34,9 +38,25 @@ class EmailTemplateAdmin(admin.ModelAdmin):
 class EmailMessageAdmin(admin.ModelAdmin):
     """The mail queue and its history. Rows are created by
     mailing.services.send() and changed by the Celery tasks; edit one here
-    only to fix something by hand (e.g. put a stuck row back to pending)."""
+    only to fix something by hand (e.g. put a stuck row back to pending).
 
-    list_display = ["recipient", "category", "subject", "status", "attempts", "created_at", "sent_at"]
+    A row's page shows its full text, live login and reset links included
+    (`mailing.secret_links`; masked everywhere else): opening one that holds
+    such a link is recorded in the audit log, and the list masks them."""
+
+    list_display = ["recipient", "category", "subject_shown", "status", "attempts", "created_at", "sent_at"]
+
+    @admin.display(description="subject", ordering="subject")
+    def subject_shown(self, obj):
+        return secret_links.mask(obj.subject)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        if request.method == "GET":
+            obj = self.get_object(request, unquote(object_id))
+            if obj is not None and secret_links.holds_secret(obj.subject, obj.body, obj.reply_to):
+                log_access_to(obj)
+        return super().change_view(request, object_id, form_url, extra_context)
+
     list_filter = ["status", "category", "campaign"]
     search_fields = ["recipient", "subject", "message_id"]
     date_hierarchy = "created_at"
