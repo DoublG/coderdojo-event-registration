@@ -14,7 +14,13 @@ the mail job then sends no mail about it (mail is the fallback for whoever
 has no push), and the team sees "Pushed at 10:51". A muted chat pushes
 nothing (an @mention still does), like its mail. A device the push service
 says is gone (404, 410) is removed, and so is one that failed
-`PushSubscription.FAILURE_LIMIT` times in a row."""
+`PushSubscription.FAILURE_LIMIT` times in a row.
+
+The push address comes from the browser, so it is only used when it's on a
+known push service (`is_push_service`, `settings.WEB_PUSH_SERVICE_HOSTS`):
+checked when a device is added and again before every push, and redirects
+are never followed. Otherwise an account could make our worker POST to any
+address, our own network included (server-side request forgery)."""
 
 import base64
 import json
@@ -79,6 +85,24 @@ def new_private_key() -> str:
     return _b64encode(key.private_numbers().private_value.to_bytes(32, "big"))
 
 
+def is_push_service(endpoint: str) -> bool:
+    """Whether `endpoint` is an https address on one of the push services
+    in `settings.WEB_PUSH_SERVICE_HOSTS`, on the standard port and without a
+    user name or password in it."""
+    try:
+        parts = urlparse(endpoint)
+        port = parts.port
+    except ValueError:
+        return False
+    host = (parts.hostname or "").rstrip(".").lower()
+    if parts.scheme != "https" or port not in (None, 443) or parts.username or parts.password or not host:
+        return False
+    return any(
+        host.endswith(allowed) if allowed.startswith(".") else host == allowed
+        for allowed in (name.lower() for name in settings.WEB_PUSH_SERVICE_HOSTS)
+    )
+
+
 def encrypt(subscription: PushSubscription, payload: bytes) -> bytes:
     """`payload` encrypted for `subscription`'s device (aes128gcm)."""
     return http_ece.encrypt(
@@ -108,11 +132,21 @@ def _headers(endpoint: str) -> dict[str, str]:
 
 def send(subscription: PushSubscription, payload: dict[str, str]) -> bool:
     """Push `payload` (JSON for the service worker) to one device; whether
-    the push service took it. Forgets a device that's gone."""
+    the push service took it. Forgets a device that's gone, or whose
+    address isn't on a known push service (one saved before that check)."""
+    if not is_push_service(subscription.endpoint):
+        logger.warning("conversations: subscription %s is not on a known push service, removed", subscription.pk)
+        metrics.count_push("not_push_service")
+        subscription.delete()
+        return False
     body = encrypt(subscription, json.dumps(payload).encode())
     try:
         response = requests.post(
-            subscription.endpoint, data=body, headers=_headers(subscription.endpoint), timeout=TIMEOUT
+            subscription.endpoint,
+            data=body,
+            headers=_headers(subscription.endpoint),
+            timeout=TIMEOUT,
+            allow_redirects=False,
         )
     except requests.RequestException as error:
         logger.info("conversations: push to subscription %s failed: %s", subscription.pk, error)

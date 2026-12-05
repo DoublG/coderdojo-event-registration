@@ -265,6 +265,19 @@ MESSAGES_VISITOR_CHATS_PER_DAY = 20
 # where a push service can reach us ("mailto:"), in every request.
 WEB_PUSH_VAPID_PRIVATE_KEY = env("WEB_PUSH_VAPID_PRIVATE_KEY", default="")
 WEB_PUSH_CONTACT = env("WEB_PUSH_CONTACT", default="mailto:info@coderdojobelgium.be")
+# The push services a browser's push address may point at (conversations.push.
+# is_push_service): the address comes from the browser, so anything else would
+# let a logged-in account make our worker POST to any host, our own network
+# included. A name with a leading dot also matches its subdomains. These are
+# the services of Chrome/Edge/Opera/Samsung (FCM), Firefox, Safari and Edge on
+# Windows (WNS); a new browser's service needs its host here.
+WEB_PUSH_SERVICE_HOSTS = (
+    "fcm.googleapis.com",
+    "android.googleapis.com",
+    "updates.push.services.mozilla.com",
+    ".push.apple.com",
+    ".notify.windows.com",
+)
 # Answering a chat's mail by email (conversations.replies, §32 decision 17):
 # every chat mail and every mail shown as a tile in a family's dojo chat gets
 # its own Reply-To, this address with "{token}" filled in, e.g.
