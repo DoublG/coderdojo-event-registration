@@ -113,6 +113,18 @@ STEPS = {
             "Een gezinsaccount maken",
             "Zelf inschrijven: de gegevens van de ouder, een rij per kind (meer met 'Nog een kind toevoegen'), de taal van de mails en optionele toestemmingen. Geen goedkeuring nodig: het account is klaar zodra de ouder de gemailde link opent die het adres bevestigt.",
         ),
+        "check-inbox": (
+            "Het e-mailadres bevestigen",
+            "Het account is nog niet actief: we mailen een link naar het opgegeven adres, om na te gaan dat het van de ouder is. Zolang die niet geopend is, kan het account niet gebruikt worden; zonder bevestiging wordt het na een week verwijderd.",
+        ),
+        "activation-mail": (
+            "De bevestigingsmail",
+            "De link werkt één keer, drie dagen lang. Niet ingeschreven? Dan mag je de mail negeren.",
+        ),
+        "confirm": (
+            "Eén klik om te bevestigen",
+            "De link openen vraagt alleen; de knop bevestigt het adres. Daarna meldt de ouder zich aan met het wachtwoord en komt terecht waar die naartoe wilde, zoals de inschrijfpagina van een sessie.",
+        ),
         "account": (
             "De accountpagina van het gezin",
             "Na het inloggen toont de accountpagina de gegevens van de ouder (ter plaatse aan te passen), elk kind, hun komende plaatsen (en plaats op de wachtlijst) en links naar e-mailvoorkeuren, beveiliging en privacy.",

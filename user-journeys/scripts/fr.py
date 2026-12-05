@@ -113,6 +113,18 @@ STEPS = {
             "Créer un compte famille",
             "Inscription en libre-service : les coordonnées du parent, une ligne par enfant (d'autres avec « Ajouter un enfant »), la langue des e-mails et des consentements facultatifs. Aucune approbation nécessaire : le compte est prêt dès que le parent ouvre le lien envoyé par e-mail qui confirme l'adresse.",
         ),
+        "check-inbox": (
+            "Confirmer l'adresse e-mail",
+            "Le compte n'est pas encore actif : nous envoyons un lien à l'adresse indiquée, pour vérifier qu'elle appartient bien au parent. Tant qu'il n'est pas ouvert, le compte ne peut pas être utilisé ; sans confirmation, il est supprimé après une semaine.",
+        ),
+        "activation-mail": (
+            "L'e-mail de confirmation",
+            "Le lien fonctionne une fois, pendant trois jours. Pas inscrit ? L'e-mail peut être ignoré.",
+        ),
+        "confirm": (
+            "Un clic pour confirmer",
+            "Ouvrir le lien ne fait que demander ; le bouton confirme l'adresse. Le parent se connecte ensuite avec son mot de passe et arrive là où il allait, par exemple la page d'inscription d'une session.",
+        ),
         "account": (
             "La page du compte de la famille",
             "Après la connexion, la page du compte montre les coordonnées du parent (modifiables sur place), chaque enfant, ses places à venir (et sa position sur la liste d'attente) et des liens vers les préférences e-mail, la sécurité et la vie privée.",
