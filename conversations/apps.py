@@ -8,11 +8,13 @@ class ConversationsConfig(AppConfig):
     name = "conversations"
 
     def ready(self) -> None:
-        from mailing import reply_addresses
+        from mailing import reply_addresses, secret_links
         from monitoring.collect import register_source
 
         from . import metrics, signals
         from .replies import reply_address_for_mail
+
+        secret_links.register("chat_visitor_confirm", "chat_visitor_stop")
 
         signals.connect()
         # A tile mail's answer lands in the family's dojo chat (replies.py).

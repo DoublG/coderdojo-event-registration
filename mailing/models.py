@@ -101,7 +101,10 @@ class EmailMessage(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.recipient or self.user} — {self.subject}"
+        # Masked: this name shows in the admin's lists and in audit log entries.
+        from .secret_links import mask
+
+        return f"{self.recipient or self.user} — {mask(self.subject)}"
 
 
 class MailPreferenceManager(models.Manager):

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 10:45+0000\n"
+"POT-Creation-Date: 2026-12-05 12:25+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -795,7 +795,7 @@ msgid "Audit log: who changed what (read-only)"
 msgstr "Journal d'audit : qui a modifié quoi (lecture seule)"
 
 #: accounts/organisation_people.py:38
-#: conversations/templates/conversations/info.html:22 mailing/models.py:151
+#: conversations/templates/conversations/info.html:22 mailing/models.py:154
 msgid "Admin"
 msgstr "Administration"
 
@@ -13333,7 +13333,7 @@ msgstr ""
 msgid "The campaign was cancelled before it went out."
 msgstr "La campagne a été annulée avant son départ."
 
-#: mailing/manage/queue.py:191
+#: mailing/manage/queue.py:192
 #, python-format
 msgid ""
 "The mail to %(email)s is back in the queue and goes out within a minute or "
@@ -13342,14 +13342,14 @@ msgstr ""
 "L'e-mail à %(email)s est de retour dans la file d'attente et part dans la "
 "minute environ."
 
-#: mailing/manage/queue.py:210
+#: mailing/manage/queue.py:211
 #, python-format
 msgid "%(count)d mail is back in the queue."
 msgid_plural "%(count)d mails are back in the queue."
 msgstr[0] "%(count)d e-mail est de retour dans la file d'attente."
 msgstr[1] "%(count)d e-mails sont de retour dans la file d'attente."
 
-#: mailing/manage/queue.py:217
+#: mailing/manage/queue.py:218
 #, python-format
 msgid ""
 "%(count)d mail wasn't sent again: its address is blocked, or its content was"
@@ -13364,11 +13364,11 @@ msgstr[1] ""
 "%(count)d e-mails n'ont pas été renvoyés : leur adresse est bloquée, ou leur"
 " contenu a été effacé."
 
-#: mailing/manage/queue.py:224
+#: mailing/manage/queue.py:225
 msgid "There's no failed mail to send again."
 msgstr "Il n'y a aucun e-mail en échec à renvoyer."
 
-#: mailing/manage/queue.py:235
+#: mailing/manage/queue.py:236
 #, python-format
 msgid ""
 "%(email)s is unblocked: mail goes there again. The person's own mail choices"
@@ -13377,24 +13377,24 @@ msgstr ""
 "%(email)s est débloquée : les e-mails y partent à nouveau. Les choix "
 "d'e-mails de la personne n'ont pas changé."
 
-#: mailing/manage/queue.py:254
+#: mailing/manage/queue.py:255
 #, python-format
 msgid "%(email)s is blocked: nothing is sent there any more."
 msgstr "%(email)s est bloquée : plus rien n'y est envoyé."
 
-#: mailing/manage/queue.py:257 mailing/manage/queue.py:279
+#: mailing/manage/queue.py:258 mailing/manage/queue.py:280
 #, python-format
 msgid "%(count)d mail waiting for it was withdrawn."
 msgid_plural "%(count)d mails waiting for it were withdrawn."
 msgstr[0] "%(count)d e-mail en attente pour elle a été retiré."
 msgstr[1] "%(count)d e-mails en attente pour elle ont été retirés."
 
-#: mailing/manage/queue.py:276
+#: mailing/manage/queue.py:277
 #, python-format
 msgid "%(domain)s is blocked: nothing is sent to its addresses any more."
 msgstr "%(domain)s est bloqué : plus rien n'est envoyé à ses adresses."
 
-#: mailing/manage/queue.py:292
+#: mailing/manage/queue.py:293
 #, python-format
 msgid ""
 "%(domain)s is unblocked: mail goes to its addresses again, except those "
@@ -13456,45 +13456,45 @@ msgid "Not sent (no consent, no address or blocked)"
 msgstr "Non envoyé (pas de consentement, pas d'adresse ou bloqué)"
 
 # | msgid "Sign up now"
-#: mailing/models.py:148
+#: mailing/models.py:151
 msgid "Sign-up form"
 msgstr "Formulaire d'inscription"
 
 # | msgid "Mail preferences"
-#: mailing/models.py:149
+#: mailing/models.py:152
 msgid "Mail preferences page"
 msgstr "Page des préférences e-mail"
 
 # | msgid "Unsubscribe"
-#: mailing/models.py:150
+#: mailing/models.py:153
 msgid "Unsubscribe link"
 msgstr "Lien de désabonnement"
 
-#: mailing/models.py:152
+#: mailing/models.py:155
 msgid "Bounce or complaint"
 msgstr "Rejet ou plainte"
 
-#: mailing/models.py:207
+#: mailing/models.py:210
 msgid "Hard bounce"
 msgstr "Rejet définitif"
 
-#: mailing/models.py:208
+#: mailing/models.py:211
 msgid "Repeated soft bounces"
 msgstr "Rejets temporaires répétés"
 
-#: mailing/models.py:209 mailing/models.py:257
+#: mailing/models.py:212 mailing/models.py:260
 msgid "Spam complaint"
 msgstr "Plainte pour spam"
 
-#: mailing/models.py:210
+#: mailing/models.py:213
 msgid "Blocked by hand"
 msgstr "Bloqué manuellement"
 
-#: mailing/models.py:255
+#: mailing/models.py:258
 msgid "Hard bounce (5.x.x)"
 msgstr "Rejet définitif (5.x.x)"
 
-#: mailing/models.py:256
+#: mailing/models.py:259
 msgid "Soft bounce (4.x.x)"
 msgstr "Rejet temporaire (4.x.x)"
 
@@ -13516,6 +13516,10 @@ msgid ""
 msgstr ""
 "%(email)s est bloquée. Débloquez d'abord l'adresse si l'e-mail doit y "
 "partir."
+
+#: mailing/secret_links.py:57
+msgid "[link hidden]"
+msgstr "[lien masqué]"
 
 #: mailing/templates/mailing/mail_preferences.html:31
 msgid "Which mails you get"

@@ -22,6 +22,7 @@ from django.utils import timezone
 from accounts.models import Guardianship, Ninja
 from core import privacy_registry as registry
 from core.privacy_registry import ModelPrivacy, Subject, classifiable_fields
+from mailing import secret_links
 
 if TYPE_CHECKING:
     from accounts.models import User
@@ -72,6 +73,9 @@ def _value(obj: Model, model_field: Any) -> Any:
     value = getattr(obj, model_field.attname)
     if isinstance(model_field, FileField):
         return value.name or None
+    if isinstance(value, str):
+        # A stored mail's password reset or login link works on its own (mailing.secret_links).
+        return secret_links.mask(value)
     return value
 
 
