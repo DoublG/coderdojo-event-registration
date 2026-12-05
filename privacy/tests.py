@@ -43,6 +43,7 @@ class EveryFieldIsClassifiedTests(SimpleTestCase):
                     "last_login",
                     "must_change_password",
                     "login_method",
+                    "awaiting_confirmation",
                 ):
                     self.assertFalse(spec.export, f"{entry.label}.{name}")
 

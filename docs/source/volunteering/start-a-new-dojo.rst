@@ -4,7 +4,8 @@ Starting a new dojo
 Bringing CoderDojo to a new city or town starts with an application from
 your own CoderDojo account. Don't have one yet? Go to **Get involved** and
 choose **Start a new dojo**: you first create an account with just your own
-details (no children needed), and go straight on to the application. If you
+details (no children needed), confirm your email address from the mail
+we send, and then go on to the application. If you
 already have an account, for example as a parent, log in and use that one.
 
 #. Log in and choose **Apply to start a dojo** from your account menu (or

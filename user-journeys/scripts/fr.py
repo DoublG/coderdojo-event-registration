@@ -111,7 +111,7 @@ STEPS = {
         ),
         "signup": (
             "Créer un compte famille",
-            "Inscription en libre-service : les coordonnées du parent, une ligne par enfant (d'autres avec « Ajouter un enfant »), la langue des e-mails et des consentements facultatifs. Aucune approbation nécessaire.",
+            "Inscription en libre-service : les coordonnées du parent, une ligne par enfant (d'autres avec « Ajouter un enfant »), la langue des e-mails et des consentements facultatifs. Aucune approbation nécessaire : le compte est prêt dès que le parent ouvre le lien envoyé par e-mail qui confirme l'adresse.",
         ),
         "account": (
             "La page du compte de la famille",
@@ -189,7 +189,7 @@ STEPS = {
         ),
         "sign-up": (
             "Un compte sans enfants",
-            "Sans enfants à inscrire, on dispose d'une inscription courte : vos coordonnées et votre manière de vous connecter, rien sur des enfants. Une fois le compte créé, vous passez directement à la candidature choisie.",
+            "Sans enfants à inscrire, on dispose d'une inscription courte : vos coordonnées et votre manière de vous connecter, rien sur des enfants. Une fois votre adresse confirmée grâce à l'e-mail envoyé et vous connecté, vous passez à la candidature choisie.",
         ),
         "apply-mentor": (
             "Poser sa candidature comme mentor",

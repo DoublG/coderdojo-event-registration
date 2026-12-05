@@ -90,11 +90,20 @@ class SignInRequirementAdmin(admin.ModelAdmin):
 @admin.register(User)
 class UserAdmin(LogAccessAdminMixin, AuditHistoryAdminMixin, BaseUserAdmin):
     list_display = ["username", "email", "first_name", "last_name", "account_type", "is_staff"]
-    list_filter = ["account_type", "is_staff", "is_active", "preferred_language"]
+    list_filter = ["account_type", "is_staff", "is_active", "awaiting_confirmation", "preferred_language"]
     fieldsets = BaseUserAdmin.fieldsets + (
         (
             "CoderDojo",
-            {"fields": ("account_type", "phone", "preferred_language", "postal_code", "must_change_password")},
+            {
+                "fields": (
+                    "account_type",
+                    "phone",
+                    "preferred_language",
+                    "postal_code",
+                    "must_change_password",
+                    "awaiting_confirmation",
+                )
+            },
         ),
         ("Team-page profile", {"fields": ("display_name", "title", "bio", "photo", "show_on_team_pages")}),
         # For fixing a check by hand (reviews happen in the Background checks

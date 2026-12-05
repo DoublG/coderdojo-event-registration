@@ -23,8 +23,9 @@ I forgot my password — what do I do?
 Do I need an account to apply to volunteer or start a dojo?
     Yes, you apply from your own account. You don't need children for it:
     **Get involved** → **Start a new dojo** or **Become a mentor or
-    volunteer** lets you create an account with just your own details and
-    takes you straight on to the application. See
+    volunteer** lets you create an account with just your own details and,
+    once you've confirmed your email address, takes you on to the
+    application. See
     :doc:`volunteering/become-a-mentor-or-volunteer` and
     :doc:`volunteering/start-a-new-dojo`.
 

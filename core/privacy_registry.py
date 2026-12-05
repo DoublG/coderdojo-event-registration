@@ -93,7 +93,8 @@ RETENTION_RULES = {
     "session's dojo is active, cleared once it goes dormant, is archived or back to draft. Which kind of mail, "
     "when and to how many stay with the session.",
     "account": "Until two years after the last login (for a guardian, or a child's own login or dojo session): "
-    "reminder mails 30 and 7 days before, then erased.",
+    "reminder mails 30 and 7 days before, then erased. An account whose email address was never confirmed is "
+    "deleted 7 days after sign-up.",
     "organisation_role": "While the organisation role is held.",
     "organisation_invitation": "Deleted 30 days after it was accepted, withdrawn or expired.",
     "guardian_invitation": "Deleted 30 days after it was accepted, withdrawn or expired.",

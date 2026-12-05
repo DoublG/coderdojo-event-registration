@@ -111,7 +111,7 @@ STEPS = {
         ),
         "signup": (
             "Een gezinsaccount maken",
-            "Zelf inschrijven: de gegevens van de ouder, een rij per kind (meer met 'Nog een kind toevoegen'), de taal van de mails en optionele toestemmingen. Geen goedkeuring nodig.",
+            "Zelf inschrijven: de gegevens van de ouder, een rij per kind (meer met 'Nog een kind toevoegen'), de taal van de mails en optionele toestemmingen. Geen goedkeuring nodig: het account is klaar zodra de ouder de gemailde link opent die het adres bevestigt.",
         ),
         "account": (
             "De accountpagina van het gezin",
@@ -189,7 +189,7 @@ STEPS = {
         ),
         "sign-up": (
             "Een account zonder kinderen",
-            "Wie geen kinderen in te schrijven heeft, krijgt een korte aanmelding: je gegevens en hoe je inlogt, niets over kinderen. Zodra het account er is, ga je meteen verder naar de aanvraag die je koos.",
+            "Wie geen kinderen in te schrijven heeft, krijgt een korte aanmelding: je gegevens en hoe je inlogt, niets over kinderen. Zodra je je adres bevestigd hebt via de mail die we sturen en ingelogd bent, ga je verder naar de aanvraag die je koos.",
         ),
         "apply-mentor": (
             "Aanvragen om mentor te worden",

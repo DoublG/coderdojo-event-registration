@@ -1,11 +1,15 @@
 from datetime import timedelta
 from unittest.mock import patch
+from urllib.parse import quote, urlencode
 
+from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from applications.models import Application
 from core.testing import TempMediaMixin, login_data
@@ -900,6 +904,14 @@ class CancelRegistrationViewTests(TestCase):
         mock_notify.assert_not_called()
 
 
+def _activation_link(test, email="jane@example.com"):
+    """The link in the `account_activation` mail a sign-up queued."""
+    from mailing.models import EmailMessage
+
+    body = EmailMessage.objects.get(template_key="account_activation", recipient=email).body
+    return next(line for line in body.split() if "/register/confirm/" in line)
+
+
 class RegisterGuardianViewTests(TestCase):
     valid_password = "a-brand-new-password-99"
 
@@ -930,7 +942,7 @@ class RegisterGuardianViewTests(TestCase):
 
     def test_sign_up_without_the_consent_for_the_children(self):
         response = self.client.post(reverse("register_guardian"), self._valid_post_data())
-        self.assertRedirects(response, reverse("account_home"))
+        self.assertTemplateUsed(response, "accounts/register_check_inbox.html")
         self.assertIsNone(Guardianship.objects.get(guardian__email="jane@example.com").consent_given_at)
 
     def test_get_renders_one_empty_child_row(self):
@@ -938,16 +950,20 @@ class RegisterGuardianViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["children"].forms), 1)
 
-    def test_valid_post_creates_account_logs_in_and_redirects(self):
+    def test_valid_post_creates_an_account_that_waits_for_its_confirmation(self):
+        """Not active and not logged in until the mailed link is opened
+        (accounts/activation.py, DATA_MODEL.md §33)."""
         response = self.client.post(reverse("register_guardian"), self._valid_post_data())
 
         guardian = User.objects.get(email="jane@example.com")
-        self.assertRedirects(response, reverse("account_home"))
+        self.assertContains(response, "Check your inbox")
+        self.assertContains(response, "jane@example.com")
         self.assertTrue(guardian.check_password(self.valid_password))
         self.assertEqual(guardian.first_name, "Jane")
         self.assertEqual(guardian.last_name, "Doe")
         self.assertEqual(list(Ninja.objects.of_guardian(guardian).values_list("name", flat=True)), ["Sam"])
-        self.assertEqual(int(self.client.session["_auth_user_id"]), guardian.id)
+        self.assertEqual((guardian.is_active, guardian.awaiting_confirmation), (False, True))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_valid_post_with_non_contiguous_child_indices_creates_both(self):
         """Simulates a family who added a 2nd/3rd child then removed the
@@ -1080,14 +1096,14 @@ class RegisterGuardianViewTests(TestCase):
         page = self.client.get(reverse("register_guardian"), {"next": next_url})
         self.assertContains(page, f'name="next" value="{next_url}"')
 
-        response = self.client.post(reverse("register_guardian"), self._valid_post_data(next=next_url))
-        self.assertRedirects(response, next_url, fetch_redirect_response=False)
+        with patch("accounts.activation.send_activation") as send:
+            self.client.post(reverse("register_guardian"), self._valid_post_data(next=next_url))
+        self.assertEqual(send.call_args.kwargs["next_url"], next_url)
 
     def test_never_returns_to_another_site(self):
-        response = self.client.post(
-            reverse("register_guardian"), self._valid_post_data(next="https://evil.example.com/")
-        )
-        self.assertRedirects(response, reverse("account_home"))
+        with patch("accounts.activation.send_activation") as send:
+            self.client.post(reverse("register_guardian"), self._valid_post_data(next="https://evil.example.com/"))
+        self.assertIsNone(send.call_args.kwargs["next_url"])
 
 
 class RegisterIndividualViewTests(TestCase):
@@ -1105,34 +1121,43 @@ class RegisterIndividualViewTests(TestCase):
             **overrides,
         }
 
-    def test_creates_an_account_without_children_and_logs_in(self):
+    def test_creates_an_account_without_children_that_waits_for_its_confirmation(self):
         response = self.client.post(reverse("register_individual"), self._valid_post_data())
 
         jane = User.objects.get(email="jane@example.com")
-        self.assertRedirects(response, reverse("account_home"))
+        self.assertContains(response, "Check your inbox")
         self.assertEqual((jane.first_name, jane.last_name, jane.account_type), ("Jane", "Doe", User.ADULT))
         self.assertTrue(jane.check_password(self.valid_password))
         self.assertFalse(Ninja.objects.of_guardian(jane).exists())
-        self.assertEqual(int(self.client.session["_auth_user_id"]), jane.id)
+        self.assertEqual((jane.is_active, jane.awaiting_confirmation), (False, True))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_goes_straight_on_to_the_application(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        call_command("load_mail_templates", stdout=StringIO())
         for name in ("register_dojo", "register_helper"):
             with self.subTest(name):
                 self.client.logout()
                 next_url = reverse(name)
                 page = self.client.get(reverse("register_individual"), {"next": next_url})
                 self.assertContains(page, f'name="next" value="{next_url}"')
-                response = self.client.post(
+                self.client.post(
                     reverse("register_individual"),
                     self._valid_post_data(email=f"{name}@example.com", next=next_url),
                 )
-                self.assertRedirects(response, next_url)
+                link = _activation_link(self, f"{name}@example.com")
+                self.assertIn(f"?next={quote(next_url, safe='')}", link)
+                confirmed = self.client.post(link.removeprefix(settings.SITE_URL))
+                login = f"{reverse('login')}?{urlencode({'next': next_url})}"
+                self.assertRedirects(confirmed, login, fetch_redirect_response=False)
 
     def test_never_returns_to_another_site(self):
-        response = self.client.post(
-            reverse("register_individual"), self._valid_post_data(next="https://evil.example.com/")
-        )
-        self.assertRedirects(response, reverse("account_home"))
+        with patch("accounts.activation.send_activation") as send:
+            self.client.post(reverse("register_individual"), self._valid_post_data(next="https://evil.example.com/"))
+        self.assertIsNone(send.call_args.kwargs["next_url"])
 
     def test_duplicate_email_is_rejected(self):
         User.objects.create(username="existing", email="jane@example.com")
@@ -1170,6 +1195,209 @@ class RegisterIndividualViewTests(TestCase):
         both = self.client.get(reverse("register_individual"), HTTP_ACCEPT_LANGUAGE="fr-be")
         self.assertContains(both, 'href="/docs/fr/volunteering/start-a-new-dojo.html"')
         self.assertContains(both, 'href="/docs/fr/volunteering/become-a-mentor-or-volunteer.html"')
+
+
+class AccountActivationTests(TestCase):
+    """A sign-up's account is active only once its address is confirmed
+    (accounts/activation.py, DATA_MODEL.md §33)."""
+
+    password = "a-brand-new-password-99"
+
+    def setUp(self):
+        from io import StringIO
+
+        from django.core.cache import cache
+        from django.core.management import call_command
+
+        cache.clear()  # the one-mail-a-minute throttle
+        call_command("load_mail_templates", stdout=StringIO())
+
+    def sign_up(self, email="jane@example.com", **extra):
+        self.client.post(
+            reverse("register_individual"),
+            {"name": "Jane Doe", "email": email, "phone": "", "password": self.password, **extra},
+        )
+        return User.objects.get(email=email)
+
+    def mails(self, user):
+        from mailing.models import EmailMessage
+
+        return EmailMessage.objects.filter(template_key="account_activation", user=user)
+
+    def test_the_mail_goes_out_although_the_account_is_inactive(self):
+        from mailing.models import EmailMessage
+
+        jane = self.sign_up()
+        mail = self.mails(jane).get()
+        self.assertEqual(mail.status, EmailMessage.Status.PENDING)
+        self.assertIn("/register/confirm/", mail.body)
+
+    def test_get_asks_and_the_button_activates(self):
+        jane = self.sign_up()
+        path = _activation_link(self).removeprefix(settings.SITE_URL)
+        page = self.client.get(path)
+        self.assertContains(page, "Confirm and log in")
+        jane.refresh_from_db()
+        self.assertFalse(jane.is_active)  # a GET activates nothing (mail scanners)
+
+        response = self.client.post(path)
+        self.assertRedirects(response, reverse("login"), fetch_redirect_response=False)
+        jane.refresh_from_db()
+        self.assertEqual((jane.is_active, jane.awaiting_confirmation), (True, False))
+        self.assertNotIn("_auth_user_id", self.client.session)  # logging in stays on /login/
+        self.assertContains(self.client.get(path), "This link doesn't work any more")  # used once
+
+    def test_confirmed_then_the_password_logs_in(self):
+        from core.testing import login_data
+
+        jane = self.sign_up()
+        self.client.post(_activation_link(self).removeprefix(settings.SITE_URL))
+        self.client.post(reverse("login"), login_data("jane@example.com", self.password))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), jane.pk)
+
+    def test_a_broken_or_foreign_link_does_nothing(self):
+        jane = self.sign_up()
+        path = _activation_link(self).removeprefix(settings.SITE_URL)
+        self.assertContains(self.client.post(path[:-3] + "xx/"), "This link doesn't work any more")
+        other = self.sign_up("joe@example.com")
+        uid_of_other = path.replace(path.split("/")[-3], urlsafe_base64_encode(force_bytes(other.pk)))
+        self.client.post(uid_of_other)
+        jane.refresh_from_db()
+        other.refresh_from_db()
+        self.assertFalse(jane.is_active or other.is_active)
+
+    def test_the_link_expires(self):
+        from datetime import timedelta
+        from unittest import mock
+
+        from . import activation
+
+        jane = self.sign_up()
+        path = _activation_link(self).removeprefix(settings.SITE_URL)
+        later = activation.tokens._now() + timedelta(days=activation.VALID_DAYS, minutes=1)
+        with mock.patch.object(activation.tokens, "_now", return_value=later):
+            self.client.post(path)
+        jane.refresh_from_db()
+        self.assertFalse(jane.is_active)
+
+    def test_logging_in_before_confirming_says_so_and_mails_a_new_link(self):
+        from core.testing import login_data
+
+        jane = self.sign_up()
+        response = self.client.post(reverse("login"), login_data("jane@example.com", self.password))
+        self.assertContains(response, "Confirm your email address first")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.mails(jane).count(), 1)  # the one from sign-up: one a minute
+
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client.post(reverse("login"), login_data("jane@example.com", self.password))
+        self.assertEqual(self.mails(jane).count(), 2)
+
+    def test_a_wrong_password_tells_nothing(self):
+        from core.testing import login_data
+
+        self.sign_up()
+        response = self.client.post(reverse("login"), login_data("jane@example.com", "wrong-password-1"))
+        self.assertContains(response, "doesn&#x27;t match an account")
+        self.assertNotContains(response, "Confirm your email address first")
+
+    def test_a_password_reset_mails_the_activation_link_again(self):
+        from django.core.cache import cache
+
+        jane = self.sign_up()
+        cache.clear()
+        self.client.post(reverse("password_reset"), {"email": "jane@example.com"})
+        self.assertEqual(self.mails(jane).count(), 2)
+
+    def test_signing_up_again_replaces_an_unconfirmed_account(self):
+        """Typing someone else's address locks nobody out: the owner signs
+        up again, and only the new sign-up's link works."""
+        squatter = self.sign_up()
+        old_link = _activation_link(self).removeprefix(settings.SITE_URL)
+        self.client.post(
+            reverse("register_guardian"),
+            {
+                "name": "Jane Owner",
+                "email": "JANE@example.com",
+                "phone": "",
+                "password": self.password,
+                "consent": "on",
+                **CHILD_ROWS,
+                "child-0-name": "Sam",
+                "child-0-family_name": "Owner",
+                "child-0-date_of_birth": _dob(10),
+            },
+        )
+        self.assertFalse(User.objects.filter(pk=squatter.pk).exists())
+        owner = User.objects.get(email__iexact="jane@example.com")
+        self.assertEqual(owner.first_name, "Jane")
+        self.assertEqual(owner.last_name, "Owner")
+        self.client.post(old_link)
+        owner.refresh_from_db()
+        self.assertFalse(owner.is_active)
+
+    def test_a_confirmed_account_still_blocks_its_address(self):
+        jane = self.sign_up()
+        self.client.post(_activation_link(self).removeprefix(settings.SITE_URL))
+        response = self.client.post(
+            reverse("register_individual"),
+            {"name": "Someone Else", "email": "jane@example.com", "password": self.password},
+        )
+        self.assertTrue(response.context["form"].errors.get("email"))
+        self.assertTrue(User.objects.filter(pk=jane.pk).exists())
+
+    def test_an_unconfirmed_account_can_not_reach_the_data_export(self):
+        self.sign_up()
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertRedirects(
+            self.client.get(reverse("download_my_data")),
+            f"{reverse('login')}?next={reverse('download_my_data')}",
+            fetch_redirect_response=False,
+        )
+
+    def test_unconfirmed_accounts_are_deleted_after_a_week_with_their_children(self):
+        from datetime import timedelta
+
+        from privacy.retention import apply_retention
+
+        from . import activation
+
+        old = User.objects.create(username="old", email="old@example.com", is_active=False, awaiting_confirmation=True)
+        child = Ninja.objects.create(name="Kid", family_name="Old", date_of_birth=_dob(9))
+        Guardianship.objects.create(guardian=old, ninja=child)
+        User.objects.filter(pk=old.pk).update(
+            date_joined=timezone.now() - timedelta(days=activation.UNCONFIRMED_DAYS, hours=1)
+        )
+        recent = self.sign_up()
+        switched_off = User.objects.create(username="off", email="off@example.com", is_active=False)
+        User.objects.filter(pk=switched_off.pk).update(date_joined=timezone.now() - timedelta(days=60))
+
+        done = apply_retention()
+
+        self.assertEqual(done["unconfirmed_accounts"], 1)
+        self.assertFalse(User.objects.filter(pk=old.pk).exists())
+        self.assertFalse(Ninja.objects.filter(pk=child.pk).exists())
+        self.assertTrue(User.objects.filter(pk__in=[recent.pk, switched_off.pk]).count() == 2)
+
+    def test_an_invitation_sign_up_replaces_an_unconfirmed_one_and_is_active(self):
+        from .invitations import invite
+        from .models import OrganisationRole
+
+        admin = User.objects.create(username="boss", email="boss@example.com")
+        OrganisationRole.objects.create(account=admin, role=OrganisationRole.ADMIN)
+        squatter = self.sign_up("new.admin@example.com")
+        with patch("accounts.invitations.secrets.token_urlsafe", return_value="tok-123"):
+            invite("new.admin@example.com", "New Admin", ["board"], admin, "en-us")
+        response = self.client.post(
+            reverse("organisation_invitation_sign_up", kwargs={"token": "tok-123"}),
+            {"name": "New Admin", "password": self.password, "phone": "", "login_method": "password"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(User.objects.filter(pk=squatter.pk).exists())
+        account = User.objects.get(email="new.admin@example.com")
+        self.assertEqual((account.is_active, account.awaiting_confirmation), (True, False))
 
 
 class RegisterChooserTests(TestCase):
@@ -3609,11 +3837,14 @@ class SignUpWithLoginLinkTests(LoginLinkTestMixin, TestCase):
         self.assertFalse(jane.has_usable_password())
         self.assertEqual(list(Ninja.objects.of_guardian(jane).values_list("name", flat=True)), ["Sam"])
         self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(jane.is_active)  # until the first link confirms the address (§33)
         self.assertTrue(self.mails("login_link", jane).get().subject.startswith("Welcome"))
         link = self.link_path(user=jane)
         response = self.client.post(link, link_login_data())
         self.assertRedirects(response, reverse("account_home"))
         self.assertEqual(int(self.client.session["_auth_user_id"]), jane.pk)
+        jane.refresh_from_db()
+        self.assertEqual((jane.is_active, jane.awaiting_confirmation), (True, False))
         self.client.logout()
         self.assertContains(self.client.get(link), "Email me a new login link")  # the first link is used up
 

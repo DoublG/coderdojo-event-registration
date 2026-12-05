@@ -1,11 +1,13 @@
+#
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:52+0000\n"
+"POT-Creation-Date: 2026-12-05 10:45+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
-msgid "Only an account with an organisation role can ask for the Django admin."
+msgid ""
+"Only an account with an organisation role can ask for the Django admin."
 msgstr ""
 "Alleen een account met een rol in de organisatie kan toegang tot de Django-"
 "admin vragen."
@@ -37,7 +39,7 @@ msgid "Enter a valid email address."
 msgstr "Vul een geldig e-mailadres in."
 
 #: accounts/child_accounts.py:62 accounts/email_change.py:76
-#: accounts/forms.py:253
+#: accounts/forms.py:307
 msgid "An account already exists with this email."
 msgstr "Er bestaat al een account met dit e-mailadres."
 
@@ -131,29 +133,29 @@ msgstr ""
 "Deze link is niet meer geldig: wie hem aanvroeg, is niet langer de ouder of "
 "voogd."
 
-#: accounts/forms.py:40
+#: accounts/forms.py:41
 #, python-format
 msgid "%(name)s's email address"
 msgstr "E-mailadres van %(name)s"
 
-#: accounts/forms.py:52
+#: accounts/forms.py:53
 msgid "New password"
 msgstr "Nieuw wachtwoord"
 
-#: accounts/forms.py:54
+#: accounts/forms.py:55
 msgid "Confirm new password"
 msgstr "Bevestig het nieuwe wachtwoord"
 
-#: accounts/forms.py:66
+#: accounts/forms.py:67
 msgid "Temporary password"
 msgstr "Tijdelijk wachtwoord"
 
-#: accounts/forms.py:66
+#: accounts/forms.py:67
 msgid "Current password"
 msgstr "Huidig wachtwoord"
 
-#: accounts/forms.py:73 accounts/forms.py:144 accounts/forms.py:188
-#: accounts/forms.py:265 accounts/forms.py:317
+#: accounts/forms.py:74 accounts/forms.py:155 accounts/forms.py:240
+#: accounts/forms.py:319 accounts/forms.py:371
 #: accounts/templates/accounts/manage/people.html:20
 #: accounts/templates/accounts/manage/people.html:49
 #: accounts/templates/accounts/manage/security.html:73
@@ -165,80 +167,90 @@ msgstr "Huidig wachtwoord"
 msgid "Email"
 msgstr "E-mail"
 
-#: accounts/forms.py:131 accounts/forms.py:480
+#: accounts/forms.py:142 accounts/forms.py:534
 msgid ""
 "Confirm it's you first: we mail you a login link that brings you back here."
 msgstr ""
 "Bevestig eerst dat jij het bent: we mailen je een inloglink die je hierheen "
 "terugbrengt."
 
-#: accounts/forms.py:155 accounts/forms.py:273 accounts/forms.py:325
-#: accounts/forms.py:529
+#: accounts/forms.py:166 accounts/forms.py:327 accounts/forms.py:379
+#: accounts/forms.py:583
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: accounts/forms.py:160 accounts/forms.py:161
+#: accounts/forms.py:171 accounts/forms.py:172
 msgid "That email/password combination doesn't match an account."
-msgstr "Die combinatie van e-mail en wachtwoord hoort bij geen enkele account."
+msgstr ""
+"Die combinatie van e-mail en wachtwoord hoort bij geen enkele account."
 
-#: accounts/forms.py:177
+#: accounts/forms.py:189
+#, python-format
+msgid ""
+"Confirm your email address first: we've mailed a link to %(email)s. Open it,"
+" then log in here. Nothing arrived? Look in your spam folder."
+msgstr ""
+"Bevestig eerst je e-mailadres: we hebben een link gemaild naar %(email)s. "
+"Open die en meld je daarna hier aan. Niets ontvangen? Kijk in je spamfolder."
+
+#: accounts/forms.py:220
 msgid "This login link has expired or was already used. Ask for a new one."
 msgstr "Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe aan."
 
-#: accounts/forms.py:198
+#: accounts/forms.py:250
 msgid "That isn't a Belgian postcode we know."
 msgstr "Dat is geen Belgische postcode die we kennen."
 
-#: accounts/forms.py:210
+#: accounts/forms.py:262
 msgid "How do you want to log in?"
 msgstr "Hoe wil je je aanmelden?"
 
-#: accounts/forms.py:212
+#: accounts/forms.py:264
 msgid "With a password"
 msgstr "Met een wachtwoord"
 
-#: accounts/forms.py:213
+#: accounts/forms.py:265
 msgid "With a link we mail you each time (no password to remember)"
 msgstr ""
 "Met een link die we je telkens mailen (geen wachtwoord om te onthouden)"
 
-#: accounts/forms.py:238
+#: accounts/forms.py:290
 msgid "Choose a password."
 msgstr "Kies een wachtwoord."
 
-#: accounts/forms.py:263 accounts/forms.py:315 accounts/forms.py:527
+#: accounts/forms.py:317 accounts/forms.py:369 accounts/forms.py:581
 msgid "Full name"
 msgstr "Volledige naam"
 
-#: accounts/forms.py:267 accounts/forms.py:319 accounts/forms.py:361
-#: accounts/forms.py:528 applications/forms.py:25 dojos/forms.py:102
+#: accounts/forms.py:321 accounts/forms.py:373 accounts/forms.py:415
+#: accounts/forms.py:582 applications/forms.py:25 dojos/forms.py:102
 #: dojos/templates/dojos/dojo_detail.html:262
 msgid "Phone"
 msgstr "Telefoon"
 
-#: accounts/forms.py:270 accounts/forms.py:368
+#: accounts/forms.py:324 accounts/forms.py:422
 msgid "Only used if we need to reach you during a session."
 msgstr "Alleen gebruikt als we je tijdens een sessie moeten bereiken."
 
-#: accounts/forms.py:275 accounts/forms.py:327 accounts/forms.py:362
+#: accounts/forms.py:329 accounts/forms.py:381 accounts/forms.py:416
 msgid "Postcode"
 msgstr "Postcode"
 
-#: accounts/forms.py:278 accounts/forms.py:369
+#: accounts/forms.py:332 accounts/forms.py:423
 msgid "So we can tell you about dojos and sessions near you."
 msgstr ""
 "Zo kunnen we je laten weten welke dojo's en sessies er in je buurt zijn."
 
-#: accounts/forms.py:281 accounts/forms.py:333 accounts/forms.py:530
+#: accounts/forms.py:335 accounts/forms.py:387 accounts/forms.py:584
 #: mailing/forms.py:25
 msgid "Language for emails"
 msgstr "Taal van de e-mails"
 
-#: accounts/forms.py:283
+#: accounts/forms.py:337
 msgid "I am the parent or legal guardian of the children listed below."
 msgstr "Ik ben de ouder of wettelijke voogd van de kinderen hieronder."
 
-#: accounts/forms.py:292 accounts/forms.py:336
+#: accounts/forms.py:346 accounts/forms.py:390
 msgid ""
 "Send me the CoderDojo Belgium newsletter and news about events like Coolest "
 "Projects and CoderDojo Girlz."
@@ -246,119 +258,119 @@ msgstr ""
 "Stuur me de nieuwsbrief van CoderDojo Belgium en nieuws over evenementen "
 "zoals Coolest Projects en CoderDojo Girlz."
 
-#: accounts/forms.py:322
+#: accounts/forms.py:376
 msgid "Only used if we need to reach you about your application."
 msgstr "Alleen gebruikt als we je over je kandidatuur moeten bereiken."
 
-#: accounts/forms.py:330
+#: accounts/forms.py:384
 msgid "So we can tell you about dojos near you."
 msgstr "Zo kunnen we je laten weten welke dojo's er in je buurt zijn."
 
-#: accounts/forms.py:359 accounts/forms.py:705
+#: accounts/forms.py:413 accounts/forms.py:759
 msgid "First name"
 msgstr "Voornaam"
 
-#: accounts/forms.py:360
+#: accounts/forms.py:414
 msgid "Last name"
 msgstr "Achternaam"
 
-#: accounts/forms.py:406 accounts/forms.py:413
+#: accounts/forms.py:460 accounts/forms.py:467
 #: accounts/templates/accounts/manage/security.html:27
 msgid "Required from"
 msgstr "Verplicht vanaf"
 
-#: accounts/forms.py:453 accounts/forms.py:569 accounts/forms.py:668
+#: accounts/forms.py:507 accounts/forms.py:623 accounts/forms.py:722
 msgid "Your password"
 msgstr "Je wachtwoord"
 
-#: accounts/forms.py:473
+#: accounts/forms.py:527
 msgid "That password isn't right."
 msgstr "Dat wachtwoord klopt niet."
 
-#: accounts/forms.py:491
+#: accounts/forms.py:545
 msgid "Why do you need it?"
 msgstr "Waarom heb je die nodig?"
 
-#: accounts/forms.py:493
+#: accounts/forms.py:547
 msgid ""
 "For example: fix a registration by hand. The other organisation admins see "
 "this."
 msgstr ""
-"Bijvoorbeeld: een inschrijving met de hand rechtzetten. De andere beheerders "
-"van de organisatie zien dit."
+"Bijvoorbeeld: een inschrijving met de hand rechtzetten. De andere beheerders"
+" van de organisatie zien dit."
 
-#: accounts/forms.py:517
+#: accounts/forms.py:571
 msgid "Their name"
 msgstr "Naam"
 
-#: accounts/forms.py:518 accounts/forms.py:597
+#: accounts/forms.py:572 accounts/forms.py:651
 msgid "Their email address"
 msgstr "E-mailadres"
 
-#: accounts/forms.py:519
+#: accounts/forms.py:573
 msgid "Language of the invitation"
 msgstr "Taal van de uitnodiging"
 
-#: accounts/forms.py:555
+#: accounts/forms.py:609
 msgid "New email address"
 msgstr "Nieuw e-mailadres"
 
-#: accounts/forms.py:556
+#: accounts/forms.py:610
 msgid "We send a link there. The address only changes once you open it."
 msgstr ""
 "We sturen daar een link naartoe. Het adres verandert pas als je die opent."
 
-#: accounts/forms.py:579
+#: accounts/forms.py:633
 msgid "I've checked that this request comes from the account holder."
 msgstr "Ik heb nagekeken dat deze vraag van de accounthouder komt."
 
-#: accounts/forms.py:587
+#: accounts/forms.py:641
 msgid ""
-"We send a link there. The address only changes once they open it; they don't "
-"need to log in for that."
+"We send a link there. The address only changes once they open it; they don't"
+" need to log in for that."
 msgstr ""
 "We sturen daar een link naartoe. Het adres verandert pas als die geopend "
 "wordt; aanmelden is daarvoor niet nodig."
 
-#: accounts/forms.py:599
+#: accounts/forms.py:653
 msgid "How are they related to the child?"
 msgstr "Wat is hun band met het kind?"
 
-#: accounts/forms.py:601 accounts/models.py:323
+#: accounts/forms.py:655 accounts/models.py:332
 msgid "Parent"
 msgstr "Ouder"
 
-#: accounts/forms.py:602 accounts/models.py:323
+#: accounts/forms.py:656 accounts/models.py:332
 msgid "Legal guardian"
 msgstr "Voogd"
 
-#: accounts/forms.py:603
+#: accounts/forms.py:657
 msgid "Someone else (a grandparent, a carer, a neighbour, ...)"
 msgstr "Iemand anders (een grootouder, een opvang, een buur, ...)"
 
-#: accounts/forms.py:608
+#: accounts/forms.py:662
 msgid ""
 "Every guardian manages the child the same way. Only a parent or legal "
 "guardian can also invite or remove guardians, and decide about the child's "
 "data."
 msgstr ""
-"Elke verantwoordelijke beheert het kind op dezelfde manier. Alleen een ouder "
-"of voogd kan ook verantwoordelijken uitnodigen of verwijderen, en beslissen "
-"over de gegevens van het kind."
+"Elke verantwoordelijke beheert het kind op dezelfde manier. Alleen een ouder"
+" of voogd kan ook verantwoordelijken uitnodigen of verwijderen, en beslissen"
+" over de gegevens van het kind."
 
-#: accounts/forms.py:638
+#: accounts/forms.py:692
 msgid "How will they log in?"
 msgstr "Hoe meldt je kind zich aan?"
 
-#: accounts/forms.py:640
+#: accounts/forms.py:694
 msgid "With a password they choose"
 msgstr "Met een wachtwoord dat je kind zelf kiest"
 
-#: accounts/forms.py:641
+#: accounts/forms.py:695
 msgid "With a link we mail them each time (no password)"
 msgstr "Met een link die we telkens mailen (geen wachtwoord)"
 
-#: accounts/forms.py:671
+#: accounts/forms.py:725
 msgid ""
 "We send a link there. The address only changes once it's opened; your child "
 "doesn't need to log in for that."
@@ -366,23 +378,23 @@ msgstr ""
 "We sturen daar een link naartoe. Het adres verandert pas als die geopend "
 "wordt; je kind hoeft zich daarvoor niet aan te melden."
 
-#: accounts/forms.py:696
+#: accounts/forms.py:750
 msgid "Gender (optional)"
 msgstr "Gender (optioneel)"
 
-#: accounts/forms.py:699
+#: accounts/forms.py:753
 msgid "Avatar"
 msgstr "Avatar"
 
-#: accounts/forms.py:706
+#: accounts/forms.py:760
 msgid "Family name"
 msgstr "Familienaam"
 
-#: accounts/forms.py:707
+#: accounts/forms.py:761
 msgid "Allergies or notes (optional)"
 msgstr "Allergieën of opmerkingen (optioneel)"
 
-#: accounts/forms.py:711
+#: accounts/forms.py:765
 msgid ""
 "Only the champion (the person running the dojo) sees this, on the list of a "
 "session your child is signed up for."
@@ -390,77 +402,78 @@ msgstr ""
 "Alleen de champion (wie de dojo leidt) ziet dit, op de lijst van een sessie "
 "waarvoor je kind is ingeschreven."
 
-#: accounts/forms.py:715
+#: accounts/forms.py:769
 msgid "First name is required."
 msgstr "Voornaam is verplicht."
 
-#: accounts/forms.py:716
+#: accounts/forms.py:770
 msgid "Family name is required."
 msgstr "Familienaam is verplicht."
 
-#: accounts/forms.py:720 accounts/forms.py:818
+#: accounts/forms.py:774 accounts/forms.py:872
 msgid "None"
 msgstr "Geen"
 
-#: accounts/forms.py:738
+#: accounts/forms.py:792
 msgid "Date of birth (optional)"
 msgstr "Geboortedatum (optioneel)"
 
-#: accounts/forms.py:748 events/export.py:40
+#: accounts/forms.py:802 events/export.py:40
 #: events/templates/events/manage/_badge_assign_results.html:12
 msgid "Home dojo"
 msgstr "Thuisdojo"
 
-#: accounts/forms.py:748
+#: accounts/forms.py:802
 msgid "None yet"
 msgstr "Nog geen"
 
-#: accounts/forms.py:763 accounts/forms.py:806
+#: accounts/forms.py:817 accounts/forms.py:860
 msgid "Date of birth"
 msgstr "Geboortedatum"
 
-#: accounts/forms.py:774
+#: accounts/forms.py:828
 msgid "Keep the current photo"
 msgstr "De huidige foto houden"
 
-#: accounts/forms.py:774
+#: accounts/forms.py:828
 msgid "No avatar"
 msgstr "Geen avatar"
 
-#: accounts/forms.py:790
+#: accounts/forms.py:844
 #: accounts/templates/accounts/partials/_child_header_display.html:14
 msgid "Pick your avatar"
 msgstr "Kies je avatar"
 
-#: accounts/forms.py:807
+#: accounts/forms.py:861
 #: accounts/templates/accounts/partials/_child_header_display.html:34
 #: dojos/templates/dojos/partials/_attendance_row.html:58
 msgid "Allergies or notes"
 msgstr "Allergieën of opmerkingen"
 
-#: accounts/forms.py:812
+#: accounts/forms.py:866
 msgid "Date of birth is required."
 msgstr "Geboortedatum is verplicht."
 
-#: accounts/forms.py:816
+#: accounts/forms.py:870
 msgid "Sam"
 msgstr "Sam"
 
-#: accounts/forms.py:817
+#: accounts/forms.py:871
 msgid "Peeters"
 msgstr "Peeters"
 
-#: accounts/forms.py:825 reports/datasets/engagement.py:70
+#: accounts/forms.py:879 reports/datasets/engagement.py:70
 msgid "Gender"
 msgstr "Gender"
 
-#: accounts/forms.py:826
-msgid "Optional, never shown publicly. Lets us tell you about girls' sessions."
+#: accounts/forms.py:880
+msgid ""
+"Optional, never shown publicly. Lets us tell you about girls' sessions."
 msgstr ""
 "Optioneel, nooit openbaar. Zo kunnen we je laten weten wanneer er "
 "meisjessessies zijn."
 
-#: accounts/forms.py:850
+#: accounts/forms.py:904
 msgid "Add at least one child."
 msgstr "Voeg minstens één kind toe."
 
@@ -496,33 +509,34 @@ msgid "This address already has an invitation waiting: send it again below."
 msgstr ""
 "Dit adres heeft al een uitnodiging die wacht: stuur ze hieronder opnieuw."
 
-#: accounts/guardian_invitations.py:192 accounts/invitations.py:133
+#: accounts/guardian_invitations.py:192 accounts/invitations.py:135
 msgid "This invitation was already accepted or withdrawn."
 msgstr "Deze uitnodiging is al aanvaard of ingetrokken."
 
-#: accounts/guardian_invitations.py:206 accounts/invitations.py:144
+#: accounts/guardian_invitations.py:206 accounts/invitations.py:146
 msgid "This invitation isn't waiting any more."
 msgstr "Deze uitnodiging wacht niet meer."
 
-#: accounts/guardian_invitations.py:247 accounts/invitations.py:168
+#: accounts/guardian_invitations.py:247 accounts/invitations.py:170
 msgid "This invitation isn't valid any more."
 msgstr "Deze uitnodiging is niet meer geldig."
 
-#: accounts/guardian_invitations.py:249 accounts/invitations.py:170
+#: accounts/guardian_invitations.py:249 accounts/invitations.py:172
 msgid "This invitation is for another email address."
 msgstr "Deze uitnodiging is voor een ander e-mailadres."
 
 #: accounts/guardian_invitations.py:276
 msgid "Only a parent or legal guardian of the child can remove a guardian."
 msgstr ""
-"Alleen een ouder of voogd van het kind kan een verantwoordelijke verwijderen."
+"Alleen een ouder of voogd van het kind kan een verantwoordelijke "
+"verwijderen."
 
 #: accounts/guardian_invitations.py:282
 #, python-format
 msgid ""
-"%(name)s always needs a parent or legal guardian on the site, and you're the "
-"only one. To stop, delete your account (from your account page): %(name)s's "
-"details go with it."
+"%(name)s always needs a parent or legal guardian on the site, and you're the"
+" only one. To stop, delete your account (from your account page): %(name)s's"
+" details go with it."
 msgstr ""
 "%(name)s heeft op de site altijd een ouder of voogd nodig, en jij bent de "
 "enige. Wil je stoppen, verwijder dan je account (via je accountpagina): de "
@@ -542,7 +556,7 @@ msgstr "Kies minstens één rol."
 msgid "Enter the person's name."
 msgstr "Vul de naam van de persoon in."
 
-#: accounts/invitations.py:109
+#: accounts/invitations.py:111
 msgid ""
 "An account already exists with this email: give it roles from its page "
 "instead."
@@ -550,33 +564,34 @@ msgstr ""
 "Er bestaat al een account met dit e-mailadres: geef die account rollen via "
 "zijn eigen pagina."
 
-#: accounts/invitations.py:111
+#: accounts/invitations.py:113
 msgid ""
 "This address already has an invitation waiting: send it again from People."
 msgstr "Voor dit adres wacht al een uitnodiging: stuur ze opnieuw via Mensen."
 
-#: accounts/invitations.py:181
+#: accounts/invitations.py:183
 #, python-format
 msgid "%(name)s accepted your invitation to the organisation."
 msgstr "%(name)s heeft je uitnodiging voor de organisatie aanvaard."
 
-#: accounts/login_links.py:154
+#: accounts/login_links.py:162
 msgid "We just sent a mail. Please wait a minute before asking again."
-msgstr "We stuurden net een mail. Wacht een minuut voor je het opnieuw vraagt."
+msgstr ""
+"We stuurden net een mail. Wacht een minuut voor je het opnieuw vraagt."
 
-#: accounts/login_links.py:211
+#: accounts/login_links.py:227
 msgid "This account logs in with a password."
 msgstr "Dit account meldt zich aan met een wachtwoord."
 
-#: accounts/login_links.py:230 accounts/login_links.py:268
+#: accounts/login_links.py:246 accounts/login_links.py:284
 msgid "You already log in with a link."
 msgstr "Je meldt je al aan met een link."
 
-#: accounts/login_links.py:232
+#: accounts/login_links.py:248
 msgid "A login link needs an email address on the account."
 msgstr "Voor een inloglink moet het account een e-mailadres hebben."
 
-#: accounts/login_links.py:299
+#: accounts/login_links.py:315
 msgid "This login already uses a password."
 msgstr "Deze login gebruikt al een wachtwoord."
 
@@ -634,85 +649,85 @@ msgstr ""
 "Je rol vraagt aanmelden in twee stappen. Meld je opnieuw aan, met je tweede "
 "stap."
 
-#: accounts/models.py:206
+#: accounts/models.py:215
 #, python-format
 msgid "Ninjas are %(min)s to %(max)s years old — check the date of birth."
 msgstr "Ninja's zijn %(min)s tot %(max)s jaar oud. Kijk de geboortedatum na."
 
-#: accounts/models.py:236
+#: accounts/models.py:245
 msgid "Girl"
 msgstr "Meisje"
 
-#: accounts/models.py:236
+#: accounts/models.py:245
 msgid "Boy"
 msgstr "Jongen"
 
-#: accounts/models.py:236 accounts/models.py:323
+#: accounts/models.py:245 accounts/models.py:332
 msgid "Other"
 msgstr "Anders"
 
-#: accounts/models.py:236
+#: accounts/models.py:245
 msgid "Prefer not to say"
 msgstr "Zeg ik liever niet"
 
-#: accounts/models.py:447
+#: accounts/models.py:456
 #: applications/templates/applications/manage/check_list.html:38
 msgid "Expired"
 msgstr "Vervallen"
 
-#: accounts/models.py:448
+#: accounts/models.py:457
 msgid "Ended early"
 msgstr "Vroeger beëindigd"
 
 # | msgid "Organisation"
-#: accounts/models.py:449
+#: accounts/models.py:458
 msgid "Ended by an organisation admin"
 msgstr "Beëindigd door een beheerder van de organisatie"
 
 # | msgid "Organisation"
-#: accounts/models.py:450
+#: accounts/models.py:459
 msgid "Organisation role removed"
 msgstr "Rol in de organisatie weggenomen"
 
-#: accounts/models.py:611 accounts/templates/accounts/manage/people.html:115
+#: accounts/models.py:620 accounts/templates/accounts/manage/people.html:115
 msgid "Superusers"
 msgstr "Superusers"
 
 # | msgid "Organisation"
-#: accounts/models.py:612
+#: accounts/models.py:621
 msgid "Organisation admins"
 msgstr "Beheerders van de organisatie"
 
 # | msgid "No team members listed yet."
-#: accounts/models.py:613
+#: accounts/models.py:622
 msgid "Board members"
 msgstr "Bestuursleden"
 
-#: accounts/models.py:614
+#: accounts/models.py:623
 msgid "Background-check reviewers"
 msgstr "Beoordelaars van uittreksels"
 
-#: accounts/models.py:615
+#: accounts/models.py:624
 msgid "Champions"
 msgstr "Champions"
 
-#: accounts/models.py:616 accounts/templates/accounts/child_detail.html:200
+#: accounts/models.py:625 accounts/templates/accounts/child_detail.html:200
 msgid "Mentors"
 msgstr "Mentors"
 
-#: accounts/models.py:617
+#: accounts/models.py:626
 msgid "Every adult account (parents too)"
 msgstr "Elk account van een volwassene (ook ouders)"
 
-#: accounts/models.py:625
+#: accounts/models.py:634
 msgid "Password or login link (two-step login optional)"
 msgstr "Wachtwoord of inloglink (aanmelden in twee stappen optioneel)"
 
-#: accounts/models.py:626
+#: accounts/models.py:635
 msgid "Two-step login (authenticator app or passkey)"
 msgstr "Aanmelden in twee stappen (authenticator-app of toegangssleutel)"
 
-#: accounts/models.py:627
+#: accounts/models.py:636
 msgid "Two-step login with a passkey"
 msgstr "Aanmelden in twee stappen met een toegangssleutel"
 
@@ -720,8 +735,8 @@ msgstr "Aanmelden in twee stappen met een toegangssleutel"
 msgid ""
 "Communication: campaigns, journeys, segments, mail templates, mail queue"
 msgstr ""
-"Communicatie: campagnes, trajecten, segmenten, e-mailsjablonen, e-"
-"mailwachtrij"
+"Communicatie: campagnes, trajecten, segmenten, e-mailsjablonen, "
+"e-mailwachtrij"
 
 #: accounts/organisation.py:100
 msgid "Volunteers: background checks, applications"
@@ -802,8 +817,8 @@ msgstr "Toezicht, alleen lezen, in de Django-admin."
 #: accounts/templates/accounts/manage/person.html:23
 msgid "You can't change your own roles: ask another organisation admin."
 msgstr ""
-"Je kan je eigen rollen niet wijzigen: vraag het aan een andere beheerder van "
-"de organisatie."
+"Je kan je eigen rollen niet wijzigen: vraag het aan een andere beheerder van"
+" de organisatie."
 
 #: accounts/organisation_people.py:94
 msgid "Only an active adult account can have an organisation role."
@@ -847,14 +862,15 @@ msgstr "Uitnodiging opnieuw verstuurd naar %(email)s."
 msgid "Invitation to %(email)s withdrawn."
 msgstr "Uitnodiging voor %(email)s ingetrokken."
 
-#: accounts/people.py:226 accounts/people.py:271
+#: accounts/people.py:226 accounts/people.py:274
 msgid "Welcome to the organisation's team."
 msgstr "Welkom in het team van de organisatie."
 
 #: accounts/security_views.py:53
 msgid "Please log in again, with your second step, to change how you sign in."
 msgstr ""
-"Meld je opnieuw aan, met je tweede stap, om te veranderen hoe je je aanmeldt."
+"Meld je opnieuw aan, met je tweede stap, om te veranderen hoe je je "
+"aanmeldt."
 
 #: accounts/security_views.py:107
 msgid "This account already has an authenticator app."
@@ -967,6 +983,62 @@ msgstr "Blauwe spookrobot"
 msgid "Teal Lights Robot"
 msgstr "Blauwgroene lampjesrobot"
 
+#: accounts/templates/accounts/activate_account.html:3
+#: accounts/templates/accounts/activate_account.html:20
+msgid "Confirm your email address"
+msgstr "Bevestig je e-mailadres"
+
+#: accounts/templates/accounts/activate_account.html:22
+#, python-format
+msgid ""
+"This confirms <strong>%(email)s</strong> for the CoderDojo account of "
+"%(name)s. Then you log in with your password."
+msgstr ""
+"Dit bevestigt <strong>%(email)s</strong> voor het CoderDojo-account van "
+"%(name)s. Daarna meld je je aan met je wachtwoord."
+
+#: accounts/templates/accounts/activate_account.html:30
+msgid "Confirm and log in"
+msgstr "Bevestigen en aanmelden"
+
+#: accounts/templates/accounts/activate_account.html:32
+msgid ""
+"Didn't sign up? Then you can close this page: without the confirmation the "
+"account is deleted after a week."
+msgstr ""
+"Heb je je niet ingeschreven? Dan mag je deze pagina sluiten: zonder "
+"bevestiging wordt het account na een week verwijderd."
+
+#: accounts/templates/accounts/activate_account.html:35
+#: accounts/templates/accounts/login.html:36
+#: conversations/templates/conversations/visitor_confirm.html:12
+msgid "This link doesn't work any more"
+msgstr "Deze link werkt niet meer"
+
+#: accounts/templates/accounts/activate_account.html:36
+msgid ""
+"It has expired, or your address is already confirmed. Log in with your email"
+" address and password: if your address still needs confirming, we mail you a"
+" new link."
+msgstr ""
+"De link is verlopen, of je adres is al bevestigd. Meld je aan met je "
+"e-mailadres en wachtwoord: moet je adres nog bevestigd worden, dan mailen we"
+" je een nieuwe link."
+
+#: accounts/templates/accounts/activate_account.html:38
+#: accounts/templates/accounts/confirm_email_change.html:55
+#: accounts/templates/accounts/guardian_invitation.html:44
+#: accounts/templates/accounts/invitation.html:40
+#: accounts/templates/accounts/login.html:3
+#: accounts/templates/accounts/login.html:36
+#: accounts/templates/accounts/login.html:82
+#: accounts/templates/accounts/login.html:98
+#: accounts/templates/accounts/password_reset_complete.html:27
+#: accounts/templates/accounts/register_check_inbox.html:37
+#: core/templates/core/menu.html:76
+msgid "Log in"
+msgstr "Aanmelden"
+
 #: accounts/templates/accounts/change_email.html:3
 #: accounts/templates/accounts/change_email.html:20
 #: accounts/templates/accounts/confirm_email_change.html:33
@@ -979,8 +1051,8 @@ msgstr "E-mailadres wijzigen"
 #: accounts/templates/accounts/change_email.html:22
 #, python-format
 msgid ""
-"Your current email address is <strong>%(email)s</strong>. You log in with it "
-"and we send every mail to it."
+"Your current email address is <strong>%(email)s</strong>. You log in with it"
+" and we send every mail to it."
 msgstr ""
 "Je huidige e-mailadres is <strong>%(email)s</strong>. Je meldt je ermee aan "
 "en we sturen er elke mail naartoe."
@@ -988,8 +1060,8 @@ msgstr ""
 #: accounts/templates/accounts/change_email.html:23
 #, python-format
 msgid ""
-"We send a link to the new address. Open it within %(hours)s hours to confirm "
-"the change: nothing changes until then. Once it's changed, we let your old "
+"We send a link to the new address. Open it within %(hours)s hours to confirm"
+" the change: nothing changes until then. Once it's changed, we let your old "
 "address know, and you're logged out on your other devices."
 msgstr ""
 "We sturen een link naar het nieuwe adres. Open die binnen %(hours)s uur om "
@@ -1288,32 +1360,20 @@ msgstr "Mail me een inloglink"
 
 #: accounts/templates/accounts/confirm_email_change.html:50
 msgid ""
-"Don't know your password any more? We can mail a link to your new address to "
-"set a new one."
+"Don't know your password any more? We can mail a link to your new address to"
+" set a new one."
 msgstr ""
 "Weet je je wachtwoord niet meer? We kunnen een link naar je nieuwe adres "
 "mailen om een nieuw wachtwoord te kiezen."
 
-#: accounts/templates/accounts/confirm_email_change.html:55
-#: accounts/templates/accounts/guardian_invitation.html:44
-#: accounts/templates/accounts/invitation.html:40
-#: accounts/templates/accounts/login.html:3
-#: accounts/templates/accounts/login.html:36
-#: accounts/templates/accounts/login.html:82
-#: accounts/templates/accounts/login.html:98
-#: accounts/templates/accounts/password_reset_complete.html:27
-#: core/templates/core/menu.html:76
-msgid "Log in"
-msgstr "Aanmelden"
-
 #: accounts/templates/accounts/confirm_email_change.html:61
 #, python-format
 msgid ""
-"Change the email address of your CoderDojo account from <strong>%(old)s</"
-"strong> to <strong>%(new)s</strong>?"
+"Change the email address of your CoderDojo account from "
+"<strong>%(old)s</strong> to <strong>%(new)s</strong>?"
 msgstr ""
-"Het e-mailadres van je CoderDojo-account wijzigen van <strong>%(old)s</"
-"strong> naar <strong>%(new)s</strong>?"
+"Het e-mailadres van je CoderDojo-account wijzigen van "
+"<strong>%(old)s</strong> naar <strong>%(new)s</strong>?"
 
 #: accounts/templates/accounts/confirm_email_change.html:62
 msgid ""
@@ -1384,13 +1444,13 @@ msgid ""
 "Protect your account with two-step login: a code from an app on your phone, "
 "or a passkey, after your password."
 msgstr ""
-"Beveilig je account met aanmelden in twee stappen: na je wachtwoord een code "
-"uit een app op je telefoon, of een toegangssleutel."
+"Beveilig je account met aanmelden in twee stappen: na je wachtwoord een code"
+" uit een app op je telefoon, of een toegangssleutel."
 
 #: accounts/templates/accounts/guardian_detail.html:105
 msgid ""
-"Download a copy of everything we keep about you and your children, as a file "
-"you can open or take elsewhere."
+"Download a copy of everything we keep about you and your children, as a file"
+" you can open or take elsewhere."
 msgstr ""
 "Download een kopie van alles wat we over jou en je kinderen bijhouden, als "
 "bestand dat je kunt openen of meenemen naar elders."
@@ -1452,7 +1512,8 @@ msgstr "Tot dan kun je je dojodashboards niet openen."
 
 #: accounts/templates/accounts/guardian_detail.html:141
 msgid ""
-"not requested yet — we'll email you once your application has been looked at."
+"not requested yet — we'll email you once your application has been looked "
+"at."
 msgstr "nog niet gevraagd. We mailen je zodra je aanvraag bekeken is."
 
 #: accounts/templates/accounts/guardian_detail.html:148
@@ -1482,8 +1543,8 @@ msgstr "Uitnodiging als verantwoordelijke"
 #: accounts/templates/accounts/guardian_invitation.html:32
 #: accounts/templates/accounts/invitation.html:28
 msgid ""
-"This invitation isn't valid any more: it was used, withdrawn or has expired. "
-"Ask the person who invited you to send it again."
+"This invitation isn't valid any more: it was used, withdrawn or has expired."
+" Ask the person who invited you to send it again."
 msgstr ""
 "Deze uitnodiging is niet meer geldig: ze is al gebruikt, ingetrokken of "
 "verlopen. Vraag wie je uitnodigde om ze opnieuw te sturen."
@@ -1509,8 +1570,8 @@ msgstr ""
 #: accounts/templates/accounts/guardian_invitation.html:34
 #, python-format
 msgid ""
-"%(inviter)s invites you to be %(name)s's guardian on CoderDojo Belgium, as a "
-"trusted adult."
+"%(inviter)s invites you to be %(name)s's guardian on CoderDojo Belgium, as a"
+" trusted adult."
 msgstr ""
 "%(inviter)s nodigt je uit als verantwoordelijke voor %(name)s op CoderDojo "
 "Belgium, als vertrouwenspersoon."
@@ -1529,8 +1590,8 @@ msgstr ""
 #: accounts/templates/accounts/guardian_invitation.html:37
 #, python-format
 msgid ""
-"Create your account with <strong>%(email)s</strong> to accept; you come back "
-"here afterwards."
+"Create your account with <strong>%(email)s</strong> to accept; you come back"
+" here afterwards."
 msgstr ""
 "Maak je account aan met <strong>%(email)s</strong> om te aanvaarden; daarna "
 "kom je hier terug."
@@ -1695,11 +1756,6 @@ msgstr ""
 msgid "Create my account and accept"
 msgstr "Mijn account aanmaken en aanvaarden"
 
-#: accounts/templates/accounts/login.html:36
-#: conversations/templates/conversations/visitor_confirm.html:12
-msgid "This link doesn't work any more"
-msgstr "Deze link werkt niet meer"
-
 #: accounts/templates/accounts/login.html:39
 #, python-format
 msgid "Log in as <strong>%(name)s</strong> (%(email)s) on this device?"
@@ -1747,8 +1803,8 @@ msgstr ""
 msgid ""
 "Enter the six-digit code your authenticator app shows for CoderDojo Belgium."
 msgstr ""
-"Vul de code van zes cijfers in die je authenticator-app toont voor CoderDojo "
-"Belgium."
+"Vul de code van zes cijfers in die je authenticator-app toont voor CoderDojo"
+" Belgium."
 
 #: accounts/templates/accounts/login.html:84
 msgid "Email me a new login link"
@@ -1816,8 +1872,8 @@ msgstr "Maak een account aan"
 #, python-format
 msgid ""
 "We've mailed a login link to <strong>%(email)s</strong>. Open it on this "
-"device within %(minutes)s minutes: it logs you in again and brings you back, "
-"and then you can go ahead."
+"device within %(minutes)s minutes: it logs you in again and brings you back,"
+" and then you can go ahead."
 msgstr ""
 "We mailden een inloglink naar <strong>%(email)s</strong>. Open hem op dit "
 "toestel binnen %(minutes)s minuten: hij meldt je opnieuw aan en brengt je "
@@ -1910,7 +1966,8 @@ msgstr ""
 "De Django-admin is het technische hulpmiddel om gegevens met de hand recht "
 "te zetten. Je krijgt hem %(hours)s uur, met de rechten van je rol; daarna "
 "sluit hij vanzelf. Je vraag en het einde ervan worden bijgehouden in het "
-"auditlogboek, en de andere beheerders van de organisatie krijgen een melding."
+"auditlogboek, en de andere beheerders van de organisatie krijgen een "
+"melding."
 
 #: accounts/templates/accounts/manage/admin_access.html:28
 msgid "Ask for access"
@@ -1973,8 +2030,8 @@ msgstr "Iemand toevoegen"
 
 #: accounts/templates/accounts/manage/people.html:12
 msgid ""
-"Everyone with an organisation role. A role opens parts of this dashboard all "
-"the time, and the Django admin only when asked for, 12 hours at a time."
+"Everyone with an organisation role. A role opens parts of this dashboard all"
+" the time, and the Django admin only when asked for, 12 hours at a time."
 msgstr ""
 "Iedereen met een rol in de organisatie. Een rol opent delen van dit "
 "dashboard altijd, en de Django-admin alleen op vraag, telkens 12 uur."
@@ -2153,8 +2210,8 @@ msgid ""
 "They get a link to create their own account; the roles are theirs once they "
 "accept with this same email address. The link works for 14 days."
 msgstr ""
-"De persoon krijgt een link om een eigen account aan te maken; de rollen zijn "
-"van hem of haar zodra hij of zij aanvaardt met hetzelfde e-mailadres. De "
+"De persoon krijgt een link om een eigen account aan te maken; de rollen zijn"
+" van hem of haar zodra hij of zij aanvaardt met hetzelfde e-mailadres. De "
 "link werkt 14 dagen."
 
 # | msgid "Organisation"
@@ -2235,8 +2292,8 @@ msgstr "Geen wijzigingen van rollen bijgehouden."
 msgid ""
 "Choose how the accounts in each role must log in. Anyone can turn on two-"
 "step login themselves; here you make it required. A role asks for its level "
-"from the day you set (empty: right away). Before that day the accounts see a "
-"notice; from then on, an account without it is sent to set it up before it "
+"from the day you set (empty: right away). Before that day the accounts see a"
+" notice; from then on, an account without it is sent to set it up before it "
 "can use anything its role opens. An account with several roles gets the "
 "strongest level. Whether an account logs in with a password or with a login "
 "link is its holder's own choice; the level here comes on top of either. "
@@ -2249,11 +2306,12 @@ msgstr ""
 "eerst naar de instelling gestuurd voor het iets kan gebruiken wat zijn rol "
 "opent. Een account met meerdere rollen krijgt het sterkste niveau. Of een "
 "account zich aanmeldt met een wachtwoord of met een inloglink, kiest de "
-"houder zelf; het niveau hier komt daar bovenop. De eigen logins van kinderen "
-"kunnen ook aanmelden in twee stappen gebruiken, maar het wordt nooit "
+"houder zelf; het niveau hier komt daar bovenop. De eigen logins van kinderen"
+" kunnen ook aanmelden in twee stappen gebruiken, maar het wordt nooit "
 "gevraagd."
 
-#: accounts/templates/accounts/manage/security.html:25 applications/forms.py:96
+#: accounts/templates/accounts/manage/security.html:25
+#: applications/forms.py:96
 #: applications/templates/applications/manage/application_detail.html:18
 msgid "Role"
 msgstr "Rol"
@@ -2315,8 +2373,8 @@ msgstr ""
 "Is iemand zijn telefoon of toegangssleutel en zijn back-upcodes kwijt? "
 "Controleer dat het echt die persoon is (bijvoorbeeld door te bellen) en zet "
 "dan hier aanmelden in twee stappen uit. De persoon krijgt een mail en meldt "
-"zich aan met alleen het wachtwoord. Vraagt de rol aanmelden in twee stappen, "
-"dan moet die het meteen opnieuw instellen."
+"zich aan met alleen het wachtwoord. Vraagt de rol aanmelden in twee stappen,"
+" dan moet die het meteen opnieuw instellen."
 
 #: accounts/templates/accounts/manage/security.html:74
 msgid "Logs in with"
@@ -2411,8 +2469,8 @@ msgid ""
 "%(name)s's login has no email address yet. Once it has one, they can get "
 "mails and use a login link."
 msgstr ""
-"De login van %(name)s heeft nog geen e-mailadres. Zodra er een is, kunnen er "
-"mails komen en kan een inloglink gebruikt worden."
+"De login van %(name)s heeft nog geen e-mailadres. Zodra er een is, kunnen er"
+" mails komen en kan een inloglink gebruikt worden."
 
 #: accounts/templates/accounts/ninja_login_action.html:20
 #, python-format
@@ -2454,8 +2512,8 @@ msgid ""
 "second step. They can set it up again afterwards."
 msgstr ""
 "Voor als %(name)s de telefoon of toegangssleutel en de back-upcodes kwijt "
-"is: de app, toegangssleutels en back-upcodes worden verwijderd, en aanmelden "
-"gaat zonder tweede stap. Daarna kan het opnieuw ingesteld worden."
+"is: de app, toegangssleutels en back-upcodes worden verwijderd, en aanmelden"
+" gaat zonder tweede stap. Daarna kan het opnieuw ingesteld worden."
 
 #: accounts/templates/accounts/ninja_login_action.html:41
 #: accounts/templates/accounts/partials/_ninja_login_card.html:47
@@ -2550,8 +2608,8 @@ msgid ""
 "their belts) to choose which news about sessions and events like CoderDojo "
 "Girlz and Coolest Projects I get."
 msgstr ""
-"Gebruik de gegevens van mijn kinderen (hun leeftijd, gender, de sessies waar "
-"ze naartoe komen en hun gordels) om te kiezen welk nieuws over sessies en "
+"Gebruik de gegevens van mijn kinderen (hun leeftijd, gender, de sessies waar"
+" ze naartoe komen en hun gordels) om te kiezen welk nieuws over sessies en "
 "evenementen zoals CoderDojo Girlz en Coolest Projects ik krijg."
 
 #: accounts/templates/accounts/partials/_child_header_display.html:29
@@ -2685,8 +2743,8 @@ msgid ""
 "Every guardian can sign %(name)s up for sessions, change their details and "
 "their own login, and gets the mails about them."
 msgstr ""
-"Elke verantwoordelijke kan %(name)s inschrijven voor sessies, de gegevens en "
-"de eigen login aanpassen, en krijgt de e-mails over %(name)s."
+"Elke verantwoordelijke kan %(name)s inschrijven voor sessies, de gegevens en"
+" de eigen login aanpassen, en krijgt de e-mails over %(name)s."
 
 #: accounts/templates/accounts/partials/_guardians_card.html:24
 msgid "you"
@@ -2735,12 +2793,12 @@ msgstr ""
 #: accounts/templates/accounts/partials/_ninja_login_card.html:28
 #, python-format
 msgid ""
-"%(name)s logs in with the username <strong>%(username)s</strong>. There's no "
-"email address on their login, so they get no mails and can't use a login "
+"%(name)s logs in with the username <strong>%(username)s</strong>. There's no"
+" email address on their login, so they get no mails and can't use a login "
 "link: add one below."
 msgstr ""
-"%(name)s meldt zich aan met de gebruikersnaam <strong>%(username)s</strong>. "
-"Er staat geen e-mailadres op de login, dus er komen geen mails en een "
+"%(name)s meldt zich aan met de gebruikersnaam <strong>%(username)s</strong>."
+" Er staat geen e-mailadres op de login, dus er komen geen mails en een "
 "inloglink kan niet: voeg er hieronder een toe."
 
 #: accounts/templates/accounts/partials/_ninja_login_card.html:30
@@ -2753,11 +2811,11 @@ msgstr "Er is nog geen wachtwoord gekozen."
 
 #: accounts/templates/accounts/partials/_ninja_login_card.html:31
 msgid ""
-"With their login they see this page and can sign themselves up for sessions; "
-"you keep managing their details."
+"With their login they see this page and can sign themselves up for sessions;"
+" you keep managing their details."
 msgstr ""
-"Met die login ziet je kind deze pagina en kan het zich zelf inschrijven voor "
-"sessies. Jij blijft de gegevens beheren."
+"Met die login ziet je kind deze pagina en kan het zich zelf inschrijven voor"
+" sessies. Jij blijft de gegevens beheren."
 
 #: accounts/templates/accounts/partials/_ninja_login_card.html:34
 msgid "Logs in with a link we mail them each time."
@@ -2800,10 +2858,11 @@ msgstr "Login verwijderen"
 #, python-format
 msgid ""
 "%(name)s's login is switched off. Switch it back on with their email "
-"address: they get a mail to choose a new password, or their first login link."
+"address: they get a mail to choose a new password, or their first login "
+"link."
 msgstr ""
-"De login van %(name)s staat uit. Zet hem weer aan met diens e-mailadres: dan "
-"komt er een mail om een nieuw wachtwoord te kiezen, of de eerste inloglink."
+"De login van %(name)s staat uit. Zet hem weer aan met diens e-mailadres: dan"
+" komt er een mail om een nieuw wachtwoord te kiezen, of de eerste inloglink."
 
 #: accounts/templates/accounts/partials/_ninja_login_card.html:64
 #, python-format
@@ -2894,9 +2953,9 @@ msgid ""
 "If that email matches an account, we've sent a link to reset your password. "
 "It'll expire soon, so use it right away."
 msgstr ""
-"Als dat e-mailadres bij een account hoort, hebben we je een link gestuurd om "
-"je wachtwoord opnieuw in te stellen. De link verloopt snel, dus gebruik hem "
-"meteen."
+"Als dat e-mailadres bij een account hoort, hebben we je een link gestuurd om"
+" je wachtwoord opnieuw in te stellen. De link verloopt snel, dus gebruik hem"
+" meteen."
 
 #: accounts/templates/accounts/register.html:3
 msgid "Get involved"
@@ -2981,18 +3040,28 @@ msgstr ""
 msgid "Apply to volunteer →"
 msgstr "Word vrijwilliger →"
 
-#: accounts/templates/accounts/register_check_inbox.html:21
+#: accounts/templates/accounts/register_check_inbox.html:22
 #, python-format
 msgid ""
-"Your account is ready. We've mailed a link to <strong>%(email)s</strong>: "
-"open it within %(days)s days to log in for the first time. That also "
-"confirms your address."
+"Almost there. We've mailed a link to <strong>%(email)s</strong>: open it "
+"within %(days)s days to confirm your address and log in for the first time."
 msgstr ""
-"Je account is klaar. We mailden een link naar <strong>%(email)s</strong>: "
-"open hem binnen %(days)s dagen om je de eerste keer aan te melden. Daarmee "
-"bevestig je ook je adres."
+"Bijna klaar. We hebben een link gemaild naar <strong>%(email)s</strong>: "
+"open die binnen %(days)s dagen om je adres te bevestigen en je voor het "
+"eerst aan te melden."
 
 #: accounts/templates/accounts/register_check_inbox.html:26
+#, python-format
+msgid ""
+"Almost there. We've mailed a link to <strong>%(email)s</strong>: open it "
+"within %(days)s days to confirm your address. Then you log in with your "
+"password."
+msgstr ""
+"Bijna klaar. We hebben een link gemaild naar <strong>%(email)s</strong>: "
+"open die binnen %(days)s dagen om je adres te bevestigen. Daarna meld je je "
+"aan met je wachtwoord."
+
+#: accounts/templates/accounts/register_check_inbox.html:33
 msgid ""
 "Nothing arrived? Look in your spam folder. Later on, you ask for a new link "
 "on the login page each time you log in."
@@ -3000,9 +3069,25 @@ msgstr ""
 "Niets ontvangen? Kijk in je spammap. Later vraag je telkens een nieuwe link "
 "aan op de aanmeldpagina wanneer je je aanmeldt."
 
-#: accounts/templates/accounts/register_check_inbox.html:27
+#: accounts/templates/accounts/register_check_inbox.html:34
 msgid "Ask for a new link"
 msgstr "Een nieuwe link aanvragen"
+
+#: accounts/templates/accounts/register_check_inbox.html:36
+msgid ""
+"Nothing arrived? Look in your spam folder. Logging in with your email "
+"address and password mails you a new link."
+msgstr ""
+"Niets ontvangen? Kijk in je spamfolder. Als je je aanmeldt met je "
+"e-mailadres en wachtwoord, mailen we je een nieuwe link."
+
+#: accounts/templates/accounts/register_check_inbox.html:39
+msgid ""
+"Until your address is confirmed, the account can't be used. Without the "
+"confirmation it's deleted after a week."
+msgstr ""
+"Zolang je adres niet bevestigd is, kan het account niet gebruikt worden. "
+"Zonder bevestiging wordt het na een week verwijderd."
 
 #: accounts/templates/accounts/register_guardian.html:3
 #: accounts/templates/accounts/register_individual.html:3
@@ -3027,8 +3112,8 @@ msgid ""
 "You can change this, and which other mails you get, on your account's Mail "
 "preferences page."
 msgstr ""
-"Je kunt dit, en welke andere e-mails je krijgt, aanpassen op de pagina E-"
-"mailvoorkeuren van je account."
+"Je kunt dit, en welke andere e-mails je krijgt, aanpassen op de pagina "
+"E-mailvoorkeuren van je account."
 
 #: accounts/templates/accounts/register_guardian.html:71
 #: accounts/templates/accounts/register_individual.html:78
@@ -3084,12 +3169,12 @@ msgstr "Antwoorden van %(name)s"
 
 #: accounts/templates/accounts/registration_answers.html:29
 msgid ""
-"The dojo team uses these answers to prepare the session. You can change them "
-"until it starts. They never change your child's place."
+"The dojo team uses these answers to prepare the session. You can change them"
+" until it starts. They never change your child's place."
 msgstr ""
 "Het dojoteam gebruikt deze antwoorden om de sessie voor te bereiden. Je kan "
-"ze wijzigen tot de sessie begint. Ze veranderen nooit iets aan de plaats van "
-"je kind."
+"ze wijzigen tot de sessie begint. Ze veranderen nooit iets aan de plaats van"
+" je kind."
 
 #: accounts/templates/accounts/registration_answers.html:37
 msgid "New question"
@@ -3150,8 +3235,8 @@ msgid ""
 "code from an app on your phone, or a passkey. Someone who finds out your "
 "password still can't get in."
 msgstr ""
-"Met aanmelden in twee stappen meld je je aan met je wachtwoord en een tweede "
-"stap: een code uit een app op je telefoon, of een toegangssleutel. Wie je "
+"Met aanmelden in twee stappen meld je je aan met je wachtwoord en een tweede"
+" stap: een code uit een app op je telefoon, of een toegangssleutel. Wie je "
 "wachtwoord te weten komt, kan dan nog altijd niet binnen."
 
 #: accounts/templates/accounts/security.html:12
@@ -3166,8 +3251,8 @@ msgstr "Je rol vraagt aanmelden in twee stappen."
 #, python-format
 msgid "The organisation asks this of: %(roles)s. Set it up below to carry on."
 msgstr ""
-"De organisatie vraagt dit van: %(roles)s. Stel het hieronder in om verder te "
-"gaan."
+"De organisatie vraagt dit van: %(roles)s. Stel het hieronder in om verder te"
+" gaan."
 
 #: accounts/templates/accounts/security.html:18
 #, python-format
@@ -3195,8 +3280,8 @@ msgstr "Met je wachtwoord."
 msgid ""
 "Rather not remember a password? Log in with a link we mail you each time."
 msgstr ""
-"Liever geen wachtwoord onthouden? Meld je aan met een link die we je telkens "
-"mailen."
+"Liever geen wachtwoord onthouden? Meld je aan met een link die we je telkens"
+" mailen."
 
 #: accounts/templates/accounts/security.html:38
 msgid "Switch to a login link"
@@ -3245,8 +3330,8 @@ msgstr "Toegangssleutel %(number)s, toegevoegd op %(date)s."
 #: accounts/templates/accounts/security.html:77
 msgid ""
 "Your phone, computer or a security key confirms it's you with your "
-"fingerprint, face or PIN. Nothing to type, and it can't be tricked by a fake "
-"site."
+"fingerprint, face or PIN. Nothing to type, and it can't be tricked by a fake"
+" site."
 msgstr ""
 "Je telefoon, computer of een beveiligingssleutel bevestigt met je "
 "vingerafdruk, gezicht of pincode dat jij het bent. Niets te typen, en een "
@@ -3307,7 +3392,8 @@ msgstr ""
 "wachtwoord verandert, vergeten alle browsers je."
 
 #: accounts/templates/accounts/security.html:105
-msgid "Turning two-step login off removes your app, passkeys and backup codes."
+msgid ""
+"Turning two-step login off removes your app, passkeys and backup codes."
 msgstr ""
 "Als je aanmelden in twee stappen uitzet, worden je app, toegangssleutels en "
 "back-upcodes verwijderd."
@@ -3331,7 +3417,8 @@ msgstr ""
 "Authenticator of je wachtwoordbeheerder) en voeg een account toe."
 
 #: accounts/templates/accounts/security_app.html:11
-msgid "Scan this QR code. Or, on this phone, tap the key below, or type it in."
+msgid ""
+"Scan this QR code. Or, on this phone, tap the key below, or type it in."
 msgstr ""
 "Scan deze QR-code. Of tik op deze telefoon op de sleutel hieronder, of typ "
 "hem over."
@@ -3414,8 +3501,8 @@ msgstr ""
 
 #: accounts/templates/accounts/security_confirm.html:16
 msgid ""
-"Logging in will only take your password again. Your app, passkeys and backup "
-"codes are removed."
+"Logging in will only take your password again. Your app, passkeys and backup"
+" codes are removed."
 msgstr ""
 "Aanmelden vraagt dan weer alleen je wachtwoord. Je app, toegangssleutels en "
 "back-upcodes worden verwijderd."
@@ -3427,9 +3514,9 @@ msgstr "Je andere aanmeldmethoden blijven werken."
 #: accounts/templates/accounts/security_login_method.html:10
 #, python-format
 msgid ""
-"We've mailed <strong>%(email)s</strong> a link to confirm it. Open it within "
-"%(hours)s hours. Nothing changes until you do, so if the mail never arrives, "
-"you keep your password."
+"We've mailed <strong>%(email)s</strong> a link to confirm it. Open it within"
+" %(hours)s hours. Nothing changes until you do, so if the mail never "
+"arrives, you keep your password."
 msgstr ""
 "We mailden <strong>%(email)s</strong> een link om het te bevestigen. Open "
 "hem binnen %(hours)s uur. Tot dan verandert er niets, dus als de mail nooit "
@@ -3443,7 +3530,8 @@ msgid ""
 msgstr ""
 "In plaats van met een wachtwoord meld je je aan met een link die we je "
 "telkens mailen: vul je e-mailadres in op de aanmeldpagina, open de mail en "
-"je bent binnen. Er is geen wachtwoord om te onthouden, te raden of te stelen."
+"je bent binnen. Er is geen wachtwoord om te onthouden, te raden of te "
+"stelen."
 
 #: accounts/templates/accounts/security_login_method.html:18
 msgid ""
@@ -3503,7 +3591,8 @@ msgstr ""
 
 #: accounts/templates/accounts/security_passkey.html:10
 msgid ""
-"Next time you log in, after your password, you confirm with that same device."
+"Next time you log in, after your password, you confirm with that same "
+"device."
 msgstr ""
 "De volgende keer dat je je aanmeldt, bevestig je na je wachtwoord met "
 "datzelfde toestel."
@@ -3517,8 +3606,8 @@ msgid ""
 "Choose a password: from then on you log in with it, and login links stop "
 "working."
 msgstr ""
-"Kies een wachtwoord: daarna meld je je daarmee aan en werken inloglinks niet "
-"meer."
+"Kies een wachtwoord: daarna meld je je daarmee aan en werken inloglinks niet"
+" meer."
 
 #: accounts/templates/accounts/security_set_password.html:19
 msgid "Save my password"
@@ -3568,9 +3657,11 @@ msgstr "Die code klopt niet. Kijk hem na en probeer opnieuw."
 #: accounts/two_step_forms.py:15
 #, python-format
 msgid ""
-"Too many wrong tries (%(failure_count)d). Please wait a moment and try again."
+"Too many wrong tries (%(failure_count)d). Please wait a moment and try "
+"again."
 msgid_plural ""
-"Too many wrong tries (%(failure_count)d). Please wait a moment and try again."
+"Too many wrong tries (%(failure_count)d). Please wait a moment and try "
+"again."
 msgstr[0] ""
 "Te veel foute pogingen (%(failure_count)d). Wacht even en probeer opnieuw."
 msgstr[1] ""
@@ -3637,8 +3728,8 @@ msgstr ""
 #, python-format
 msgid "Login created: we've mailed %(email)s a link to choose a password."
 msgstr ""
-"Login aangemaakt: we hebben %(email)s een link gestuurd om een wachtwoord te "
-"kiezen."
+"Login aangemaakt: we hebben %(email)s een link gestuurd om een wachtwoord te"
+" kiezen."
 
 #: accounts/views/child_logins.py:90
 #, python-format
@@ -3666,8 +3757,8 @@ msgid ""
 "%(name)s now logs in with a password: we've mailed %(email)s a link to "
 "choose one."
 msgstr ""
-"%(name)s meldt zich nu aan met een wachtwoord: we mailden %(email)s een link "
-"om er een te kiezen."
+"%(name)s meldt zich nu aan met een wachtwoord: we mailden %(email)s een link"
+" om er een te kiezen."
 
 #: accounts/views/child_logins.py:153
 #, python-format
@@ -3703,8 +3794,8 @@ msgid ""
 "We sent a link to %(email)s. Open it within %(hours)s hours to confirm; "
 "until then your address stays %(current)s."
 msgstr ""
-"We hebben een link naar %(email)s gestuurd. Open die binnen %(hours)s uur om "
-"te bevestigen; tot dan blijft je adres %(current)s."
+"We hebben een link naar %(email)s gestuurd. Open die binnen %(hours)s uur om"
+" te bevestigen; tot dan blijft je adres %(current)s."
 
 #: accounts/views/family.py:179
 #, python-format
@@ -3770,6 +3861,10 @@ msgstr ""
 msgid "You're now %(name)s's guardian."
 msgstr "Je bent nu verantwoordelijke voor %(name)s."
 
+#: accounts/views/signup.py:150
+msgid "Your email address is confirmed. You can log in now."
+msgstr "Je e-mailadres is bevestigd. Je kunt je nu aanmelden."
+
 #: api/forms.py:13
 msgid "See the sessions and who has a place"
 msgstr "De sessies zien en wie een plaats heeft"
@@ -3813,9 +3908,9 @@ msgstr "API"
 msgid ""
 "An API client is an app or website that works for this dojo: an app at the "
 "door that marks who came, or a spreadsheet that puts the sessions you "
-"planned on the site. It logs in with its own client ID and secret (OAuth 2.0 "
-"client credentials) and can only do what you allow here, for this dojo only. "
-"Only you, as the champion, see this page."
+"planned on the site. It logs in with its own client ID and secret (OAuth 2.0"
+" client credentials) and can only do what you allow here, for this dojo "
+"only. Only you, as the champion, see this page."
 msgstr ""
 "Een API-client is een app of website die voor deze dojo werkt: een app aan "
 "de deur die aanduidt wie er kwam, of een rekenblad dat de sessies die je "
@@ -3883,7 +3978,8 @@ msgstr "Nieuw geheim"
 #, python-format
 msgid "Delete %(name)s? It stops working at once and leaves this list."
 msgstr ""
-"%(name)s verwijderen? Hij werkt meteen niet meer en verdwijnt uit deze lijst."
+"%(name)s verwijderen? Hij werkt meteen niet meer en verdwijnt uit deze "
+"lijst."
 
 #: api/templates/api/dojo_api_clients.html:95
 #: campaigns/templates/campaigns/manage/segment_detail.html:59
@@ -3958,8 +4054,8 @@ msgstr ""
 
 #: applications/forms.py:52 applications/forms.py:99
 msgid ""
-"I understand a Belgian criminal record extract (model 2, Artikel 596.2) will "
-"be required."
+"I understand a Belgian criminal record extract (model 2, Artikel 596.2) will"
+" be required."
 msgstr ""
 "Ik begrijp dat een Belgisch uittreksel uit het strafregister (model 2, "
 "Artikel 596.2) nodig is."
@@ -4132,7 +4228,8 @@ msgid "Only adult accounts can apply."
 msgstr "Alleen volwassen accounts kunnen zich kandidaat stellen."
 
 #: applications/services.py:150 applications/views.py:25
-msgid "You've already applied for this — see your account page for its status."
+msgid ""
+"You've already applied for this — see your account page for its status."
 msgstr ""
 "Je hebt je hier al voor kandidaat gesteld. Bekijk de status op je "
 "accountpagina."
@@ -4279,12 +4376,12 @@ msgstr "Aanvragen"
 
 #: applications/templates/applications/manage/application_list.html:9
 msgid ""
-"People who applied to become a mentor or to start a dojo. An application can "
-"only be approved once the person's background check is valid."
+"People who applied to become a mentor or to start a dojo. An application can"
+" only be approved once the person's background check is valid."
 msgstr ""
 "Mensen die zich kandidaat stelden als mentor of om een dojo te starten. Een "
-"aanvraag kan pas goedgekeurd worden als het uittreksel uit het strafregister "
-"van die persoon geldig is."
+"aanvraag kan pas goedgekeurd worden als het uittreksel uit het strafregister"
+" van die persoon geldig is."
 
 #: applications/templates/applications/manage/application_list.html:17
 #: applications/templates/applications/manage/application_list.html:23
@@ -4356,8 +4453,8 @@ msgid ""
 "Every download is recorded. Don't keep a copy: delete the file once you've "
 "decided."
 msgstr ""
-"Elke download wordt geregistreerd. Hou geen kopie bij: verwijder het bestand "
-"zodra je beslist hebt."
+"Elke download wordt geregistreerd. Hou geen kopie bij: verwijder het bestand"
+" zodra je beslist hebt."
 
 #: applications/templates/applications/manage/check_detail.html:40
 msgid ""
@@ -4373,8 +4470,8 @@ msgid ""
 "Mails the person a link to upload their extract. It's also on their account "
 "page."
 msgstr ""
-"Mailt de persoon een link om het uittreksel op te laden. Die staat ook op de "
-"accountpagina."
+"Mailt de persoon een link om het uittreksel op te laden. Die staat ook op de"
+" accountpagina."
 
 #: applications/templates/applications/manage/check_detail.html:57
 msgid "Earlier decisions"
@@ -4402,8 +4499,8 @@ msgstr "Uittreksels strafregister"
 msgid ""
 "Champions and mentors need a valid extract from the criminal record (model "
 "2, Article 596.2) before they can work with children. Open a person to "
-"download their document and decide on it: the document is deleted as soon as "
-"you do, only the decision is kept."
+"download their document and decide on it: the document is deleted as soon as"
+" you do, only the decision is kept."
 msgstr ""
 "Champions en mentors hebben een geldig uittreksel uit het strafregister "
 "(model 2, artikel 596.2) nodig voor ze met kinderen mogen werken. Open "
@@ -4441,11 +4538,11 @@ msgstr "Niets na te kijken."
 
 #: applications/templates/applications/manage/check_list.html:34
 msgid ""
-"Asked for, or rejected and waiting for a new one. The person uploads it from "
-"the link in their mail or from their account page."
+"Asked for, or rejected and waiting for a new one. The person uploads it from"
+" the link in their mail or from their account page."
 msgstr ""
-"Gevraagd, of afgewezen en wachtend op een nieuw. De persoon laadt het op via "
-"de link in de mail of via de accountpagina."
+"Gevraagd, of afgewezen en wachtend op een nieuw. De persoon laadt het op via"
+" de link in de mail of via de accountpagina."
 
 #: applications/templates/applications/manage/check_list.html:35
 msgid "Nobody is waiting to upload."
@@ -4545,27 +4642,27 @@ msgstr "Vertel ons meer"
 #: applications/templates/applications/register_dojo.html:77
 msgid ""
 "As a dojo's champion works directly with minors, Belgian law requires a "
-"specific criminal record extract: <em>\"Artikel 596.2 ('minderjarigenmodel') "
-"is nodig voor specifieke activiteiten met contacten met kinderen en "
-"jongeren, zoals opvoeding, psycho-medisch-sociale begeleiding, hulpverlening "
-"aan de jeugd, kinderbescherming, animatie of begeleiding van minderjarigen."
-"\"</em> We'll email you a private upload link once your application is "
-"reviewed. Only an approved reviewer can access the document, it's discarded "
-"as soon as it's validated, and the validation itself expires after a year — "
-"we'll email you again to renew it, and your login is disabled until it's "
-"back in order."
+"specific criminal record extract: <em>\"Artikel 596.2 ('minderjarigenmodel')"
+" is nodig voor specifieke activiteiten met contacten met kinderen en "
+"jongeren, zoals opvoeding, psycho-medisch-sociale begeleiding, hulpverlening"
+" aan de jeugd, kinderbescherming, animatie of begeleiding van "
+"minderjarigen.\"</em> We'll email you a private upload link once your "
+"application is reviewed. Only an approved reviewer can access the document, "
+"it's discarded as soon as it's validated, and the validation itself expires "
+"after a year — we'll email you again to renew it, and your login is disabled"
+" until it's back in order."
 msgstr ""
-"Omdat de champion van een dojo rechtstreeks met minderjarigen werkt, vereist "
-"de Belgische wet een specifiek uittreksel uit het strafregister: "
+"Omdat de champion van een dojo rechtstreeks met minderjarigen werkt, vereist"
+" de Belgische wet een specifiek uittreksel uit het strafregister: "
 "<em>\"Artikel 596.2 ('minderjarigenmodel') is nodig voor specifieke "
-"activiteiten met contacten met kinderen en jongeren, zoals opvoeding, psycho-"
-"medisch-sociale begeleiding, hulpverlening aan de jeugd, kinderbescherming, "
-"animatie of begeleiding van minderjarigen.\"</em> Zodra je aanvraag bekeken "
-"is, mailen we je een persoonlijke link om het op te laden. Alleen een "
-"goedgekeurde beoordelaar kan het document inkijken, het wordt verwijderd "
-"zodra het goedgekeurd is, en die goedkeuring verloopt na een jaar. We mailen "
-"je dan opnieuw om het te vernieuwen, en tot dan heb je geen toegang tot je "
-"dojodashboard."
+"activiteiten met contacten met kinderen en jongeren, zoals opvoeding, "
+"psycho-medisch-sociale begeleiding, hulpverlening aan de jeugd, "
+"kinderbescherming, animatie of begeleiding van minderjarigen.\"</em> Zodra "
+"je aanvraag bekeken is, mailen we je een persoonlijke link om het op te "
+"laden. Alleen een goedgekeurde beoordelaar kan het document inkijken, het "
+"wordt verwijderd zodra het goedgekeurd is, en die goedkeuring verloopt na "
+"een jaar. We mailen je dan opnieuw om het te vernieuwen, en tot dan heb je "
+"geen toegang tot je dojodashboard."
 
 # | msgid "%(kind)s application"
 #: applications/templates/applications/register_dojo.html:92
@@ -4580,8 +4677,8 @@ msgstr "Word vrijwilliger"
 
 #: applications/templates/applications/register_helper.html:31
 msgid ""
-"We've got your application. Next, we'll email you to ask for your background "
-"check — you can follow along on your account page."
+"We've got your application. Next, we'll email you to ask for your background"
+" check — you can follow along on your account page."
 msgstr ""
 "We hebben je aanvraag ontvangen. Daarna mailen we je om je uittreksel uit "
 "het strafregister te vragen. Je kunt alles volgen op je accountpagina."
@@ -4615,8 +4712,8 @@ msgid ""
 "validated, and the validation itself expires after a year — we'll email you "
 "again to renew it, and your login is disabled until it's back in order."
 msgstr ""
-"De Belgische wet vereist een specifiek uittreksel uit het strafregister voor "
-"iedereen die met minderjarigen in contact komt: <em>\"Artikel 596.2 "
+"De Belgische wet vereist een specifiek uittreksel uit het strafregister voor"
+" iedereen die met minderjarigen in contact komt: <em>\"Artikel 596.2 "
 "('minderjarigenmodel') is nodig voor specifieke activiteiten met contacten "
 "met kinderen en jongeren, zoals opvoeding, psycho-medisch-sociale "
 "begeleiding, hulpverlening aan de jeugd, kinderbescherming, animatie of "
@@ -4679,10 +4776,11 @@ msgstr "Laad je uittreksel uit het strafregister op"
 #: applications/templates/applications/upload_background_check.html:41
 #, python-format
 msgid ""
-"Hi %(name)s — we couldn't accept your last document; please upload a new one."
+"Hi %(name)s — we couldn't accept your last document; please upload a new "
+"one."
 msgstr ""
-"Hallo %(name)s, we konden je vorige document niet aanvaarden. Laad een nieuw "
-"op."
+"Hallo %(name)s, we konden je vorige document niet aanvaarden. Laad een nieuw"
+" op."
 
 #: applications/templates/applications/upload_background_check.html:41
 #, python-format
@@ -4705,8 +4803,8 @@ msgid ""
 "mention it's for volunteering with minors (model 2 / Artikel 596.2)."
 msgstr ""
 "Je kunt dit \"uittreksel uit het strafregister, model 2\" gratis aanvragen "
-"bij je gemeente, of online via mijndossier.rrn.fgov.be. Vermeld dat het voor "
-"vrijwilligerswerk met minderjarigen is (model 2 / Artikel 596.2)."
+"bij je gemeente, of online via mijndossier.rrn.fgov.be. Vermeld dat het voor"
+" vrijwilligerswerk met minderjarigen is (model 2 / Artikel 596.2)."
 
 #: applications/templates/applications/upload_background_check.html:55
 msgid ""
@@ -4714,8 +4812,8 @@ msgid ""
 "systems as soon as it's validated — we only keep the outcome, and that "
 "validation expires after a year, after which it needs to be redone."
 msgstr ""
-"Alleen een goedgekeurde beoordelaar kan dit document inkijken. Het wordt uit "
-"onze systemen verwijderd zodra het goedgekeurd is. We houden alleen de "
+"Alleen een goedgekeurde beoordelaar kan dit document inkijken. Het wordt uit"
+" onze systemen verwijderd zodra het goedgekeurd is. We houden alleen de "
 "uitkomst bij, en die goedkeuring verloopt na een jaar, waarna het opnieuw "
 "moet."
 
@@ -4742,8 +4840,8 @@ msgstr "Gezinnen ingeschreven voor een sessie"
 
 #: campaigns/dojo_audiences.py:87
 msgid ""
-"Families with a place for one of your sessions, and if you like those on its "
-"waiting list."
+"Families with a place for one of your sessions, and if you like those on its"
+" waiting list."
 msgstr ""
 "Gezinnen met een plaats voor een van je sessies, en als je wilt ook die op "
 "de wachtlijst."
@@ -4761,9 +4859,11 @@ msgid "Families who came recently"
 msgstr "Gezinnen die onlangs kwamen"
 
 #: campaigns/dojo_audiences.py:99
-msgid "Families whose child came to one of your sessions in the chosen period."
+msgid ""
+"Families whose child came to one of your sessions in the chosen period."
 msgstr ""
-"Gezinnen van wie een kind in de gekozen periode naar een van je sessies kwam."
+"Gezinnen van wie een kind in de gekozen periode naar een van je sessies "
+"kwam."
 
 #: campaigns/dojo_audiences.py:104
 msgid "New families"
@@ -4834,7 +4934,8 @@ msgstr "Kies een periode."
 #, python-format
 msgid "Give an age range between %(min)s and %(max)s, the youngest age first."
 msgstr ""
-"Geef een leeftijdsgroep tussen %(min)s en %(max)s, de jongste leeftijd eerst."
+"Geef een leeftijdsgroep tussen %(min)s en %(max)s, de jongste leeftijd "
+"eerst."
 
 #: campaigns/dojo_audiences.py:202
 msgid "Pick one of your dojo's pathways."
@@ -4908,13 +5009,15 @@ msgid "The family stopped your dojo's news."
 msgstr "Het gezin stopte het nieuws van je dojo."
 
 #: campaigns/dojo_views.py:247
-msgid "They switched off this kind of mail (news from dojos, or volunteering)."
+msgid ""
+"They switched off this kind of mail (news from dojos, or volunteering)."
 msgstr ""
 "Ze zetten dit soort mail uit (nieuws van dojo's, of vrijwilligerswerk)."
 
 #: campaigns/dojo_views.py:248
 msgid ""
-"The address is blocked: earlier mail to it bounced, or it was marked as spam."
+"The address is blocked: earlier mail to it bounced, or it was marked as "
+"spam."
 msgstr ""
 "Het adres is geblokkeerd: eerdere mail kwam terug, of werd als spam gemeld."
 
@@ -4959,7 +5062,8 @@ msgstr "Soort e-mail"
 msgid "Only people who want this kind of mail get it."
 msgstr "Alleen wie dit soort e-mails wil, krijgt ze."
 
-#: campaigns/forms.py:38 mailing/templates/mailing/manage/template_list.html:12
+#: campaigns/forms.py:38
+#: mailing/templates/mailing/manage/template_list.html:12
 msgid "Template"
 msgstr "Sjabloon"
 
@@ -4972,7 +5076,8 @@ msgstr "Segment"
 #: campaigns/forms.py:54
 #, python-format
 msgid ""
-"Line %(number)s: write it as name: value (a name in lowercase letters and _)."
+"Line %(number)s: write it as name: value (a name in lowercase letters and "
+"_)."
 msgstr ""
 "Regel %(number)s: schrijf het als naam: waarde (een naam in kleine letters "
 "en _)."
@@ -5575,7 +5680,8 @@ msgstr ""
 msgid ""
 "Your dojo already sent %(limit)s mails in the last 30 days, the most it can "
 "send."
-msgstr "Je dojo stuurde de afgelopen 30 dagen al %(limit)s mails, het maximum."
+msgstr ""
+"Je dojo stuurde de afgelopen 30 dagen al %(limit)s mails, het maximum."
 
 #: campaigns/services.py:135
 msgid "The mail layout for dojos is missing. Please tell the organisation."
@@ -5608,8 +5714,8 @@ msgstr[1] "%(counter)s mensen krijgen hem"
 
 #: campaigns/templates/campaigns/_recipients.html:12
 msgid ""
-"Only people who want this kind of mail are on the list; the others never get "
-"it, also when you add them."
+"Only people who want this kind of mail are on the list; the others never get"
+" it, also when you add them."
 msgstr ""
 "Alleen wie dit soort mail wil, staat op de lijst; de anderen krijgen hem "
 "nooit, ook niet als je ze toevoegt."
@@ -5740,11 +5846,11 @@ msgid ""
 "%(counter)s more family isn't counted: they didn't agree to their child's "
 "details being used to choose their mail."
 msgid_plural ""
-"%(counter)s more families aren't counted: they didn't agree to their child's "
-"details being used to choose their mail."
+"%(counter)s more families aren't counted: they didn't agree to their child's"
+" details being used to choose their mail."
 msgstr[0] ""
-"Nog %(counter)s gezin telt niet mee: het gaf geen toestemming om de gegevens "
-"van het kind te gebruiken om mails te kiezen."
+"Nog %(counter)s gezin telt niet mee: het gaf geen toestemming om de gegevens"
+" van het kind te gebruiken om mails te kiezen."
 msgstr[1] ""
 "Nog %(counter)s gezinnen tellen niet mee: ze gaven geen toestemming om de "
 "gegevens van hun kind te gebruiken om mails te kiezen."
@@ -5783,8 +5889,10 @@ msgstr "Versturen"
 #, python-format
 msgid "%(counter)s of %(limit)s mails sent in the last 30 days."
 msgid_plural "%(counter)s of %(limit)s mails sent in the last 30 days."
-msgstr[0] "%(counter)s van %(limit)s mails verstuurd in de afgelopen 30 dagen."
-msgstr[1] "%(counter)s van %(limit)s mails verstuurd in de afgelopen 30 dagen."
+msgstr[0] ""
+"%(counter)s van %(limit)s mails verstuurd in de afgelopen 30 dagen."
+msgstr[1] ""
+"%(counter)s van %(limit)s mails verstuurd in de afgelopen 30 dagen."
 
 #: campaigns/templates/campaigns/dojo/_results.html:3
 #: campaigns/templates/campaigns/manage/campaign_detail.html:68
@@ -5847,7 +5955,8 @@ msgstr "Hoe het ging"
 #: campaigns/templates/campaigns/dojo/mail_detail.html:39
 msgid "Stop this mail? Mails that haven't gone out yet won't be sent."
 msgstr ""
-"Deze mail stoppen? Mails die nog niet vertrokken zijn, worden niet verstuurd."
+"Deze mail stoppen? Mails die nog niet vertrokken zijn, worden niet "
+"verstuurd."
 
 # | msgid "Pending"
 #: campaigns/templates/campaigns/dojo/mail_detail.html:40
@@ -5864,8 +5973,8 @@ msgstr "Een mail schrijven"
 
 #: campaigns/templates/campaigns/dojo/mail_form.html:29
 msgid ""
-"Only families who agreed to their child's details being used to choose their "
-"mail."
+"Only families who agreed to their child's details being used to choose their"
+" mail."
 msgstr ""
 "Alleen gezinnen die toestemming gaven om de gegevens van hun kind te "
 "gebruiken om mails te kiezen."
@@ -6135,7 +6244,8 @@ msgstr[1] "Versturen naar %(counter)s mensen"
 #: campaigns/templates/campaigns/manage/_recipients_send.html:16
 msgid "A dojo's own mail: only its champion changes who gets it."
 msgstr ""
-"Een eigen mail van een dojo: alleen de champion ervan bepaalt wie hem krijgt."
+"Een eigen mail van een dojo: alleen de champion ervan bepaalt wie hem "
+"krijgt."
 
 #: campaigns/templates/campaigns/manage/_rule_fields.html:8
 msgid "How"
@@ -6388,8 +6498,8 @@ msgid ""
 "Goes out at up to %(rate)s batches a minute; held-back mail is for people "
 "who unsubscribed, blocked addresses or inactive accounts."
 msgstr ""
-"Gaat de deur uit aan maximaal %(rate)s batches per minuut; tegengehouden e-"
-"mails zijn voor mensen die zich uitschreven, geblokkeerde adressen of "
+"Gaat de deur uit aan maximaal %(rate)s batches per minuut; tegengehouden "
+"e-mails zijn voor mensen die zich uitschreven, geblokkeerde adressen of "
 "inactieve accounts."
 
 #: campaigns/templates/campaigns/manage/campaign_detail.html:90
@@ -6413,8 +6523,8 @@ msgstr "Stuur mij een test"
 #: campaigns/templates/campaigns/manage/campaign_detail.html:108
 msgid "Cancel this campaign? Mail that hasn't gone out yet won't be sent."
 msgstr ""
-"Deze campagne annuleren? E-mails die nog niet verstuurd zijn, gaan niet meer "
-"weg."
+"Deze campagne annuleren? E-mails die nog niet verstuurd zijn, gaan niet meer"
+" weg."
 
 #: campaigns/templates/campaigns/manage/campaign_detail.html:109
 msgid "Cancel campaign"
@@ -6479,8 +6589,8 @@ msgstr "Terug naar de campagne"
 
 # | msgid "Actions"
 #: campaigns/templates/campaigns/manage/journey_detail.html:4
-#: campaigns/templates/campaigns/manage/journey_list.html:25 dojos/models.py:52
-#: dojos/models.py:223
+#: campaigns/templates/campaigns/manage/journey_list.html:25
+#: dojos/models.py:52 dojos/models.py:223
 msgid "Active"
 msgstr "Actief"
 
@@ -6584,8 +6694,8 @@ msgid ""
 "or any of its rules must match. A \"Parents of a child who…\" group "
 "describes one child: all its rules are about the same child."
 msgstr ""
-"Groepen op het hoogste niveau moeten allemaal kloppen. Binnen een groep kies "
-"je of alle regels of één ervan moeten kloppen. Een groep \"Ouders van een "
+"Groepen op het hoogste niveau moeten allemaal kloppen. Binnen een groep kies"
+" je of alle regels of één ervan moeten kloppen. Een groep \"Ouders van een "
 "kind dat…\" beschrijft één kind: al zijn regels gaan over hetzelfde kind."
 
 #: campaigns/templates/campaigns/manage/segment_detail.html:29
@@ -6646,7 +6756,8 @@ msgstr "Die zouden een nieuw segment nodig hebben."
 
 #: campaigns/templates/campaigns/manage/segment_detail.html:61
 msgid "Launched campaigns keep their own copy of who they went to."
-msgstr "Gelanceerde campagnes houden hun eigen kopie bij van wie ze bereikten."
+msgstr ""
+"Gelanceerde campagnes houden hun eigen kopie bij van wie ze bereikten."
 
 #: campaigns/templates/campaigns/manage/segment_detail.html:62
 msgid "Delete this segment?"
@@ -6686,8 +6797,8 @@ msgstr "Nog geen segmenten."
 
 #: campaigns/templates/campaigns/manage/segment_list.html:30
 msgid ""
-"Accounts: active adults with an email the segment describes, before anyone's "
-"mail preferences."
+"Accounts: active adults with an email the segment describes, before anyone's"
+" mail preferences."
 msgstr ""
 "Accounts: actieve volwassenen met een e-mailadres die het segment "
 "beschrijft, vóór ieders e-mailvoorkeuren."
@@ -6719,7 +6830,8 @@ msgstr "Afbeelding"
 
 #: content/forms.py:42
 msgid ""
-"A draft event can be picked: the promotion shows once the event is published."
+"A draft event can be picked: the promotion shows once the event is "
+"published."
 msgstr ""
 "Je kunt een evenement in ontwerp kiezen: de promotie verschijnt zodra het "
 "evenement gepubliceerd is."
@@ -6870,8 +6982,8 @@ msgid ""
 "Within a place, the lowest rank shows first. Without an end, a promotion "
 "stops when its event starts."
 msgstr ""
-"Een promotie zet een evenement een tijdlang in de kijker op één plaats op de "
-"publieke site. Binnen een plaats komt de laagste volgorde eerst. Zonder "
+"Een promotie zet een evenement een tijdlang in de kijker op één plaats op de"
+" publieke site. Binnen een plaats komt de laagste volgorde eerst. Zonder "
 "einddatum stopt een promotie wanneer het evenement begint."
 
 #: content/templates/content/manage/promotion_list.html:11
@@ -6881,8 +6993,8 @@ msgid ""
 "organisation's dojo."
 msgstr ""
 "Je kunt elk aankomend evenement promoten. Om de eigen evenementen van de "
-"organisatie zelf voor te bereiden, heb je een geldige achtergrondcontrole en "
-"een plaats in het team van de dojo van de organisatie nodig."
+"organisatie zelf voor te bereiden, heb je een geldige achtergrondcontrole en"
+" een plaats in het team van de dojo van de organisatie nodig."
 
 #: content/templates/content/manage/promotion_list.html:22
 #: content/templates/content/manage/sponsor_list.html:29
@@ -7021,7 +7133,7 @@ msgstr "Geen kind"
 msgid "No session"
 msgstr "Geen sessie"
 
-#: conversations/forms.py:58 conversations/services.py:109
+#: conversations/forms.py:58 conversations/services/writing.py:36
 msgid "Write a message first."
 msgstr "Schrijf eerst een bericht."
 
@@ -7058,8 +7170,8 @@ msgid ""
 "CoderDojo Belgium reads this chat only because you report it. Say briefly "
 "what worries you; you don't need to copy the messages."
 msgstr ""
-"CoderDojo Belgium leest deze chat alleen omdat je hem meldt. Zeg kort wat je "
-"zorgen baart; je hoeft de berichten niet over te nemen."
+"CoderDojo Belgium leest deze chat alleen omdat je hem meldt. Zeg kort wat je"
+" zorgen baart; je hoeft de berichten niet over te nemen."
 
 #: conversations/forms.py:100
 msgid "Mail me about new messages"
@@ -7154,8 +7266,8 @@ msgstr "Kinderen van wie de gezinnen erin zitten"
 
 #: conversations/forms.py:204
 msgid ""
-"Each child's parents and legal guardians get it. Families never see who else "
-"is in the group."
+"Each child's parents and legal guardians get it. Families never see who else"
+" is in the group."
 msgstr ""
 "De ouders en voogden van elk kind krijgen het. Gezinnen zien nooit wie er "
 "nog in de groep zit."
@@ -7200,8 +7312,7 @@ msgstr "Teamkanaal"
 msgid "Direct message"
 msgstr "Rechtstreeks bericht"
 
-#: conversations/models.py:59 conversations/queries.py:184
-#: conversations/queries.py:258
+#: conversations/models.py:59 conversations/queries/lists.py:228
 #: conversations/templates/conversations/chat.html:76
 #: conversations/templates/conversations/partials/_compose.html:18
 msgid "Announcements"
@@ -7288,167 +7399,181 @@ msgstr "Meldingen werken op dit toestel."
 msgid "Chat with your dojo"
 msgstr "Chat met je dojo"
 
-#: conversations/services.py:89
+#: conversations/services/changes.py:20
+msgid "You can only change your own messages."
+msgstr "Je kunt alleen je eigen berichten aanpassen."
+
+#: conversations/services/changes.py:23
+#, python-format
+msgid "A message can only be changed in the first %(minutes)s minutes."
+msgstr "Een bericht kun je alleen de eerste %(minutes)s minuten aanpassen."
+
+#: conversations/services/changes.py:46
+#, python-format
+msgid "A message can only be deleted in the first %(hours)s hours."
+msgstr "Een bericht kun je alleen de eerste %(hours)s uur verwijderen."
+
+#: conversations/services/changes.py:50
+msgid "You can only delete your own messages."
+msgstr "Je kunt alleen je eigen berichten verwijderen."
+
+#: conversations/services/changes.py:70
+msgid "Only a message in a team chat can be pinned."
+msgstr "Alleen een bericht in een teamchat kan vastgezet worden."
+
+#: conversations/services/changes.py:77
+#, python-format
+msgid "A chat has at most %(count)s pinned messages: unpin one first."
+msgstr ""
+"Een chat heeft hoogstens %(count)s vastgezette berichten: maak er eerst een "
+"los."
+
+#: conversations/services/changes.py:90
+msgid "Pick one of the reactions."
+msgstr "Kies een van de reacties."
+
+#: conversations/services/changes.py:92 conversations/services/polls.py:83
+msgid "This message was deleted."
+msgstr "Dit bericht werd verwijderd."
+
+#: conversations/services/devices.py:52
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s op %(system)s"
+
+#: conversations/services/devices.py:53
+#: conversations/templates/conversations/settings.html:36
+msgid "A browser"
+msgstr "Een browser"
+
+#: conversations/services/devices.py:77
+msgid "Notifications are for the chat's users."
+msgstr "Meldingen zijn voor wie de chat gebruikt."
+
+#: conversations/services/devices.py:79
+msgid "This browser's push address isn't one we can use."
+msgstr "We kunnen het pushadres van deze browser niet gebruiken."
+
+#: conversations/services/devices.py:81
+msgid "This browser's push keys aren't ones we can use."
+msgstr "We kunnen de pushsleutels van deze browser niet gebruiken."
+
+#: conversations/services/opening.py:24
 msgid "You can't write to this dojo here."
 msgstr "Je kunt deze dojo hier niet schrijven."
 
-#: conversations/services.py:97 conversations/services.py:930
-#: conversations/services.py:960 conversations/services.py:981
+#: conversations/services/opening.py:32 conversations/services/team.py:368
+#: conversations/services/team.py:398 conversations/services/team.py:419
 msgid "You can't write to families for this dojo."
 msgstr "Je kunt voor deze dojo geen gezinnen schrijven."
 
-#: conversations/services.py:99
+#: conversations/services/opening.py:34
 msgid "This family isn't one of your dojo's families."
 msgstr "Dit gezin hoort niet bij je dojo."
 
-#: conversations/services.py:112
+#: conversations/services/polls.py:39 conversations/services/polls.py:58
+msgid "Polls are for team chats."
+msgstr "Peilingen zijn voor teamchats."
+
+#: conversations/services/polls.py:43
 #, python-format
-msgid "A message can be at most %(max)s characters; this one has %(count)s."
+msgid "A poll needs between 2 and %(count)s different answers."
 msgstr ""
-"Een bericht mag hoogstens %(max)s tekens hebben; dit heeft er %(count)s."
+"Een peiling heeft tussen 2 en %(count)s verschillende antwoorden nodig."
 
-#: conversations/services.py:122
-msgid "That child isn't in this family."
-msgstr "Dat kind hoort niet bij dit gezin."
+#: conversations/services/polls.py:60
+msgid "Pick one of the dojo's coming sessions."
+msgstr "Kies een van de komende sessies van de dojo."
 
-#: conversations/services.py:124
-msgid "That session isn't one of this dojo's."
-msgstr "Die sessie is niet van deze dojo."
-
-#: conversations/services.py:167
+#: conversations/services/polls.py:61
 #, python-format
+msgid "Who's available for %(session)s on %(date)s?"
+msgstr "Wie kan er naar %(session)s op %(date)s?"
+
+#: conversations/services/polls.py:81
+msgid "This poll is closed."
+msgstr "Deze peiling is gesloten."
+
+#: conversations/services/polls.py:86
+msgid "Pick one answer."
+msgstr "Kies één antwoord."
+
+#: conversations/services/polls.py:102
+msgid "This poll isn't about a session."
+msgstr "Deze peiling gaat niet over een sessie."
+
+#: conversations/services/polls.py:105
 msgid ""
-"This would make your dojo write first to more than %(count)s families today, "
-"the most for one day. Answering families is never limited; for news to many "
-"families, use the Mail page."
+"Only someone who manages the dojo's sessions can change a session's team."
 msgstr ""
-"Zo zou je dojo vandaag als eerste naar meer dan %(count)s gezinnen "
-"schrijven, het maximum voor één dag. Antwoorden aan gezinnen is nooit "
-"beperkt; voor nieuws aan veel gezinnen gebruik je de pagina Mail."
+"Alleen wie de sessies van de dojo beheert, kan het team van een sessie "
+"aanpassen."
 
-#: conversations/services.py:181
+#: conversations/services/reading.py:57
+msgid "Pick how long to mute this chat."
+msgstr "Kies hoe lang je deze chat stil wilt zetten."
+
+#: conversations/services/reading.py:73
+msgid "Say briefly what's wrong, so the organisation knows what to look at."
+msgstr ""
+"Zeg kort wat er mis is, zodat de organisatie weet waar ze moet kijken."
+
+#: conversations/services/reading.py:81
 #, python-format
-msgid ""
-"Announcements take at most %(count)s messages a day. For more news, use the "
-"Mail page."
-msgstr ""
-"Mededelingen nemen hoogstens %(count)s berichten per dag. Voor meer nieuws "
-"gebruik je de pagina Mail."
+msgid "A chat with %(dojo)s was reported"
+msgstr "Een chat met %(dojo)s werd gemeld"
 
-#: conversations/services.py:197
-msgid "You can only answer a message from this dojo's announcements."
-msgstr ""
-"Je kunt alleen antwoorden op een bericht uit de mededelingen van deze dojo."
+#: conversations/services/reading.py:90
+msgid "Pick how often you'd like a mail."
+msgstr "Kies hoe vaak je een mail wilt."
 
-#: conversations/services.py:247
+#: conversations/services/reading.py:113
 #, python-format
-msgid ""
-"Your dojo already wrote first to %(count)s families today, the most for one "
-"day. Answering families is never limited; for news to many families, use the "
-"Mail page."
-msgstr ""
-"Je dojo schreef vandaag al als eerste naar %(count)s gezinnen, het maximum "
-"voor één dag. Antwoorden aan gezinnen is nooit beperkt; voor nieuws aan veel "
-"gezinnen gebruik je de pagina Mail."
+msgid "You can pin at most %(count)s chats: unpin one first."
+msgstr "Je kunt hoogstens %(count)s chats vastzetten: maak er eerst een los."
 
-#: conversations/services.py:321
-msgid "Files can only be shared in team chats."
-msgstr "Bestanden kun je alleen in teamchats delen."
+#: conversations/services/saved.py:21
+msgid "Only a message in a team chat can be saved."
+msgstr "Alleen een bericht in een teamchat kan bewaard worden."
 
-#: conversations/services.py:328 conversations/visitors.py:219
-msgid "This chat is closed."
-msgstr "Deze chat is gesloten."
+#: conversations/services/saved.py:33
+msgid "Only a message in a team chat can come back as a reminder."
+msgstr "Alleen een bericht in een teamchat kan als herinnering terugkomen."
 
-#: conversations/services.py:331
-msgid ""
-"Only the dojo's team posts here. Answer privately: it goes to your own chat."
-msgstr ""
-"Alleen het team van de dojo plaatst hier berichten. Antwoord privé: dat gaat "
-"naar je eigen chat."
+#: conversations/services/saved.py:42
+msgid "Pick when to be reminded."
+msgstr "Kies wanneer je herinnerd wilt worden."
 
-#: conversations/services.py:333
-msgid "A message to many families can't be about one child."
-msgstr "Een bericht aan veel gezinnen kan niet over één kind gaan."
-
-#: conversations/services.py:337
-msgid "You can only quote a message from this chat."
-msgstr "Je kunt alleen een bericht uit deze chat citeren."
-
-#: conversations/services.py:339
-msgid "A team chat can't be about a child."
-msgstr "Een teamchat kan niet over een kind gaan."
-
-#: conversations/services.py:345
-msgid "You can only answer in a thread of a message in this team chat."
-msgstr ""
-"Je kunt alleen antwoorden in een thread van een bericht in deze teamchat."
-
-#: conversations/services.py:352
-msgid "Only a team chat message can be sent later."
-msgstr "Alleen een bericht in een teamchat kan later verstuurd worden."
-
-#: conversations/services.py:355
+#: conversations/services/saved.py:65
 #, python-format
-msgid "Pick a time between a minute and %(days)s days from now."
-msgstr "Kies een tijdstip tussen een minuut en %(days)s dagen vanaf nu."
+msgid "Reminder: %(text)s"
+msgstr "Herinnering: %(text)s"
 
-#: conversations/services.py:424
-msgid "This image couldn't be read. Try another file."
-msgstr "Deze afbeelding kon niet gelezen worden. Probeer een ander bestand."
-
-#: conversations/services.py:431
-msgid "Only a PDF, JPEG or PNG file can be shared."
-msgstr "Alleen een PDF-, JPEG- of PNG-bestand kan gedeeld worden."
-
-#: conversations/services.py:478
-msgid "You can only cancel your own messages that haven't been sent yet."
-msgstr ""
-"Je kunt alleen je eigen berichten annuleren die nog niet verstuurd zijn."
-
-#: conversations/services.py:522
-msgid "In #team only the champion can use @channel."
-msgstr "In #team kan alleen de champion @channel gebruiken."
-
-#: conversations/services.py:546
-#, python-format
-msgid "%(name)s mentioned you in %(chat)s"
-msgstr "%(name)s noemde je in %(chat)s"
-
-#: conversations/services.py:561
-#, python-format
-msgid "New message from %(name)s"
-msgstr "Nieuw bericht van %(name)s"
-
-#: conversations/services.py:580
-#, python-format
-msgid "New message from %(family)s"
-msgstr "Nieuw bericht van %(family)s"
-
-#: conversations/services.py:622
+#: conversations/services/team.py:60
 msgid "Only champions and mentors of this dojo can be in its team chats."
 msgstr ""
 "Alleen champions en mentoren van deze dojo kunnen in de teamchats zitten."
 
-#: conversations/services.py:660
+#: conversations/services/team.py:98
 msgid "Only the dojo's champion and mentors can make a team channel."
 msgstr ""
 "Alleen de champion en de mentoren van de dojo kunnen een teamkanaal maken."
 
-#: conversations/services.py:663 conversations/services.py:731
+#: conversations/services/team.py:101 conversations/services/team.py:169
 msgid "Give the channel a name."
 msgstr "Geef het kanaal een naam."
 
-#: conversations/services.py:685
+#: conversations/services/team.py:123
 msgid "Only the dojo's champion and mentors can send direct messages."
 msgstr ""
-"Alleen de champion en de mentoren van de dojo kunnen rechtstreekse berichten "
-"sturen."
+"Alleen de champion en de mentoren van de dojo kunnen rechtstreekse berichten"
+" sturen."
 
-#: conversations/services.py:688
+#: conversations/services/team.py:126
 msgid "Pick who to write to."
 msgstr "Kies naar wie je schrijft."
 
-#: conversations/services.py:691
+#: conversations/services/team.py:129
 #, python-format
 msgid ""
 "A direct message is for at most %(count)s people; for more, make a channel."
@@ -7456,34 +7581,34 @@ msgstr ""
 "Een rechtstreeks bericht is voor hoogstens %(count)s mensen; maak voor meer "
 "een kanaal."
 
-#: conversations/services.py:707
+#: conversations/services/team.py:145
 msgid "The members of this channel follow the team; nobody picks them."
 msgstr "De leden van dit kanaal volgen het team; niemand kiest ze."
 
-#: conversations/services.py:711
+#: conversations/services/team.py:149
 msgid "Only the channel's admins can change it."
 msgstr "Alleen de beheerders van het kanaal kunnen het aanpassen."
 
-#: conversations/services.py:749
+#: conversations/services/team.py:187
 msgid ""
 "You can't leave this chat: it follows the team, or it's between two people."
 msgstr ""
 "Je kunt deze chat niet verlaten: hij volgt het team, of hij is tussen twee "
 "mensen."
 
-#: conversations/services.py:922
+#: conversations/services/team.py:360
 msgid "Pick children of your own dojo."
 msgstr "Kies kinderen van je eigen dojo."
 
-#: conversations/services.py:933
+#: conversations/services/team.py:371
 msgid "Give the group a name."
 msgstr "Geef de groep een naam."
 
-#: conversations/services.py:936
+#: conversations/services/team.py:374
 msgid "Pick at least one child with a parent or guardian to write to."
 msgstr "Kies minstens één kind met een ouder of voogd om naar te schrijven."
 
-#: conversations/services.py:939 conversations/services.py:967
+#: conversations/services/team.py:377 conversations/services/team.py:405
 #, python-format
 msgid ""
 "A group has at most %(count)s families; for more, use Announcements or the "
@@ -7492,145 +7617,132 @@ msgstr ""
 "Een groep heeft hoogstens %(count)s gezinnen; gebruik voor meer de "
 "mededelingen of de pagina Mail."
 
-#: conversations/services.py:958 conversations/services.py:979
+#: conversations/services/team.py:396 conversations/services/team.py:417
 msgid "The families of this group follow the session; nobody picks them."
 msgstr "De gezinnen van deze groep volgen de sessie; niemand kiest ze."
 
-#: conversations/services.py:1008
-msgid "Only a message in a team chat can be saved."
-msgstr "Alleen een bericht in een teamchat kan bewaard worden."
-
-#: conversations/services.py:1020
-msgid "Only a message in a team chat can come back as a reminder."
-msgstr "Alleen een bericht in een teamchat kan als herinnering terugkomen."
-
-#: conversations/services.py:1029
-msgid "Pick when to be reminded."
-msgstr "Kies wanneer je herinnerd wilt worden."
-
-#: conversations/services.py:1052
+#: conversations/services/writing.py:39
 #, python-format
-msgid "Reminder: %(text)s"
-msgstr "Herinnering: %(text)s"
-
-#: conversations/services.py:1081 conversations/services.py:1100
-msgid "Polls are for team chats."
-msgstr "Peilingen zijn voor teamchats."
-
-#: conversations/services.py:1085
-#, python-format
-msgid "A poll needs between 2 and %(count)s different answers."
+msgid "A message can be at most %(max)s characters; this one has %(count)s."
 msgstr ""
-"Een peiling heeft tussen 2 en %(count)s verschillende antwoorden nodig."
+"Een bericht mag hoogstens %(max)s tekens hebben; dit heeft er %(count)s."
 
-#: conversations/services.py:1102
-msgid "Pick one of the dojo's coming sessions."
-msgstr "Kies een van de komende sessies van de dojo."
+#: conversations/services/writing.py:49
+msgid "That child isn't in this family."
+msgstr "Dat kind hoort niet bij dit gezin."
 
-#: conversations/services.py:1103
+#: conversations/services/writing.py:51
+msgid "That session isn't one of this dojo's."
+msgstr "Die sessie is niet van deze dojo."
+
+#: conversations/services/writing.py:94
 #, python-format
-msgid "Who's available for %(session)s on %(date)s?"
-msgstr "Wie kan er naar %(session)s op %(date)s?"
-
-#: conversations/services.py:1123
-msgid "This poll is closed."
-msgstr "Deze peiling is gesloten."
-
-#: conversations/services.py:1125 conversations/services.py:1234
-msgid "This message was deleted."
-msgstr "Dit bericht werd verwijderd."
-
-#: conversations/services.py:1128
-msgid "Pick one answer."
-msgstr "Kies één antwoord."
-
-#: conversations/services.py:1144
-msgid "This poll isn't about a session."
-msgstr "Deze peiling gaat niet over een sessie."
-
-#: conversations/services.py:1147
 msgid ""
-"Only someone who manages the dojo's sessions can change a session's team."
+"This would make your dojo write first to more than %(count)s families today,"
+" the most for one day. Answering families is never limited; for news to many"
+" families, use the Mail page."
 msgstr ""
-"Alleen wie de sessies van de dojo beheert, kan het team van een sessie "
-"aanpassen."
+"Zo zou je dojo vandaag als eerste naar meer dan %(count)s gezinnen "
+"schrijven, het maximum voor één dag. Antwoorden aan gezinnen is nooit "
+"beperkt; voor nieuws aan veel gezinnen gebruik je de pagina Mail."
 
-#: conversations/services.py:1162
-msgid "You can only change your own messages."
-msgstr "Je kunt alleen je eigen berichten aanpassen."
-
-#: conversations/services.py:1165
+#: conversations/services/writing.py:108
 #, python-format
-msgid "A message can only be changed in the first %(minutes)s minutes."
-msgstr "Een bericht kun je alleen de eerste %(minutes)s minuten aanpassen."
-
-#: conversations/services.py:1188
-#, python-format
-msgid "A message can only be deleted in the first %(hours)s hours."
-msgstr "Een bericht kun je alleen de eerste %(hours)s uur verwijderen."
-
-#: conversations/services.py:1192
-msgid "You can only delete your own messages."
-msgstr "Je kunt alleen je eigen berichten verwijderen."
-
-#: conversations/services.py:1212
-msgid "Only a message in a team chat can be pinned."
-msgstr "Alleen een bericht in een teamchat kan vastgezet worden."
-
-#: conversations/services.py:1219
-#, python-format
-msgid "A chat has at most %(count)s pinned messages: unpin one first."
+msgid ""
+"Announcements take at most %(count)s messages a day. For more news, use the "
+"Mail page."
 msgstr ""
-"Een chat heeft hoogstens %(count)s vastgezette berichten: maak er eerst een "
-"los."
+"Mededelingen nemen hoogstens %(count)s berichten per dag. Voor meer nieuws "
+"gebruik je de pagina Mail."
 
-#: conversations/services.py:1232
-msgid "Pick one of the reactions."
-msgstr "Kies een van de reacties."
+#: conversations/services/writing.py:124
+msgid "You can only answer a message from this dojo's announcements."
+msgstr ""
+"Je kunt alleen antwoorden op een bericht uit de mededelingen van deze dojo."
 
-#: conversations/services.py:1285
-msgid "Pick how long to mute this chat."
-msgstr "Kies hoe lang je deze chat stil wilt zetten."
-
-#: conversations/services.py:1301
-msgid "Say briefly what's wrong, so the organisation knows what to look at."
-msgstr "Zeg kort wat er mis is, zodat de organisatie weet waar ze moet kijken."
-
-#: conversations/services.py:1309
+#: conversations/services/writing.py:174
 #, python-format
-msgid "A chat with %(dojo)s was reported"
-msgstr "Een chat met %(dojo)s werd gemeld"
+msgid ""
+"Your dojo already wrote first to %(count)s families today, the most for one "
+"day. Answering families is never limited; for news to many families, use the"
+" Mail page."
+msgstr ""
+"Je dojo schreef vandaag al als eerste naar %(count)s gezinnen, het maximum "
+"voor één dag. Antwoorden aan gezinnen is nooit beperkt; voor nieuws aan veel"
+" gezinnen gebruik je de pagina Mail."
 
-#: conversations/services.py:1318
-msgid "Pick how often you'd like a mail."
-msgstr "Kies hoe vaak je een mail wilt."
+#: conversations/services/writing.py:265
+msgid "Files can only be shared in team chats."
+msgstr "Bestanden kun je alleen in teamchats delen."
 
-#: conversations/services.py:1341
+#: conversations/services/writing.py:273 conversations/visitors.py:219
+msgid "This chat is closed."
+msgstr "Deze chat is gesloten."
+
+#: conversations/services/writing.py:275
+msgid ""
+"Only the dojo's team posts here. Answer privately: it goes to your own chat."
+msgstr ""
+"Alleen het team van de dojo plaatst hier berichten. Antwoord privé: dat gaat"
+" naar je eigen chat."
+
+#: conversations/services/writing.py:277
+msgid "A message to many families can't be about one child."
+msgstr "Een bericht aan veel gezinnen kan niet over één kind gaan."
+
+#: conversations/services/writing.py:279
+msgid "A team chat can't be about a child."
+msgstr "Een teamchat kan niet over een kind gaan."
+
+#: conversations/services/writing.py:284
+msgid "You can only quote a message from this chat."
+msgstr "Je kunt alleen een bericht uit deze chat citeren."
+
+#: conversations/services/writing.py:290
+msgid "You can only answer in a thread of a message in this team chat."
+msgstr ""
+"Je kunt alleen antwoorden in een thread van een bericht in deze teamchat."
+
+#: conversations/services/writing.py:295
+msgid "Only a team chat message can be sent later."
+msgstr "Alleen een bericht in een teamchat kan later verstuurd worden."
+
+#: conversations/services/writing.py:298
 #, python-format
-msgid "You can pin at most %(count)s chats: unpin one first."
-msgstr "Je kunt hoogstens %(count)s chats vastzetten: maak er eerst een los."
+msgid "Pick a time between a minute and %(days)s days from now."
+msgstr "Kies een tijdstip tussen een minuut en %(days)s dagen vanaf nu."
 
-#: conversations/services.py:1464
+#: conversations/services/writing.py:383
+msgid "This image couldn't be read. Try another file."
+msgstr "Deze afbeelding kon niet gelezen worden. Probeer een ander bestand."
+
+#: conversations/services/writing.py:390
+msgid "Only a PDF, JPEG or PNG file can be shared."
+msgstr "Alleen een PDF-, JPEG- of PNG-bestand kan gedeeld worden."
+
+#: conversations/services/writing.py:437
+msgid "You can only cancel your own messages that haven't been sent yet."
+msgstr ""
+"Je kunt alleen je eigen berichten annuleren die nog niet verstuurd zijn."
+
+#: conversations/services/writing.py:470
+msgid "In #team only the champion can use @channel."
+msgstr "In #team kan alleen de champion @channel gebruiken."
+
+#: conversations/services/writing.py:494
 #, python-format
-msgid "%(browser)s on %(system)s"
-msgstr "%(browser)s op %(system)s"
+msgid "%(name)s mentioned you in %(chat)s"
+msgstr "%(name)s noemde je in %(chat)s"
 
-#: conversations/services.py:1465
-#: conversations/templates/conversations/settings.html:36
-msgid "A browser"
-msgstr "Een browser"
+#: conversations/services/writing.py:509
+#, python-format
+msgid "New message from %(name)s"
+msgstr "Nieuw bericht van %(name)s"
 
-#: conversations/services.py:1489
-msgid "Notifications are for the chat's users."
-msgstr "Meldingen zijn voor wie de chat gebruikt."
-
-#: conversations/services.py:1491
-msgid "This browser's push address isn't one we can use."
-msgstr "We kunnen het pushadres van deze browser niet gebruiken."
-
-#: conversations/services.py:1493
-msgid "This browser's push keys aren't ones we can use."
-msgstr "We kunnen de pushsleutels van deze browser niet gebruiken."
+#: conversations/services/writing.py:528
+#, python-format
+msgid "New message from %(family)s"
+msgstr "Nieuw bericht van %(family)s"
 
 #: conversations/templates/conversations/chat.html:9
 #: conversations/templates/conversations/chat.html:19
@@ -7715,11 +7827,10 @@ msgid "Start a chat"
 msgstr "Begin een chat"
 
 #: conversations/templates/conversations/chat.html:98
-msgid ""
-"No chats yet. To write to a dojo, use \"Message this dojo\" on its page."
+msgid "No chats yet. To write to a dojo, use \"Message this dojo\" on its page."
 msgstr ""
-"Nog geen chats. Om naar een dojo te schrijven, gebruik je \"Bericht aan deze "
-"dojo\" op de pagina van de dojo."
+"Nog geen chats. Om naar een dojo te schrijven, gebruik je \"Bericht aan deze"
+" dojo\" op de pagina van de dojo."
 
 #: conversations/templates/conversations/chat.html:101
 msgid "Chat"
@@ -7734,7 +7845,8 @@ msgid ""
 "Every chat with a family is read by the whole team; a team chat only by its "
 "members."
 msgstr ""
-"Elke chat met een gezin lezen alle teamleden; een teamchat alleen zijn leden."
+"Elke chat met een gezin lezen alle teamleden; een teamchat alleen zijn "
+"leden."
 
 #: conversations/templates/conversations/chat.html:110
 msgid ""
@@ -7753,16 +7865,16 @@ msgstr "Info over de chat"
 #: conversations/templates/conversations/chat_about.html:10
 #, python-format
 msgid ""
-"%(name)s has no account: they wrote to your dojo from its page and confirmed "
-"it from their mailbox. Everyone below reads this chat. Your answers go to "
+"%(name)s has no account: they wrote to your dojo from its page and confirmed"
+" it from their mailbox. Everyone below reads this chat. Your answers go to "
 "them by mail (a few minutes after you send them, so you can still correct "
 "them) and their answers by mail land here."
 msgstr ""
 "%(name)s heeft geen account: deze persoon schreef je dojo via de pagina van "
 "de dojo en bevestigde het vanuit de eigen mailbox. Iedereen hieronder leest "
 "deze chat. Jullie antwoorden gaan per mail naar hen (een paar minuten nadat "
-"je ze verstuurt, zodat je ze nog kunt verbeteren) en hun antwoorden per mail "
-"komen hier."
+"je ze verstuurt, zodat je ze nog kunt verbeteren) en hun antwoorden per mail"
+" komen hier."
 
 #: conversations/templates/conversations/chat_about.html:11
 #: mailing/forms.py:173
@@ -7796,9 +7908,9 @@ msgid ""
 "and the mentors. Nobody else does, and the team doesn't see your email "
 "address. CoderDojo Belgium only reads it when someone reports it."
 msgstr ""
-"Je chat met %(dojo)s. Het hele team leest en beantwoordt hem: de champion en "
-"de mentoren. Niemand anders, en het team ziet je e-mailadres niet. CoderDojo "
-"Belgium leest hem alleen als iemand hem meldt."
+"Je chat met %(dojo)s. Het hele team leest en beantwoordt hem: de champion en"
+" de mentoren. Niemand anders, en het team ziet je e-mailadres niet. "
+"CoderDojo Belgium leest hem alleen als iemand hem meldt."
 
 #: conversations/templates/conversations/chat_about.html:18
 #, python-format
@@ -7823,7 +7935,7 @@ msgid "Mail about new messages, as in your mail settings."
 msgstr "Mail over nieuwe berichten, zoals in je mailinstellingen."
 
 #: conversations/templates/conversations/chat_about.html:25
-#: conversations/views.py:1143
+#: conversations/views/groups.py:221
 msgid "Pinned on top of your chats."
 msgstr "Bovenaan je chats vastgezet."
 
@@ -7880,8 +7992,8 @@ msgstr ""
 
 #: conversations/templates/conversations/group_info.html:12
 msgid ""
-"The families of the children you picked. Families never see who else is in a "
-"group."
+"The families of the children you picked. Families never see who else is in a"
+" group."
 msgstr ""
 "De gezinnen van de kinderen die je koos. Gezinnen zien nooit wie er nog in "
 "een groep zit."
@@ -7906,7 +8018,8 @@ msgstr ""
 
 #: conversations/templates/conversations/info.html:11
 #, python-format
-msgid "The team of %(name)s is in this channel: it follows the session's team."
+msgid ""
+"The team of %(name)s is in this channel: it follows the session's team."
 msgstr ""
 "Het team van %(name)s zit in dit kanaal: het volgt het team van de sessie."
 
@@ -7994,8 +8107,8 @@ msgstr "Berichten"
 #: conversations/templates/conversations/manage/reported_list.html:8
 msgid ""
 "Chats between a dojo and a family that someone reported. The organisation "
-"reads a chat only when it was reported; opening one is recorded in the audit "
-"log."
+"reads a chat only when it was reported; opening one is recorded in the audit"
+" log."
 msgstr ""
 "Chats tussen een dojo en een gezin die iemand meldde. De organisatie leest "
 "een chat alleen als hij gemeld werd; het openen ervan komt in het auditlog."
@@ -8367,7 +8480,8 @@ msgid "Delete this message for everyone?"
 msgstr "Dit bericht voor iedereen verwijderen?"
 
 #: conversations/templates/conversations/partials/_message.html:150
-msgid "Remove this message for everyone? It then shows as removed by the dojo."
+msgid ""
+"Remove this message for everyone? It then shows as removed by the dojo."
 msgstr ""
 "Dit bericht voor iedereen weghalen? Het staat dan als verwijderd door de "
 "dojo."
@@ -8531,8 +8645,8 @@ msgstr "Dit adres deblokkeren"
 
 #: conversations/templates/conversations/partials/_thread.html:62
 msgid ""
-"Block this address? Nothing more from it reaches your dojo, and your answers "
-"aren't mailed. The visitor isn't told."
+"Block this address? Nothing more from it reaches your dojo, and your answers"
+" aren't mailed. The visitor isn't told."
 msgstr ""
 "Dit adres blokkeren? Niets meer ervan komt nog bij je dojo, en jullie "
 "antwoorden worden niet gemaild. De bezoeker hoort het niet."
@@ -8636,8 +8750,8 @@ msgstr "Bericht aan het gezin van %(name)s"
 
 #: conversations/templates/conversations/pick_family.html:8
 msgid ""
-"Each parent or guardian has their own chat with your dojo. Pick who to write "
-"to; to reach both, write to each."
+"Each parent or guardian has their own chat with your dojo. Pick who to write"
+" to; to reach both, write to each."
 msgstr ""
 "Elke ouder of voogd heeft een eigen chat met je dojo. Kies naar wie je "
 "schrijft; om beiden te bereiken, schrijf je naar elk."
@@ -8655,8 +8769,8 @@ msgstr "Deze chat melden"
 #: conversations/templates/conversations/report.html:8
 #, python-format
 msgid ""
-"If something in your chat with %(dojo)s worries you, tell CoderDojo Belgium. "
-"Someone from the organisation reads the chat and gets back to you."
+"If something in your chat with %(dojo)s worries you, tell CoderDojo Belgium."
+" Someone from the organisation reads the chat and gets back to you."
 msgstr ""
 "Baart iets in je chat met %(dojo)s je zorgen, laat het CoderDojo Belgium "
 "weten. Iemand van de organisatie leest de chat en neemt contact met je op."
@@ -8731,8 +8845,8 @@ msgid ""
 "the site isn't open. You then get no mail about the messages a notification "
 "told you about."
 msgstr ""
-"Zet meldingen aan en een nieuw bericht verschijnt op dit toestel, ook als de "
-"site niet open is. Je krijgt dan geen mail over de berichten waarover een "
+"Zet meldingen aan en een nieuw bericht verschijnt op dit toestel, ook als de"
+" site niet open is. Je krijgt dan geen mail over de berichten waarover een "
 "melding je al vertelde."
 
 #: conversations/templates/conversations/settings.html:22
@@ -8754,8 +8868,8 @@ msgid ""
 "Notifications are blocked for this site in your browser's settings. Allow "
 "them there, then come back."
 msgstr ""
-"Meldingen voor deze site zijn geblokkeerd in de instellingen van je browser. "
-"Sta ze daar toe en kom dan terug."
+"Meldingen voor deze site zijn geblokkeerd in de instellingen van je browser."
+" Sta ze daar toe en kom dan terug."
 
 #: conversations/templates/conversations/settings.html:26
 msgid "Turn on notifications on this device"
@@ -8849,8 +8963,8 @@ msgstr ""
 
 #: conversations/templates/conversations/visitor_sent.html:14
 msgid ""
-"The link works for two days. No mail? Look in your spam folder, or check the "
-"address and write again."
+"The link works for two days. No mail? Look in your spam folder, or check the"
+" address and write again."
 msgstr ""
 "De link werkt twee dagen. Geen mail? Kijk in je spammap, of controleer het "
 "adres en schrijf opnieuw."
@@ -8887,8 +9001,8 @@ msgstr "Schrijf %(name)s"
 #: conversations/templates/conversations/visitor_write.html:12
 msgid ""
 "Your message goes to the dojo's team: its champion and mentors. We first "
-"send you a mail to confirm it; the team's answers arrive in your mailbox and "
-"you can answer them by mail."
+"send you a mail to confirm it; the team's answers arrive in your mailbox and"
+" you can answer them by mail."
 msgstr ""
 "Je bericht gaat naar het team van de dojo: de champion en de mentors. We "
 "sturen je eerst een mail om het te bevestigen; de antwoorden van het team "
@@ -8897,8 +9011,8 @@ msgstr ""
 #: conversations/templates/conversations/visitor_write.html:14
 #, python-format
 msgid ""
-"Do you have an account? <a href=\"%(login_url)s?next=%(chat_url)s\">Log in</"
-"a> and use your chat with the dojo."
+"Do you have an account? <a href=\"%(login_url)s?next=%(chat_url)s\">Log "
+"in</a> and use your chat with the dojo."
 msgstr ""
 "Heb je een account? <a href=\"%(login_url)s?next=%(chat_url)s\">Log in</a> "
 "en gebruik je chat met de dojo."
@@ -8912,61 +9026,62 @@ msgid ""
 "The dojo's team sees your name and email address. Your messages are deleted "
 "a year after they were written."
 msgstr ""
-"Het team van de dojo ziet je naam en je e-mailadres. Je berichten worden een "
-"jaar nadat ze geschreven zijn verwijderd."
+"Het team van de dojo ziet je naam en je e-mailadres. Je berichten worden een"
+" jaar nadat ze geschreven zijn verwijderd."
 
-#: conversations/views.py:353
+#: conversations/views/chats.py:183
 #, python-format
 msgid "Your message goes out on %(when)s."
 msgstr "Je bericht gaat weg op %(when)s."
 
-#: conversations/views.py:475
+#: conversations/views/chats.py:305
 msgid "The address can write to your dojo again."
 msgstr "Het adres kan je dojo weer schrijven."
 
-#: conversations/views.py:478
+#: conversations/views/chats.py:308
 msgid ""
-"Blocked. Nothing more from this address reaches your dojo, and it isn't told."
+"Blocked. Nothing more from this address reaches your dojo, and it isn't "
+"told."
 msgstr ""
 "Geblokkeerd. Niets meer van dit adres komt nog bij je dojo, en de afzender "
 "hoort het niet."
 
-#: conversations/views.py:490
+#: conversations/views/chats.py:320
 msgid "Marked as done."
 msgstr "Als afgehandeld aangeduid."
 
-#: conversations/views.py:506
+#: conversations/views/chats.py:336
 msgid "Mail about this chat is on again."
 msgstr "Mail over deze chat staat weer aan."
 
-#: conversations/views.py:508
+#: conversations/views/chats.py:338
 msgid "No mail about this chat for now. New messages still show here."
 msgstr ""
 "Voorlopig geen mail over deze chat. Nieuwe berichten verschijnen hier nog "
 "wel."
 
-#: conversations/views.py:524
+#: conversations/views/chats.py:354
 msgid "Thank you. CoderDojo Belgium will look at this chat."
 msgstr "Bedankt. CoderDojo Belgium bekijkt deze chat."
 
 # | msgid "Save"
-#: conversations/views.py:540 conversations/views.py:730
+#: conversations/views/chats.py:370 conversations/views/team.py:135
 #: dojos/templates/dojos/dojo_event_detail.html:183
 msgid "Saved."
 msgstr "Opgeslagen."
 
-#: conversations/views.py:600
+#: conversations/views/chats.py:430
 msgid "That device no longer gets notifications."
 msgstr "Dat toestel krijgt geen meldingen meer."
 
-#: conversations/views.py:616
+#: conversations/views/chats.py:446
 #, python-format
 msgid "A test notification went to %(count)s device."
 msgid_plural "A test notification went to %(count)s devices."
 msgstr[0] "Er ging een testmelding naar %(count)s toestel."
 msgstr[1] "Er ging een testmelding naar %(count)s toestellen."
 
-#: conversations/views.py:623
+#: conversations/views/chats.py:453
 msgid ""
 "No device took the test notification. Turn notifications on again on that "
 "device."
@@ -8974,38 +9089,7 @@ msgstr ""
 "Geen enkel toestel nam de testmelding aan. Zet de meldingen op dat toestel "
 "opnieuw aan."
 
-#: conversations/views.py:698
-msgid "You're not on this session's team, so you're not in its channel."
-msgstr "Je zit niet in het team van deze sessie, dus ook niet in het kanaal."
-
-#: conversations/views.py:734 conversations/views.py:1077
-msgid "Added."
-msgstr "Toegevoegd."
-
-#: conversations/views.py:739
-msgid "Removed from the channel."
-msgstr "Uit het kanaal gehaald."
-
-#: conversations/views.py:743
-msgid "You left the chat."
-msgstr "Je hebt de chat verlaten."
-
-#: conversations/views.py:878
-#, python-format
-msgid "%(count)s person added to the session's team."
-msgid_plural "%(count)s people added to the session's team."
-msgstr[0] "%(count)s persoon toegevoegd aan het team van de sessie."
-msgstr[1] "%(count)s mensen toegevoegd aan het team van de sessie."
-
-#: conversations/views.py:901
-msgid "Cancelled: it won't be sent."
-msgstr "Geannuleerd: het wordt niet verstuurd."
-
-#: conversations/views.py:913
-msgid "We'll remind you of this message."
-msgstr "We herinneren je aan dit bericht."
-
-#: conversations/views.py:997
+#: conversations/views/groups.py:78
 #, python-format
 msgid ""
 "Removed. %(dojo)s's Announcements come back when one of your children signs "
@@ -9014,29 +9098,61 @@ msgstr ""
 "Verwijderd. De Mededelingen van %(dojo)s komen terug wanneer een van je "
 "kinderen zich daar inschrijft voor een sessie."
 
-#: conversations/views.py:1001
+#: conversations/views/groups.py:82
 msgid "You left it. You won't get its messages any more."
 msgstr "Je bent vertrokken. Je krijgt de berichten niet meer."
 
-#: conversations/views.py:1081
+#: conversations/views/groups.py:158 conversations/views/team.py:139
+msgid "Added."
+msgstr "Toegevoegd."
+
+#: conversations/views/groups.py:162
 msgid "Taken out of the group."
 msgstr "Uit de groep gehaald."
 
-#: conversations/views.py:1143
+#: conversations/views/groups.py:221
 msgid "Unpinned."
 msgstr "Losgemaakt."
 
-#: conversations/views.py:1153
+#: conversations/views/groups.py:231
 msgid "Archived: it comes back when there's a new message."
 msgstr "Gearchiveerd: hij komt terug bij een nieuw bericht."
 
-#: conversations/views.py:1155
+#: conversations/views/groups.py:233
 msgid "Back in your chats."
 msgstr "Terug bij je chats."
 
-#: conversations/views.py:1248 conversations/visitors.py:163
+#: conversations/views/team.py:103
+msgid "You're not on this session's team, so you're not in its channel."
+msgstr "Je zit niet in het team van deze sessie, dus ook niet in het kanaal."
+
+#: conversations/views/team.py:144
+msgid "Removed from the channel."
+msgstr "Uit het kanaal gehaald."
+
+#: conversations/views/team.py:148
+msgid "You left the chat."
+msgstr "Je hebt de chat verlaten."
+
+#: conversations/views/team.py:280
+#, python-format
+msgid "%(count)s person added to the session's team."
+msgid_plural "%(count)s people added to the session's team."
+msgstr[0] "%(count)s persoon toegevoegd aan het team van de sessie."
+msgstr[1] "%(count)s mensen toegevoegd aan het team van de sessie."
+
+#: conversations/views/team.py:300
+msgid "Cancelled: it won't be sent."
+msgstr "Geannuleerd: het wordt niet verstuurd."
+
+#: conversations/views/team.py:312
+msgid "We'll remind you of this message."
+msgstr "We herinneren je aan dit bericht."
+
+#: conversations/views/visitors.py:61 conversations/visitors.py:163
 msgid "This link has expired or was already used. Write your message again."
-msgstr "Deze link is verlopen of werd al gebruikt. Schrijf je bericht opnieuw."
+msgstr ""
+"Deze link is verlopen of werd al gebruikt. Schrijf je bericht opnieuw."
 
 #: conversations/visitors.py:113 conversations/visitors.py:166
 msgid "This dojo can't receive messages right now."
@@ -9247,7 +9363,8 @@ msgstr "Help bij een andere dojo"
 msgid "Log out"
 msgstr "Afmelden"
 
-#: core/templates/core/menu.html:77 events/templates/events/event_signup.html:4
+#: core/templates/core/menu.html:77
+#: events/templates/events/event_signup.html:4
 #: events/templates/events/event_signup.html:209
 msgid "Sign up"
 msgstr "Inschrijven"
@@ -9283,7 +9400,8 @@ msgstr "Alleen in het %(language)s"
 #: core/uploads.py:50
 msgid "JPEG, PNG, GIF or WebP, at most 10 MB; it's made smaller to fit."
 msgstr ""
-"JPEG, PNG, GIF of WebP, hoogstens 10 MB; we maken het kleiner zodat het past."
+"JPEG, PNG, GIF of WebP, hoogstens 10 MB; we maken het kleiner zodat het "
+"past."
 
 #: core/uploads.py:51
 msgid "A PDF, JPEG or PNG file of at most 10 MB."
@@ -9297,8 +9415,8 @@ msgstr "De afbeelding is %(size)s MB; ze mag hoogstens %(max)s MB zijn."
 #: core/uploads.py:91
 #, python-format
 msgid ""
-"The image is %(size)s megapixels; it can be at most %(max)s. Make it smaller "
-"and try again."
+"The image is %(size)s megapixels; it can be at most %(max)s. Make it smaller"
+" and try again."
 msgstr ""
 "De afbeelding is %(size)s megapixel; ze mag hoogstens %(max)s zijn. Maak ze "
 "kleiner en probeer opnieuw."
@@ -9344,8 +9462,8 @@ msgstr "Hoofdtaal"
 
 #: dojos/forms.py:64
 msgid ""
-"The fields below are in this language. Other languages get their own section "
-"at the bottom once saved."
+"The fields below are in this language. Other languages get their own section"
+" at the bottom once saved."
 msgstr ""
 "De velden hieronder zijn in deze taal. Andere talen krijgen onderaan een "
 "eigen deel zodra je opslaat."
@@ -9412,8 +9530,8 @@ msgid ""
 "Used for the \"Visit us\" map link and for distance search — changing it "
 "updates the map location automatically."
 msgstr ""
-"Gebruikt voor de kaartlink bij \"Bezoek ons\" en voor zoeken op afstand. Als "
-"je het wijzigt, wordt de locatie op de kaart automatisch bijgewerkt."
+"Gebruikt voor de kaartlink bij \"Bezoek ons\" en voor zoeken op afstand. Als"
+" je het wijzigt, wordt de locatie op de kaart automatisch bijgewerkt."
 
 #: dojos/forms.py:118
 msgid ""
@@ -9430,8 +9548,8 @@ msgid ""
 "waiting list. New sessions start with this setting; you can change it per "
 "session."
 msgstr ""
-"Automatisch: het kind dat het langst wacht krijgt meteen de plaats. Het team "
-"kiest: de plaats blijft vrij en je geeft ze aan een kind op de wachtlijst "
+"Automatisch: het kind dat het langst wacht krijgt meteen de plaats. Het team"
+" kiest: de plaats blijft vrij en je geeft ze aan een kind op de wachtlijst "
 "van de sessie. Nieuwe sessies starten met deze instelling; je kunt ze per "
 "sessie wijzigen."
 
@@ -9480,8 +9598,8 @@ msgstr ""
 
 #: dojos/forms.py:224 dojos/forms.py:269
 #: dojos/templates/dojos/dojo_list.html:40
-#: dojos/templates/dojos/partials/_event_form_fields.html:38 events/forms.py:56
-#: events/templates/events/event_detail.html:157
+#: dojos/templates/dojos/partials/_event_form_fields.html:38
+#: events/forms.py:56 events/templates/events/event_detail.html:157
 #: events/templates/events/event_list.html:59
 msgid "Location"
 msgstr "Locatie"
@@ -9507,8 +9625,8 @@ msgstr "Je locatie"
 #: dojos/forms.py:283
 msgid ""
 "Families answer yes or no for each child they sign up. Not for health "
-"information: allergies and similar go in the child's details, which only the "
-"champion sees."
+"information: allergies and similar go in the child's details, which only the"
+" champion sees."
 msgstr ""
 "Gezinnen antwoorden ja of nee voor elk kind dat ze inschrijven. Niet voor "
 "gezondheidsinformatie: allergieën en dergelijke staan bij de gegevens van "
@@ -9669,7 +9787,8 @@ msgstr ""
 # | msgid "This session isn't accepting new registrations"
 #: dojos/team.py:84
 msgid "This dojo isn't accepting join requests right now."
-msgstr "Deze dojo aanvaardt momenteel geen aanvragen om bij het team te komen."
+msgstr ""
+"Deze dojo aanvaardt momenteel geen aanvragen om bij het team te komen."
 
 #: dojos/team.py:87
 msgid "You're already on this team, or your request is pending."
@@ -9699,7 +9818,8 @@ msgstr "Je aanvraag om bij %(dojo)s te komen werd geweigerd."
 
 #: dojos/team.py:133
 #, python-format
-msgid "Your request to join %(dojo)s was closed: the dojo is no longer active."
+msgid ""
+"Your request to join %(dojo)s was closed: the dojo is no longer active."
 msgstr ""
 "Je aanvraag om bij %(dojo)s te komen werd afgesloten: de dojo is niet meer "
 "actief."
@@ -9730,9 +9850,11 @@ msgstr ""
 
 #: dojos/team.py:158
 #, python-format
-msgid "%(name)s's login is switched off; their guardian can switch it back on."
+msgid ""
+"%(name)s's login is switched off; their guardian can switch it back on."
 msgstr ""
-"De login van %(name)s is uitgeschakeld; de ouder kan hem opnieuw inschakelen."
+"De login van %(name)s is uitgeschakeld; de ouder kan hem opnieuw "
+"inschakelen."
 
 #: dojos/team.py:189
 msgid "The champion can't be removed; transfer the champion role first."
@@ -9747,8 +9869,8 @@ msgstr "Alleen actieve teamleden kunnen verwijderd worden."
 msgid ""
 "As champion you can't leave; transfer the champion role to a mentor first."
 msgstr ""
-"Als champion kun je niet vertrekken; draag de championrol eerst over aan een "
-"mentor."
+"Als champion kun je niet vertrekken; draag de championrol eerst over aan een"
+" mentor."
 
 #: dojos/team.py:217
 msgid "Only the champion can hand over the champion role."
@@ -9868,12 +9990,12 @@ msgstr "Maak je dojo aan"
 
 #: dojos/templates/dojos/dojo_create.html:24
 msgid ""
-"Your dojo starts as a draft, hidden from the public site. You'll fill in the "
-"rest of its profile, add your team and plan sessions, then launch it when "
+"Your dojo starts as a draft, hidden from the public site. You'll fill in the"
+" rest of its profile, add your team and plan sessions, then launch it when "
 "it's ready."
 msgstr ""
-"Je dojo begint als ontwerp, verborgen voor de publieke site. Je vult de rest "
-"van het profiel in, voegt je team toe en plant sessies, en lanceert hem "
+"Je dojo begint als ontwerp, verborgen voor de publieke site. Je vult de rest"
+" van het profiel in, voegt je team toe en plant sessies, en lanceert hem "
 "wanneer hij klaar is."
 
 # | msgid "Create a dojo"
@@ -9901,11 +10023,10 @@ msgstr "Er zijn al meer dan zes maanden geen sessies gepland."
 
 #: dojos/templates/dojos/dojo_dashboard.html:64
 #, python-format
-msgid ""
-"Plan your next session under <a href=\"%(new_event_url)s\">New event</a>."
+msgid "Plan your next session under <a href=\"%(new_event_url)s\">New event</a>."
 msgstr ""
-"Plan je volgende sessie bij <a href=\"%(new_event_url)s\">Nieuw evenement</"
-"a>."
+"Plan je volgende sessie bij <a href=\"%(new_event_url)s\">Nieuw "
+"evenement</a>."
 
 # | msgid "Next session"
 #: dojos/templates/dojos/dojo_dashboard.html:64
@@ -9914,8 +10035,7 @@ msgstr "Plan je volgende sessie."
 
 #: dojos/templates/dojos/dojo_dashboard.html:65
 #, python-format
-msgid ""
-"Or mark the dojo dormant under <a href=\"%(settings_url)s\">Settings</a>."
+msgid "Or mark the dojo dormant under <a href=\"%(settings_url)s\">Settings</a>."
 msgstr ""
 "Of zet de dojo op slapend bij <a href=\"%(settings_url)s\">Instellingen</a>."
 
@@ -9997,8 +10117,8 @@ msgstr ""
 #: dojos/templates/dojos/dojo_dashboard.html:118
 #, python-format
 msgid ""
-"%(name)s's background check has ended: they can't open this admin area until "
-"a new one is approved."
+"%(name)s's background check has ended: they can't open this admin area until"
+" a new one is approved."
 msgstr ""
 "Het uittreksel uit het strafregister van %(name)s is vervallen: tot een "
 "nieuw uittreksel is goedgekeurd, kan die persoon dit beheer niet openen."
@@ -10010,7 +10130,8 @@ msgstr "Een nieuw uittreksel wordt beoordeeld."
 #: dojos/templates/dojos/dojo_dashboard.html:121
 #, python-format
 msgid "%(name)s's background check ends on %(date)s."
-msgstr "Het uittreksel uit het strafregister van %(name)s vervalt op %(date)s."
+msgstr ""
+"Het uittreksel uit het strafregister van %(name)s vervalt op %(date)s."
 
 # | msgid "Back to your account"
 #: dojos/templates/dojos/dojo_dashboard.html:125
@@ -10087,7 +10208,8 @@ msgstr "Gordels toegekend"
 
 #: dojos/templates/dojos/dojo_dashboard.html:187
 msgid "Turned up: of the places marked present or absent."
-msgstr "Opgedaagd: van de plaatsen die als aanwezig of afwezig zijn aangeduid."
+msgstr ""
+"Opgedaagd: van de plaatsen die als aanwezig of afwezig zijn aangeduid."
 
 #: dojos/templates/dojos/dojo_dashboard.html:199
 msgid "Coming up"
@@ -10266,14 +10388,14 @@ msgstr "Deze sessie annuleren"
 msgid ""
 "A cancelled session stays on its page, marked as cancelled, so families who "
 "look it up see what happened. Nobody can sign up for it, it's left out of "
-"the session lists, and there's no reminder mail. The registrations are kept. "
-"You can reopen it later from its page."
+"the session lists, and there's no reminder mail. The registrations are kept."
+" You can reopen it later from its page."
 msgstr ""
 "Een geannuleerde sessie blijft op haar pagina staan, met de vermelding dat "
 "ze geannuleerd is, zodat gezinnen die ze opzoeken zien wat er gebeurde. "
-"Niemand kan nog inschrijven, ze staat niet meer in de lijsten met sessies en "
-"er gaat geen herinneringsmail uit. De inschrijvingen blijven bewaard. Je kan "
-"ze later heropenen vanaf haar pagina."
+"Niemand kan nog inschrijven, ze staat niet meer in de lijsten met sessies en"
+" er gaat geen herinneringsmail uit. De inschrijvingen blijven bewaard. Je "
+"kan ze later heropenen vanaf haar pagina."
 
 # | msgid "%(counter)s spot left"
 # | msgid_plural "%(counter)s spots left"
@@ -10305,8 +10427,8 @@ msgid ""
 "its page once it's created."
 msgstr ""
 "De nieuwe sessie krijgt de <a href=\"%(settings_url)s#default-"
-"questions\">standaard inschrijfvragen</a> van je dojo. Je kan ze wijzigen of "
-"verwijderen op de pagina van de sessie zodra ze aangemaakt is."
+"questions\">standaard inschrijfvragen</a> van je dojo. Je kan ze wijzigen of"
+" verwijderen op de pagina van de sessie zodra ze aangemaakt is."
 
 # | msgid "Create account"
 #: dojos/templates/dojos/dojo_event_create.html:34
@@ -10393,13 +10515,13 @@ msgid ""
 "Visible on the public site, but no new sign-ups. Reopen to accept sign-ups "
 "again."
 msgstr ""
-"Zichtbaar op de publieke site, maar zonder nieuwe inschrijvingen. Heropen om "
-"weer inschrijvingen te aanvaarden."
+"Zichtbaar op de publieke site, maar zonder nieuwe inschrijvingen. Heropen om"
+" weer inschrijvingen te aanvaarden."
 
 #: dojos/templates/dojos/dojo_event_detail.html:112
 msgid ""
-"You can switch between any of these at any time — existing registrations are "
-"always kept."
+"You can switch between any of these at any time — existing registrations are"
+" always kept."
 msgstr ""
 "Je kunt op elk moment tussen deze statussen wisselen; bestaande "
 "inschrijvingen blijven altijd behouden."
@@ -10485,8 +10607,8 @@ msgstr[0] ""
 "Eén kind schoof van de wachtlijst door naar de nieuwe plaatsen; het gezin "
 "kreeg een mail."
 msgstr[1] ""
-"%(counter)s kinderen schoven van de wachtlijst door naar de nieuwe plaatsen; "
-"hun gezinnen kregen een mail."
+"%(counter)s kinderen schoven van de wachtlijst door naar de nieuwe plaatsen;"
+" hun gezinnen kregen een mail."
 
 #: dojos/templates/dojos/dojo_event_detail.html:200
 #: dojos/templates/dojos/dojo_manage.html:184
@@ -10549,8 +10671,8 @@ msgid ""
 "As the first family gets it, in your mail language. Every family gets it in "
 "its own language, with your text in that language when you wrote one."
 msgstr ""
-"Zoals het eerste gezin hem krijgt, in jouw maillaal. Elk gezin krijgt hem in "
-"zijn eigen taal, met je tekst in die taal als je die schreef."
+"Zoals het eerste gezin hem krijgt, in jouw maillaal. Elk gezin krijgt hem in"
+" zijn eigen taal, met je tekst in die taal als je die schreef."
 
 #: dojos/templates/dojos/dojo_event_notify.html:101
 msgid "Press Preview to see the mail before you send it."
@@ -10566,21 +10688,22 @@ msgid ""
 "and to a child's own login with an email address. A family with several "
 "children on this session gets one mail."
 msgstr ""
-"Hij gaat naar de ouders en voogden van elk kind in de groep die je kiest, en "
-"naar de eigen login van een kind met een e-mailadres. Een gezin met meerdere "
-"kinderen in deze sessie krijgt één mail."
+"Hij gaat naar de ouders en voogden van elk kind in de groep die je kiest, en"
+" naar de eigen login van een kind met een e-mailadres. Een gezin met "
+"meerdere kinderen in deze sessie krijgt één mail."
 
 #: dojos/templates/dojos/dojo_event_notify.html:107
 msgid ""
-"Families can't switch these mails off, so keep them to real changes. Replies "
-"go to your dojo's email address."
+"Families can't switch these mails off, so keep them to real changes. Replies"
+" go to your dojo's email address."
 msgstr ""
 "Gezinnen kunnen deze mails niet uitschakelen, dus hou ze voor echte "
 "wijzigingen. Antwoorden gaan naar het e-mailadres van je dojo."
 
 #: dojos/templates/dojos/dojo_event_notify.html:108
 #, python-format
-msgid "%(counter)s of %(limit)s mails about this session in the last 24 hours."
+msgid ""
+"%(counter)s of %(limit)s mails about this session in the last 24 hours."
 msgid_plural ""
 "%(counter)s of %(limit)s mails about this session in the last 24 hours."
 msgstr[0] ""
@@ -10603,8 +10726,8 @@ msgstr "%(name)s van de wachtlijst halen voor %(event)s op %(date)s?"
 #: dojos/templates/dojos/dojo_event_registration_remove.html:23
 #, python-format
 msgid ""
-"Cancel %(name)s's place at %(event)s on %(date)s? The place stays free until "
-"you give it to a child on the waiting list."
+"Cancel %(name)s's place at %(event)s on %(date)s? The place stays free until"
+" you give it to a child on the waiting list."
 msgstr ""
 "De plaats van %(name)s voor %(event)s op %(date)s annuleren? De plaats "
 "blijft vrij tot je ze aan een kind op de wachtlijst geeft."
@@ -10664,9 +10787,10 @@ msgstr ""
 
 #: dojos/templates/dojos/dojo_event_registrations.html:43
 msgid ""
-"A family that phones or mails to cancel: remove the child here. When a place "
-"comes free, the child waiting longest gets it and their family is mailed. "
-"You can also give a free place to another child on the waiting list yourself."
+"A family that phones or mails to cancel: remove the child here. When a place"
+" comes free, the child waiting longest gets it and their family is mailed. "
+"You can also give a free place to another child on the waiting list "
+"yourself."
 msgstr ""
 "Belt of mailt een gezin om uit te schrijven? Verwijder het kind dan hier. "
 "Komt er een plaats vrij, dan krijgt het kind dat het langst wacht die "
@@ -10703,11 +10827,11 @@ msgstr "Vind een dojo in je buurt"
 #: dojos/templates/dojos/dojo_list.html:32
 msgid ""
 "Every CoderDojo in Belgium is free, run by local volunteers, and open to "
-"kids aged 7–18 — enter a postcode or city to see what's nearby, or filter on "
-"language or pathway."
+"kids aged 7–18 — enter a postcode or city to see what's nearby, or filter on"
+" language or pathway."
 msgstr ""
-"Elke CoderDojo in België is gratis, wordt begeleid door vrijwilligers uit de "
-"buurt en staat open voor kinderen van 7 tot 18 jaar. Vul een postcode of "
+"Elke CoderDojo in België is gratis, wordt begeleid door vrijwilligers uit de"
+" buurt en staat open voor kinderen van 7 tot 18 jaar. Vul een postcode of "
 "gemeente in om te zien wat er in de buurt is, of filter op taal of "
 "leertraject."
 
@@ -10779,13 +10903,15 @@ msgid ""
 "Hidden from the public site while you set it up. Launch it when your "
 "profile, team and first sessions are ready."
 msgstr ""
-"Verborgen voor de publieke site terwijl je hem opzet. Lanceer hem wanneer je "
-"profiel, team en eerste sessies klaar zijn."
+"Verborgen voor de publieke site terwijl je hem opzet. Lanceer hem wanneer je"
+" profiel, team en eerste sessies klaar zijn."
 
 #: dojos/templates/dojos/dojo_manage.html:49
-msgid "Public: listed in the dojo finder, with its sessions open for sign-ups."
+msgid ""
+"Public: listed in the dojo finder, with its sessions open for sign-ups."
 msgstr ""
-"Openbaar: staat in de dojozoeker en de sessies zijn open voor inschrijvingen."
+"Openbaar: staat in de dojozoeker en de sessies zijn open voor "
+"inschrijvingen."
 
 #: dojos/templates/dojos/dojo_manage.html:50
 #, python-format
@@ -10796,8 +10922,8 @@ msgid_plural ""
 "It has %(counter)s upcoming sessions in draft or open, so it can't be made "
 "dormant or archived yet."
 msgstr[0] ""
-"Er is nog %(counter)s komende sessie in ontwerp of open, dus de dojo kan nog "
-"niet op slapend of gearchiveerd."
+"Er is nog %(counter)s komende sessie in ontwerp of open, dus de dojo kan nog"
+" niet op slapend of gearchiveerd."
 msgstr[1] ""
 "Er zijn nog %(counter)s komende sessies in ontwerp of open, dus de dojo kan "
 "nog niet op slapend of gearchiveerd."
@@ -10815,8 +10941,8 @@ msgid ""
 "Closed: hidden from the public site, kept in ninjas' history. Reopening "
 "brings it back as a draft."
 msgstr ""
-"Gesloten: verborgen voor de publieke site, bewaard in de geschiedenis van de "
-"ninja's. Heropenen maakt er opnieuw een ontwerp van."
+"Gesloten: verborgen voor de publieke site, bewaard in de geschiedenis van de"
+" ninja's. Heropenen maakt er opnieuw een ontwerp van."
 
 #: dojos/templates/dojos/dojo_manage.html:56
 msgid "Only the dojo's champion can change its status."
@@ -10831,8 +10957,8 @@ msgid ""
 "We couldn't find that address on the map, so the \"Visit us\" map link and "
 "distance search still use the old location. Everything else was saved."
 msgstr ""
-"We vonden dat adres niet op de kaart, dus de kaartlink bij \"Bezoek ons\" en "
-"het zoeken op afstand gebruiken nog de oude locatie. Al de rest is "
+"We vonden dat adres niet op de kaart, dus de kaartlink bij \"Bezoek ons\" en"
+" het zoeken op afstand gebruiken nog de oude locatie. Al de rest is "
 "opgeslagen."
 
 #: dojos/templates/dojos/dojo_manage.html:83
@@ -10939,7 +11065,8 @@ msgstr "; miste de laatste %(missed)s"
 #: dojos/templates/dojos/dojo_members.html:73
 #, python-format
 msgid ""
-"Make %(ninja)s a youth mentor at %(dojo)s? Their family gets a mail about it."
+"Make %(ninja)s a youth mentor at %(dojo)s? Their family gets a mail about "
+"it."
 msgstr ""
 "%(ninja)s youth mentor maken bij %(dojo)s? Het gezin krijgt daar een e-mail "
 "over."
@@ -11066,8 +11193,8 @@ msgstr "Een mentor toevoegen"
 
 #: dojos/templates/dojos/dojo_team_manage.html:96
 msgid ""
-"Only approved mentors (with a valid background check) can be added. They can "
-"also ask to join from the dojo's public page."
+"Only approved mentors (with a valid background check) can be added. They can"
+" also ask to join from the dojo's public page."
 msgstr ""
 "Alleen goedgekeurde mentors (met een geldig uittreksel uit het "
 "strafregister) kunnen toegevoegd worden. Ze kunnen ook vragen om erbij te "
@@ -11116,7 +11243,8 @@ msgstr "Overdragen"
 
 #: dojos/templates/dojos/dojo_team_manage.html:134
 msgid ""
-"You need at least one active mentor on the team to hand the champion role to."
+"You need at least one active mentor on the team to hand the champion role "
+"to."
 msgstr ""
 "Je hebt minstens één actieve mentor in het team nodig om de championrol aan "
 "over te dragen."
@@ -11127,7 +11255,8 @@ msgid "Former team members"
 msgstr "Vroegere teamleden"
 
 #: dojos/templates/dojos/dojo_team_manage.html:142
-msgid "No longer on the team, but still shown on the sessions they helped run."
+msgid ""
+"No longer on the team, but still shown on the sessions they helped run."
 msgstr ""
 "Niet meer in het team, maar nog altijd zichtbaar bij de sessies die ze mee "
 "begeleidden."
@@ -11150,8 +11279,8 @@ msgid ""
 "sessions on the events list."
 msgstr ""
 "Een korte, gedateerde melding op de publieke pagina van de dojo: een andere "
-"zaal, een oproep voor mentors, nieuws van een sessie. Vaste info hoort in de "
-"FAQ, sessiedata in de lijst met evenementen."
+"zaal, een oproep voor mentors, nieuws van een sessie. Vaste info hoort in de"
+" FAQ, sessiedata in de lijst met evenementen."
 
 # | msgid "Password updated"
 #: dojos/templates/dojos/dojo_updates.html:35
@@ -11300,8 +11429,7 @@ msgstr "team: %(team_present_count)s van %(total)s"
 #: dojos/templates/dojos/partials/_dojo_finder_widget_results.html:11
 #, python-format
 msgid "Couldn't find \"%(search_label)s\" — showing dojos near Ghent instead."
-msgstr ""
-"\"%(search_label)s\" niet gevonden: we tonen dojo's in de buurt van Gent."
+msgstr "\"%(search_label)s\" niet gevonden: we tonen dojo's in de buurt van Gent."
 
 #: dojos/templates/dojos/partials/_dojo_finder_widget_results.html:13
 #, python-format
@@ -11329,16 +11457,16 @@ msgstr "Geen komende sessies"
 
 #: dojos/templates/dojos/partials/_event_form_fields.html:12
 msgid ""
-"A session's visibility and whether it's open for registration are controlled "
-"by its status above, not by these fields."
+"A session's visibility and whether it's open for registration are controlled"
+" by its status above, not by these fields."
 msgstr ""
 "Of een sessie zichtbaar is en open voor inschrijvingen, hangt af van de "
 "status hierboven, niet van deze velden."
 
 #: dojos/templates/dojos/partials/_event_form_fields.html:14
 msgid ""
-"New sessions start as a draft, hidden from the public site — publish it from "
-"the events list once it's ready."
+"New sessions start as a draft, hidden from the public site — publish it from"
+" the events list once it's ready."
 msgstr ""
 "Nieuwe sessies beginnen als ontwerp, verborgen voor de publieke site. "
 "Publiceer ze vanuit de lijst met evenementen zodra ze klaar zijn."
@@ -11371,8 +11499,8 @@ msgstr "Over deze sessie"
 
 #: dojos/templates/dojos/partials/_event_form_fields.html:90
 msgid ""
-"Optional — shown on the session's public page. A new session starts with the "
-"pathways your dojo provides."
+"Optional — shown on the session's public page. A new session starts with the"
+" pathways your dojo provides."
 msgstr ""
 "Optioneel: getoond op de publieke pagina van de sessie. Een nieuwe sessie "
 "begint met de leertrajecten van je dojo."
@@ -11398,8 +11526,8 @@ msgstr "Schrijf je eigen bericht"
 
 #: dojos/templates/dojos/partials/_event_notices.html:19
 msgid ""
-"Tell the families with a place or on the waiting list about a change, with a "
-"prepared mail or a message of your own."
+"Tell the families with a place or on the waiting list about a change, with a"
+" prepared mail or a message of your own."
 msgstr ""
 "Laat de gezinnen met een plaats of op de wachtlijst weten wat er verandert, "
 "met een kant-en-klare mail of een eigen bericht."
@@ -11461,8 +11589,8 @@ msgstr "%(count)s van %(max)s"
 
 #: dojos/templates/dojos/partials/_questions_card.html:13
 msgid ""
-"Every new session starts with these questions, e.g. whether the child brings "
-"their own laptop. You can change them per session on the session's page; "
+"Every new session starts with these questions, e.g. whether the child brings"
+" their own laptop. You can change them per session on the session's page; "
 "changing them here doesn't change sessions that already exist."
 msgstr ""
 "Elke nieuwe sessie krijgt deze vragen, bijvoorbeeld of het kind een eigen "
@@ -11472,8 +11600,8 @@ msgstr ""
 #: dojos/templates/dojos/partials/_questions_card.html:13
 msgid ""
 "Families answer each question with yes or no for every child they sign up, "
-"e.g. whether they bring their own laptop. The answers show on the attendance "
-"list. They never decide who gets a place."
+"e.g. whether they bring their own laptop. The answers show on the attendance"
+" list. They never decide who gets a place."
 msgstr ""
 "Gezinnen beantwoorden elke vraag met ja of nee voor elk kind dat ze "
 "inschrijven, bv. of het een eigen laptop meebrengt. De antwoorden staan op "
@@ -11527,8 +11655,8 @@ msgstr[0] ""
 "%(counter)s antwoord werd gegeven op de huidige formulering. Wil je iets "
 "anders vragen, verwijder dan deze vraag en voeg een nieuwe toe."
 msgstr[1] ""
-"%(counter)s antwoorden werden gegeven op de huidige formulering. Wil je iets "
-"anders vragen, verwijder dan deze vraag en voeg een nieuwe toe."
+"%(counter)s antwoorden werden gegeven op de huidige formulering. Wil je iets"
+" anders vragen, verwijder dan deze vraag en voeg een nieuwe toe."
 
 #: dojos/templates/dojos/partials/_questions_card.html:56
 msgid "Save question"
@@ -11589,8 +11717,8 @@ msgid ""
 "Optional. Leave a text empty and visitors who read this language see the "
 "main-language version."
 msgstr ""
-"Optioneel. Laat je een tekst leeg, dan zien bezoekers die deze taal lezen de "
-"versie in de hoofdtaal."
+"Optioneel. Laat je een tekst leeg, dan zien bezoekers die deze taal lezen de"
+" versie in de hoofdtaal."
 
 #: dojos/templates/dojos/team_member_detail.html:68
 msgid "Focus areas"
@@ -11634,7 +11762,8 @@ msgstr ""
 #: dojos/views/notices.py:40
 msgid "There's nobody to mail for this session, or it ended too long ago."
 msgstr ""
-"Er is niemand te mailen voor deze sessie, of ze is te lang geleden afgelopen."
+"Er is niemand te mailen voor deze sessie, of ze is te lang geleden "
+"afgelopen."
 
 #: dojos/views/notices.py:62
 #, python-format
@@ -11649,7 +11778,8 @@ msgstr "Deze mail ontbreekt op de site. Laat het de organisatie weten."
 
 #: dojos/views/notices.py:129
 #, python-format
-msgid "The session is cancelled, and %(count)s family account is being mailed."
+msgid ""
+"The session is cancelled, and %(count)s family account is being mailed."
 msgid_plural ""
 "The session is cancelled, and %(count)s family accounts are being mailed."
 msgstr[0] ""
@@ -11898,8 +12028,8 @@ msgid ""
 "Optional. From this moment families can't sign up any more. Blank: only the "
 "status closes them."
 msgstr ""
-"Optioneel. Vanaf dit moment kunnen gezinnen zich niet meer inschrijven. Leeg "
-"laten: enkel de status sluit ze."
+"Optioneel. Vanaf dit moment kunnen gezinnen zich niet meer inschrijven. Leeg"
+" laten: enkel de status sluit ze."
 
 # | msgid "About this session"
 #: events/forms.py:221
@@ -11944,8 +12074,8 @@ msgid ""
 "chooses: the place stays free, and you give it to a child on the waiting "
 "list. A new session starts with your dojo's setting."
 msgstr ""
-"Automatisch: het kind dat het langst wacht krijgt meteen de plaats. Het team "
-"kiest: de plaats blijft vrij en je geeft ze aan een kind op de wachtlijst. "
+"Automatisch: het kind dat het langst wacht krijgt meteen de plaats. Het team"
+" kiest: de plaats blijft vrij en je geeft ze aan een kind op de wachtlijst. "
 "Een nieuwe sessie start met de instelling van je dojo."
 
 #: events/forms.py:264
@@ -12018,8 +12148,8 @@ msgid ""
 "Whoever you pick gets an invitation by mail, and is on the session's team "
 "once they say yes. Picking yourself puts you on it straight away."
 msgstr ""
-"Wie je aanduidt, krijgt een uitnodiging per mail en staat in het team van de "
-"sessie zodra die ja zegt. Duid je jezelf aan, dan sta je er meteen in."
+"Wie je aanduidt, krijgt een uitnodiging per mail en staat in het team van de"
+" sessie zodra die ja zegt. Duid je jezelf aan, dan sta je er meteen in."
 
 #: events/forms.py:339
 msgid "Who ran this session."
@@ -12065,8 +12195,8 @@ msgid ""
 "message of your own, the whole message. Plain text: links work, there's no "
 "layout."
 msgstr ""
-"Bij een kant-en-klare mail een optionele boodschap van het team eronder; bij "
-"een eigen bericht het hele bericht. Gewone tekst: links werken, er is geen "
+"Bij een kant-en-klare mail een optionele boodschap van het team eronder; bij"
+" een eigen bericht het hele bericht. Gewone tekst: links werken, er is geen "
 "opmaak."
 
 #: events/forms.py:521 events/services.py:61
@@ -12121,8 +12251,8 @@ msgstr "Alleen voor eenmalige onderscheidingen."
 #: events/forms.py:626
 msgid ""
 "One-off only. Leave blank for any dojo's team to award it; pick specific "
-"dojos (e.g. the organisation dojo) to limit it to them. The organisation can "
-"always award it directly, from Assign awards."
+"dojos (e.g. the organisation dojo) to limit it to them. The organisation can"
+" always award it directly, from Assign awards."
 msgstr ""
 "Enkel voor eenmalige onderscheidingen. Laat leeg zodat elk dojoteam ze kan "
 "toekennen; kies specifieke dojo's (bv. de dojo van de organisatie) om het "
@@ -12190,7 +12320,8 @@ msgstr "Onderscheiding verwijderd."
 msgid "%(badge)s awarded to %(ninja)s."
 msgstr "%(badge)s toegekend aan %(ninja)s."
 
-#: events/models.py:123 events/templates/events/partials/_audience_badge.html:4
+#: events/models.py:123
+#: events/templates/events/partials/_audience_badge.html:4
 msgid "Girls' session"
 msgstr "Meisjessessie"
 
@@ -12310,10 +12441,11 @@ msgstr ""
 
 #: events/notices.py:138
 msgid ""
-"Nobody to mail: no family of this session has an email address in that group."
+"Nobody to mail: no family of this session has an email address in that "
+"group."
 msgstr ""
-"Niemand te mailen: geen enkel gezin van deze sessie in die groep heeft een e-"
-"mailadres."
+"Niemand te mailen: geen enkel gezin van deze sessie in die groep heeft een "
+"e-mailadres."
 
 #: events/notices.py:147
 #, python-format
@@ -12331,11 +12463,11 @@ msgstr "Hou de vraag onder %(max)s tekens."
 
 #: events/questions.py:68
 msgid ""
-"Families sign up for this session on another website, so it has no questions "
-"here."
+"Families sign up for this session on another website, so it has no questions"
+" here."
 msgstr ""
-"Gezinnen schrijven zich voor deze sessie in op een andere website, dus heeft "
-"ze hier geen vragen."
+"Gezinnen schrijven zich voor deze sessie in op een andere website, dus heeft"
+" ze hier geen vragen."
 
 #: events/questions.py:84
 #, python-format
@@ -12354,12 +12486,12 @@ msgstr "De vragen voor deze sessie zijn gewijzigd, kijk ze opnieuw na."
 msgid "That question isn't one of this session's."
 msgstr "Die vraag hoort niet bij deze sessie."
 
-#: events/registrations.py:66 events/views.py:249
+#: events/registrations.py:66 events/views.py:289
 msgid "Registrations for this session haven't opened yet."
 msgstr "De inschrijvingen voor deze sessie zijn nog niet open."
 
 #: events/registrations.py:67 events/templates/events/event_signup.html:85
-#: events/views.py:251
+#: events/views.py:291
 msgid "Registrations for this session are closed."
 msgstr "De inschrijvingen voor deze sessie zijn gesloten."
 
@@ -12370,11 +12502,11 @@ msgstr "De gekozen kinderen zijn al ingeschreven voor deze sessie."
 #: events/registrations.py:149
 #, python-format
 msgid ""
-"A place is free at %(event)s, with %(count)s on the waiting list: give it on "
-"the session's Registrations page."
+"A place is free at %(event)s, with %(count)s on the waiting list: give it on"
+" the session's Registrations page."
 msgstr ""
-"Er is een plaats vrij bij %(event)s, met %(count)s op de wachtlijst: geef ze "
-"weg op de pagina Inschrijvingen van de sessie."
+"Er is een plaats vrij bij %(event)s, met %(count)s op de wachtlijst: geef ze"
+" weg op de pagina Inschrijvingen van de sessie."
 
 #: events/registrations.py:181
 msgid "This child isn't on the waiting list any more."
@@ -12422,7 +12554,8 @@ msgstr "Deze sessie zou in het verleden liggen."
 
 #: events/services.py:183
 msgid "This session was just created by another call: try again."
-msgstr "Deze sessie is net door een andere oproep aangemaakt: probeer opnieuw."
+msgstr ""
+"Deze sessie is net door een andere oproep aangemaakt: probeer opnieuw."
 
 #: events/services.py:190
 msgid "This session has already started: change it on the site if needed."
@@ -12573,7 +12706,8 @@ msgstr "Meehelpen op deze sessie"
 
 #: events/templates/events/event_detail.html:206
 msgid "Want to help? Put yourself on the team: no invitation needed."
-msgstr "Wil je helpen? Zet jezelf in het team: je hebt geen uitnodiging nodig."
+msgstr ""
+"Wil je helpen? Zet jezelf in het team: je hebt geen uitnodiging nodig."
 
 #: events/templates/events/event_list.html:3
 #: events/templates/events/event_list.html:52
@@ -12638,7 +12772,8 @@ msgid ""
 msgstr "Al je kinderen zijn al ingeschreven voor deze sessie, zie hieronder."
 
 #: events/templates/events/event_signup.html:148
-msgid "Tick each child you'd like to add to the waiting list for this session."
+msgid ""
+"Tick each child you'd like to add to the waiting list for this session."
 msgstr ""
 "Vink elk kind aan dat je op de wachtlijst voor deze sessie wilt zetten."
 
@@ -12721,7 +12856,8 @@ msgstr ""
 "Zoek een ninja op om rechtstreeks een onderscheiding aan hun account toe te "
 "kennen — voor evenementen van de organisatie zelf (Coolest Projects, "
 "CoderDojo for Girls) waarvan de inschrijvingen op een andere website "
-"gebeuren, zodat er hier geen aanwezigheidslijst is om ze vanaf toe te kennen."
+"gebeuren, zodat er hier geen aanwezigheidslijst is om ze vanaf toe te "
+"kennen."
 
 #: events/templates/events/manage/badge_assign.html:13
 msgid "Ninja's name"
@@ -12875,11 +13011,11 @@ msgstr "Open de sessie in het beheer van je dojo"
 msgid "Thanks! You're on this session's team."
 msgstr "Bedankt! Je staat in het team van deze sessie."
 
-#: events/views.py:220 events/views.py:344
+#: events/views.py:220 events/views.py:343
 msgid "Thanks for letting the team know."
 msgstr "Bedankt om het team te laten weten."
 
-#: events/views.py:342
+#: events/views.py:341
 msgid "Thanks! You're on the session's team."
 msgstr "Bedankt! Je staat in het team van de sessie."
 
@@ -12940,7 +13076,8 @@ msgstr "Nieuwsbrief en campagnes"
 
 #: mailing/categories.py:91
 msgid ""
-"Password resets, background-check requests and other mail about your account."
+"Password resets, background-check requests and other mail about your "
+"account."
 msgstr ""
 "Wachtwoordherstel, vragen om een uittreksel uit het strafregister en andere "
 "e-mails over je account."
@@ -12967,8 +13104,8 @@ msgstr ""
 
 #: mailing/categories.py:99
 msgid ""
-"A mail when a dojo (or, for its team, a family) writes to you in a chat. How "
-"often is up to you, in the chat's settings."
+"A mail when a dojo (or, for its team, a family) writes to you in a chat. How"
+" often is up to you, in the chat's settings."
 msgstr ""
 "Een mail als een dojo (of, voor het team, een gezin) je in een chat "
 "schrijft. Hoe vaak kies je zelf, in de instellingen van de chat."
@@ -13013,8 +13150,7 @@ msgstr "Waarom"
 
 #: mailing/forms.py:178
 msgid "Only the organisation sees this, e.g. \"The family asked us to stop\"."
-msgstr ""
-"Alleen de organisatie ziet dit, bv. \"Het gezin vroeg ons te stoppen\"."
+msgstr "Alleen de organisatie ziet dit, bv. \"Het gezin vroeg ons te stoppen\"."
 
 #: mailing/forms.py:184 mailing/queue_actions.py:78
 #, python-format
@@ -13035,7 +13171,8 @@ msgstr ""
 
 #: mailing/forms.py:203
 msgid ""
-"Only the organisation sees this, e.g. \"Made-up addresses of the demo data\"."
+"Only the organisation sees this, e.g. \"Made-up addresses of the demo "
+"data\"."
 msgstr ""
 "Alleen de organisatie ziet dit, bv. \"Verzonnen adressen van de "
 "demogegevens\"."
@@ -13063,7 +13200,8 @@ msgstr "Het gezin heeft het nieuws van deze dojo stopgezet."
 
 #: mailing/manage/queue.py:112
 msgid ""
-"The address or its domain is blocked (a bounce, a spam complaint or by hand)."
+"The address or its domain is blocked (a bounce, a spam complaint or by "
+"hand)."
 msgstr ""
 "Het adres of het domein ervan is geblokkeerd (teruggekomen e-mail, een "
 "spamklacht of met de hand)."
@@ -13091,8 +13229,8 @@ msgstr[1] "%(count)d e-mails staan weer in de wachtrij."
 #: mailing/manage/queue.py:217
 #, python-format
 msgid ""
-"%(count)d mail wasn't sent again: its address is blocked, or its content was "
-"cleared."
+"%(count)d mail wasn't sent again: its address is blocked, or its content was"
+" cleared."
 msgid_plural ""
 "%(count)d mails weren't sent again: their address is blocked, or their "
 "content was cleared."
@@ -13110,11 +13248,11 @@ msgstr "Er is geen mislukte e-mail om opnieuw te sturen."
 #: mailing/manage/queue.py:235
 #, python-format
 msgid ""
-"%(email)s is unblocked: mail goes there again. The person's own mail choices "
-"haven't changed."
+"%(email)s is unblocked: mail goes there again. The person's own mail choices"
+" haven't changed."
 msgstr ""
-"%(email)s is gedeblokkeerd: er gaat weer e-mail naartoe. De eigen e-"
-"mailkeuzes van die persoon zijn niet veranderd."
+"%(email)s is gedeblokkeerd: er gaat weer e-mail naartoe. De eigen "
+"e-mailkeuzes van die persoon zijn niet veranderd."
 
 #: mailing/manage/queue.py:254
 #, python-format
@@ -13291,15 +13429,15 @@ msgstr "Terug naar je account"
 
 #: mailing/templates/mailing/manage/mail_log.html:20
 msgid ""
-"Every mail the site queued, newest first: who it went to, what it was about, "
-"and whether it went out. Use it to answer “did they get our mail?”, and to "
+"Every mail the site queued, newest first: who it went to, what it was about,"
+" and whether it went out. Use it to answer “did they get our mail?”, and to "
 "send a failed mail again. The text of a mail isn't shown here, because some "
 "hold a personal login link."
 msgstr ""
 "Elke e-mail die de site in de wachtrij zette, de nieuwste eerst: aan wie, "
 "waarover, en of ze vertrokken is. Zo beantwoord je “hebben ze onze e-mail "
-"gekregen?”, en stuur je een mislukte e-mail opnieuw. De tekst van een e-mail "
-"staat hier niet, want sommige bevatten een persoonlijke aanmeldlink."
+"gekregen?”, en stuur je een mislukte e-mail opnieuw. De tekst van een e-mail"
+" staat hier niet, want sommige bevatten een persoonlijke aanmeldlink."
 
 #: mailing/templates/mailing/manage/mail_log.html:21
 msgid ""
@@ -13307,8 +13445,8 @@ msgid ""
 "what kind of mail it was and whether it went out stay, for the figures."
 msgstr ""
 "Een jaar nadat een e-mail in de wachtrij kwam, worden het adres, het "
-"onderwerp en de tekst gewist; welke soort e-mail het was en of ze vertrokken "
-"is, blijft bewaard voor de cijfers."
+"onderwerp en de tekst gewist; welke soort e-mail het was en of ze vertrokken"
+" is, blijft bewaard voor de cijfers."
 
 #: mailing/templates/mailing/manage/mail_log.html:26
 msgid "Email address or subject"
@@ -13368,12 +13506,12 @@ msgstr "Ouder"
 #: mailing/templates/mailing/manage/mail_queue.html:21
 msgid ""
 "Every mail the site sends waits here first and goes out within a minute or "
-"so. Use this page to check that mail is going out, to send failed mail again "
-"and to unblock an address."
+"so. Use this page to check that mail is going out, to send failed mail again"
+" and to unblock an address."
 msgstr ""
 "Elke e-mail die de site verstuurt, wacht hier eerst en vertrekt binnen een "
-"minuutje. Op deze pagina kijk je na of de e-mail vertrekt, stuur je mislukte "
-"e-mail opnieuw en deblokkeer je een adres."
+"minuutje. Op deze pagina kijk je na of de e-mail vertrekt, stuur je mislukte"
+" e-mail opnieuw en deblokkeer je een adres."
 
 #: mailing/templates/mailing/manage/mail_queue.html:21
 msgid "Every mail sent is in the mail log."
@@ -13387,8 +13525,8 @@ msgid ""
 "lost; the mail goes out once they run again."
 msgstr ""
 "De oudste e-mail wacht al sinds %(since)s. De e-mailworkers draaien "
-"waarschijnlijk niet: vraag wie de server beheert om ze na te kijken. Er gaat "
-"niets verloren; de e-mail vertrekt zodra ze weer draaien."
+"waarschijnlijk niet: vraag wie de server beheert om ze na te kijken. Er gaat"
+" niets verloren; de e-mail vertrekt zodra ze weer draaien."
 
 #: mailing/templates/mailing/manage/mail_queue.html:32
 msgid "being sent"
@@ -13465,15 +13603,15 @@ msgstr "Alles opnieuw sturen"
 #, python-format
 msgid ""
 "Mail the mail server refused, or that still couldn't be sent after several "
-"tries, in the last %(days)s days. Once the problem is fixed (the mail server "
-"is back, a typo in an address is corrected), send it again: it goes back in "
-"the queue, and the person's mail choices and blocks are checked again before "
-"it goes out."
+"tries, in the last %(days)s days. Once the problem is fixed (the mail server"
+" is back, a typo in an address is corrected), send it again: it goes back in"
+" the queue, and the person's mail choices and blocks are checked again "
+"before it goes out."
 msgstr ""
 "E-mail die de mailserver weigerde, of die na meerdere pogingen nog niet "
-"verstuurd kon worden, in de laatste %(days)s dagen. Is het probleem opgelost "
-"(de mailserver werkt weer, een tikfout in een adres is verbeterd), stuur ze "
-"dan opnieuw: ze gaat terug in de wachtrij, en de e-mailkeuzes en "
+"verstuurd kon worden, in de laatste %(days)s dagen. Is het probleem opgelost"
+" (de mailserver werkt weer, een tikfout in een adres is verbeterd), stuur ze"
+" dan opnieuw: ze gaat terug in de wachtrij, en de e-mailkeuzes en "
 "blokkeringen van de persoon worden opnieuw nagekeken voor ze vertrekt."
 
 #: mailing/templates/mailing/manage/mail_queue.html:120
@@ -13492,8 +13630,8 @@ msgid ""
 "stops mail to that address straight away; repeated soft bounces do too."
 msgstr ""
 "E-mail die terugkwam van de e-mailserver van de ontvanger, of die de "
-"ontvanger als spam markeerde, in de laatste %(days)s dagen. Een harde bounce "
-"of een klacht stopt meteen alle e-mail naar dat adres; herhaalde zachte "
+"ontvanger als spam markeerde, in de laatste %(days)s dagen. Een harde bounce"
+" of een klacht stopt meteen alle e-mail naar dat adres; herhaalde zachte "
 "bounces ook."
 
 #: mailing/templates/mailing/manage/mail_queue.html:131
@@ -13517,8 +13655,8 @@ msgstr "Geblokkeerde adressen"
 #: mailing/templates/mailing/manage/mail_queue.html:163
 msgid ""
 "Nothing is sent to these addresses any more, whatever the person chose. "
-"Unblock an address once it works again (the person fixed their mailbox, or a "
-"typo was corrected); their own mail choices stay as they are."
+"Unblock an address once it works again (the person fixed their mailbox, or a"
+" typo was corrected); their own mail choices stay as they are."
 msgstr ""
 "Naar deze adressen wordt niets meer gestuurd, wat de persoon ook koos. "
 "Deblokkeer een adres zodra het weer werkt (de persoon heeft de mailbox in "
@@ -13531,8 +13669,8 @@ msgstr "Een adres blokkeren"
 
 #: mailing/templates/mailing/manage/mail_queue.html:167
 msgid ""
-"For when someone asks us to stop all mail, or an address must not be mailed. "
-"Mail still waiting for it is withdrawn."
+"For when someone asks us to stop all mail, or an address must not be mailed."
+" Mail still waiting for it is withdrawn."
 msgstr ""
 "Voor als iemand vraagt om geen e-mail meer te sturen, of als een adres geen "
 "e-mail mag krijgen. E-mail die nog wacht voor dat adres wordt ingetrokken."
@@ -13543,7 +13681,8 @@ msgid "Block"
 msgstr "Blokkeren"
 
 #: mailing/templates/mailing/manage/mail_queue.html:195
-msgid "This person marked our mail as spam. Unblock only if they asked for it."
+msgid ""
+"This person marked our mail as spam. Unblock only if they asked for it."
 msgstr ""
 "Deze persoon heeft onze e-mail als spam gemeld. Deblokkeer alleen als die "
 "persoon erom vroeg."
@@ -13573,8 +13712,8 @@ msgid ""
 "Unblocking a domain doesn't unblock addresses that are blocked one by one."
 msgstr ""
 "Er wordt niets gestuurd naar adressen in deze domeinen, ook niet in hun "
-"subdomeinen, wat de persoon ook koos: bijvoorbeeld de verzonnen adressen van "
-"demogegevens. Een domein deblokkeren deblokkeert geen adressen die apart "
+"subdomeinen, wat de persoon ook koos: bijvoorbeeld de verzonnen adressen van"
+" demogegevens. Een domein deblokkeren deblokkeert geen adressen die apart "
 "geblokkeerd zijn."
 
 #: mailing/templates/mailing/manage/mail_queue.html:217
@@ -13678,14 +13817,14 @@ msgstr "Nog geen sjablonen."
 
 #: mailing/templates/mailing/partials/_privacy_explanation.html:8
 msgid ""
-"We use what we know about your family to send you mails that are relevant to "
-"you: your postcode and your language and, for the children you agree to it "
+"We use what we know about your family to send you mails that are relevant to"
+" you: your postcode and your language and, for the children you agree to it "
 "for, which sessions they come to, their age and gender. That's how you hear "
 "about sessions at your dojo, a new dojo near you, or events like Coolest "
 "Projects and CoderDojo Girlz."
 msgstr ""
-"We gebruiken wat we over je gezin weten om je e-mails te sturen die voor jou "
-"relevant zijn: je postcode en je taal en, voor de kinderen waarvoor je "
+"We gebruiken wat we over je gezin weten om je e-mails te sturen die voor jou"
+" relevant zijn: je postcode en je taal en, voor de kinderen waarvoor je "
 "akkoord gaat, naar welke sessies ze komen, hun leeftijd en gender. Zo hoor "
 "je over sessies in je dojo, een nieuwe dojo in je buurt, of evenementen "
 "zoals Coolest Projects en CoderDojo Girlz."
@@ -13784,8 +13923,8 @@ msgid ""
 "You can change this any time on your <a href=\"%(prefs_url)s\">Mail "
 "preferences</a> page."
 msgstr ""
-"Je kunt dit altijd aanpassen op je pagina <a href=\"%(prefs_url)s\">E-"
-"mailvoorkeuren</a>."
+"Je kunt dit altijd aanpassen op je pagina <a "
+"href=\"%(prefs_url)s\">E-mailvoorkeuren</a>."
 
 #: mailing/views.py:39
 msgid "Your mail preferences are saved."
@@ -13817,8 +13956,8 @@ msgstr "Bekeken"
 msgid ""
 "A dojo is a place where children and teenagers learn to code by doing, "
 "trying and making mistakes, together with volunteers. To keep it safe and "
-"fun for everyone, everybody at a dojo follows this code: ninjas, parents and "
-"guardians, mentors, champions and visitors."
+"fun for everyone, everybody at a dojo follows this code: ninjas, parents and"
+" guardians, mentors, champions and visitors."
 msgstr ""
 "Een dojo is een plek waar kinderen en jongeren leren programmeren door te "
 "doen, te proberen en fouten te maken, samen met vrijwilligers. Om het voor "
@@ -13831,7 +13970,8 @@ msgstr "Waar CoderDojo voor staat"
 
 #: pages/templates/pages/code_of_conduct.html:36
 msgid ""
-"Free: no fees, a venue that's lent to us, and volunteers who give their time."
+"Free: no fees, a venue that's lent to us, and volunteers who give their "
+"time."
 msgstr ""
 "Gratis: geen inschrijvingsgeld, een locatie die we mogen gebruiken en "
 "vrijwilligers die hun tijd geven."
@@ -13841,7 +13981,8 @@ msgid ""
 "Open to everyone, whatever their background, home situation, gender or "
 "disability."
 msgstr ""
-"Open voor iedereen, ongeacht achtergrond, thuissituatie, gender of beperking."
+"Open voor iedereen, ongeacht achtergrond, thuissituatie, gender of "
+"beperking."
 
 #: pages/templates/pages/code_of_conduct.html:38
 msgid "Outside school and non-commercial: nobody sells anything at a dojo."
@@ -13877,8 +14018,8 @@ msgstr ""
 
 #: pages/templates/pages/code_of_conduct.html:47
 msgid ""
-"Ask before taking a photo or video of someone; for a child, ask their parent "
-"or guardian."
+"Ask before taking a photo or video of someone; for a child, ask their parent"
+" or guardian."
 msgstr ""
 "Vraag toestemming voor je iemand fotografeert of filmt; bij een kind vraag "
 "je het aan de ouder of voogd."
@@ -13904,8 +14045,8 @@ msgstr ""
 
 #: pages/templates/pages/code_of_conduct.html:55
 msgid ""
-"Tell a mentor, or your parents, if something online or at the dojo makes you "
-"feel uncomfortable."
+"Tell a mentor, or your parents, if something online or at the dojo makes you"
+" feel uncomfortable."
 msgstr ""
 "Zeg het aan een mentor, of aan je ouders, als iets online of in de dojo je "
 "een ongemakkelijk gevoel geeft."
@@ -13925,19 +14066,19 @@ msgstr ""
 
 #: pages/templates/pages/code_of_conduct.html:61
 msgid ""
-"Tell the dojo about allergies or anything else the team should know, in your "
-"child's details on this site."
+"Tell the dojo about allergies or anything else the team should know, in your"
+" child's details on this site."
 msgstr ""
-"Laat de dojo weten welke allergieën of andere zaken het team moet weten, bij "
-"de gegevens van je kind op deze site."
+"Laat de dojo weten welke allergieën of andere zaken het team moet weten, bij"
+" de gegevens van je kind op deze site."
 
 #: pages/templates/pages/code_of_conduct.html:62
 msgid ""
 "Cancel a place you can't use, so a child on the waiting list can come "
 "instead."
 msgstr ""
-"Annuleer een plaats die je niet gebruikt, zodat een kind op de wachtlijst in "
-"de plaats kan komen."
+"Annuleer een plaats die je niet gebruikt, zodat een kind op de wachtlijst in"
+" de plaats kan komen."
 
 # | msgid "Newsletter and campaigns"
 #: pages/templates/pages/code_of_conduct.html:65
@@ -13946,8 +14087,8 @@ msgstr "Mentors en champions"
 
 #: pages/templates/pages/code_of_conduct.html:67
 msgid ""
-"Keep your background check (criminal record extract, model 2) valid; without "
-"it you can't help at a dojo."
+"Keep your background check (criminal record extract, model 2) valid; without"
+" it you can't help at a dojo."
 msgstr ""
 "Hou je uittreksel uit het strafregister (model 2) geldig; zonder dat kun je "
 "niet helpen in een dojo."
@@ -13964,7 +14105,8 @@ msgstr ""
 #: pages/templates/pages/code_of_conduct.html:69
 msgid "Use families' details only for the dojo, never for anything else."
 msgstr ""
-"Gebruik de gegevens van gezinnen alleen voor de dojo, nooit voor iets anders."
+"Gebruik de gegevens van gezinnen alleen voor de dojo, nooit voor iets "
+"anders."
 
 #: pages/templates/pages/code_of_conduct.html:70
 msgid ""
@@ -13986,11 +14128,13 @@ msgstr ""
 #: pages/templates/pages/code_of_conduct.html:77
 #, python-format
 msgid ""
-"You can always contact CoderDojo Belgium at <a href=\"mailto:"
-"%(email)s\">%(email)s</a>; we treat every report confidentially."
+"You can always contact CoderDojo Belgium at <a "
+"href=\"mailto:%(email)s\">%(email)s</a>; we treat every report "
+"confidentially."
 msgstr ""
-"Je kunt CoderDojo Belgium altijd contacteren via <a href=\"mailto:"
-"%(email)s\">%(email)s</a>; we behandelen elke melding vertrouwelijk."
+"Je kunt CoderDojo Belgium altijd contacteren via <a "
+"href=\"mailto:%(email)s\">%(email)s</a>; we behandelen elke melding "
+"vertrouwelijk."
 
 #: pages/templates/pages/code_of_conduct.html:78
 msgid "If a child is in danger, call 112."
@@ -14006,8 +14150,8 @@ msgstr ""
 
 #: pages/templates/pages/code_of_conduct.html:83
 msgid ""
-"If someone doesn't follow this code, the dojo team can ask them to leave the "
-"session, and CoderDojo Belgium can end a volunteer's role or close an "
+"If someone doesn't follow this code, the dojo team can ask them to leave the"
+" session, and CoderDojo Belgium can end a volunteer's role or close an "
 "account."
 msgstr ""
 "Houdt iemand zich niet aan deze gedragscode, dan kan het dojoteam die "
@@ -14088,8 +14232,8 @@ msgid ""
 "Free, for ages 7–18. No experience needed — bring a laptop and an idea, "
 "we'll help with the rest."
 msgstr ""
-"Gratis, van 7 tot 18 jaar. Geen ervaring nodig: breng een laptop en een idee "
-"mee, wij helpen met de rest."
+"Gratis, van 7 tot 18 jaar. Geen ervaring nodig: breng een laptop en een idee"
+" mee, wij helpen met de rest."
 
 #: pages/templates/pages/home.html:84
 msgid "What you'll learn"
@@ -14154,14 +14298,14 @@ msgstr ""
 
 #: pages/templates/pages/manage_audit_log.html:19
 msgid ""
-"Who changed what on the site, and who viewed the most sensitive data, newest "
-"first. Nothing can be changed here. Health notes, criminal-record details "
+"Who changed what on the site, and who viewed the most sensitive data, newest"
+" first. Nothing can be changed here. Health notes, criminal-record details "
 "and security data such as passwords and codes are shown as ****: the log "
 "only says that they changed."
 msgstr ""
 "Wie wat wijzigde op de site, en wie de gevoeligste gegevens bekeek, de "
-"nieuwste eerst. Hier kan niets gewijzigd worden. Medische notities, gegevens "
-"over het uittreksel uit het strafregister en beveiligingsgegevens zoals "
+"nieuwste eerst. Hier kan niets gewijzigd worden. Medische notities, gegevens"
+" over het uittreksel uit het strafregister en beveiligingsgegevens zoals "
 "wachtwoorden en codes worden getoond als ****: het log zegt alleen dat ze "
 "gewijzigd zijn."
 
@@ -14296,9 +14440,9 @@ msgid ""
 "champion: the role has to go to one of the dojo's mentors first (on the "
 "dojo's Team page)."
 msgstr ""
-"Dit account is champion van %(dojos)s. Een dojo kan niet zonder champion: de "
-"rol moet eerst naar een van de mentors van de dojo (op de Team-pagina van de "
-"dojo)."
+"Dit account is champion van %(dojos)s. Een dojo kan niet zonder champion: de"
+" rol moet eerst naar een van de mentors van de dojo (op de Team-pagina van "
+"de dojo)."
 
 #: privacy/deletion.py:74
 msgid "This account has an organisation role. It has to be taken away first."
@@ -14308,8 +14452,8 @@ msgstr ""
 
 #: privacy/deletion.py:76
 msgid ""
-"This is a technical administrator's account (superuser); it can't be deleted "
-"here."
+"This is a technical administrator's account (superuser); it can't be deleted"
+" here."
 msgstr ""
 "Dit is het account van een technisch beheerder (superuser); het kan hier "
 "niet verwijderd worden."
@@ -14323,24 +14467,25 @@ msgstr "Typ de gebruikersnaam, %(username)s, om te bevestigen"
 msgid "Type the account's username to confirm."
 msgstr "Typ de gebruikersnaam van het account om te bevestigen."
 
-#: privacy/retention.py:324
+#: privacy/retention.py:325
 #, python-format
 msgid ""
 "%(name)s, the champion of %(dojo)s, hasn't logged in for two years. Their "
 "account was due to be cleaned on %(date)s, but can't be while they're the "
-"champion. Ask them to hand the role to a mentor, or contact the organisation."
+"champion. Ask them to hand the role to a mentor, or contact the "
+"organisation."
 msgstr ""
 "%(name)s, de champion van %(dojo)s, heeft al twee jaar niet meer ingelogd. "
 "Het account had op %(date)s opgeschoond moeten worden, maar dat kan niet "
 "zolang die persoon champion is. Vraag om de rol door te geven aan een "
 "mentor, of neem contact op met de organisatie."
 
-#: privacy/retention.py:330
+#: privacy/retention.py:331
 #, python-format
 msgid ""
 "%(name)s, the champion of %(dojo)s, hasn't logged in for two years. Their "
-"account will be cleaned on %(date)s, but not while they're the champion. Ask "
-"them to hand the role to a mentor, or contact the organisation."
+"account will be cleaned on %(date)s, but not while they're the champion. Ask"
+" them to hand the role to a mentor, or contact the organisation."
 msgstr ""
 "%(name)s, de champion van %(dojo)s, heeft al twee jaar niet meer ingelogd. "
 "Het account wordt op %(date)s opgeschoond, maar niet zolang die persoon "
@@ -14355,8 +14500,8 @@ msgstr "Je account is verwijderd"
 
 #: privacy/templates/privacy/account_deleted.html:9
 msgid ""
-"Thanks for coding with us. You're always welcome back: a new account takes a "
-"minute."
+"Thanks for coding with us. You're always welcome back: a new account takes a"
+" minute."
 msgstr ""
 "Bedankt om met ons te coderen. Je bent altijd welkom terug: een nieuw "
 "account maak je in een minuutje."
@@ -14380,8 +14525,8 @@ msgid ""
 "Your login, your contact details, your mail preferences, your applications "
 "and your background-check details."
 msgstr ""
-"Je login, je contactgegevens, je mailvoorkeuren, je aanvragen en de gegevens "
-"van je uittreksel uit het strafregister."
+"Je login, je contactgegevens, je mailvoorkeuren, je aanvragen en de gegevens"
+" van je uittreksel uit het strafregister."
 
 #: privacy/templates/privacy/delete_account.html:35
 msgid "Your login, your contact details and your mail preferences."
@@ -14389,8 +14534,8 @@ msgstr "Je login, je contactgegevens en je mailvoorkeuren."
 
 #: privacy/templates/privacy/delete_account.html:37
 msgid ""
-"These children are deleted with your account: their details, their own login "
-"if they have one, their belts and badges. The sessions they came to keep "
+"These children are deleted with your account: their details, their own login"
+" if they have one, their belts and badges. The sessions they came to keep "
 "counting, without their name."
 msgstr ""
 "Deze kinderen worden samen met je account verwijderd: hun gegevens, hun "
@@ -14406,16 +14551,16 @@ msgid ""
 "Your name on the sessions you helped run and on the belts and badges you "
 "awarded, and your profile on the dojos' team pages."
 msgstr ""
-"Je naam bij de sessies die je mee begeleidde en bij de gordels en badges die "
-"je uitreikte, en je profiel op de teampagina's van de dojo's."
+"Je naam bij de sessies die je mee begeleidde en bij de gordels en badges die"
+" je uitreikte, en je profiel op de teampagina's van de dojo's."
 
 #: privacy/templates/privacy/delete_account.html:44
 msgid ""
 "Your name on the sessions you helped run and on the belts and badges you "
 "awarded."
 msgstr ""
-"Je naam bij de sessies die je mee begeleidde en bij de gordels en badges die "
-"je uitreikte."
+"Je naam bij de sessies die je mee begeleidde en bij de gordels en badges die"
+" je uitreikte."
 
 #: privacy/templates/privacy/delete_account.html:47
 msgid "These children stay, with their other parent or guardian:"
@@ -14435,8 +14580,8 @@ msgstr "Een account verwijderen"
 #: privacy/templates/privacy/manage/delete.html:20
 msgid ""
 "Only for a request from the account holder, made by mail or post; families "
-"can also delete their account themselves from their account page. It happens "
-"right away and can't be undone."
+"can also delete their account themselves from their account page. It happens"
+" right away and can't be undone."
 msgstr ""
 "Alleen voor een vraag van de accounthouder zelf, per mail of per post; "
 "gezinnen kunnen hun account ook zelf verwijderen via hun accountpagina. Het "
@@ -14482,8 +14627,8 @@ msgid ""
 "If they asked for a copy too, <a href=\"%(export_url)s\">download their "
 "data</a> first."
 msgstr ""
-"Vroegen ze ook een kopie? <a href=\"%(export_url)s\">Download hun gegevens</"
-"a> dan eerst."
+"Vroegen ze ook een kopie? <a href=\"%(export_url)s\">Download hun "
+"gegevens</a> dan eerst."
 
 # | msgid "Meet the team"
 #: privacy/templates/privacy/manage/delete.html:33
@@ -14499,8 +14644,8 @@ msgstr "Een e-mailadres wijzigen"
 msgid ""
 "For a family that can't get into its old mailbox any more; families can "
 "change their address themselves from their account page. Check who's asking "
-"by other means first (a call, their children's details): whoever has the new "
-"mailbox gets the account."
+"by other means first (a call, their children's details): whoever has the new"
+" mailbox gets the account."
 msgstr ""
 "Voor een gezin dat niet meer in zijn oude mailbox kan; gezinnen kunnen hun "
 "adres zelf wijzigen op hun accountpagina. Controleer eerst op een andere "
@@ -14513,8 +14658,8 @@ msgid ""
 "the old address is told, and every session on the account ends. The page "
 "then offers them a new password."
 msgstr ""
-"We sturen een link naar het nieuwe adres. Zodra die geopend wordt, verandert "
-"het adres, krijgt het oude adres bericht en worden alle sessies van de "
+"We sturen een link naar het nieuwe adres. Zodra die geopend wordt, verandert"
+" het adres, krijgt het oude adres bericht en worden alle sessies van de "
 "account beëindigd. De pagina biedt dan een nieuw wachtwoord aan."
 
 #: privacy/templates/privacy/manage/privacy.html:12
@@ -14527,10 +14672,10 @@ msgid ""
 msgstr ""
 "Deze champions hebben al bijna twee jaar niet meer ingelogd. Hun account "
 "wordt opgeschoond op de getoonde datum, maar niet zolang ze champion zijn "
-"van een actieve dojo: de rol moet eerst naar een van de mentors van de dojo, "
-"of de dojo moet slapend worden. De mentors van de dojo kregen een melding op "
-"hun dashboard. Zodra de rol doorgegeven is, verdwijnt de champion van deze "
-"lijst."
+"van een actieve dojo: de rol moet eerst naar een van de mentors van de dojo,"
+" of de dojo moet slapend worden. De mentors van de dojo kregen een melding "
+"op hun dashboard. Zodra de rol doorgegeven is, verdwijnt de champion van "
+"deze lijst."
 
 #: privacy/templates/privacy/manage/privacy.html:19
 msgid "Last login"
@@ -14557,8 +14702,8 @@ msgstr "Dojo openen"
 msgid ""
 "When someone asks for a copy of their data, or to have it deleted, by mail "
 "or post, find their account here. The file holds everything the site keeps "
-"about the account and the children it's a guardian of, as the family gets it "
-"with Download my data on their account page. Send it only to the account's "
+"about the account and the children it's a guardian of, as the family gets it"
+" with Download my data on their account page. Send it only to the account's "
 "own email address."
 msgstr ""
 "Vraagt iemand per mail of per post een kopie van zijn gegevens, of om ze te "
@@ -14667,8 +14812,8 @@ msgid ""
 "sessions they came to and were offered."
 msgstr ""
 "Elk kind met een betrokkenheidsfase, uit de momentopname van afgelopen "
-"nacht: de fase, de hoofddojo en de provincie ervan, de leeftijdsgroep en het "
-"geslacht, met hoeveel sessies het kind bijwoonde en aangeboden kreeg."
+"nacht: de fase, de hoofddojo en de provincie ervan, de leeftijdsgroep en het"
+" geslacht, met hoeveel sessies het kind bijwoonde en aangeboden kreeg."
 
 #: reports/datasets/engagement.py:62
 msgid "Engagement stage"
@@ -14766,8 +14911,8 @@ msgid ""
 "Regular children next to those who stopped coming, with the sessions they "
 "came to and were offered in the last 180 days."
 msgstr ""
-"Vaste bezoekers naast de kinderen die niet meer komen, met de sessies die ze "
-"bijwoonden en aangeboden kregen in de laatste 180 dagen."
+"Vaste bezoekers naast de kinderen die niet meer komen, met de sessies die ze"
+" bijwoonden en aangeboden kregen in de laatste 180 dagen."
 
 #: reports/templates/reports/dojo/report_detail.html:5
 #: reports/templates/reports/report_detail.html:5
@@ -14796,16 +14941,16 @@ msgstr "Er zijn nog geen rapporten gedeeld met de dojo's."
 #: reports/templates/reports/partials/_viewer.html:9
 #, python-format
 msgid ""
-"%(counter)s child is left out: they're in a group of fewer than %(min)s even "
-"after merging small groups into \"Other\", so totals are that much lower."
+"%(counter)s child is left out: they're in a group of fewer than %(min)s even"
+" after merging small groups into \"Other\", so totals are that much lower."
 msgid_plural ""
 "%(counter)s children are left out: they're in groups of fewer than %(min)s "
 "even after merging small groups into \"Other\", so totals are that much "
 "lower."
 msgstr[0] ""
-"%(counter)s kind is weggelaten: het zit in een groep van minder dan %(min)s, "
-"ook nadat kleine groepen samengevoegd zijn tot \"Andere\". De totalen liggen "
-"dus zoveel lager."
+"%(counter)s kind is weggelaten: het zit in een groep van minder dan %(min)s,"
+" ook nadat kleine groepen samengevoegd zijn tot \"Andere\". De totalen "
+"liggen dus zoveel lager."
 msgstr[1] ""
 "%(counter)s kinderen zijn weggelaten: ze zitten in groepen van minder dan "
 "%(min)s, ook nadat kleine groepen samengevoegd zijn tot \"Andere\". De "
@@ -14841,8 +14986,8 @@ msgstr "Gegevensset: %(dataset)s, cijfers van %(time)s."
 #: reports/templates/reports/report_detail.html:20
 msgid ""
 "Drag columns into Group by and Split by, choose what to show under Columns, "
-"and pick a table or a chart at the top left. Then give the report a name and "
-"save it."
+"and pick a table or a chart at the top left. Then give the report a name and"
+" save it."
 msgstr ""
 "Sleep kolommen naar Groeperen op en Splitsen op, kies onder Kolommen wat je "
 "wilt tonen, en kies linksboven een tabel of een grafiek. Geef het rapport "
@@ -14966,29 +15111,29 @@ msgstr "Rapport verwijderd."
 #~ msgstr "Later versturen (optioneel)"
 
 #~ msgid ""
-#~ "Your dojo's team chooses who gets a place that frees up: nobody moves up "
-#~ "by itself."
+#~ "Your dojo's team chooses who gets a place that frees up: nobody moves up by "
+#~ "itself."
 #~ msgstr ""
 #~ "Het team van je dojo kiest wie een vrijgekomen plaats krijgt: niemand "
 #~ "schuift vanzelf op."
 
 #~ msgid ""
-#~ "A place that frees up goes to the child waiting longest. You can also "
-#~ "give a place yourself."
+#~ "A place that frees up goes to the child waiting longest. You can also give a"
+#~ " place yourself."
 #~ msgstr ""
-#~ "Een vrijgekomen plaats gaat naar het kind dat het langst wacht. Je kunt "
-#~ "ook zelf een plaats geven."
+#~ "Een vrijgekomen plaats gaat naar het kind dat het langst wacht. Je kunt ook "
+#~ "zelf een plaats geven."
 
 #~ msgid "Nobody is waiting."
 #~ msgstr "Niemand wacht."
 
 #, python-format
 #~ msgid ""
-#~ "A place is free at %(event)s and %(count)s children are waiting: give it "
-#~ "on the session's page."
+#~ "A place is free at %(event)s and %(count)s children are waiting: give it on "
+#~ "the session's page."
 #~ msgstr ""
-#~ "Er is een plaats vrij bij %(event)s en %(count)s kinderen wachten: geef "
-#~ "ze op de pagina van de sessie."
+#~ "Er is een plaats vrij bij %(event)s en %(count)s kinderen wachten: geef ze "
+#~ "op de pagina van de sessie."
 
 #, python-format
 #~ msgid "New team chat at %(dojo)s"
@@ -14996,8 +15141,8 @@ msgstr "Rapport verwijderd."
 
 #, python-format
 #~ msgid ""
-#~ "Mail the mail server refused, or that still couldn't be sent after "
-#~ "several tries, in the last %(days)s days."
+#~ "Mail the mail server refused, or that still couldn't be sent after several "
+#~ "tries, in the last %(days)s days."
 #~ msgstr ""
 #~ "E-mail die de e-mailserver weigerde, of die na enkele pogingen nog altijd "
 #~ "niet verstuurd kon worden, in de laatste %(days)s dagen."

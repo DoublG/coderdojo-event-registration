@@ -35,6 +35,15 @@ class User(AbstractUser):
         "Changed by the account holder on Sign-in security (accounts/login_links.py).",
     )
 
+    # A public sign-up's account waits for its address to be confirmed
+    # (accounts/activation.py, DATA_MODEL.md §33): inactive until the mailed
+    # link is opened. Tells such an account from one switched off by hand.
+    awaiting_confirmation = models.BooleanField(
+        default=False,
+        help_text="Signed up but the email address isn't confirmed yet: the account stays inactive until the "
+        "mailed link is opened, and is deleted 7 days after sign-up otherwise (accounts/activation.py).",
+    )
+
     must_change_password = models.BooleanField(
         default=False,
         help_text="Forces a password change on next login (e.g. set by an admin who reset it). "

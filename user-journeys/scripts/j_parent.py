@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     j.shot(
         "signup",
         "Create a family account",
-        "Self-service sign-up: the parent's details, one row per child (add more with “Add another child”), mail language and optional consents. No approval needed.",
+        "Self-service sign-up: the parent's details, one row per child (add more with “Add another child”), mail language and optional consents. No approval needed: the account is ready once the parent opens the link we mail to confirm the address.",
         max_h=2200,
     )
     j.login("guardian-5")
