@@ -1751,6 +1751,27 @@ class SecretLinksTests(TestCase):
         self.assertEqual(audit.status_code, 200)
         self.assertIn("Email message", [name for _pk, name in audit.context["types"]])
 
+    def test_a_link_never_goes_in_a_subject(self):
+        from .rendering import render
+
+        EmailTemplate.objects.create(
+            key="password_reset_test",
+            language="en-us",
+            category=MailCategory.SERVICE,
+            subject="Reset at {{ reset_url }}",
+            body="Open {{ reset_url }}",
+        )
+        subject, body = render("password_reset_test", "en-us", {"reset_url": self.reset})
+        self.assertEqual(subject, "Reset at [link hidden]")
+        self.assertIn(self.reset, body)  # the mail itself still works
+        mail = send(
+            make_family("fam", Ninja.GIRL), MailCategory.SERVICE, "password_reset_test", {"reset_url": self.reset}
+        )
+        self.assertNotIn("abc-123def", mail.subject)
+        self.client.force_login(self.admin)
+        search = self.client.get(reverse("manage_mail_log") + "?q=abc-123")
+        self.assertEqual(list(search.context["page"].object_list), [])
+
     def test_a_data_export_hides_them(self):
         from privacy.export import export_json
 
