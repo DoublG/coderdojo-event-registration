@@ -5,7 +5,7 @@ from django.utils.translation import gettext as _
 
 from accounts.models import User
 
-from .. import access
+from .. import access, push
 from ..models import PushSubscription
 from .base import ConversationError
 
@@ -75,7 +75,7 @@ def add_device(user: User, endpoint: str, p256dh: str, auth: str, user_agent: st
     with it). At most `MAX_DEVICES` per account: the oldest goes."""
     if not access.can_chat(user):
         raise ConversationError(_("Notifications are for the chat's users."))
-    if not endpoint.startswith("https://") or len(endpoint) > 1000:
+    if len(endpoint) > 1000 or not push.is_push_service(endpoint):
         raise ConversationError(_("This browser's push address isn't one we can use."))
     if not (_valid_key(p256dh, 65) and _valid_key(auth, 16)):
         raise ConversationError(_("This browser's push keys aren't ones we can use."))
