@@ -8,8 +8,9 @@
 # hash matches (MAINTENANCE.md, "Hash-checked installs").
 #
 # daphne and django-debug-toolbar are here even though they're dev tools:
-# website/settings.py lists both in INSTALLED_APPS unconditionally, so the
-# site can't start without them (the toolbar is inactive with DEBUG off).
+# website/settings.py lists both in INSTALLED_APPS with DEBUG on only, and a
+# production-like run with DEBUG on (or daphne picked as the app server in
+# the Level27 panel) still needs them installed.
 #
 # Direct dependencies:
 channels==4.3.2

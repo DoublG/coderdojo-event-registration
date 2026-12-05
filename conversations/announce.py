@@ -105,44 +105,20 @@ def announce_due(now: datetime | None = None) -> int:
 def _announce(
     deliveries: list[Delivery], participant: Participant | None, frequencies: dict[int, str], now: datetime
 ) -> int:
+    """One person's due deliveries in one chat: decided without a mail
+    (`_settled_without_mail`), or mailed together."""
     user = deliveries[0].user
     conversation = deliveries[0].message.conversation
     if user is None:
         return _announce_to_visitor(deliveries, now)
-    latest = max(d.message.created_at for d in deliveries)
-    if participant is not None and participant.last_read_at is not None and participant.last_read_at >= latest:
-        _decide(deliveries, Delivery.READ, now)
+    left = _settled_without_mail(deliveries, participant, frequencies, now)
+    if not left:
         return 0
-    mentioned = Mention.objects.filter(user=user, message__in=[d.message_id for d in deliveries]).exists()
-    if participant is not None and participant.is_muted(now) and not mentioned:
-        # A mention reaches them even in a muted chat.
-        _decide(deliveries, Delivery.NOT_NOTIFIED, now)
-        return 0
-    # A push reached one of their devices: mail is only the fallback.
-    pushed = [d for d in deliveries if d.pushed_at is not None]
-    if pushed:
-        _decide(pushed, Delivery.PUSHED, now)
-        deliveries = [d for d in deliveries if d.pushed_at is None]
-        if not deliveries:
-            return 0
-    announcements = conversation.kind == Conversation.ANNOUNCEMENTS
-    # Announcements are the dojo's news: no summary, the news choice and dojo mute apply.
-    if not announcements and frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY:
-        _decide(deliveries, Delivery.SUMMARY, now)
-        return 0
-    messages = [d.message for d in deliveries if not d.message.is_deleted]
+    messages = [d.message for d in left if not d.message.is_deleted]
     if not messages:
-        _decide(deliveries, Delivery.READ, now)
+        _decide(left, Delivery.READ, now)
         return 0
-    from_team = messages[0].side == Side.TEAM
-    if announcements:
-        category, template = MailCategory.DOJO_NEWS, "chat_announcements"
-    elif conversation.is_group:
-        category, template = MailCategory.MESSAGES, "chat_group_messages"
-    elif conversation.is_team_chat:
-        category, template = MailCategory.MESSAGES, "chat_team_messages"
-    else:
-        category, template = MailCategory.MESSAGES, "chat_messages"
+    category, template = _mail_kind(conversation)
     reply_to = reply_address_for_chat(user, conversation)
     mail = send(
         user,
@@ -152,17 +128,57 @@ def _announce(
             "reply_by_mail": bool(reply_to),
             "dojo_name": conversation.dojo.name,
             "chat_title": _title_for(conversation, user),
-            "from_team": from_team,
+            "from_team": messages[0].side == Side.TEAM,
             "messages": _message_lines(messages),
             "chat_url": _chat_url(conversation),
             "settings_url": settings.SITE_URL + reverse("chat_settings"),
         },
-        idempotency_key=f"chat:{conversation.pk}:{user.pk}:{deliveries[0].pk}",
+        idempotency_key=f"chat:{conversation.pk}:{user.pk}:{left[0].pk}",
         dojo=conversation.dojo,
         reply_to=reply_to,
     )
-    _decide(deliveries, Delivery.MAILED, now, mail)
+    _decide(left, Delivery.MAILED, now, mail)
     return int(mail.status == EmailMessage.Status.PENDING)
+
+
+def _settled_without_mail(
+    deliveries: list[Delivery], participant: Participant | None, frequencies: dict[int, str], now: datetime
+) -> list[Delivery]:
+    """Decides what needs no mail (read in time, muted, pushed, in tonight's
+    summary) and returns what's left to mail."""
+    user = deliveries[0].user
+    conversation = deliveries[0].message.conversation
+    latest = max(d.message.created_at for d in deliveries)
+    if participant is not None and participant.last_read_at is not None and participant.last_read_at >= latest:
+        _decide(deliveries, Delivery.READ, now)
+        return []
+    if participant is not None and participant.is_muted(now):
+        # A mention reaches them even in a muted chat.
+        if not Mention.objects.filter(user=user, message__in=[d.message_id for d in deliveries]).exists():
+            _decide(deliveries, Delivery.NOT_NOTIFIED, now)
+            return []
+    # A push reached one of their devices: mail is only the fallback.
+    pushed = [d for d in deliveries if d.pushed_at is not None]
+    if pushed:
+        _decide(pushed, Delivery.PUSHED, now)
+        deliveries = [d for d in deliveries if d.pushed_at is None]
+    # Announcements are the dojo's news: no summary, the news choice and dojo mute apply.
+    daily = user is not None and frequencies.get(user.pk, ChatSettings.EACH) == ChatSettings.DAILY
+    if deliveries and daily and conversation.kind != Conversation.ANNOUNCEMENTS:
+        _decide(deliveries, Delivery.SUMMARY, now)
+        return []
+    return deliveries
+
+
+def _mail_kind(conversation: Conversation) -> tuple[str, str]:
+    """(mail category, template) for a chat's mail."""
+    if conversation.kind == Conversation.ANNOUNCEMENTS:
+        return MailCategory.DOJO_NEWS, "chat_announcements"
+    if conversation.is_group:
+        return MailCategory.MESSAGES, "chat_group_messages"
+    if conversation.is_team_chat:
+        return MailCategory.MESSAGES, "chat_team_messages"
+    return MailCategory.MESSAGES, "chat_messages"
 
 
 def _announce_to_visitor(deliveries: list[Delivery], now: datetime) -> int:

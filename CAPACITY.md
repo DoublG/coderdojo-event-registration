@@ -12,8 +12,13 @@ from `loadtest/results/`.
 
 **In short:**
 
-- **The database grows by about 350 MB a year** at 100 dojos and 6,000 families (1.6 GB after five
-  years). Two thirds of that is the mail log. Since 3 October 2026 a mail's text is cleared 12 months after
+- **Measured again with the chat on 4 December 2026** ([With the chat](#with-the-chat-4-december-2026)):
+  response times under load unchanged (300 users: 32 ms median, 110 ms at the 95th percentile); the
+  database grows faster (below); three problems found and fixed: Celery's per-child memory limit on
+  production is too tight (**raise it to 180000 in Level27's panel**), `/metrics/` counted memory of
+  processes that had stopped, and opening a dojo's Announcements was slow (557 to 148 ms).
+- **The database grows by about 480 MB a year** at 100 dojos and 6,000 families (2.46 GB after five
+  years; 350 MB a year and 1.6 GB before the chat and its mail). Two thirds of that is the mail log. Since 3 October 2026 a mail's text is cleared 12 months after
   it was sent, as the privacy register promises: about a quarter less after five years (the last column below).
 - **Uploads are guarded since 30 September 2026:** at most 10 MB (and 40 megapixels for an image),
   images made smaller and stripped of every piece of metadata (a phone photo's GPS position, for one),
@@ -102,9 +107,15 @@ child), plus 6 new-sessions digests, 6 organisation campaigns, 6 dojo mailings, 
 
 | Scenario | After 1 year | After 3 years | After 5 years | 5 years, mail text cleared after 12 months |
 |---|---:|---:|---:|---:|
-| `today` | 165 MB | 467 MB | 768 MB | 585 MB |
-| `growth` | 350 MB | 1.0 GB | 1.64 GB | 1.25 GB |
-| `stretch` | 829 MB | 2.38 GB | 3.95 GB | 3.02 GB |
+| `today` | 300 MB | 755 MB | 1.18 GB | 902 MB |
+| `growth` | 600 MB | 1.52 GB | 2.46 GB | 1.84 GB |
+| `stretch` | 1.28 GB | 3.42 GB | 5.56 GB | 4.18 GB |
+
+Since 4 December 2026 with the chat (`monitoring.capacity.chat_volumes`: 40% of families chatting, the
+dojos' team channels, Announcements, visitor chats) and its mail: 285,000 mails a year in `growth` instead
+of 189,000. The chat's own tables stay level after the first year (messages are removed after
+`MESSAGES_RETENTION_DAYS`): 82 MB in `growth`, mostly the deliveries (who was told about each message).
+Before the chat (30 September 2026): 350 MB, 1.0 GB, 1.64 GB and 1.25 GB for `growth`.
 
 **Where it goes** (growth scenario, after 5 years): mail log 1.15 GB (70%), audit log 289 MB (18%),
 engagement changes 52 MB, bookings with their pathways 54 MB, badges 24 MB, consents 13 MB; everything
@@ -239,7 +250,53 @@ Plan **2 GB** for the account. With 2 web workers: about 1.3 GB at peak, but see
 MySQL isn't in this budget: on Level27 it runs separately (to confirm, see
 [Questions for Level27](#questions-for-level27)).
 
-**Celery's per-child limit.** This section's measurements used `--max-memory-per-child 200000` (200 MB,
+**Celery's per-child limit: raise it to 180000** (4 December 2026). A Celery child that has loaded the site
+now sits at 152–155 MiB RSS before it has done anything, against production's 156 MiB
+(`--max-memory-per-child 160000`, in KiB). Under load (300 users, the dispatcher every 10 seconds) a child
+went past it after almost every task: with 160000 the workers replaced their children **5 times in 3
+minutes**. A replacement is cheap (the new child is forked from the parent, which already holds Django),
+but the child's database and Redis connections and whatever its tasks import later start over each time,
+and the 100-task recycle is meant to be what renews a child. In a 14-minute run of the same load with the
+limit out of the way (220000), the children **peaked at 162 MiB**: no replacement for memory, one by the
+100-task recycle. **180000** (176 MiB) is the smallest round limit above that peak with some room. Not
+more: the component's own limit (`memory.high` 512 MiB, where the kernel throttles and swaps; killed at
+563 MiB) holds five processes that use 411 MiB idle (`DATA_MODEL_MAILING.md`), and every MiB a child may
+keep counts twice (two children). At 180000 two grown children add at most about 42 MiB (about 453 MiB);
+at 220000 it would be about 120 MiB, past 512, which is why 200000 was lowered to 160000 on 7 October 2026.
+**To do on production:** change `--max-memory-per-child 160000` to `180000` in both commands of Level27's
+*celery* worker component (`LEVEL27_DEPLOYMENT.md`), then watch the Celery role's `process_memory_bytes`
+and the worker log's "exceeded memory limit" lines for a week.
+
+**What a child's memory is, and what was cut from it** (4 December 2026). The limit compares the child's
+*peak RSS* (billiard reads `ru_maxrss`, since psutil isn't installed), and RSS counts the pages a forked
+child still shares with its parent. Of an idle child's 152 MiB only **15 MiB were its own**; 137 MiB were
+the site the parent had loaded before forking, which the component's memory (`memory.high`) counts once,
+not per child. So the limit really reads "the whole loaded site plus what one task adds", and making the
+loaded site smaller gives the tasks room. Two things were loaded that a worker never uses:
+Celery's Django fixup ran Django's system checks at start-up, which import the whole URLconf (every view,
+the API, the admin): skipped now (`CELERY_SKIP_CHECKS`, set in `website/celery.py`; `manage.py check` still
+runs in the deploy and in CI). And `daphne` and the debug toolbar were in `INSTALLED_APPS` with DEBUG off
+too: daphne's app imports its server (Twisted, Autobahn, pyOpenSSL), the toolbar `django.test` and jinja2;
+both are now there with DEBUG on only (production serves with gunicorn and uvicorn). Measured on a real
+`mailing` worker with DEBUG off and five of the scheduled jobs (MiB; *own* is the child's private memory,
+USS from `/proc/<pid>/smaps_rollup`):
+
+| Child | RSS idle | Own idle | RSS after the jobs | Own after the jobs |
+|---|---:|---:|---:|---:|
+| Before | 152 | 15 | 176 | 47 |
+| Without the start-up checks | 136 | 15 | 165 | 49 |
+| Also without daphne and the toolbar (now) | **123** | 16 | **151** | 49 |
+
+A web process (Django and the URLconf, as a gunicorn worker loads them) went from 120–123 to **103 MiB**
+(RssAnon), each of the web workers. The development figures include numpy, which Autobahn imports when it's
+installed (the dev requirements have it, production's don't), so production saves about 6 MiB less per
+process. `gc.freeze()` before forking was already there (`website/celery.py`) and adds nothing here. What
+the jobs add is the peak during a job that the allocator keeps, not data kept: after the five jobs only 1.2
+MB of Python objects were left in the child; nearly all of the growth is the engagement rebuild (27 MiB on
+the dev data). At 180000 that leaves a child about 50 MiB above its new start instead of about 24.
+The history:
+
+This section's earlier measurements used `--max-memory-per-child 200000` (200 MB,
 compared with the child's peak RSS after each task). **Production's actual worker component commands use
 `--max-memory-per-child 160000`** (156 MB; confirmed 8 Oct 2026 by reading the commands Level27 runs,
 `~/.worker/*`) — lower than what was measured here, not 200 MB. An idle child sits at 143–148 MB RSS, so
@@ -284,6 +341,38 @@ clicks. Times in milliseconds.
   connections (all 151 in use), and the sessions overbooked.
 - 62 requests a second is far more than the site sees today: it's roughly 300 people clicking around at
   the same moment.
+
+### With the chat (4 December 2026)
+
+The same mixed load with the chat in it (families open their dojo chat, the team its chats list), on a
+`growth` database after one year (`seed_scale` now also makes chats, sign-up questions and session
+invitations), 4 web workers. Before and after the three fixes below (the Celery limit, the stale memory
+reports, the Announcements page) and the complexity refactors (`CODING_STANDARDS.md`):
+
+| Run | Requests | Refused | p50 | p95 | p99 | MySQL connections at most | Celery memory (/metrics/) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 300 users, no cap | 15,646 → 15,590 | 1 → 2 | 32 → 33 ms | 110 → 110 ms | 240 → 230 ms | 9 → 9 | 1,294 → 492 MB |
+| 300 users, cap 25 | 11,628 → 11,649 | 0 → 0 | 32 → 33 ms | 110 → 110 ms | 250 → 240 ms | 11 → 10 | 1,599 → 471 MB |
+| 300 users, cap 8 (production's) | 11,421 → 11,713 | 0.85% → 1.18% | 31 → 32 ms | 100 → 110 ms | 230 → 230 ms | 8 → 11 | 1,223 → 472 MB |
+| Rush of 500, cap 25 | 46,905 → 51,646 | 35% → 39% | 240 → 220 ms | 360 → 350 ms | 470 → 440 ms | 77 → 82 | 1,319 → 470 MB |
+| Rush of 500, cap 8 | 46,052 → 47,938 | 34% → 34% | 67 → 65 ms | 140 → 140 ms | 450 → 440 ms | 26 → 26 | 1,482 → 473 MB |
+
+- **Response times are those of October**, the chat included: the chat pages are as light as the others.
+  The refusals in a rush are the cap doing its work (a quick "busy" answer, no errors, no overbooking);
+  cap 8's 1% under ordinary heavy load is within the run-to-run spread (October: 1.3–1.9%).
+- **Celery memory on /metrics/ was wrong**, 1.2–1.6 GB: a replaced Celery child (or a restarted web worker)
+  left its report in Redis for up to 150 seconds, and the reports were added up. Now a child removes its
+  own report when it exits (`monitoring.celery_signals`), and `/metrics/` leaves out the report of a process
+  on the same machine that's gone (`monitoring.recorder`). Measured per process with `/proc`, the
+  component held 450–490 MB both times; the web workers' sum came down the same way (up to 1.56 GB to
+  715–850 MB).
+- **Opening a dojo's Announcements took 557 ms** with 67 families in it, against 95 ms without the live
+  updates: reading marked the chat read and told every reader's open chat app, one Redis round trip per
+  family, and every family was told when one family read. Now only the other side is told (the team, never
+  the other families) and the messages go out together (`conversations.services._broadcast`): **148 ms**
+  (93 ms without the live updates, 64 families). `conversations.tests.AnnouncementTests` checks both.
+- **Celery's per-child limit** was too tight for the site as it is now: see
+  [Memory per component](#memory-per-component).
 
 ## Capping requests per web worker
 
@@ -477,9 +566,9 @@ From the measurements on this page and production's limits, scenario by scenario
 
 | Limit on production | `growth`, 5 years | `stretch`, 5 years | Basis |
 |---|---|---|---|
-| Database size (about 5 GB, read off Level27's panel) | 1.25 GB (25%) | 3.0 GB (**60%**) | projection, mail text cleared after 12 months |
+| Database size (about 5 GB, read off Level27's panel) | 1.84 GB (37%) | 4.18 GB (**84%**) | projection with the chat (4 Dec 2026), mail text cleared after 12 months; 1.25 GB and 3.0 GB before |
 | Celery memory (about 512 MB) | 380 to 410 MB | about 383 MB | **measured on production**: the batched rebuild at stretch, a campaign of 7,145 mails |
-| Sending mail (120 a minute, our own setting) | about 520 mails a day | about 1,240 a day, 10 minutes of sending | scenario × measured speed |
+| Sending mail (120 a minute, our own setting) | about 780 mails a day (with the chat's) | about 1,740 a day, 15 minutes of sending | scenario × measured speed |
 | Database connections (32) and web traffic | well under | probably under | measured at `growth` after 1 year; `stretch` estimated |
 
 - **No limit is reached in the `growth` scenario.** In `stretch` probably none either, but there it's
@@ -494,8 +583,9 @@ From the measurements on this page and production's limits, scenario by scenario
   against the stretch copy, after raising the login limiter for one address and agreeing the rush with
   Level27); the database limit is read off the panel; Level27's mail server limits and backup space are
   unknown ([Questions for Level27](#questions-for-level27)).
-- **The first limit to come into view is the database size** at `stretch` (60%), and only as long as mail
-  text keeps being cleared after 12 months.
+- **The first limit to come into view is the database size** at `stretch` (84% with the chat, 60% before
+  it), and only as long as mail text keeps being cleared after 12 months. At that size, ask Level27 for more
+  database space or shorten how long a mail's text is kept.
 - **Early warning:** the daily `CapacitySample` and `manage.py capacity_report` follow the database's size
   and projection, Level27's panel the Celery memory: a sharp rise shows months ahead.
 
@@ -772,6 +862,22 @@ In order of urgency.
 10. *Development only:* two copies of both Celery workers were running in the devcontainer (one pair from an
    earlier `start.sh`), so every scheduled job ran twice. Stopped on 30 September;
    `pgrep -af "celery -A website worker"` should show five processes.
+11. **Celery's per-child limit is too tight** (Celery, 4 December 2026). An idle child is at 152–155 MiB
+   against production's 156 MiB, so under load the children were replaced after almost every task.
+   **To do on production:** `--max-memory-per-child 180000` in both commands of the *celery* worker
+   component in Level27's panel ([Memory per component](#memory-per-component)): above the 162 MiB the
+   children peaked at under load, and still inside the component's 512 MiB with two grown children.
+   Most of a child's RSS is shared with its parent: workers now skip Django's start-up checks, and
+   daphne and the debug toolbar load only with DEBUG on, so an idle child is at 123 MiB (fixed on
+   4 December 2026, [Memory per component](#memory-per-component)).
+12. **`/metrics/` added up memory of stopped processes** (monitoring). **Fixed on 4 December 2026:** a
+   Celery child removes its report when it exits, and reports of processes that are gone are left out;
+   Celery showed 1.2–1.6 GB under load, really about 450 MB.
+13. **A dojo's Announcements were slow to open** (chat, load). **Fixed on 4 December 2026:** 557 to 148 ms
+   with 67 families; reading no longer tells the other families, and the live updates go out together.
+14. **The database grows faster with the chat** (growth): `stretch` reaches 84% of the 5 GB database
+   after five years (60% before). Watch the daily `CapacitySample`; at about 70%, ask Level27 for more
+   space or keep mail text shorter than 12 months.
 
 ## Watching production
 
@@ -923,18 +1029,23 @@ python manage.py capacity_report --json --years 5 > loadtest/results/capacity-$(
 export DB_NAME=test_capacity DEBUG=false SILK=false SECURE_COOKIES=false EMAIL_HOST= \
        REDIS_CACHE_DB=4 REDIS_CHANNELS_DB=5 CELERY_BROKER_DB=6 MAILING_BOUNCE_IMAP_HOST= METRICS_TOKEN=loadtest
 gunicorn -k uvicorn.workers.UvicornWorker main:app -b 127.0.0.1:8001 -w 4 &
-celery -A website worker -n periodic-load@%h -Q periodic -c 1 -B --scheduler django_celery_beat.schedulers:DatabaseScheduler --max-tasks-per-child 100 --max-memory-per-child 160000 &
-celery -A website worker -n mailing-load@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 160000 &
+celery -A website worker -n periodic-load@%h -Q periodic -c 1 -B --scheduler django_celery_beat.schedulers:DatabaseScheduler --max-tasks-per-child 100 --max-memory-per-child 180000 &
+celery -A website worker -n mailing-load@%h -Q celery -c 1 --max-tasks-per-child 100 --max-memory-per-child 180000 &
 
 # 4. Load, sampling /metrics/ as it goes; the names are the ones loadtest/charts.py draws
-python manage.py shell -c "exec(open('loadtest/prepare.py').read())" > /tmp/loadtest.json
+python manage.py shell --no-imports -c "exec(open('loadtest/prepare.py').read())" > /tmp/loadtest.json
 export LOCUST=<venv>/bin/locust LOADTEST_HOST=http://coolregistration.localhost:8001 \
        LOADTEST_DATA=/tmp/loadtest.json LOADTEST_OUT=loadtest-out LOADTEST_WORKERS=4
-LOADTEST_LABEL="4 workers, 300 users" loadtest/run.sh D300w4 300 20 4m
+#   gunicorn.conf.py's cap is production's (8 per worker): LOADTEST_LIMIT only labels a run, so
+#   restart gunicorn with UVICORN_LIMIT_CONCURRENCY=<cap> before each run (100000 for "no cap"), and
+#   between two rushes delete the rush sessions' registrations so each starts empty.
+LOADTEST_LABEL="4 workers, 300 users" loadtest/run.sh D300w4 300 20 4m              # cap 100000
 LOADTEST_CLOSE=1 LOADTEST_LIMIT=25 LOADTEST_LABEL="300 users, cap 25" loadtest/run.sh M-l25 300 20 3m
 LOADTEST_CLOSE=1 LOADTEST_LIMIT=25 LOADTEST_LABEL="Rush, cap 25" loadtest/run.sh G-rush-l25 500 50 2m rush
-#   (for "no cap" or another cap, restart gunicorn with UVICORN_LIMIT_CONCURRENCY=...; between two
-#    rushes, delete the rush sessions' registrations so each starts empty)
+LOADTEST_CLOSE=1 LOADTEST_LIMIT=8 LOADTEST_LABEL="300 users, cap 8 (production's)" loadtest/run.sh M-l8 300 20 3m
+LOADTEST_CLOSE=1 LOADTEST_LIMIT=8 LOADTEST_LABEL="Rush, cap 8 (production's)" loadtest/run.sh G-rush-l8 500 50 2m rush
+#   Restarting gunicorn leaves the old workers' memory reports in /metrics/ for up to 150 s: read a
+#   run's memory from its second half, or per process from /proc/<pid>/smaps_rollup.
 
 # 5. The summary and the charts (commit loadtest/results/ and loadtest/charts/)
 python3 loadtest/summarize.py loadtest-out > loadtest/results/$(date +%F).json

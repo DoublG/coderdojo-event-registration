@@ -35,11 +35,17 @@ DURATION_BUCKETS_MS = (50, 100, 250, 500, 1000, 2500, 5000)
 # Each process reports its memory every PROCESS_REPORT_EVERY seconds from a
 # small thread of its own, and the report expires after PROCESS_TTL: a
 # process that's gone (a restart, a recycled Celery child) drops out of the
-# totals within that time, and one that exits cleanly removes its report.
+# totals within that time, and one that exits cleanly removes its report. A
+# Celery child exits without running atexit (os._exit), so it removes its
+# report from Celery's own signal (stop_reporting), and a report of a process
+# that no longer runs on this host is left out of the totals at once: under
+# --max-memory-per-child children come and go, and their reports summed with
+# the live ones made Celery look three times its size (CAPACITY.md).
 PROCESS_REPORT_EVERY = 60
 PROCESS_TTL = 150
 
 _reporting_pid: int | None = None
+_reporting_role: str | None = None
 # What the request being handled in this thread did, for record_request():
 # the middleware starts it (begin_request) and reads it back (end_request).
 # Django runs a request's synchronous middleware and view in one thread.
@@ -104,17 +110,38 @@ def _keep_reporting(role: str) -> None:
 def start_reporting(role: str) -> None:
     """Report this process's memory now and then every minute, once per
     process (a forked child starts its own). Cheap to call on every request."""
-    global _reporting_pid
+    global _reporting_pid, _reporting_role
     if _reporting_pid == os.getpid() or not enabled():
         return
-    _reporting_pid = os.getpid()
+    _reporting_pid, _reporting_role = os.getpid(), role
     report_process(role)
     threading.Thread(target=_keep_reporting, args=(role,), daemon=True, name="metrics-memory").start()
     atexit.register(_forget, role)
 
 
+def stop_reporting() -> None:
+    """This process is about to exit: remove its report now (a Celery
+    child, which skips atexit)."""
+    if _reporting_pid == os.getpid() and _reporting_role is not None:
+        _forget(_reporting_role)
+
+
+def _gone(host: str, pid: int) -> bool:
+    """Whether a process of this host has exited (a report from another
+    host can't be checked here: it waits for its expiry)."""
+    if host != socket.gethostname():
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    return False
+
+
 def processes() -> list[dict[str, Any]]:
-    """Every process that reported in the last PROCESS_TTL:
+    """Every process that reported in the last PROCESS_TTL and still runs:
     [{"role", "host", "pid", "rss", "pss", "max_rss", "at"}]."""
     found: list[dict[str, Any]] = []
     connection = _redis()
@@ -123,6 +150,8 @@ def processes() -> list[dict[str, Any]]:
         if value is None:
             continue
         role, host, pid = key.decode()[len(PROCESS_KEY_PREFIX) :].split(":", 2)
+        if _gone(host, int(pid)):
+            continue
         found.append({"role": role, "host": host, "pid": int(pid), **json.loads(value)})
     return found
 

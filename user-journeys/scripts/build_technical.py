@@ -666,6 +666,11 @@ component needs: measured on 30 September 2026 in the devcontainer, on a databas
 full report, with the method and how to measure again, is <code>CAPACITY.md</code>; the charts come from
 <code>loadtest/charts.py</code>. The caching work was measured on 1 October 2026, the old and the new code with the same
 runs.</p>
+<p><b>Measured again on 4 December 2026, with the chat</b> (and 285,000 mails a year): response times unchanged
+(300 users: 32 ms median, 110 ms at the 95th percentile, 230 ms at the 99th), the rushes as safe as before. Three
+problems were found and fixed: Celery's per-child limit was too tight (below, "Memory"), <code>/metrics/</code>
+added up the memory of processes that had stopped (Celery showed 1.2&ndash;1.6 GB, really about 470 MB), and
+opening a dojo's Announcements told every family's open chat app, one at a time (557 ms, now 148 ms).</p>
 <h2>How it was measured</h2>
 <ul>
 <li><code>manage.py seed_scale</code> fills a separate <code>test_</code> database with a scenario's data, from rendered
@@ -770,9 +775,12 @@ booking clears it so the places left stay right. Redis grew by 0.2 MB.</li>
 <tr><td>Redis (cache, Channels, broker)</td><td>3 MB</td><td>5 MB</td></tr>
 <tr><td><b>Total</b></td><td><b>0.9 GB</b></td><td><b>about 1.45 GB: plan 2 GB</b></td></tr>
 </table>
-<p>The mailing worker's child reaches 300 MB during the nightly rebuild and is then replaced
-(<code>--max-memory-per-child</code>, 200 MB); measured before 3 October 2026, when the rebuild's own peak went from
-132 to 35 MB (section 16, "Memory per function"), so that peak should now be lower; a campaign launch stays at 160 MB because audiences are queued in chunks.
+<p>A Celery child that has loaded the site is at 152&ndash;155 MiB before its first task (4 December 2026, with the
+chat). Production's per-child limit, <code>--max-memory-per-child 160000</code> (156 MiB), was therefore reached after
+almost every task under load: 5 replacements in 3 minutes. Under the same load the children peaked at 162 MiB, so
+the limit goes to <b>180000</b> (176 MiB) in Level27's panel: above that peak, and with two grown children the
+component stays under its own 512 MiB (411 MiB idle). The nightly rebuild works in batches since 8 October 2026; a
+campaign launch queues its audience in chunks.
 Mail goes out at 120 a minute by design: a campaign to 6,600 families takes about 55 minutes, with booking mail
 ahead of it. Since 2 October 2026 a booking confirmation sent during a campaign waits about 16 seconds instead of two
 minutes: the dispatcher keeps only two batches in flight (the broker sends first in, first out, so everything claimed
@@ -781,8 +789,12 @@ ahead was a wait), and a campaign is queued 200 accounts per task, each queueing
 <h2>Database growth</h2>
 {chart("database-growth", "Projected size per scenario; dashed: mail text cleared after 12 months.")}
 <ul>
-<li>About 350 MB a year in the growth scenario, 1.6 GB after five years. 70% is the mail log: every mail keeps its
-rendered text. Clearing it after 12 months, as the privacy register already says, saves about a quarter.</li>
+<li>About 480 MB a year in the growth scenario, 2.46 GB after five years (with the chat and its mail, 4 December
+2026; 350 MB a year before). 75% is the mail log: every mail keeps its rendered text. Clearing it after 12 months,
+as the retention job does since 3 October 2026, saves about a quarter: 1.84 GB. The chat's own tables stay level
+(messages are removed after a set time): 82 MB.</li>
+<li>Against production's database of about 5 GB: 37% after five years in <code>growth</code>, 84% in
+<code>stretch</code> (60% before the chat). The database size is the first limit to come into view.</li>
 <li>Accounts, children and bookings are anonymised, never deleted, so those tables only grow; the audit log is the
 second-largest (525 bytes an entry).</li>
 </ul>
@@ -790,7 +802,7 @@ second-largest (525 bytes an entry).</li>
 <h2>Disk and uploads</h2>
 <table>
 <tr><th>On disk</th><th>Size</th></tr>
-<tr><td>Database, binary logs, backups</td><td>1.6 GB after five years, plus tens of MB of logs and a copy per backup</td></tr>
+<tr><td>Database, binary logs, backups</td><td>2.46 GB after five years (1.84 GB with mail text cleared), plus tens of MB of logs and a copy per backup</td></tr>
 <tr><td>Uploaded images (<code>media/</code>)</td><td>about 70 MB a year, made smaller when saved (0.8 GB as uploaded)</td></tr>
 <tr><td>Standard images</td><td>a few MB: copied once, shared by every row that uses one</td></tr>
 <tr><td>Code releases (5 kept), Python packages</td><td>7 MB a release, 236 MB</td></tr>
@@ -832,7 +844,8 @@ section(
     "Coding standards and quality",
     f"""
 <p class='lede'>How code is written, checked and measured: the standards, the linting setup, the tests and what they
-cover, how complex the code is and how much memory each function uses. Measured on 2 and 3 October 2026; the full
+cover, how complex the code is and how much memory each function uses. Measured on 4 December 2026, with the chat
+(the October figures where a change is shown); the full
 versions, with how to measure again, are <code>CODING_STANDARDS.md</code> and <code>MEMORY_PROFILE.md</code>, and the
 conventions themselves are in <code>CLAUDE.md</code>.</p>
 
@@ -857,8 +870,9 @@ flake8-django and pyupgrade; the formatter decides the style (119 characters, do
 <li>The devcontainer's editor lints as you type and formats on save with the same Ruff.</li>
 <li>CI: Ruff, the security rules, <code>pip-audit</code>, <code>manage.py check --deploy</code>, <code>mypy</code> and
 CodeQL in <b>Code audit</b>; missing migrations and the whole suite in <b>Tests</b>.</li>
-<li>Gated since 2 October 2026: no function over complexity 20 (Ruff <code>C901</code>, seed code excepted) and the
-layers between the apps (<code>lint-imports</code>). Not gated, on purpose: a minimum coverage. It's measured.</li>
+<li>Gated: no function over complexity 20, seed code excepted (since 4 December 2026 counted as radon counts it,
+<code>quality/complexity_gate.py</code>, next to Ruff's <code>C901</code>, which counts fewer paths and let ten
+functions through) and the layers between the apps (<code>lint-imports</code>). Not gated, on purpose: a minimum coverage. It's measured.</li>
 <li><b>Type checking, gradually</b> (since 6 October 2026): mypy with django-stubs' Django plugin checks the service
 modules every view calls (seven to start: onboarding, the team rules, awards, sign-ups, the mail engine and its queue
 actions, retention), fully annotated; views, forms and tests stay unannotated. Its first run found a timestamp compared
@@ -870,7 +884,7 @@ every journey page, in both themes and at 320px wide, runs from the host (<code>
 </ul>
 
 <h2>Tests</h2>
-<p>1,191 tests (13,700 lines of test code for 26,200 lines of code, 6 October 2026). Routes are tested for status, template,
+<p>1,704 tests (19,900 lines of test code for 38,800 lines of code, 4 December 2026). Routes are tested for status, template,
 gating and the database effect of a POST; services with their refusals; concurrency with real threads. About
 twenty <b>guard tests</b> fail on new code that forgets a rule: privacy classification, export coverage, an
 audit-log decision, a usable admin, <code>__str__</code> without queries, translated form texts, security headers
@@ -882,8 +896,9 @@ failures on the failing line.</p>
 <table>
 <tr><th>Covered well</th><th>Not covered</th></tr>
 <tr><td>The business rules and their services (registrations, teams, awards, onboarding, mail, privacy, sign-in),
-every page's gating, the API, monitoring, every guard rule: the site's own code at 94%, most apps at 91–99%.</td>
-<td>Seeders and import commands (51%, development only); refusals of some rules (<code>dojos/team.py</code>,
+every page's gating, the API, monitoring, every guard rule: the site's own code at 93% (94% in October), the chat
+at 89%, most apps at 91–99%.</td>
+<td>Seeders and import commands (52%, development only); refusals of some rules (<code>dojos/team.py</code>,
 <code>accounts/invitations.py</code>); two segment attributes; admin actions; outside-service failures; the ASGI
 routing glue; one-line task wrappers.</td></tr>
 </table>
@@ -895,27 +910,38 @@ routing glue; one-line task wrappers.</td></tr>
     }
 
 <h2>Complexity</h2>
-<p>An average complexity of 3.2; every module ranks A for maintainability. The site's six functions over 20 were
-split on 2 October 2026 (the privacy registry's validation, the engagement rebuild and its metrics, the erasure's
-collection, <code>event_signup</code>, <code>dojo_team_action</code>): only seed code is over 20 now, and Ruff fails any
-new function that is. The three large views modules became packages by area.</p>
+<p>An average complexity of 3.41 over 2,230 functions (3.2 in October). With the chat, the report settings and the
+sign-up questions, ten functions of the site had grown past 20 (<code>conversations.queries.bubbles</code> to 51):
+Ruff's <code>C901</code> doesn't count <code>and</code>/<code>or</code>, comprehensions or conditional expressions, so it
+let them through. They were split on 4 December 2026, the behaviour unchanged and the whole suite as the check
+(<code>bubbles</code> 51 to 2, the report settings' <code>to_viewer</code> 31 to 10, the chat list 29 to 9); the
+highest of the site is now 20, and a gate that counts as radon does fails any new one. The chat's views became a
+package by area, as the three large views modules did in October, and so did its services and queries
+(1,560 and 910 lines, both ranked C for maintainability): every module of the site ranks A again.</p>
 {chart("complexity-ranks", "Cyclomatic complexity of every function (radon).", QUALITY_CHARTS)}
-{chart("most-complex", "The most complex functions; over 20 fails the lint, seed code excepted.", QUALITY_CHARTS)}
+{
+        chart(
+            "most-complex",
+            "The most complex functions; over 20 fails the Code audit, seed code excepted.",
+            QUALITY_CHARTS,
+        )
+    }
 
 <h2>Memory per function</h2>
-<p>Measured on 3 October 2026 by <code>quality/memory_profile.py</code>: every page (as the account that would open
-it) and every background job, run once on a <code>seed_scale</code> database of a year's growth (8,962 children,
-29,400 bookings, 188,926 mails) with production's settings. Python's <code>tracemalloc</code> counts the allocations
+<p>Measured on 4 December 2026 (the October figures where a change is shown) by <code>quality/memory_profile.py</code>:
+every page (as the account that would open it), the commonest writes and every background job, run once on a
+<code>seed_scale</code> database of a year's growth (8,962 children, 29,400 bookings, 285,533 mails, 42,388 chat
+messages) with production's settings. Python's <code>tracemalloc</code> counts the allocations
 and <code>sys.monitoring</code> reports when each of the site's own functions starts and returns, so every function
 gets its <b>peak</b> (the most memory a call needs, with what it calls), its <b>own peak</b> (without the site's
 functions it calls: where to change it) and what it <b>keeps</b> after returning. Only Python's allocations count, so
 processes are bigger (section 15); the figures show where memory goes and how it grows.</p>
 <table>
-<tr><th>Peak per call</th><th>Functions</th></tr>
-<tr><td>up to 100 KB</td><td>643 of 747 (86%)</td></tr>
-<tr><td>100 KB to 1 MB</td><td>82</td></tr>
-<tr><td>1 to 10 MB</td><td>19</td></tr>
-<tr><td>over 10 MB</td><td>3, all the nightly engagement rebuild</td></tr>
+<tr><th>Peak per call</th><th>Functions</th><th>3 October 2026</th></tr>
+<tr><td>up to 100 KB</td><td>981 of 1,162 (84%)</td><td>643 of 747</td></tr>
+<tr><td>100 KB to 1 MB</td><td>152</td><td>82</td></tr>
+<tr><td>1 to 10 MB</td><td>29</td><td>19</td></tr>
+<tr><td>over 10 MB</td><td>none: the engagement rebuild, in batches since 8 October, is 4.6 MB</td><td>3, the rebuild</td></tr>
 </table>
 {chart("memory-steps", "Peak memory of the pages, writes and jobs that need the most (log scale).", QUALITY_CHARTS)}
 <table>
@@ -929,8 +955,14 @@ bookings as plain values, and the children's home dojos share the same dojos: th
 on 3 October 2026.</b> A <code>lazy()</code> call per form built a new class each time, kept until the garbage
 collector ran: 1.6 MB per page for 22 children, now 0.25 MB. <code>lazy()</code> is now called once at module
 level (four other forms too), and a guard test fails on a <code>lazy()</code> call inside a function.</td></tr>
-<tr><td>Pages</td><td>93 KB median, 2.7 MB at most</td><td>Fine: bounded by one session or one page of rows.</td></tr>
-<tr><td>Mail jobs, campaign queuing, segments, export, retention</td><td>0.2–1.4 MB</td><td>Fine: they work in
+<tr><td>The team's view of a dojo's Announcements (<code>_group_summaries</code>)</td><td>1.6 MB, now 0.8 MB</td><td><b>Fixed
+on 4 December 2026.</b> To count how each family was told, it read every delivery with its whole mail, body
+included: 50 messages &times; 64 families, growing with the dojo. It now reads the six columns it counts with.
+The chat and the reports had never been measured function by function (the profiler's list of apps predated
+them); the profiler now stops when an app of ours is missing.</td></tr>
+<tr><td>Pages</td><td>71 KB median, 2.8 MB at most (a dojo's <code>#team</code>, 50 messages)</td><td>Fine: bounded by one
+session or one page of rows.</td></tr>
+<tr><td>Mail jobs, campaign queuing, segments, export, retention</td><td>0.2–1.4 MB (retention 4.3 MB: a year of seeded chat messages at once, a day's on a running site)</td><td>Fine: they work in
 chunks or let the database count, whatever the number of mails or accounts.</td></tr>
 </table>
 {
@@ -954,7 +986,7 @@ def html_doc():
         "<div class='sub'>How the site is built, how its data fits together, and why it looks the way it does. "
         "A summary of <code>DATA_MODEL.md</code> and <code>CLAUDE.md</code>, with the diagrams taken from the former.</div>"
         f"<h2 style='margin-top:14mm'>Contents</h2><ol class='toc'>{toc}</ol>"
-        "<div class='meta'>Generated from the repository, 3 October 2026 · "
+        "<div class='meta'>Generated from the repository, 4 December 2026 · "
         "user-journeys/scripts/build_technical.py</div></div>"
     ]
     for i, (title, content) in enumerate(SECTIONS, 1):

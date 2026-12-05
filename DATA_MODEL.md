@@ -3155,7 +3155,7 @@ not end-to-end encrypted (the team, reporting and the data export need to read m
 chat also shows a tile for every mail the family got about that dojo, and any of those mails can be
 answered by email into the chat. Proposed: a domain app `conversations` (`Conversation`,
 `Participant`, `Message`, `Reaction`, `Mention`, `Attachment`, `Poll`, `PollOption`, `PollVote`,
-`SavedMessage`, `Delivery`, `PushSubscription`, `ChatSettings`), every change through `conversations/services.py`; the dojo's news (§25) and the
+`SavedMessage`, `Delivery`, `PushSubscription`, `ChatSettings`), every change through `conversations/services/`; the dojo's news (§25) and the
 session notices (§31) stay as they are. Phase 1 is built: the `conversations` app with the dojo chat, the chat app at `/chat/`, mail
 notifications, reporting and privacy. Design, decisions, model, phases and open points are in
 `DATA_MODEL_MESSAGES.md`.

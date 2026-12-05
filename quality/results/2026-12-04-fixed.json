@@ -1,0 +1,5994 @@
+{
+ "coverage": {
+  "percent": 88.4,
+  "statements": 20961,
+  "missing": 1997,
+  "branches": 4846,
+  "missing_branches": 1007,
+  "apps": {
+   "accounts": {
+    "statements": 3722,
+    "covered": 3389,
+    "branches": 884,
+    "covered_branches": 681,
+    "percent": 88.4,
+    "site_percent": 92.9
+   },
+   "api": {
+    "statements": 368,
+    "covered": 362,
+    "branches": 52,
+    "covered_branches": 43,
+    "percent": 96.4,
+    "site_percent": 96.4
+   },
+   "applications": {
+    "statements": 502,
+    "covered": 437,
+    "branches": 84,
+    "covered_branches": 56,
+    "percent": 84.1,
+    "site_percent": 91.5
+   },
+   "campaigns": {
+    "statements": 2178,
+    "covered": 1993,
+    "branches": 426,
+    "covered_branches": 328,
+    "percent": 89.1,
+    "site_percent": 90.0
+   },
+   "content": {
+    "statements": 361,
+    "covered": 321,
+    "branches": 30,
+    "covered_branches": 17,
+    "percent": 86.4,
+    "site_percent": 99.0
+   },
+   "conversations": {
+    "statements": 3499,
+    "covered": 3162,
+    "branches": 944,
+    "covered_branches": 759,
+    "percent": 88.3,
+    "site_percent": 89.1
+   },
+   "core": {
+    "statements": 966,
+    "covered": 937,
+    "branches": 248,
+    "covered_branches": 226,
+    "percent": 95.8,
+    "site_percent": 95.8
+   },
+   "dojos": {
+    "statements": 2179,
+    "covered": 1820,
+    "branches": 500,
+    "covered_branches": 347,
+    "percent": 80.9,
+    "site_percent": 94.8
+   },
+   "events": {
+    "statements": 2381,
+    "covered": 2071,
+    "branches": 620,
+    "covered_branches": 471,
+    "percent": 84.7,
+    "site_percent": 96.1
+   },
+   "geo": {
+    "statements": 272,
+    "covered": 192,
+    "branches": 50,
+    "covered_branches": 31,
+    "percent": 69.3,
+    "site_percent": 94.5
+   },
+   "mailing": {
+    "statements": 1434,
+    "covered": 1344,
+    "branches": 302,
+    "covered_branches": 254,
+    "percent": 92.1,
+    "site_percent": 94.4
+   },
+   "monitoring": {
+    "statements": 944,
+    "covered": 909,
+    "branches": 230,
+    "covered_branches": 211,
+    "percent": 95.4,
+    "site_percent": 95.0
+   },
+   "notifications": {
+    "statements": 142,
+    "covered": 139,
+    "branches": 18,
+    "covered_branches": 14,
+    "percent": 95.6,
+    "site_percent": 95.6
+   },
+   "pages": {
+    "statements": 254,
+    "covered": 242,
+    "branches": 66,
+    "covered_branches": 55,
+    "percent": 92.8,
+    "site_percent": 98.7
+   },
+   "pathways": {
+    "statements": 109,
+    "covered": 106,
+    "branches": 16,
+    "covered_branches": 15,
+    "percent": 96.8,
+    "site_percent": 98.7
+   },
+   "privacy": {
+    "statements": 872,
+    "covered": 815,
+    "branches": 240,
+    "covered_branches": 221,
+    "percent": 93.2,
+    "site_percent": 94.6
+   },
+   "reports": {
+    "statements": 542,
+    "covered": 520,
+    "branches": 120,
+    "covered_branches": 104,
+    "percent": 94.3,
+    "site_percent": 95.3
+   },
+   "website": {
+    "statements": 233,
+    "covered": 202,
+    "branches": 16,
+    "covered_branches": 6,
+    "percent": 83.5,
+    "site_percent": 83.5
+   }
+  },
+  "site_percent": 93.0,
+  "modules": [
+   {
+    "path": "accounts/management/commands/seed_guardians.py",
+    "kind": "seed or import (development only)",
+    "statements": 141,
+    "missing": 141,
+    "branches": 54,
+    "missing_branches": 54,
+    "percent": 0.0
+   },
+   {
+    "path": "applications/management/commands/seed_applications.py",
+    "kind": "seed or import (development only)",
+    "statements": 37,
+    "missing": 37,
+    "branches": 12,
+    "missing_branches": 12,
+    "percent": 0.0
+   },
+   {
+    "path": "content/management/commands/seed_faqs.py",
+    "kind": "seed or import (development only)",
+    "statements": 25,
+    "missing": 25,
+    "branches": 10,
+    "missing_branches": 10,
+    "percent": 0.0
+   },
+   {
+    "path": "content/management/commands/seed_testimonials.py",
+    "kind": "seed or import (development only)",
+    "statements": 13,
+    "missing": 13,
+    "branches": 2,
+    "missing_branches": 2,
+    "percent": 0.0
+   },
+   {
+    "path": "conversations/management/commands/simulate_reply.py",
+    "kind": "management command",
+    "statements": 27,
+    "missing": 27,
+    "branches": 8,
+    "missing_branches": 8,
+    "percent": 0.0
+   },
+   {
+    "path": "conversations/management/commands/vapid_keys.py",
+    "kind": "management command",
+    "statements": 9,
+    "missing": 9,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "conversations/routing.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 3,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "dojos/management/commands/import_dojos.py",
+    "kind": "seed or import (development only)",
+    "statements": 85,
+    "missing": 85,
+    "branches": 22,
+    "missing_branches": 22,
+    "percent": 0.0
+   },
+   {
+    "path": "dojos/management/commands/map_dojo_provinces.py",
+    "kind": "management command",
+    "statements": 18,
+    "missing": 18,
+    "branches": 4,
+    "missing_branches": 4,
+    "percent": 0.0
+   },
+   {
+    "path": "dojos/management/commands/seed_champions.py",
+    "kind": "seed or import (development only)",
+    "statements": 43,
+    "missing": 43,
+    "branches": 10,
+    "missing_branches": 10,
+    "percent": 0.0
+   },
+   {
+    "path": "dojos/management/commands/seed_dojos.py",
+    "kind": "seed or import (development only)",
+    "statements": 28,
+    "missing": 28,
+    "branches": 8,
+    "missing_branches": 8,
+    "percent": 0.0
+   },
+   {
+    "path": "dojos/management/commands/seed_mentors.py",
+    "kind": "seed or import (development only)",
+    "statements": 124,
+    "missing": 124,
+    "branches": 50,
+    "missing_branches": 50,
+    "percent": 0.0
+   },
+   {
+    "path": "events/management/commands/rebuild_engagement.py",
+    "kind": "management command",
+    "statements": 6,
+    "missing": 6,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "events/management/commands/seed_ninja_history.py",
+    "kind": "seed or import (development only)",
+    "statements": 149,
+    "missing": 149,
+    "branches": 56,
+    "missing_branches": 56,
+    "percent": 0.0
+   },
+   {
+    "path": "geo/management/commands/import_boundaries.py",
+    "kind": "seed or import (development only)",
+    "statements": 37,
+    "missing": 37,
+    "branches": 10,
+    "missing_branches": 10,
+    "percent": 0.0
+   },
+   {
+    "path": "geo/management/commands/import_municipalities.py",
+    "kind": "seed or import (development only)",
+    "statements": 17,
+    "missing": 17,
+    "branches": 2,
+    "missing_branches": 2,
+    "percent": 0.0
+   },
+   {
+    "path": "geo/management/commands/seed_geo.py",
+    "kind": "seed or import (development only)",
+    "statements": 18,
+    "missing": 18,
+    "branches": 2,
+    "missing_branches": 2,
+    "percent": 0.0
+   },
+   {
+    "path": "mailing/management/commands/simulate_bounce.py",
+    "kind": "management command",
+    "statements": 34,
+    "missing": 34,
+    "branches": 12,
+    "missing_branches": 12,
+    "percent": 0.0
+   },
+   {
+    "path": "notifications/routing.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 3,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "privacy/management/commands/apply_retention.py",
+    "kind": "management command",
+    "statements": 7,
+    "missing": 7,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "privacy/management/commands/privacy_replay_erasures.py",
+    "kind": "management command",
+    "statements": 7,
+    "missing": 7,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "reports/management/commands/load_standard_reports.py",
+    "kind": "management command",
+    "statements": 7,
+    "missing": 7,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "website/asgi.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 12,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "website/wsgi.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 4,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 0.0
+   },
+   {
+    "path": "events/management/commands/seed_events.py",
+    "kind": "seed or import (development only)",
+    "statements": 140,
+    "missing": 101,
+    "branches": 42,
+    "missing_branches": 42,
+    "percent": 21.4
+   },
+   {
+    "path": "events/tasks.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 2,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 60.0
+   },
+   {
+    "path": "website/urls.py",
+    "kind": "site",
+    "statements": 18,
+    "missing": 5,
+    "branches": 6,
+    "missing_branches": 4,
+    "percent": 62.5
+   },
+   {
+    "path": "campaigns/segmentation/attributes/changes.py",
+    "kind": "site",
+    "statements": 63,
+    "missing": 18,
+    "branches": 10,
+    "missing_branches": 6,
+    "percent": 67.1
+   },
+   {
+    "path": "campaigns/management/commands/seed_mailing.py",
+    "kind": "seed or import (development only)",
+    "statements": 82,
+    "missing": 19,
+    "branches": 32,
+    "missing_branches": 14,
+    "percent": 71.1
+   },
+   {
+    "path": "campaigns/segmentation/attributes/event.py",
+    "kind": "site",
+    "statements": 21,
+    "missing": 4,
+    "branches": 4,
+    "missing_branches": 3,
+    "percent": 72.0
+   },
+   {
+    "path": "pages/seed_translations.py",
+    "kind": "seed or import (development only)",
+    "statements": 25,
+    "missing": 5,
+    "branches": 16,
+    "missing_branches": 6,
+    "percent": 73.2
+   },
+   {
+    "path": "conversations/views/groups.py",
+    "kind": "site",
+    "statements": 135,
+    "missing": 29,
+    "branches": 24,
+    "missing_branches": 12,
+    "percent": 74.2
+   },
+   {
+    "path": "applications/tasks.py",
+    "kind": "site",
+    "statements": 8,
+    "missing": 2,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 75.0
+   },
+   {
+    "path": "conversations/tasks.py",
+    "kind": "site",
+    "statements": 22,
+    "missing": 5,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 75.0
+   },
+   {
+    "path": "privacy/management/commands/privacy_register.py",
+    "kind": "management command",
+    "statements": 14,
+    "missing": 3,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 75.0
+   },
+   {
+    "path": "campaigns/tasks.py",
+    "kind": "site",
+    "statements": 16,
+    "missing": 4,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 77.8
+   },
+   {
+    "path": "accounts/management/commands/describe_seed_accounts.py",
+    "kind": "management command",
+    "statements": 38,
+    "missing": 5,
+    "branches": 16,
+    "missing_branches": 6,
+    "percent": 79.6
+   },
+   {
+    "path": "applications/admin.py",
+    "kind": "site",
+    "statements": 94,
+    "missing": 15,
+    "branches": 14,
+    "missing_branches": 7,
+    "percent": 79.6
+   },
+   {
+    "path": "accounts/management/commands/totp_code.py",
+    "kind": "management command",
+    "statements": 16,
+    "missing": 2,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 80.0
+   },
+   {
+    "path": "accounts/tasks.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 1,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 80.0
+   },
+   {
+    "path": "privacy/tasks.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 1,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 80.0
+   },
+   {
+    "path": "privacy/privacy.py",
+    "kind": "site",
+    "statements": 46,
+    "missing": 9,
+    "branches": 6,
+    "missing_branches": 1,
+    "percent": 80.8
+   },
+   {
+    "path": "accounts/backends.py",
+    "kind": "site",
+    "statements": 17,
+    "missing": 3,
+    "branches": 4,
+    "missing_branches": 1,
+    "percent": 81.0
+   },
+   {
+    "path": "conversations/views/chats.py",
+    "kind": "site",
+    "statements": 276,
+    "missing": 44,
+    "branches": 54,
+    "missing_branches": 18,
+    "percent": 81.2
+   },
+   {
+    "path": "accounts/seed_credentials.py",
+    "kind": "seed or import (development only)",
+    "statements": 135,
+    "missing": 17,
+    "branches": 64,
+    "missing_branches": 20,
+    "percent": 81.4
+   },
+   {
+    "path": "conversations/views/team.py",
+    "kind": "site",
+    "statements": 194,
+    "missing": 30,
+    "branches": 40,
+    "missing_branches": 12,
+    "percent": 82.1
+   },
+   {
+    "path": "accounts/views/child_logins.py",
+    "kind": "site",
+    "statements": 97,
+    "missing": 13,
+    "branches": 28,
+    "missing_branches": 9,
+    "percent": 82.4
+   },
+   {
+    "path": "campaigns/segmentation/attributes/dojo.py",
+    "kind": "site",
+    "statements": 95,
+    "missing": 13,
+    "branches": 8,
+    "missing_branches": 5,
+    "percent": 82.5
+   },
+   {
+    "path": "core/profiling.py",
+    "kind": "site",
+    "statements": 16,
+    "missing": 2,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 83.3
+   },
+   {
+    "path": "campaigns/manage/journeys.py",
+    "kind": "site",
+    "statements": 57,
+    "missing": 8,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 83.6
+   },
+   {
+    "path": "accounts/invitations.py",
+    "kind": "site",
+    "statements": 103,
+    "missing": 10,
+    "branches": 26,
+    "missing_branches": 10,
+    "percent": 84.5
+   },
+   {
+    "path": "monitoring/celery_signals.py",
+    "kind": "site",
+    "statements": 24,
+    "missing": 3,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 84.6
+   },
+   {
+    "path": "accounts/two_step.py",
+    "kind": "site",
+    "statements": 121,
+    "missing": 11,
+    "branches": 30,
+    "missing_branches": 12,
+    "percent": 84.8
+   },
+   {
+    "path": "campaigns/segmentation/attributes/locality.py",
+    "kind": "site",
+    "statements": 68,
+    "missing": 9,
+    "branches": 12,
+    "missing_branches": 3,
+    "percent": 85.0
+   },
+   {
+    "path": "privacy/deletion.py",
+    "kind": "site",
+    "statements": 41,
+    "missing": 4,
+    "branches": 14,
+    "missing_branches": 4,
+    "percent": 85.5
+   },
+   {
+    "path": "campaigns/segmentation/attributes/profile.py",
+    "kind": "site",
+    "statements": 128,
+    "missing": 17,
+    "branches": 18,
+    "missing_branches": 4,
+    "percent": 85.6
+   },
+   {
+    "path": "campaigns/segmentation/base.py",
+    "kind": "site",
+    "statements": 87,
+    "missing": 10,
+    "branches": 38,
+    "missing_branches": 8,
+    "percent": 85.6
+   },
+   {
+    "path": "api/scopes.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 85.7
+   },
+   {
+    "path": "campaigns/admin.py",
+    "kind": "site",
+    "statements": 60,
+    "missing": 6,
+    "branches": 4,
+    "missing_branches": 3,
+    "percent": 85.9
+   },
+   {
+    "path": "dojos/team.py",
+    "kind": "site",
+    "statements": 152,
+    "missing": 14,
+    "branches": 64,
+    "missing_branches": 16,
+    "percent": 86.1
+   },
+   {
+    "path": "accounts/views/guardians.py",
+    "kind": "site",
+    "statements": 119,
+    "missing": 15,
+    "branches": 40,
+    "missing_branches": 7,
+    "percent": 86.2
+   },
+   {
+    "path": "accounts/reauth.py",
+    "kind": "site",
+    "statements": 18,
+    "missing": 1,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 86.4
+   },
+   {
+    "path": "accounts/security_views.py",
+    "kind": "site",
+    "statements": 212,
+    "missing": 24,
+    "branches": 60,
+    "missing_branches": 12,
+    "percent": 86.8
+   },
+   {
+    "path": "conversations/consumers.py",
+    "kind": "site",
+    "statements": 111,
+    "missing": 9,
+    "branches": 40,
+    "missing_branches": 11,
+    "percent": 86.8
+   },
+   {
+    "path": "conversations/services.py",
+    "kind": "site",
+    "statements": 785,
+    "missing": 81,
+    "branches": 318,
+    "missing_branches": 60,
+    "percent": 87.2
+   },
+   {
+    "path": "applications/services.py",
+    "kind": "site",
+    "statements": 112,
+    "missing": 9,
+    "branches": 30,
+    "missing_branches": 9,
+    "percent": 87.3
+   },
+   {
+    "path": "conversations/push.py",
+    "kind": "site",
+    "statements": 120,
+    "missing": 15,
+    "branches": 22,
+    "missing_branches": 3,
+    "percent": 87.3
+   },
+   {
+    "path": "accounts/security_mail.py",
+    "kind": "site",
+    "statements": 30,
+    "missing": 2,
+    "branches": 10,
+    "missing_branches": 3,
+    "percent": 87.5
+   },
+   {
+    "path": "campaigns/journeys.py",
+    "kind": "site",
+    "statements": 49,
+    "missing": 4,
+    "branches": 8,
+    "missing_branches": 3,
+    "percent": 87.7
+   },
+   {
+    "path": "campaigns/segmentation/attributes/activity.py",
+    "kind": "site",
+    "statements": 37,
+    "missing": 3,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 87.8
+   },
+   {
+    "path": "campaigns/segmentation/resolver.py",
+    "kind": "site",
+    "statements": 63,
+    "missing": 5,
+    "branches": 20,
+    "missing_branches": 5,
+    "percent": 88.0
+   },
+   {
+    "path": "conversations/replies.py",
+    "kind": "site",
+    "statements": 161,
+    "missing": 14,
+    "branches": 66,
+    "missing_branches": 13,
+    "percent": 88.1
+   },
+   {
+    "path": "mailing/services.py",
+    "kind": "site",
+    "statements": 91,
+    "missing": 8,
+    "branches": 30,
+    "missing_branches": 6,
+    "percent": 88.4
+   },
+   {
+    "path": "monitoring/management/commands/capacity_report.py",
+    "kind": "management command",
+    "statements": 64,
+    "missing": 6,
+    "branches": 16,
+    "missing_branches": 3,
+    "percent": 88.8
+   },
+   {
+    "path": "dojos/languages.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 1,
+    "branches": 6,
+    "missing_branches": 1,
+    "percent": 88.9
+   },
+   {
+    "path": "accounts/child_accounts.py",
+    "kind": "site",
+    "statements": 114,
+    "missing": 10,
+    "branches": 28,
+    "missing_branches": 5,
+    "percent": 89.4
+   },
+   {
+    "path": "accounts/email_change.py",
+    "kind": "site",
+    "statements": 107,
+    "missing": 10,
+    "branches": 34,
+    "missing_branches": 5,
+    "percent": 89.4
+   },
+   {
+    "path": "dojos/views/public.py",
+    "kind": "site",
+    "statements": 71,
+    "missing": 5,
+    "branches": 14,
+    "missing_branches": 4,
+    "percent": 89.4
+   },
+   {
+    "path": "conversations/visitors.py",
+    "kind": "site",
+    "statements": 138,
+    "missing": 11,
+    "branches": 28,
+    "missing_branches": 6,
+    "percent": 89.8
+   },
+   {
+    "path": "campaigns/services.py",
+    "kind": "site",
+    "statements": 246,
+    "missing": 17,
+    "branches": 94,
+    "missing_branches": 17,
+    "percent": 90.0
+   },
+   {
+    "path": "dojos/views/profile.py",
+    "kind": "site",
+    "statements": 104,
+    "missing": 6,
+    "branches": 26,
+    "missing_branches": 7,
+    "percent": 90.0
+   },
+   {
+    "path": "monitoring/recorder.py",
+    "kind": "site",
+    "statements": 156,
+    "missing": 14,
+    "branches": 44,
+    "missing_branches": 6,
+    "percent": 90.0
+   },
+   {
+    "path": "campaigns/segmentation/attributes/engagement.py",
+    "kind": "site",
+    "statements": 107,
+    "missing": 8,
+    "branches": 8,
+    "missing_branches": 3,
+    "percent": 90.4
+   },
+   {
+    "path": "conversations/announce.py",
+    "kind": "site",
+    "statements": 150,
+    "missing": 13,
+    "branches": 50,
+    "missing_branches": 6,
+    "percent": 90.5
+   },
+   {
+    "path": "mailing/bounce.py",
+    "kind": "site",
+    "statements": 214,
+    "missing": 14,
+    "branches": 68,
+    "missing_branches": 12,
+    "percent": 90.8
+   },
+   {
+    "path": "accounts/webauthn_entities.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 90.9
+   },
+   {
+    "path": "mailing/queue_actions.py",
+    "kind": "site",
+    "statements": 50,
+    "missing": 3,
+    "branches": 16,
+    "missing_branches": 3,
+    "percent": 90.9
+   },
+   {
+    "path": "conversations/access.py",
+    "kind": "site",
+    "statements": 121,
+    "missing": 8,
+    "branches": 34,
+    "missing_branches": 6,
+    "percent": 91.0
+   },
+   {
+    "path": "campaigns/manage/segments.py",
+    "kind": "site",
+    "statements": 134,
+    "missing": 10,
+    "branches": 12,
+    "missing_branches": 3,
+    "percent": 91.1
+   },
+   {
+    "path": "accounts/admin_access.py",
+    "kind": "site",
+    "statements": 71,
+    "missing": 4,
+    "branches": 20,
+    "missing_branches": 4,
+    "percent": 91.2
+   },
+   {
+    "path": "accounts/people.py",
+    "kind": "site",
+    "statements": 140,
+    "missing": 10,
+    "branches": 30,
+    "missing_branches": 5,
+    "percent": 91.2
+   },
+   {
+    "path": "accounts/two_step_forms.py",
+    "kind": "site",
+    "statements": 55,
+    "missing": 4,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 91.2
+   },
+   {
+    "path": "events/notices.py",
+    "kind": "site",
+    "statements": 140,
+    "missing": 10,
+    "branches": 42,
+    "missing_branches": 6,
+    "percent": 91.2
+   },
+   {
+    "path": "mailing/tasks.py",
+    "kind": "site",
+    "statements": 124,
+    "missing": 8,
+    "branches": 26,
+    "missing_branches": 5,
+    "percent": 91.3
+   },
+   {
+    "path": "reports/forms.py",
+    "kind": "site",
+    "statements": 21,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 91.3
+   },
+   {
+    "path": "accounts/login_links.py",
+    "kind": "site",
+    "statements": 149,
+    "missing": 9,
+    "branches": 26,
+    "missing_branches": 6,
+    "percent": 91.4
+   },
+   {
+    "path": "events/session_team.py",
+    "kind": "site",
+    "statements": 157,
+    "missing": 8,
+    "branches": 54,
+    "missing_branches": 10,
+    "percent": 91.5
+   },
+   {
+    "path": "notifications/views.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 91.7
+   },
+   {
+    "path": "website/settings.py",
+    "kind": "site",
+    "statements": 185,
+    "missing": 10,
+    "branches": 10,
+    "missing_branches": 6,
+    "percent": 91.8
+   },
+   {
+    "path": "pages/management/commands/seed_content_languages.py",
+    "kind": "seed or import (development only)",
+    "statements": 94,
+    "missing": 6,
+    "branches": 30,
+    "missing_branches": 4,
+    "percent": 91.9
+   },
+   {
+    "path": "dojos/management/commands/seed_organisation.py",
+    "kind": "seed or import (development only)",
+    "statements": 63,
+    "missing": 4,
+    "branches": 12,
+    "missing_branches": 2,
+    "percent": 92.0
+   },
+   {
+    "path": "campaigns/dojo_views.py",
+    "kind": "site",
+    "statements": 173,
+    "missing": 13,
+    "branches": 30,
+    "missing_branches": 3,
+    "percent": 92.1
+   },
+   {
+    "path": "geo/geocoding.py",
+    "kind": "site",
+    "statements": 117,
+    "missing": 7,
+    "branches": 34,
+    "missing_branches": 5,
+    "percent": 92.1
+   },
+   {
+    "path": "api/auth.py",
+    "kind": "site",
+    "statements": 41,
+    "missing": 2,
+    "branches": 10,
+    "missing_branches": 2,
+    "percent": 92.2
+   },
+   {
+    "path": "core/audit.py",
+    "kind": "site",
+    "statements": 124,
+    "missing": 6,
+    "branches": 42,
+    "missing_branches": 7,
+    "percent": 92.2
+   },
+   {
+    "path": "dojos/views/bell.py",
+    "kind": "site",
+    "statements": 22,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 2,
+    "percent": 92.3
+   },
+   {
+    "path": "dojos/views/notices.py",
+    "kind": "site",
+    "statements": 71,
+    "missing": 6,
+    "branches": 20,
+    "missing_branches": 1,
+    "percent": 92.3
+   },
+   {
+    "path": "privacy/models.py",
+    "kind": "site",
+    "statements": 26,
+    "missing": 2,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 92.3
+   },
+   {
+    "path": "dojos/views/team_pages.py",
+    "kind": "site",
+    "statements": 98,
+    "missing": 4,
+    "branches": 22,
+    "missing_branches": 5,
+    "percent": 92.5
+   },
+   {
+    "path": "accounts/guardian_invitations.py",
+    "kind": "site",
+    "statements": 149,
+    "missing": 7,
+    "branches": 40,
+    "missing_branches": 7,
+    "percent": 92.6
+   },
+   {
+    "path": "campaigns/segmentation/attributes/account.py",
+    "kind": "site",
+    "statements": 25,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 92.6
+   },
+   {
+    "path": "conversations/reply_tokens.py",
+    "kind": "site",
+    "statements": 44,
+    "missing": 2,
+    "branches": 10,
+    "missing_branches": 2,
+    "percent": 92.6
+   },
+   {
+    "path": "dojos/views/attendance.py",
+    "kind": "site",
+    "statements": 191,
+    "missing": 7,
+    "branches": 58,
+    "missing_branches": 11,
+    "percent": 92.8
+   },
+   {
+    "path": "campaigns/dojo_audiences.py",
+    "kind": "site",
+    "statements": 145,
+    "missing": 8,
+    "branches": 52,
+    "missing_branches": 6,
+    "percent": 92.9
+   },
+   {
+    "path": "reports/datasets/engagement.py",
+    "kind": "site",
+    "statements": 42,
+    "missing": 2,
+    "branches": 14,
+    "missing_branches": 2,
+    "percent": 92.9
+   },
+   {
+    "path": "core/uploads.py",
+    "kind": "site",
+    "statements": 153,
+    "missing": 10,
+    "branches": 46,
+    "missing_branches": 4,
+    "percent": 93.0
+   },
+   {
+    "path": "mailing/automated.py",
+    "kind": "site",
+    "statements": 101,
+    "missing": 7,
+    "branches": 14,
+    "missing_branches": 1,
+    "percent": 93.0
+   },
+   {
+    "path": "conversations/queries.py",
+    "kind": "site",
+    "statements": 430,
+    "missing": 20,
+    "branches": 136,
+    "missing_branches": 18,
+    "percent": 93.3
+   },
+   {
+    "path": "events/management/commands/seed_upcoming_registrations.py",
+    "kind": "seed or import (development only)",
+    "statements": 90,
+    "missing": 3,
+    "branches": 30,
+    "missing_branches": 5,
+    "percent": 93.3
+   },
+   {
+    "path": "pages/views.py",
+    "kind": "site",
+    "statements": 28,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 93.3
+   },
+   {
+    "path": "conversations/quotes.py",
+    "kind": "site",
+    "statements": 76,
+    "missing": 4,
+    "branches": 30,
+    "missing_branches": 3,
+    "percent": 93.4
+   },
+   {
+    "path": "privacy/erasure.py",
+    "kind": "site",
+    "statements": 197,
+    "missing": 9,
+    "branches": 92,
+    "missing_branches": 10,
+    "percent": 93.4
+   },
+   {
+    "path": "accounts/sign_in.py",
+    "kind": "site",
+    "statements": 145,
+    "missing": 6,
+    "branches": 56,
+    "missing_branches": 7,
+    "percent": 93.5
+   },
+   {
+    "path": "accounts/views/auth.py",
+    "kind": "site",
+    "statements": 135,
+    "missing": 7,
+    "branches": 34,
+    "missing_branches": 4,
+    "percent": 93.5
+   },
+   {
+    "path": "conversations/views/common.py",
+    "kind": "site",
+    "statements": 86,
+    "missing": 4,
+    "branches": 22,
+    "missing_branches": 3,
+    "percent": 93.5
+   },
+   {
+    "path": "accounts/navigation.py",
+    "kind": "site",
+    "statements": 81,
+    "missing": 3,
+    "branches": 14,
+    "missing_branches": 3,
+    "percent": 93.7
+   },
+   {
+    "path": "geo/models.py",
+    "kind": "site",
+    "statements": 16,
+    "missing": 1,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 93.8
+   },
+   {
+    "path": "conversations/testing.py",
+    "kind": "site",
+    "statements": 23,
+    "missing": 1,
+    "branches": 10,
+    "missing_branches": 1,
+    "percent": 93.9
+   },
+   {
+    "path": "pathways/management/commands/seed_pathways.py",
+    "kind": "seed or import (development only)",
+    "statements": 35,
+    "missing": 2,
+    "branches": 14,
+    "missing_branches": 1,
+    "percent": 93.9
+   },
+   {
+    "path": "reports/views.py",
+    "kind": "site",
+    "statements": 132,
+    "missing": 4,
+    "branches": 18,
+    "missing_branches": 5,
+    "percent": 94.0
+   },
+   {
+    "path": "api/views.py",
+    "kind": "site",
+    "statements": 43,
+    "missing": 1,
+    "branches": 8,
+    "missing_branches": 2,
+    "percent": 94.1
+   },
+   {
+    "path": "mailing/manage/queue.py",
+    "kind": "site",
+    "statements": 145,
+    "missing": 7,
+    "branches": 28,
+    "missing_branches": 3,
+    "percent": 94.2
+   },
+   {
+    "path": "core/version.py",
+    "kind": "site",
+    "statements": 61,
+    "missing": 3,
+    "branches": 26,
+    "missing_branches": 2,
+    "percent": 94.3
+   },
+   {
+    "path": "events/questions.py",
+    "kind": "site",
+    "statements": 119,
+    "missing": 5,
+    "branches": 40,
+    "missing_branches": 4,
+    "percent": 94.3
+   },
+   {
+    "path": "mailing/manage/templates.py",
+    "kind": "site",
+    "statements": 81,
+    "missing": 3,
+    "branches": 24,
+    "missing_branches": 3,
+    "percent": 94.3
+   },
+   {
+    "path": "accounts/organisation_people.py",
+    "kind": "site",
+    "statements": 69,
+    "missing": 2,
+    "branches": 20,
+    "missing_branches": 3,
+    "percent": 94.4
+   },
+   {
+    "path": "mailing/admin.py",
+    "kind": "site",
+    "statements": 52,
+    "missing": 2,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 94.4
+   },
+   {
+    "path": "mailing/reply_addresses.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 1,
+    "percent": 94.4
+   },
+   {
+    "path": "reports/config.py",
+    "kind": "site",
+    "statements": 110,
+    "missing": 4,
+    "branches": 46,
+    "missing_branches": 4,
+    "percent": 94.9
+   },
+   {
+    "path": "reports/datasets/base.py",
+    "kind": "site",
+    "statements": 89,
+    "missing": 3,
+    "branches": 28,
+    "missing_branches": 3,
+    "percent": 94.9
+   },
+   {
+    "path": "reports/dojo_views.py",
+    "kind": "site",
+    "statements": 37,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 1,
+    "percent": 94.9
+   },
+   {
+    "path": "campaigns/manage/campaigns.py",
+    "kind": "site",
+    "statements": 101,
+    "missing": 4,
+    "branches": 20,
+    "missing_branches": 2,
+    "percent": 95.0
+   },
+   {
+    "path": "accounts/views/children.py",
+    "kind": "site",
+    "statements": 84,
+    "missing": 2,
+    "branches": 20,
+    "missing_branches": 3,
+    "percent": 95.2
+   },
+   {
+    "path": "api/services.py",
+    "kind": "site",
+    "statements": 57,
+    "missing": 1,
+    "branches": 6,
+    "missing_branches": 2,
+    "percent": 95.2
+   },
+   {
+    "path": "core/content_languages.py",
+    "kind": "site",
+    "statements": 115,
+    "missing": 4,
+    "branches": 30,
+    "missing_branches": 3,
+    "percent": 95.2
+   },
+   {
+    "path": "events/forms.py",
+    "kind": "site",
+    "statements": 331,
+    "missing": 9,
+    "branches": 72,
+    "missing_branches": 10,
+    "percent": 95.3
+   },
+   {
+    "path": "core/jsi18n.py",
+    "kind": "site",
+    "statements": 49,
+    "missing": 1,
+    "branches": 16,
+    "missing_branches": 2,
+    "percent": 95.4
+   },
+   {
+    "path": "monitoring/tasks.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 1,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 95.5
+   },
+   {
+    "path": "accounts/home_dojo.py",
+    "kind": "site",
+    "statements": 38,
+    "missing": 1,
+    "branches": 8,
+    "missing_branches": 1,
+    "percent": 95.7
+   },
+   {
+    "path": "core/image_library.py",
+    "kind": "site",
+    "statements": 36,
+    "missing": 1,
+    "branches": 10,
+    "missing_branches": 1,
+    "percent": 95.7
+   },
+   {
+    "path": "privacy/retention.py",
+    "kind": "site",
+    "statements": 287,
+    "missing": 11,
+    "branches": 66,
+    "missing_branches": 3,
+    "percent": 96.0
+   },
+   {
+    "path": "events/views.py",
+    "kind": "site",
+    "statements": 169,
+    "missing": 5,
+    "branches": 64,
+    "missing_branches": 4,
+    "percent": 96.1
+   },
+   {
+    "path": "accounts/management/commands/seed_otp_vault.py",
+    "kind": "seed or import (development only)",
+    "statements": 40,
+    "missing": 2,
+    "branches": 12,
+    "missing_branches": 0,
+    "percent": 96.2
+   },
+   {
+    "path": "accounts/middleware.py",
+    "kind": "site",
+    "statements": 42,
+    "missing": 1,
+    "branches": 10,
+    "missing_branches": 1,
+    "percent": 96.2
+   },
+   {
+    "path": "events/awards.py",
+    "kind": "site",
+    "statements": 80,
+    "missing": 3,
+    "branches": 30,
+    "missing_branches": 1,
+    "percent": 96.4
+   },
+   {
+    "path": "monitoring/capacity.py",
+    "kind": "site",
+    "statements": 99,
+    "missing": 3,
+    "branches": 14,
+    "missing_branches": 1,
+    "percent": 96.5
+   },
+   {
+    "path": "campaigns/recipient_views.py",
+    "kind": "site",
+    "statements": 49,
+    "missing": 1,
+    "branches": 14,
+    "missing_branches": 1,
+    "percent": 96.8
+   },
+   {
+    "path": "events/engagement.py",
+    "kind": "site",
+    "statements": 163,
+    "missing": 3,
+    "branches": 62,
+    "missing_branches": 4,
+    "percent": 96.9
+   },
+   {
+    "path": "monitoring/management/commands/seed_scale.py",
+    "kind": "seed or import (development only)",
+    "statements": 365,
+    "missing": 8,
+    "branches": 126,
+    "missing_branches": 7,
+    "percent": 96.9
+   },
+   {
+    "path": "accounts/manage_nav.py",
+    "kind": "site",
+    "statements": 55,
+    "missing": 1,
+    "branches": 12,
+    "missing_branches": 1,
+    "percent": 97.0
+   },
+   {
+    "path": "api/forms.py",
+    "kind": "site",
+    "statements": 56,
+    "missing": 1,
+    "branches": 10,
+    "missing_branches": 1,
+    "percent": 97.0
+   },
+   {
+    "path": "dojos/views/questions.py",
+    "kind": "site",
+    "statements": 112,
+    "missing": 2,
+    "branches": 22,
+    "missing_branches": 2,
+    "percent": 97.0
+   },
+   {
+    "path": "dojos/views/registrations.py",
+    "kind": "site",
+    "statements": 82,
+    "missing": 2,
+    "branches": 18,
+    "missing_branches": 1,
+    "percent": 97.0
+   },
+   {
+    "path": "campaigns/forms.py",
+    "kind": "site",
+    "statements": 155,
+    "missing": 2,
+    "branches": 20,
+    "missing_branches": 3,
+    "percent": 97.1
+   },
+   {
+    "path": "notifications/consumers.py",
+    "kind": "site",
+    "statements": 60,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 2,
+    "percent": 97.1
+   },
+   {
+    "path": "dojos/models.py",
+    "kind": "site",
+    "statements": 159,
+    "missing": 2,
+    "branches": 18,
+    "missing_branches": 3,
+    "percent": 97.2
+   },
+   {
+    "path": "conversations/models.py",
+    "kind": "site",
+    "statements": 251,
+    "missing": 6,
+    "branches": 4,
+    "missing_branches": 1,
+    "percent": 97.3
+   },
+   {
+    "path": "dojos/public_cache.py",
+    "kind": "site",
+    "statements": 62,
+    "missing": 1,
+    "branches": 12,
+    "missing_branches": 1,
+    "percent": 97.3
+   },
+   {
+    "path": "events/attendance.py",
+    "kind": "site",
+    "statements": 29,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 1,
+    "percent": 97.3
+   },
+   {
+    "path": "events/services.py",
+    "kind": "site",
+    "statements": 108,
+    "missing": 3,
+    "branches": 38,
+    "missing_branches": 1,
+    "percent": 97.3
+   },
+   {
+    "path": "applications/views.py",
+    "kind": "site",
+    "statements": 62,
+    "missing": 2,
+    "branches": 16,
+    "missing_branches": 0,
+    "percent": 97.4
+   },
+   {
+    "path": "mailing/forms.py",
+    "kind": "site",
+    "statements": 97,
+    "missing": 2,
+    "branches": 20,
+    "missing_branches": 1,
+    "percent": 97.4
+   },
+   {
+    "path": "core/forms.py",
+    "kind": "site",
+    "statements": 61,
+    "missing": 1,
+    "branches": 24,
+    "missing_branches": 1,
+    "percent": 97.6
+   },
+   {
+    "path": "accounts/views/family.py",
+    "kind": "site",
+    "statements": 130,
+    "missing": 3,
+    "branches": 42,
+    "missing_branches": 1,
+    "percent": 97.7
+   },
+   {
+    "path": "dojos/views/event_pages.py",
+    "kind": "site",
+    "statements": 104,
+    "missing": 2,
+    "branches": 26,
+    "missing_branches": 1,
+    "percent": 97.7
+   },
+   {
+    "path": "events/registrations.py",
+    "kind": "site",
+    "statements": 124,
+    "missing": 1,
+    "branches": 50,
+    "missing_branches": 3,
+    "percent": 97.7
+   },
+   {
+    "path": "privacy/views.py",
+    "kind": "site",
+    "statements": 80,
+    "missing": 2,
+    "branches": 12,
+    "missing_branches": 0,
+    "percent": 97.8
+   },
+   {
+    "path": "privacy/export.py",
+    "kind": "site",
+    "statements": 65,
+    "missing": 2,
+    "branches": 30,
+    "missing_branches": 0,
+    "percent": 97.9
+   },
+   {
+    "path": "dojos/forms.py",
+    "kind": "site",
+    "statements": 179,
+    "missing": 2,
+    "branches": 18,
+    "missing_branches": 2,
+    "percent": 98.0
+   },
+   {
+    "path": "pathways/models.py",
+    "kind": "site",
+    "statements": 49,
+    "missing": 1,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 98.0
+   },
+   {
+    "path": "dojos/search.py",
+    "kind": "site",
+    "statements": 77,
+    "missing": 2,
+    "branches": 28,
+    "missing_branches": 0,
+    "percent": 98.1
+   },
+   {
+    "path": "content/forms.py",
+    "kind": "site",
+    "statements": 50,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 1,
+    "percent": 98.2
+   },
+   {
+    "path": "conversations/forms.py",
+    "kind": "site",
+    "statements": 101,
+    "missing": 2,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 98.2
+   },
+   {
+    "path": "accounts/forms.py",
+    "kind": "site",
+    "statements": 359,
+    "missing": 3,
+    "branches": 48,
+    "missing_branches": 4,
+    "percent": 98.3
+   },
+   {
+    "path": "conversations/views/visitors.py",
+    "kind": "site",
+    "statements": 44,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 1,
+    "percent": 98.3
+   },
+   {
+    "path": "accounts/admin.py",
+    "kind": "site",
+    "statements": 61,
+    "missing": 1,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 98.4
+   },
+   {
+    "path": "content/models.py",
+    "kind": "site",
+    "statements": 137,
+    "missing": 2,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 98.6
+   },
+   {
+    "path": "mailing/models.py",
+    "kind": "site",
+    "statements": 148,
+    "missing": 2,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 98.6
+   },
+   {
+    "path": "campaigns/models.py",
+    "kind": "site",
+    "statements": 145,
+    "missing": 1,
+    "branches": 6,
+    "missing_branches": 1,
+    "percent": 98.7
+   },
+   {
+    "path": "accounts/organisation.py",
+    "kind": "site",
+    "statements": 78,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 1,
+    "percent": 98.9
+   },
+   {
+    "path": "core/privacy_registry.py",
+    "kind": "site",
+    "statements": 144,
+    "missing": 1,
+    "branches": 32,
+    "missing_branches": 1,
+    "percent": 98.9
+   },
+   {
+    "path": "events/models.py",
+    "kind": "site",
+    "statements": 349,
+    "missing": 2,
+    "branches": 20,
+    "missing_branches": 2,
+    "percent": 98.9
+   },
+   {
+    "path": "accounts/models.py",
+    "kind": "site",
+    "statements": 280,
+    "missing": 1,
+    "branches": 18,
+    "missing_branches": 2,
+    "percent": 99.0
+   },
+   {
+    "path": "dojos/access.py",
+    "kind": "site",
+    "statements": 103,
+    "missing": 1,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 99.1
+   },
+   {
+    "path": "monitoring/views.py",
+    "kind": "site",
+    "statements": 104,
+    "missing": 0,
+    "branches": 24,
+    "missing_branches": 1,
+    "percent": 99.2
+   },
+   {
+    "path": "api/v1.py",
+    "kind": "site",
+    "statements": 122,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 1,
+    "percent": 99.3
+   },
+   {
+    "path": "accounts/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/apps.py",
+    "kind": "site",
+    "statements": 15,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/consent.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/context_processors.py",
+    "kind": "site",
+    "statements": 30,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/management/commands/assign_home_dojos.py",
+    "kind": "management command",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/management/commands/seed_login_links.py",
+    "kind": "seed or import (development only)",
+    "statements": 24,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/management/commands/seed_two_step.py",
+    "kind": "seed or import (development only)",
+    "statements": 30,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/privacy.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/provisioning.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/template_avatars.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/templatetags/manage_nav.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/testing.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/urls.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/views/__init__.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/views/common.py",
+    "kind": "site",
+    "statements": 16,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "accounts/views/signup.py",
+    "kind": "site",
+    "statements": 74,
+    "missing": 0,
+    "branches": 26,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/admin.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/apps.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/models.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/privacy.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "api/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/apps.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/forms.py",
+    "kind": "site",
+    "statements": 44,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/models.py",
+    "kind": "site",
+    "statements": 67,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/privacy.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/reminders.py",
+    "kind": "site",
+    "statements": 35,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/seeding.py",
+    "kind": "seed or import (development only)",
+    "statements": 18,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/storage.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/templatetags/reviewing.py",
+    "kind": "site",
+    "statements": 10,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "applications/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/apps.py",
+    "kind": "site",
+    "statements": 15,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/manage/__init__.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/manage/common.py",
+    "kind": "site",
+    "statements": 1,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/privacy.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/segmentation/attributes/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/segmentation/attributes/ninja.py",
+    "kind": "site",
+    "statements": 14,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/segmentation/attributes/registration.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/segmentation/registry.py",
+    "kind": "site",
+    "statements": 21,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "campaigns/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/admin.py",
+    "kind": "site",
+    "statements": 24,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/apps.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/cache.py",
+    "kind": "site",
+    "statements": 62,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/management/commands/seed_announcements.py",
+    "kind": "seed or import (development only)",
+    "statements": 20,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/management/commands/seed_sponsors.py",
+    "kind": "seed or import (development only)",
+    "statements": 13,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/privacy.py",
+    "kind": "site",
+    "statements": 8,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "content/views.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/admin.py",
+    "kind": "site",
+    "statements": 54,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/apps.py",
+    "kind": "site",
+    "statements": 11,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/context_processors.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/metrics.py",
+    "kind": "site",
+    "statements": 10,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/privacy.py",
+    "kind": "site",
+    "statements": 17,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/pwa.py",
+    "kind": "site",
+    "statements": 19,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/signals.py",
+    "kind": "site",
+    "statements": 22,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/templatetags/chat.py",
+    "kind": "site",
+    "statements": 45,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "conversations/views/__init__.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/admin_translations.py",
+    "kind": "site",
+    "statements": 39,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/apps.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/caching.py",
+    "kind": "site",
+    "statements": 27,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/context_processors.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/models.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/audit.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/content_i18n.py",
+    "kind": "site",
+    "statements": 25,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/help_centre.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/js_catalog.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/lookup.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/markdown_extras.py",
+    "kind": "site",
+    "statements": 22,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/templatetags/site_version.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "core/testing.py",
+    "kind": "site",
+    "statements": 46,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/admin.py",
+    "kind": "site",
+    "statements": 33,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/apps.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/dashboard.py",
+    "kind": "site",
+    "statements": 112,
+    "missing": 0,
+    "branches": 28,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/privacy.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/template_icons.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/testing.py",
+    "kind": "site",
+    "statements": 23,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/views/__init__.py",
+    "kind": "site",
+    "statements": 11,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/views/common.py",
+    "kind": "site",
+    "statements": 11,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "dojos/views/dashboard.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/admin.py",
+    "kind": "site",
+    "statements": 81,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/apps.py",
+    "kind": "site",
+    "statements": 10,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/export.py",
+    "kind": "site",
+    "statements": 33,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/privacy.py",
+    "kind": "site",
+    "statements": 20,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/search.py",
+    "kind": "site",
+    "statements": 53,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/signals.py",
+    "kind": "site",
+    "statements": 19,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/template_images.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "events/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/admin.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/apps.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/functions.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/privacy.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/views.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "geo/widgets.py",
+    "kind": "site",
+    "statements": 49,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "gunicorn.conf.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/apps.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/categories.py",
+    "kind": "site",
+    "statements": 21,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/dojo_families.py",
+    "kind": "site",
+    "statements": 19,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/manage/__init__.py",
+    "kind": "site",
+    "statements": 2,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/management/commands/load_mail_templates.py",
+    "kind": "management command",
+    "statements": 12,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/preferences.py",
+    "kind": "site",
+    "statements": 45,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/privacy.py",
+    "kind": "site",
+    "statements": 11,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/queue_status.py",
+    "kind": "site",
+    "statements": 17,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/rendering.py",
+    "kind": "site",
+    "statements": 22,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/seed_templates.py",
+    "kind": "seed or import (development only)",
+    "statements": 28,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/template_users.py",
+    "kind": "site",
+    "statements": 14,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/testing.py",
+    "kind": "site",
+    "statements": 31,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "mailing/views.py",
+    "kind": "site",
+    "statements": 53,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/admin.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/apps.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/collect.py",
+    "kind": "site",
+    "statements": 53,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/middleware.py",
+    "kind": "site",
+    "statements": 29,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/models.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/privacy.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "monitoring/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/admin.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/apps.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/models.py",
+    "kind": "site",
+    "statements": 18,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/privacy.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/services.py",
+    "kind": "site",
+    "statements": 23,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/templatetags/notification_bells.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "notifications/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/admin_apps.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/admin_site.py",
+    "kind": "site",
+    "statements": 26,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/apps.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/audit_views.py",
+    "kind": "site",
+    "statements": 40,
+    "missing": 0,
+    "branches": 6,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/health.py",
+    "kind": "site",
+    "statements": 32,
+    "missing": 0,
+    "branches": 4,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pages/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/admin.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/apps.py",
+    "kind": "site",
+    "statements": 7,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/privacy.py",
+    "kind": "site",
+    "statements": 4,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "pathways/views.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/admin.py",
+    "kind": "site",
+    "statements": 13,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/apps.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/forms.py",
+    "kind": "site",
+    "statements": 16,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/register.py",
+    "kind": "site",
+    "statements": 53,
+    "missing": 0,
+    "branches": 16,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/templatetags/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/templatetags/retention.py",
+    "kind": "site",
+    "statements": 6,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "privacy/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/admin.py",
+    "kind": "site",
+    "statements": 8,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/apps.py",
+    "kind": "site",
+    "statements": 5,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/datasets/__init__.py",
+    "kind": "site",
+    "statements": 9,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/management/__init__.py",
+    "kind": "site",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/management/commands/__init__.py",
+    "kind": "management command",
+    "statements": 0,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/models.py",
+    "kind": "site",
+    "statements": 43,
+    "missing": 0,
+    "branches": 2,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/privacy.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/standard_reports.py",
+    "kind": "site",
+    "statements": 33,
+    "missing": 0,
+    "branches": 8,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "reports/urls.py",
+    "kind": "site",
+    "statements": 3,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "website/__init__.py",
+    "kind": "site",
+    "statements": 2,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   },
+   {
+    "path": "website/celery.py",
+    "kind": "site",
+    "statements": 12,
+    "missing": 0,
+    "branches": 0,
+    "missing_branches": 0,
+    "percent": 100.0
+   }
+  ]
+ },
+ "complexity": {
+  "functions": 2230,
+  "average": 3.41,
+  "ranks": {
+   "A": 1846,
+   "B": 288,
+   "C": 90,
+   "D": 2,
+   "E": 2,
+   "F": 2
+  },
+  "most_complex": [
+   {
+    "path": "events/management/commands/seed_ninja_history.py",
+    "line": 115,
+    "name": "Command.handle",
+    "complexity": 57,
+    "rank": "F",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "accounts/seed_credentials.py",
+    "line": 128,
+    "name": "describe_account",
+    "complexity": 46,
+    "rank": "F",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "events/management/commands/seed_events.py",
+    "line": 163,
+    "name": "Command.handle",
+    "complexity": 39,
+    "rank": "E",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "dojos/management/commands/seed_mentors.py",
+    "line": 175,
+    "name": "Command.handle",
+    "complexity": 34,
+    "rank": "E",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "events/management/commands/seed_upcoming_registrations.py",
+    "line": 104,
+    "name": "Command.handle",
+    "complexity": 24,
+    "rank": "D",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "accounts/management/commands/seed_guardians.py",
+    "line": 122,
+    "name": "Command.handle",
+    "complexity": 22,
+    "rank": "D",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "monitoring/management/commands/seed_scale.py",
+    "line": 210,
+    "name": "Command.make_families",
+    "complexity": 20,
+    "rank": "C",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "conversations/queries.py",
+    "line": 187,
+    "name": "_listed_chats",
+    "complexity": 20,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "accounts/sign_in.py",
+    "line": 124,
+    "name": "requirements_for",
+    "complexity": 19,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "monitoring/management/commands/seed_scale.py",
+    "line": 393,
+    "name": "Command.make_chats",
+    "complexity": 19,
+    "rank": "C",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "events/services.py",
+    "line": 160,
+    "name": "_sync_one",
+    "complexity": 18,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "conversations/queries.py",
+    "line": 676,
+    "name": "link_previews",
+    "complexity": 18,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "conversations/announce.py",
+    "line": 144,
+    "name": "_settled_without_mail",
+    "complexity": 18,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "conversations/views/team.py",
+    "line": 109,
+    "name": "chat_info",
+    "complexity": 18,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "dojos/views/notices.py",
+    "line": 31,
+    "name": "dojo_event_notify",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "campaigns/segmentation/base.py",
+    "line": 77,
+    "name": "SegmentAttribute.validate",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "mailing/services.py",
+    "line": 102,
+    "name": "send",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "accounts/sign_in.py",
+    "line": 67,
+    "name": "roles_of",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "monitoring/management/commands/seed_scale.py",
+    "line": 312,
+    "name": "Command.make_bookings",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "conversations/queries.py",
+    "line": 634,
+    "name": "_polls",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "quality/summarize.py",
+    "line": 86,
+    "name": "complexity_part",
+    "complexity": 17,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "dojos/management/commands/import_dojos.py",
+    "line": 76,
+    "name": "Command.handle",
+    "complexity": 16,
+    "rank": "C",
+    "kind": "seed or import (development only)"
+   },
+   {
+    "path": "dojos/views/attendance.py",
+    "line": 379,
+    "name": "dojo_event_attendance_add",
+    "complexity": 16,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "reports/config.py",
+    "line": 145,
+    "name": "_map_columns",
+    "complexity": 16,
+    "rank": "C",
+    "kind": "site"
+   },
+   {
+    "path": "campaigns/recipient_views.py",
+    "line": 35,
+    "name": "recipients_page",
+    "complexity": 16,
+    "rank": "C",
+    "kind": "site"
+   }
+  ],
+  "maintainability": [
+   {
+    "path": "conversations/services.py",
+    "mi": 0.0,
+    "rank": "C"
+   },
+   {
+    "path": "conversations/queries.py",
+    "mi": 5.8,
+    "rank": "C"
+   },
+   {
+    "path": "monitoring/management/commands/seed_scale.py",
+    "mi": 13.7,
+    "rank": "B"
+   },
+   {
+    "path": "conversations/views/chats.py",
+    "mi": 22.4,
+    "rank": "A"
+   },
+   {
+    "path": "quality/memory_profile.py",
+    "mi": 26.2,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/views/team.py",
+    "mi": 26.3,
+    "rank": "A"
+   },
+   {
+    "path": "events/forms.py",
+    "mi": 27.9,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/bounce.py",
+    "mi": 32.5,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/forms.py",
+    "mi": 33.3,
+    "rank": "A"
+   },
+   {
+    "path": "events/models.py",
+    "mi": 36.2,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/security_views.py",
+    "mi": 37.2,
+    "rank": "A"
+   },
+   {
+    "path": "events/engagement.py",
+    "mi": 38.8,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/profile.py",
+    "mi": 39.7,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/services.py",
+    "mi": 40.6,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/views/groups.py",
+    "mi": 40.6,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/erasure.py",
+    "mi": 41.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/models.py",
+    "mi": 41.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/people.py",
+    "mi": 41.2,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/commands/seed_ninja_history.py",
+    "mi": 41.5,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/dojo_views.py",
+    "mi": 42.3,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/replies.py",
+    "mi": 42.3,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/retention.py",
+    "mi": 42.4,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/views.py",
+    "mi": 42.5,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/dojo_audiences.py",
+    "mi": 42.7,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/attendance.py",
+    "mi": 42.9,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/seed_credentials.py",
+    "mi": 43.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/announce.py",
+    "mi": 43.7,
+    "rank": "A"
+   },
+   {
+    "path": "quality/charts.py",
+    "mi": 44.2,
+    "rank": "A"
+   },
+   {
+    "path": "events/notices.py",
+    "mi": 44.5,
+    "rank": "A"
+   },
+   {
+    "path": "events/views.py",
+    "mi": 44.7,
+    "rank": "A"
+   },
+   {
+    "path": "events/session_team.py",
+    "mi": 45.5,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/forms.py",
+    "mi": 46.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/sign_in.py",
+    "mi": 46.2,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/team.py",
+    "mi": 46.3,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/forms.py",
+    "mi": 46.3,
+    "rank": "A"
+   },
+   {
+    "path": "reports/config.py",
+    "mi": 46.4,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/guardians.py",
+    "mi": 46.7,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/manage/segments.py",
+    "mi": 46.9,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/seed_guardians.py",
+    "mi": 46.9,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/manage/queue.py",
+    "mi": 47.4,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/base.py",
+    "mi": 47.5,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/engagement.py",
+    "mi": 48.1,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/seed_mentors.py",
+    "mi": 48.2,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/dashboard.py",
+    "mi": 48.6,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/guardian_invitations.py",
+    "mi": 49.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/uploads.py",
+    "mi": 49.6,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/manage/templates.py",
+    "mi": 50.2,
+    "rank": "A"
+   },
+   {
+    "path": "applications/manage.py",
+    "mi": 50.3,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/management/commands/seed_mailing.py",
+    "mi": 50.6,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/visitors.py",
+    "mi": 50.6,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/models.py",
+    "mi": 50.7,
+    "rank": "A"
+   },
+   {
+    "path": "content/manage.py",
+    "mi": 50.8,
+    "rank": "A"
+   },
+   {
+    "path": "reports/views.py",
+    "mi": 50.9,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/models.py",
+    "mi": 51.1,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/forms.py",
+    "mi": 51.2,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/describe_seed_accounts.py",
+    "mi": 51.6,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/capacity.py",
+    "mi": 51.7,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/questions.py",
+    "mi": 51.8,
+    "rank": "A"
+   },
+   {
+    "path": "core/privacy_registry.py",
+    "mi": 51.8,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/import_dojos.py",
+    "mi": 52.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/forms.py",
+    "mi": 52.4,
+    "rank": "A"
+   },
+   {
+    "path": "events/services.py",
+    "mi": 52.4,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/commands/seed_events.py",
+    "mi": 52.4,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/child_logins.py",
+    "mi": 52.4,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/manage/campaigns.py",
+    "mi": 52.6,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/invitations.py",
+    "mi": 52.6,
+    "rank": "A"
+   },
+   {
+    "path": "api/v1.py",
+    "mi": 52.8,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/seed_templates.py",
+    "mi": 53.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/recorder.py",
+    "mi": 53.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/family.py",
+    "mi": 53.2,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/management/commands/simulate_bounce.py",
+    "mi": 53.5,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/consumers.py",
+    "mi": 53.7,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/views/common.py",
+    "mi": 53.7,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/commands/seed_upcoming_registrations.py",
+    "mi": 53.8,
+    "rank": "A"
+   },
+   {
+    "path": "pages/management/commands/seed_content_languages.py",
+    "mi": 53.8,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/login_links.py",
+    "mi": 53.8,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/register.py",
+    "mi": 54.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/content_languages.py",
+    "mi": 54.1,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/access.py",
+    "mi": 54.3,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/team_pages.py",
+    "mi": 54.4,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/dojo.py",
+    "mi": 54.4,
+    "rank": "A"
+   },
+   {
+    "path": "events/questions.py",
+    "mi": 54.4,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/email_change.py",
+    "mi": 54.4,
+    "rank": "A"
+   },
+   {
+    "path": "applications/services.py",
+    "mi": 54.6,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/management/commands/simulate_reply.py",
+    "mi": 54.8,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/auth.py",
+    "mi": 54.9,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/management/commands/capacity_report.py",
+    "mi": 54.9,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/push.py",
+    "mi": 55.2,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/two_step.py",
+    "mi": 55.3,
+    "rank": "A"
+   },
+   {
+    "path": "reports/datasets/base.py",
+    "mi": 55.4,
+    "rank": "A"
+   },
+   {
+    "path": "content/models.py",
+    "mi": 55.4,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/locality.py",
+    "mi": 55.5,
+    "rank": "A"
+   },
+   {
+    "path": "core/audit.py",
+    "mi": 55.7,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/manage.py",
+    "mi": 55.8,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/changes.py",
+    "mi": 56.1,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/tasks.py",
+    "mi": 56.5,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/child_accounts.py",
+    "mi": 56.9,
+    "rank": "A"
+   },
+   {
+    "path": "geo/geocoding.py",
+    "mi": 57.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/quotes.py",
+    "mi": 57.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/services.py",
+    "mi": 57.1,
+    "rank": "A"
+   },
+   {
+    "path": "events/registrations.py",
+    "mi": 57.1,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/profile.py",
+    "mi": 57.3,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/seed_organisation.py",
+    "mi": 57.4,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/notices.py",
+    "mi": 57.4,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/automated.py",
+    "mi": 57.5,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/event.py",
+    "mi": 57.6,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/models.py",
+    "mi": 57.8,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/event_pages.py",
+    "mi": 57.9,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/manage/journeys.py",
+    "mi": 58.1,
+    "rank": "A"
+   },
+   {
+    "path": "website/settings.py",
+    "mi": 58.2,
+    "rank": "A"
+   },
+   {
+    "path": "pages/seed_translations.py",
+    "mi": 58.3,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/organisation_people.py",
+    "mi": 58.7,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/registrations.py",
+    "mi": 59.7,
+    "rank": "A"
+   },
+   {
+    "path": "applications/admin.py",
+    "mi": 59.7,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/seed_champions.py",
+    "mi": 59.8,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/management/commands/seed_pathways.py",
+    "mi": 59.8,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/children.py",
+    "mi": 60.1,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/testing.py",
+    "mi": 60.1,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/views.py",
+    "mi": 60.5,
+    "rank": "A"
+   },
+   {
+    "path": "geo/management/commands/seed_geo.py",
+    "mi": 61.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/awards.py",
+    "mi": 61.4,
+    "rank": "A"
+   },
+   {
+    "path": "events/manage.py",
+    "mi": 61.6,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/journeys.py",
+    "mi": 61.7,
+    "rank": "A"
+   },
+   {
+    "path": "applications/management/commands/seed_applications.py",
+    "mi": 62.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/recipient_views.py",
+    "mi": 62.2,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/export.py",
+    "mi": 62.3,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/views/visitors.py",
+    "mi": 62.3,
+    "rank": "A"
+   },
+   {
+    "path": "quality/summarize.py",
+    "mi": 62.3,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/admin_access.py",
+    "mi": 62.7,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/map_dojo_provinces.py",
+    "mi": 62.9,
+    "rank": "A"
+   },
+   {
+    "path": "api/forms.py",
+    "mi": 62.9,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/access.py",
+    "mi": 63.1,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/signup.py",
+    "mi": 63.6,
+    "rank": "A"
+   },
+   {
+    "path": "reports/datasets/engagement.py",
+    "mi": 63.7,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/admin.py",
+    "mi": 64.4,
+    "rank": "A"
+   },
+   {
+    "path": "pages/audit_views.py",
+    "mi": 64.5,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/resolver.py",
+    "mi": 64.6,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/search.py",
+    "mi": 64.9,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/organisation.py",
+    "mi": 65.6,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/totp_code.py",
+    "mi": 65.6,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/public.py",
+    "mi": 65.8,
+    "rank": "A"
+   },
+   {
+    "path": "api/views.py",
+    "mi": 66.1,
+    "rank": "A"
+   },
+   {
+    "path": "content/forms.py",
+    "mi": 66.2,
+    "rank": "A"
+   },
+   {
+    "path": "applications/views.py",
+    "mi": 66.2,
+    "rank": "A"
+   },
+   {
+    "path": "core/version.py",
+    "mi": 67.1,
+    "rank": "A"
+   },
+   {
+    "path": "api/services.py",
+    "mi": 67.3,
+    "rank": "A"
+   },
+   {
+    "path": "reports/standard_reports.py",
+    "mi": 67.6,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/public_cache.py",
+    "mi": 67.7,
+    "rank": "A"
+   },
+   {
+    "path": "core/forms.py",
+    "mi": 67.8,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/views.py",
+    "mi": 68.1,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/manage_nav.py",
+    "mi": 68.4,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/management/commands/privacy_register.py",
+    "mi": 68.9,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/preferences.py",
+    "mi": 68.9,
+    "rank": "A"
+   },
+   {
+    "path": "content/cache.py",
+    "mi": 69.1,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/navigation.py",
+    "mi": 69.4,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/provisioning.py",
+    "mi": 69.4,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/models.py",
+    "mi": 69.5,
+    "rank": "A"
+   },
+   {
+    "path": "core/admin_translations.py",
+    "mi": 69.8,
+    "rank": "A"
+   },
+   {
+    "path": "core/jsi18n.py",
+    "mi": 70.4,
+    "rank": "A"
+   },
+   {
+    "path": "reports/models.py",
+    "mi": 70.7,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/consumers.py",
+    "mi": 70.7,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/seed_two_step.py",
+    "mi": 71.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/templatetags/chat.py",
+    "mi": 71.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/management/commands/load_mail_templates.py",
+    "mi": 71.3,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/middleware.py",
+    "mi": 72.6,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/queue_actions.py",
+    "mi": 72.9,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/collect.py",
+    "mi": 73.2,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/apps.py",
+    "mi": 73.3,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/seed_otp_vault.py",
+    "mi": 73.3,
+    "rank": "A"
+   },
+   {
+    "path": "applications/forms.py",
+    "mi": 73.5,
+    "rank": "A"
+   },
+   {
+    "path": "api/auth.py",
+    "mi": 73.7,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/admin.py",
+    "mi": 74.2,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/account.py",
+    "mi": 74.3,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/middleware.py",
+    "mi": 74.4,
+    "rank": "A"
+   },
+   {
+    "path": "applications/reminders.py",
+    "mi": 74.5,
+    "rank": "A"
+   },
+   {
+    "path": "events/search.py",
+    "mi": 74.8,
+    "rank": "A"
+   },
+   {
+    "path": "applications/seeding.py",
+    "mi": 75.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/reply_tokens.py",
+    "mi": 75.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/export.py",
+    "mi": 75.1,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/testing.py",
+    "mi": 75.2,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/activity.py",
+    "mi": 75.3,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/deletion.py",
+    "mi": 75.4,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/seed_dojos.py",
+    "mi": 75.9,
+    "rank": "A"
+   },
+   {
+    "path": "geo/management/commands/import_boundaries.py",
+    "mi": 76.5,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/commands/seed_faqs.py",
+    "mi": 76.5,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/two_step_forms.py",
+    "mi": 76.6,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/home_dojo.py",
+    "mi": 77.4,
+    "rank": "A"
+   },
+   {
+    "path": "core/image_library.py",
+    "mi": 77.6,
+    "rank": "A"
+   },
+   {
+    "path": "reports/forms.py",
+    "mi": 77.6,
+    "rank": "A"
+   },
+   {
+    "path": "quality/complexity_gate.py",
+    "mi": 77.6,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/security_mail.py",
+    "mi": 77.7,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/admin.py",
+    "mi": 77.9,
+    "rank": "A"
+   },
+   {
+    "path": "core/testing.py",
+    "mi": 78.3,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/rendering.py",
+    "mi": 78.7,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/backends.py",
+    "mi": 79.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/context_processors.py",
+    "mi": 79.3,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/commands/seed_testimonials.py",
+    "mi": 80.4,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/seed_login_links.py",
+    "mi": 80.4,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/celery_signals.py",
+    "mi": 80.6,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/commands/seed_announcements.py",
+    "mi": 80.8,
+    "rank": "A"
+   },
+   {
+    "path": "reports/dojo_views.py",
+    "mi": 81.1,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/queue_status.py",
+    "mi": 81.1,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/views.py",
+    "mi": 81.1,
+    "rank": "A"
+   },
+   {
+    "path": "pages/admin_site.py",
+    "mi": 82.5,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/testing.py",
+    "mi": 83.3,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/content_i18n.py",
+    "mi": 83.5,
+    "rank": "A"
+   },
+   {
+    "path": "pages/health.py",
+    "mi": 84.6,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/dojo_families.py",
+    "mi": 84.7,
+    "rank": "A"
+   },
+   {
+    "path": "geo/widgets.py",
+    "mi": 85.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/services.py",
+    "mi": 85.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/scopes.py",
+    "mi": 85.2,
+    "rank": "A"
+   },
+   {
+    "path": "manage.py",
+    "mi": 85.5,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/common.py",
+    "mi": 85.7,
+    "rank": "A"
+   },
+   {
+    "path": "core/caching.py",
+    "mi": 86.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/webauthn_entities.py",
+    "mi": 86.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/reauth.py",
+    "mi": 87.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/bell.py",
+    "mi": 87.6,
+    "rank": "A"
+   },
+   {
+    "path": "events/apps.py",
+    "mi": 87.7,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/consent.py",
+    "mi": 87.7,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/tasks.py",
+    "mi": 88.5,
+    "rank": "A"
+   },
+   {
+    "path": "events/attendance.py",
+    "mi": 88.6,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/signals.py",
+    "mi": 88.6,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/commands/seed_sponsors.py",
+    "mi": 88.8,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/categories.py",
+    "mi": 89.4,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/markdown_extras.py",
+    "mi": 90.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/forms.py",
+    "mi": 90.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/manage.py",
+    "mi": 90.5,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/languages.py",
+    "mi": 91.4,
+    "rank": "A"
+   },
+   {
+    "path": "website/urls.py",
+    "mi": 92.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/reply_addresses.py",
+    "mi": 94.4,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/tasks.py",
+    "mi": 95.8,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/template_avatars.py",
+    "mi": 97.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/context_processors.py",
+    "mi": 97.4,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/models.py",
+    "mi": 97.6,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/help_centre.py",
+    "mi": 98.7,
+    "rank": "A"
+   },
+   {
+    "path": "main.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "gunicorn.conf.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/template_icons.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/dashboard.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "dojos/views/common.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/context_processors.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/profiling.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/audit.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/lookup.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/js_catalog.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "core/templatetags/site_version.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/management/commands/load_standard_reports.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "reports/datasets/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/views.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pathways/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/functions.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/views.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/management/commands/import_municipalities.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "geo/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/manage/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/manage/common.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/registry.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/registration.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/ninja.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "campaigns/segmentation/attributes/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/tasks.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/management/commands/apply_retention.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/management/commands/privacy_replay_erasures.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/templatetags/retention.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "privacy/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/template_users.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/manage/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "mailing/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/views.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "content/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/tasks.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/signals.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/template_images.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "events/management/commands/rebuild_engagement.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/routing.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/templatetags/notification_bells.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "notifications/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "website/wsgi.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "website/celery.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "website/asgi.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "website/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/admin_apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/views.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "pages/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/tasks.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/testing.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/assign_home_dojos.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/templatetags/manage_nav.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "accounts/views/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/tasks.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "monitoring/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/tasks.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/storage.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "applications/templatetags/reviewing.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/pwa.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/manage.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/metrics.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/routing.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/management/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/management/commands/vapid_keys.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/management/commands/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/templatetags/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "conversations/views/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/privacy.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/admin.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/apps.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/urls.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/models.py",
+    "mi": 100.0,
+    "rank": "A"
+   },
+   {
+    "path": "api/__init__.py",
+    "mi": 100.0,
+    "rank": "A"
+   }
+  ],
+  "sloc": 38805,
+  "files": 409
+ }
+}
