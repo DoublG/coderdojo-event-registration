@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     j.shot(
         "sign-up",
         "An account without children",
-        "Someone with no children to register gets a short sign-up of their own: their details and how they log in, nothing about children. Once the account exists they go straight on to the application they picked.",
+        "Someone with no children to register gets a short sign-up of their own: their details and how they log in, nothing about children. Once they've confirmed their address from the mail we send and logged in, they go on to the application they picked.",
         max_h=1800,
     )
     j.login("guardian-11")

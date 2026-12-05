@@ -36,22 +36,31 @@ To create an account:
    :doc:`mail-preferences`).
 #. Submit the form.
 
-Unlike applying to volunteer or start a dojo, there's no review step —
-your account is created immediately. With a password, you're taken
-straight to your family's page, signed in. With a login link, we mail you
-your first link: open it within 3 days to log in for the first time, which
-also confirms your email address.
+Unlike applying to volunteer or start a dojo, there's no review step, but
+we do check that the email address is yours: we mail you a link, and your
+account can be used once you've opened it. Open it within 3 days.
+
+- **With a password**, the link opens a page with a button **Confirm and
+  log in**. Press it, then log in with your email address and password.
+- **With a login link**, the link we mail is your first login link: opening
+  it confirms your address and logs you in.
+
+Nothing arrived? Look in your spam folder. With a password, logging in
+mails you a new link; with a login link, ask for one on the login page.
+Made a typo in the address? Just create the account again with the right
+one. An account whose address is never confirmed is deleted after a week.
 
 If you were signing a child up for a session when we asked you to log in,
 and created your account from there (**New to CoderDojo? Create an
-account**), you're taken back to that session's sign-up page instead, so
-you can finish signing up. With a login link, that happens when you open it.
+account**), you're taken back to that session's sign-up page once you've
+confirmed your address and logged in, so you can finish signing up.
 
 .. note::
 
    Only a parent or legal guardian should create the family account and
    add children to it — you'll be asked to confirm this when registering.
-   The email you register with can't already be in use by another account.
+   The email you register with can't already be in use by another account
+   (an earlier sign-up with it that was never confirmed doesn't count).
 
 Once your account exists, see :doc:`../families/finding-a-dojo` to find a
 session, or go straight to :doc:`../families/managing-your-account` to see

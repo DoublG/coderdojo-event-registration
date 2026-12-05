@@ -74,7 +74,9 @@ The site removes these by itself, every night:
   was marked absent doesn't count). The account holder gets a reminder 30
   days and 7 days before, and an account is never deleted sooner than 30
   days after the first reminder. A champion's or mentor's name stays on past
-  sessions and on the belts and badges they awarded.
+  sessions and on the belts and badges they awarded. An account whose email
+  address was never confirmed after sign-up is deleted after a week, with
+  the children it added.
 - **The audit log** keeps an entry as long as the account it's about, or
   that made it; an entry with no account behind it goes after two years.
 - **Mail**: a year after a mail was queued, its address, subject and text are

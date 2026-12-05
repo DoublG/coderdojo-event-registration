@@ -7,8 +7,9 @@ roles are also welcome).
 
 You apply with your own CoderDojo account. Don't have one yet? Go to
 **Get involved** and choose **Become a mentor or volunteer**: you first
-create an account with just your own details (no children needed), and go
-straight on to the application. If you already have an account, for example
+create an account with just your own details (no children needed), confirm
+your email address from the mail we send, and then go on to the application.
+If you already have an account, for example
 as a parent, log in and use that one. Your application, background check and
 the dojos you help at all stay on that one login.
 

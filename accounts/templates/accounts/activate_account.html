@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Confirm your email address" %} · CoderDojo Belgium{% endblock %}
+{% block root_class %}login-page-root{% endblock %}
+
+{% block extra_style %}
+<style>
+  .login-page-root { background: var(--surface-sunken); }
+  .login-page-root .login-stage { min-height: 480px; display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-4); }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% comment %}accounts.views.activate_account, the link in the account_activation mail (accounts/activation.py, DATA_MODEL.md §33): GET asks, the button confirms.{% endcomment %}
+  <div class="shell login-stage">
+    <div class="cd-card cd-login" style="padding: var(--space-6); width: 100%; max-width: 440px;">
+      {% if account %}
+        <div class="cd-login__header">
+          <h1 class="cd-login__title heading-lg">{% translate "Confirm your email address" %}</h1>
+          <p class="cd-login__subtitle body-sm">
+            {% blocktranslate trimmed with name=account.get_full_name email=account.email %}
+              This confirms <strong>{{ email }}</strong> for the CoderDojo account of {{ name }}. Then you log in with your password.
+            {% endblocktranslate %}
+          </p>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit" class="cd-btn cd-btn--primary cd-btn--block label">{% translate "Confirm and log in" %}</button>
+        </form>
+        <p class="body-sm">{% translate "Didn't sign up? Then you can close this page: without the confirmation the account is deleted after a week." %}</p>
+      {% else %}
+        <div class="cd-login__header">
+          <h1 class="cd-login__title heading-lg">{% translate "This link doesn't work any more" %}</h1>
+          <p class="cd-login__subtitle body-sm">{% translate "It has expired, or your address is already confirmed. Log in with your email address and password: if your address still needs confirming, we mail you a new link." %}</p>
+        </div>
+        <a class="cd-btn cd-btn--primary cd-btn--block label" href="{% url 'login' %}">{% translate "Log in" %}</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

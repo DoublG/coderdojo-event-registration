@@ -1176,6 +1176,46 @@ Ce n'était pas vous ? Contactez-nous immédiatement :
         },
     },
     {
+        "key": "account_activation",
+        "category": MailCategory.SERVICE,
+        "description": "Confirming the email address after a sign-up with a password; the account can't be used "
+        "until then (accounts/activation.py). Variables: activation_url, valid_days.",
+        "subject": {
+            "en-us": "Confirm your email address for CoderDojo",
+            "nl-be": "Bevestig je e-mailadres voor CoderDojo",
+            "fr-be": "Confirmez votre adresse e-mail pour CoderDojo",
+        },
+        "body": {
+            "en-us": """
+Hi {{ recipient_name }},
+
+Thanks for creating a CoderDojo account. Please confirm that this is your email address: open this link within {{ valid_days }} days and press the button. Then you log in with your password.
+
+{{ activation_url }}
+
+Until then the account can't be used. Didn't sign up? Then you can ignore this email: without the confirmation the account is deleted after a week.
+""",
+            "nl-be": """
+Hallo {{ recipient_name }},
+
+Bedankt om een CoderDojo-account aan te maken. Bevestig dat dit je e-mailadres is: open deze link binnen {{ valid_days }} dagen en klik op de knop. Daarna meld je je aan met je wachtwoord.
+
+{{ activation_url }}
+
+Tot dan kan het account niet gebruikt worden. Heb je je niet ingeschreven? Dan mag je deze e-mail negeren: zonder bevestiging wordt het account na een week verwijderd.
+""",
+            "fr-be": """
+Bonjour {{ recipient_name }},
+
+Merci d'avoir créé un compte CoderDojo. Confirmez qu'il s'agit bien de votre adresse e-mail : ouvrez ce lien dans les {{ valid_days }} jours et cliquez sur le bouton. Vous vous connectez ensuite avec votre mot de passe.
+
+{{ activation_url }}
+
+D'ici là, le compte ne peut pas être utilisé. Vous ne vous êtes pas inscrit ? Vous pouvez ignorer cet e-mail : sans confirmation, le compte est supprimé après une semaine.
+""",
+        },
+    },
+    {
         "key": "login_link",
         "category": MailCategory.SERVICE,
         "description": "A login link for an account that logs in with one (accounts/login_links.py). Variables: "
@@ -3090,6 +3130,11 @@ SAMPLE_CONTEXT = {
         "new_email": "ellen.new@example.com",
         "changed_at": datetime(2026, 10, 3, 14, 30),
         "contact_url": "https://coolregistration.localhost/contact/",
+    },
+    "account_activation": {
+        **_common,
+        "activation_url": "https://coolregistration.localhost/register/confirm/MQ/abc-123/",
+        "valid_days": 3,
     },
     "login_link": {
         **_common,

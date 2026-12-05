@@ -19,7 +19,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import admin_access, invitations, organisation_people
+from . import activation, admin_access, invitations, organisation_people
 from .forms import InvitationForm, InvitedSignUpForm, OrganisationRolesForm
 from .models import AdminAccessGrant, OrganisationInvitation, User
 from .organisation import AREA_LABELS, Area, require_area, role_areas
@@ -241,7 +241,7 @@ def organisation_invitation_sign_up(request, token):
     invitation = invitations.find(token)
     if invitation is None or not invitation.is_pending or request.user.is_authenticated:
         return redirect("organisation_invitation", token=token)
-    if User.objects.filter(email__iexact=invitation.email).exists():
+    if User.objects.filter(email__iexact=invitation.email, awaiting_confirmation=False).exists():
         return redirect("organisation_invitation", token=token)
     form = InvitedSignUpForm(
         request.POST or None,
@@ -265,6 +265,9 @@ def organisation_invitation_sign_up(request, token):
         else:
             account.set_password(data["password"])
         with transaction.atomic():
+            # The invitation came to this address, so the account is active at
+            # once, and an unconfirmed sign-up with it goes (accounts/activation.py).
+            activation.discard_pending_with(invitation.email)
             account.save()
             invitations.accept(invitation, account)
         auth_login(request, account, backend="accounts.backends.EmailOrUsernameBackend")

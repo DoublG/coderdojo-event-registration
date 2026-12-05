@@ -111,7 +111,19 @@ STEPS = {
         ),
         "signup": (
             "Créer un compte famille",
-            "Inscription en libre-service : les coordonnées du parent, une ligne par enfant (d'autres avec « Ajouter un enfant »), la langue des e-mails et des consentements facultatifs. Aucune approbation nécessaire.",
+            "Inscription en libre-service : les coordonnées du parent, une ligne par enfant (d'autres avec « Ajouter un enfant »), la langue des e-mails et des consentements facultatifs. Aucune approbation nécessaire : le compte est prêt dès que le parent ouvre le lien envoyé par e-mail qui confirme l'adresse.",
+        ),
+        "check-inbox": (
+            "Confirmer l'adresse e-mail",
+            "Le compte n'est pas encore actif : nous envoyons un lien à l'adresse indiquée, pour vérifier qu'elle appartient bien au parent. Tant qu'il n'est pas ouvert, le compte ne peut pas être utilisé ; sans confirmation, il est supprimé après une semaine.",
+        ),
+        "activation-mail": (
+            "L'e-mail de confirmation",
+            "Le lien fonctionne une fois, pendant trois jours. Pas inscrit ? L'e-mail peut être ignoré.",
+        ),
+        "confirm": (
+            "Un clic pour confirmer",
+            "Ouvrir le lien ne fait que demander ; le bouton confirme l'adresse. Le parent se connecte ensuite avec son mot de passe et arrive là où il allait, par exemple la page d'inscription d'une session.",
         ),
         "account": (
             "La page du compte de la famille",
@@ -189,7 +201,7 @@ STEPS = {
         ),
         "sign-up": (
             "Un compte sans enfants",
-            "Sans enfants à inscrire, on dispose d'une inscription courte : vos coordonnées et votre manière de vous connecter, rien sur des enfants. Une fois le compte créé, vous passez directement à la candidature choisie.",
+            "Sans enfants à inscrire, on dispose d'une inscription courte : vos coordonnées et votre manière de vous connecter, rien sur des enfants. Une fois votre adresse confirmée grâce à l'e-mail envoyé et vous connecté, vous passez à la candidature choisie.",
         ),
         "apply-mentor": (
             "Poser sa candidature comme mentor",

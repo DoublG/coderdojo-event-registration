@@ -129,6 +129,7 @@ files = [
     "accounts/home_dojo.py",
     "accounts/guardian_invitations.py",
     "accounts/invitations.py",
+    "accounts/activation.py",
     "accounts/login_links.py",
     "accounts/navigation.py",
     "accounts/organisation.py",
