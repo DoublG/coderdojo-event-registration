@@ -1766,6 +1766,7 @@ class AccessibilityTests(TestCase):
             reverse("pathway_detail", args=[self.pathway.pk]),
             reverse("register"),
             reverse("register_guardian"),
+            reverse("account_activate", args=["MQ", "expired-link"]),
             reverse("login"),
             reverse("login_link_request"),
             reverse("password_reset"),

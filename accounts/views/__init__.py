@@ -65,6 +65,7 @@ from .guardians import (  # noqa: F401
 )
 from .signup import (  # noqa: F401
     _create_ninjas,
+    activate_account,
     register,
     register_guardian,
     register_individual,

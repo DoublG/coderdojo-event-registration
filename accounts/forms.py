@@ -12,6 +12,7 @@ from django.contrib.auth.forms import (
 )
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.functional import cached_property, lazy
 from django.utils.safestring import SafeString
@@ -107,6 +108,16 @@ class StyledPasswordResetForm(PasswordResetForm):
             {"reset_url": f"{context['protocol']}://{context['domain']}{path}"},
         )
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # An account whose address isn't confirmed yet has no reset: it gets
+        # its activation link again (accounts/activation.py). The page says
+        # the same either way.
+        from .activation import pending, send_activation
+
+        for user in pending().filter(email__iexact=self.cleaned_data["email"]):
+            send_activation(user, throttle=True)
+
 
 class StyledSetPasswordForm(NewPasswordLabelsMixin, SetPasswordForm):
     pass
@@ -161,6 +172,38 @@ class LoginForm(AuthenticationForm):
         "inactive": _("That email/password combination doesn't match an account."),
     }
 
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            waiting = self._waiting_account()
+            if waiting is None:
+                raise
+        # The right password for an account whose address isn't confirmed
+        # yet: say so, and mail a new link (accounts/activation.py).
+        from .activation import send_activation
+
+        send_activation(waiting, throttle=True)
+        raise ValidationError(
+            _(
+                "Confirm your email address first: we've mailed a link to %(email)s. "
+                "Open it, then log in here. Nothing arrived? Look in your spam folder."
+            ),
+            code="awaiting_confirmation",
+            params={"email": waiting.email},
+        )
+
+    def _waiting_account(self):
+        from .activation import pending
+
+        username, password = self.cleaned_data.get("username"), self.cleaned_data.get("password")
+        if not username or not password:
+            return None
+        matches = list(pending().filter(Q(username__iexact=username) | Q(email__iexact=username))[:2])
+        if len(matches) != 1 or not matches[0].check_password(password):
+            return None
+        return matches[0]
+
 
 class LoginLinkForm(forms.Form):
     """The first step of a login from an emailed link (accounts.views.
@@ -175,6 +218,15 @@ class LoginLinkForm(forms.Form):
     def clean(self):
         if self.user_cache is None:
             raise ValidationError(_("This login link has expired or was already used. Ask for a new one."))
+        if self.user_cache.awaiting_confirmation:
+            # The first link after sign-up: opening it confirms the address
+            # (accounts/activation.py), and the login goes on.
+            from .activation import activate
+
+            backend = getattr(self.user_cache, "backend", None)
+            self.user_cache = activate(self.user_cache)
+            if backend:
+                self.user_cache.backend = backend
         return super().clean()
 
     def get_user(self):
@@ -249,7 +301,9 @@ class _UniqueEmailMixin:
 
     def clean_email(self):
         email = self.cleaned_data["email"]
-        if User.objects.filter(email__iexact=email).exists():
+        # An earlier sign-up with this address that was never confirmed doesn't
+        # count: signing up again replaces it (accounts/activation.py).
+        if User.objects.filter(email__iexact=email, awaiting_confirmation=False).exists():
             raise ValidationError(_("An account already exists with this email."))
         return email
 

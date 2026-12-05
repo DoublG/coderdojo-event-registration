@@ -30,6 +30,7 @@ from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator, default_token_generator
 from django.core.cache import cache
 from django.db import transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import base36_to_int, urlsafe_base64_decode, urlsafe_base64_encode
@@ -118,12 +119,16 @@ def _uid(user: User) -> str:
     return urlsafe_base64_encode(force_bytes(user.pk))
 
 
-def _user_from_uid(uidb64: str) -> User | None:
+def _user_from_uid(uidb64: str, waiting_too: bool = False) -> User | None:
+    """The active account `uidb64` names; with `waiting_too`, also one whose
+    address isn't confirmed yet (accounts/activation.py)."""
     try:
         pk = int(force_str(urlsafe_base64_decode(uidb64)))
     except (TypeError, ValueError, OverflowError):
         return None
-    return User.objects.filter(pk=pk, is_active=True, account_type__in=PEOPLE).first()
+    users = User.objects.filter(pk=pk, account_type__in=PEOPLE)
+    active = Q(is_active=True) | Q(awaiting_confirmation=True) if waiting_too else Q(is_active=True)
+    return users.filter(active).first()
 
 
 def _with_next(url: str, next_url: str | None) -> str:
@@ -139,9 +144,12 @@ def login_url(user: User, next_url: str | None = None, first: bool = False) -> s
 def user_from_link(uidb64: str, token: str) -> User | None:
     """The account a login link is for, or None when it's broken, expired,
     already used, or the account doesn't log in with a link (any more)."""
-    user = _user_from_uid(uidb64)
+    user = _user_from_uid(uidb64, waiting_too=True)
     if user is None or not user.uses_login_link:
         return None
+    if user.awaiting_confirmation:
+        # Only the first link, which confirms the address as it logs in.
+        return user if first_login_tokens.check_token(user, token) else None
     if login_tokens.check_token(user, token) or first_login_tokens.check_token(user, token):
         return user
     return None
@@ -187,7 +195,15 @@ def request_link(email: str | None, next_url: str | None = None) -> None:
     digest = hashlib.sha256(address.lower().encode()).hexdigest()
     _throttle(f"accounts:login-link:{digest}")
     matches = list(User.objects.filter(email__iexact=address, is_active=True, account_type__in=PEOPLE)[:2])
-    if len(matches) != 1:  # none, or an address two accounts share (the login refuses those too)
+    if not matches:
+        # A sign-up whose address isn't confirmed yet gets its link again.
+        from .activation import pending, send_activation
+
+        waiting = list(pending().filter(email__iexact=address)[:2])
+        if len(waiting) == 1:
+            send_activation(waiting[0], next_url)
+        return
+    if len(matches) != 1:  # an address two accounts share (the login refuses those too)
         return
     user = matches[0]
     if user.uses_login_link:

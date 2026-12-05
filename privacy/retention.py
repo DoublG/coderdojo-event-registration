@@ -235,6 +235,7 @@ def apply_retention(today: date | None = None) -> dict[str, int]:
     done["session_notice_texts"] = clear_session_notice_texts()
     done["chat_messages"] = remove_old_messages()
     done["visitor_requests"] = remove_visitor_requests()
+    done["unconfirmed_accounts"] = remove_unconfirmed_accounts()
     done["sessions"] = Session.objects.filter(expire_date__lt=timezone.now()).delete()[0]
     # The rules waiting for their period: each does nothing while its setting is None.
     done["children"] = erase_old_children(today)
@@ -644,6 +645,15 @@ def remove_visitor_requests(now: datetime | None = None) -> int:
 
     cutoff = (now or timezone.now()) - timedelta(hours=REQUEST_HOURS)
     return VisitorRequest.objects.filter(created_at__lt=cutoff).delete()[0]
+
+
+def remove_unconfirmed_accounts(now: datetime | None = None) -> int:
+    """The `account` rule for a sign-up whose address was never confirmed:
+    deleted `accounts.activation.UNCONFIRMED_DAYS` after sign-up, with the
+    children it added (DATA_MODEL.md §33)."""
+    from accounts.activation import remove_unconfirmed
+
+    return remove_unconfirmed(now)
 
 
 def remove_old_notifications() -> int:

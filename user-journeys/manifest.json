@@ -1,6 +1,6 @@
 {
- "generated_from": "28b9d92",
- "generated_on": "2026-12-03",
+ "generated_from": "149cdec",
+ "generated_on": "2026-12-05",
  "personas": {
   "parent": {
    "pages": [
@@ -9,7 +9,7 @@
     "/account/delete/",
     "/account/mail/",
     "/account/ninja/9/",
-    "/account/registration/2457/answers/",
+    "/account/registration/2463/answers/",
     "/account/security/",
     "/dojos/",
     "/dojos/51/",
@@ -17,6 +17,7 @@
     "/events/2990/",
     "/events/2990/signup/",
     "/events/77/",
+    "/register/confirm/NDQ0/dj415d-e497d2e647911393e27eca5a4a5b193c/",
     "/register/guardian/"
    ],
    "views": {
@@ -24,17 +25,19 @@
     "accounts/views/children.py:ninja_detail": "3f007e25bf85eeb8",
     "accounts/views/family.py:account_home": "9c4245e27f2df4b5",
     "accounts/views/family.py:registration_answers": "5ff6ff32c0a16851",
-    "accounts/views/signup.py:register_guardian": "38ca31944faca43f",
+    "accounts/views/signup.py:activate_account": "a6098d017d264b38",
+    "accounts/views/signup.py:register_guardian": "cf8582ba58eb92d8",
     "dojos/views/public.py:dojo_detail": "8893fb2e1f692339",
     "dojos/views/public.py:dojo_list": "25ead37f977b5163",
     "events/views.py:event_detail": "9d99ba3eba66376b",
     "events/views.py:event_list": "9f36a993ae63db9a",
-    "events/views.py:event_signup": "e9fe0f5213acd127",
+    "events/views.py:event_signup": "b05dd10921c7e438",
     "mailing/views.py:mail_preferences": "8467f97655ff4f35",
     "pages/views.py:home": "0de5ef2bac6106e2",
     "privacy/views.py:delete_my_account": "4475f4654efb476c"
    },
    "templates": {
+    "accounts/templates/accounts/activate_account.html": "4478bab61fb31bf2",
     "accounts/templates/accounts/child_detail.html": "f1fde9d448ebfdfe",
     "accounts/templates/accounts/partials/_badge_card.html": "694d0721544fa7b9",
     "accounts/templates/accounts/partials/_badges_page.html": "561ad9696fda698b",
@@ -47,7 +50,6 @@
     "accounts/templates/accounts/partials/_confirm_identity.html": "c360fa7d0ae12a26",
     "accounts/templates/accounts/partials/_guardians_card.html": "7ea586d45c6273bb",
     "accounts/templates/accounts/partials/_ninja_login_card.html": "58a52d981a3751d4",
-    "accounts/templates/accounts/register_check_inbox.html": "a7d436b31778e729",
     "accounts/templates/accounts/register_guardian.html": "b30c62d0ac272346",
     "accounts/templates/accounts/registration_answers.html": "e4e57bcf9466d49f",
     "accounts/templates/accounts/security.html": "93f8070b8156b3c2",
@@ -56,7 +58,7 @@
     "content/templates/content/partials/_promotion_hero_card.html": "977f7a87f7507684",
     "core/templates/core/menu.html": "ee1e17fd61effd37",
     "core/templates/core/partials/_active_filters.html": "1cbfed7bdc3914e6",
-    "dojos/templates/dojos/dojo_detail.html": "d1060ab81945807f",
+    "dojos/templates/dojos/dojo_detail.html": "344bd9eda8207166",
     "dojos/templates/dojos/dojo_list.html": "5e937678f7b64dcd",
     "dojos/templates/dojos/partials/_dojo_finder_widget.html": "c9c61eb468cdce6b",
     "dojos/templates/dojos/partials/_dojo_finder_widget_results.html": "79b5b32749140431",
@@ -94,7 +96,7 @@
     "accounts/views/auth.py:LoginView": "c09d432776362105",
     "accounts/views/children.py:ninja_detail": "3f007e25bf85eeb8",
     "events/views.py:event_detail": "9d99ba3eba66376b",
-    "events/views.py:event_signup": "e9fe0f5213acd127",
+    "events/views.py:event_signup": "b05dd10921c7e438",
     "pathways/views.py:pathway_detail": "b33fb4640ddff05c"
    },
    "templates": {
@@ -134,7 +136,7 @@
    "views": {
     "accounts/views/family.py:account_home": "9c4245e27f2df4b5",
     "accounts/views/signup.py:register": "1b2f40ffd410cea0",
-    "accounts/views/signup.py:register_individual": "fbffbba27f60a7ca",
+    "accounts/views/signup.py:register_individual": "d43f242d3378d21c",
     "applications/views.py:register_dojo": "1948ff5a381ae252",
     "applications/views.py:register_helper": "bab5afaaff0164e2",
     "applications/views.py:renew_background_check": "395a29a648e8668a",
@@ -148,14 +150,13 @@
    },
    "templates": {
     "accounts/templates/accounts/register.html": "7909e902d7449048",
-    "accounts/templates/accounts/register_check_inbox.html": "a7d436b31778e729",
     "accounts/templates/accounts/register_individual.html": "8bea52e18ab6b8fa",
     "applications/templates/applications/register_dojo.html": "40e0120675fcff17",
     "applications/templates/applications/register_helper.html": "d0519b51362b7acc",
     "applications/templates/applications/upload_background_check.html": "a83cfbc9ab8451c0",
     "core/templates/core/menu.html": "ee1e17fd61effd37",
     "dojos/templates/dojos/dojo_dashboard.html": "890f3cefb23c2b76",
-    "dojos/templates/dojos/dojo_detail.html": "d1060ab81945807f",
+    "dojos/templates/dojos/dojo_detail.html": "344bd9eda8207166",
     "dojos/templates/dojos/dojo_event_attendance.html": "ec9f89abf8150a29",
     "dojos/templates/dojos/dojo_event_detail.html": "e674ca6305210b0e",
     "dojos/templates/dojos/dojo_event_list.html": "259c08af3316667a",

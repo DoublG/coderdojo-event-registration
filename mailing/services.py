@@ -84,7 +84,9 @@ def suppressed_reason(
     A test mail skips the preference checks, never the blocks. `dojo` (a
     Dojo or its id) is the dojo a `dojo_news` mail is from, which the
     account may have muted."""
-    if not user.is_active:
+    if not user.is_active and not (category == MailCategory.SERVICE and user.awaiting_confirmation):
+        # An account waiting for its address to be confirmed gets account
+        # mail: its activation link or first login link (accounts/activation.py).
         return INACTIVE
     if category not in categories_for(user):
         return WRONG_ACCOUNT_TYPE

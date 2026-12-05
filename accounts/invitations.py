@@ -105,7 +105,9 @@ def invite(
         raise InvitationError(_("Choose at least one role."))
     if not full_name:
         raise InvitationError(_("Enter the person's name."))
-    if User.objects.filter(email__iexact=address).exists():
+    # A sign-up with the address that was never confirmed doesn't count: the
+    # invitation's sign-up replaces it (accounts/activation.py).
+    if User.objects.filter(email__iexact=address, awaiting_confirmation=False).exists():
         raise InvitationError(_("An account already exists with this email: give it roles from its page instead."))
     if OrganisationInvitation.objects.pending().filter(email__iexact=address).exists():
         raise InvitationError(_("This address already has an invitation waiting: send it again from People."))

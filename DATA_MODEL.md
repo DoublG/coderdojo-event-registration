@@ -2470,6 +2470,8 @@ link" (*inloglink*, *lien de connexion*), never "magic link".
   (`accounts.people`, `organisation_invitation_sign_up`) ask for a
   password and log the new account in. The family's address is **not
   confirmed** at sign-up; the invitation's is (the invite link came to it).
+  (Since 5 December 2026 a public sign-up waits for its address to be
+  confirmed before it's active: §33.)
 
 ### Decisions
 
@@ -3159,3 +3161,61 @@ answered by email into the chat. Proposed: a domain app `conversations` (`Conver
 session notices (§31) stay as they are. Phase 1 is built: the `conversations` app with the dojo chat, the chat app at `/chat/`, mail
 notifications, reporting and privacy. Design, decisions, model, phases and open points are in
 `DATA_MODEL_MESSAGES.md`.
+
+## 33. Confirming the email address at sign-up (built)
+
+**Built** on 5 December 2026. The code: `User.awaiting_confirmation`, `accounts/activation.py` (the
+token, the mail, `activate`, replacing and deleting unconfirmed sign-ups), the sign-up views
+(`accounts.views.register_guardian`, `register_individual`, `activate_account`), the `account_activation`
+mail template, and the hooks in `accounts.forms.LoginForm`, `StyledPasswordResetForm`,
+`LoginLinkForm`, `accounts.login_links.request_link`, `mailing.services.suppressed_reason` and
+`privacy.retention.remove_unconfirmed_accounts`. Help page: `docs/source/families/creating-an-account.rst`.
+
+**Why.** A sign-up with a password was active and logged in at once, with whatever address was typed.
+Everything the site ties to an address then went to whoever typed it: a person's data export and erasure
+match rows by the account's address (`Subject.EMAIL`: a visitor's chats with a dojo, guardian
+invitations, mail suppressions), so signing up with someone else's address handed over their visitor
+chats and let the squatter wipe them; and the real owner could no longer sign up. Only the login-link
+sign-up proved the mailbox (its first link, §24).
+
+**How other Django projects do it.** django-registration's activation workflow creates the user with
+`is_active=False` and mails a key: the username signed with Django's signing (`REGISTRATION_SALT`,
+valid `ACCOUNT_ACTIVATION_DAYS`); the activation view takes the key from the link and activates on a
+POST, and doesn't log in. django-allauth with `ACCOUNT_EMAIL_VERIFICATION = "mandatory"` blocks login
+until the address is verified, re-sends the confirmation when an unverified account logs in (rate limit
+`confirm_email`, one per three minutes per address), keeps the link 3 days
+(`ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS`, stateless HMAC keys), confirms on POST, not GET
+(`ACCOUNT_CONFIRM_EMAIL_ON_GET = False`), doesn't log in afterwards by default
+(`ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = False`), and with `ACCOUNT_PREVENT_ENUMERATION` makes a taken
+address look like a normal sign-up. Neither project cleans up never-activated accounts by itself.
+
+**Decisions.**
+- **Inactive until confirmed**, as django-registration: a public sign-up saves the account with
+  `is_active=False` and `awaiting_confirmation=True` (the flag tells it from an account switched off by
+  hand, e.g. a child's removed login, §17). An inactive account can't log in (`ModelBackend`), gets no
+  mail (`suppressed_reason`) except its activation, and is left out of everything that lists accounts.
+- **The link, stateless**, in the style of Django's password reset as the login links are (§24): a
+  token over the account's id, password hash, address, `is_active` and the flag, valid
+  `activation.VALID_DAYS` = 3 days (allauth's default, and the first login link's). It works once
+  (activating changes the hash) and only for the account as it was made.
+- **GET asks, POST activates** (`activate_account`): a mail scanner that follows the link activates
+  nothing, as the visitor chats' confirmation (§32) and allauth's default.
+- **No login from the activation link** for an account on a password: afterwards the person logs in on
+  `/login/`, which stays the only way in (§15), with `next` kept, so a family that came from a session's
+  sign-up still ends up there. An account on a **login link** needs no second mail: its first login link
+  (§24) confirms the address as it logs in (`LoginLinkForm` activates it), since that is the same proof.
+- **Asking again**, as allauth: logging in with the right password (the form then says *Confirm your
+  email address first* instead of the usual error), asking for a password reset, or asking for a login
+  link mails the link again; one a minute per account. A wrong password still gets the usual error, so
+  nothing tells whether an address signed up.
+- **An unconfirmed sign-up doesn't hold its address.** Signing up again with the address replaces it
+  (with the children it added; it never logged in, so nobody else is their guardian), so a typo or
+  someone typing another person's address locks nobody out. The old link stops working. An invitation's
+  sign-up (`organisation_invitation_sign_up`) replaces it the same way and is active at once: the
+  invitation came to that address. A confirmed account still blocks its address as before.
+- **Deleted after a week**: the nightly retention job deletes an account still waiting
+  `activation.UNCONFIRMED_DAYS` = 7 days after sign-up (the `account` rule), with its children.
+- **What it doesn't change.** Accounts made before this, which were never confirmed, stay active: their
+  address is as unproven as before, and the data export still matches rows by it. Accounts the site makes
+  (seeders, a guardian's login for a child, which is mailed its own link) never wait. Enumeration at
+  sign-up stays as it was (*An account already exists with this email*).
