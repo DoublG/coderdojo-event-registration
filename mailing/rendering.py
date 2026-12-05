@@ -7,6 +7,7 @@ from django.conf import settings
 from django.template import Context, Template
 from django.utils import translation
 
+from . import secret_links
 from .models import EmailTemplate
 
 FALLBACK_LANGUAGE = "en-us"
@@ -34,4 +35,7 @@ def render(key: str, language: str, context: dict[str, Any]) -> tuple[str, str]:
     with translation.override(template.language):
         subject = Template(template.subject).render(ctx)
         body = Template(template.body).render(ctx)
-    return " ".join(subject.split()), body.strip() + "\n"
+    # A link that works on its own never goes in a subject: subjects are
+    # shown and searched in the mail log, where even a hidden link could be
+    # guessed a character at a time (mailing.secret_links).
+    return secret_links.mask(" ".join(subject.split())), body.strip() + "\n"
