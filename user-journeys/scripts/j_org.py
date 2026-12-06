@@ -97,10 +97,14 @@ PAGES = [
 with sync_playwright() as pw:
     j = Journey("organisation", pw)
     j.login("org-priya-nair")
-    reminder = django(
-        "from mailing.models import EmailMessage as M; "
-        "print(M.objects.filter(status='sent', template_key='session_reminder').exclude(body='').latest('pk').pk)"
-    ).strip().splitlines()[-1]
+    reminder = (
+        django(
+            "from mailing.models import EmailMessage as M; "
+            "print(M.objects.filter(status='sent', template_key='session_reminder').exclude(body='').latest('pk').pk)"
+        )
+        .strip()
+        .splitlines()[-1]
+    )
     for path, key, title, text in PAGES:
         j.go(path or f"/manage/mail/{reminder}/")
         j.shot(key, title, text, max_h=2000)
