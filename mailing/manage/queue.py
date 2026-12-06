@@ -1,8 +1,10 @@
 """The mail queue and the mail log: mail waiting and failed, bounces and
-blocked addresses, and every mail sent. Sending a failed mail again and
-unblocking an address are buttons here, through mailing.queue_actions; a
-mail's text stays in the Django admin (a login or password-reset mail holds
-a working link)."""
+blocked addresses, and every mail sent, with a page per mail. Sending a
+failed mail again and unblocking an address are buttons here, through
+mailing.queue_actions. A mail's page shows its text with every link that
+works on its own hidden (mailing.secret_links: a login or password-reset
+link would let the reader act as the person), and opening one is recorded
+in the audit log; the full text stays in the Django admin."""
 
 from datetime import timedelta
 
@@ -19,12 +21,22 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.organisation import Area, require_area
+from core.audit import log_access_to
 
 from .. import queue_status, secret_links, services
 from ..categories import MailCategory
 from ..forms import BlockAddressForm, BlockDomainForm
 from ..models import BlockedDomain, BounceRecord, EmailMessage, EmailSuppression
-from ..queue_actions import MailQueueError, block, block_domain, retry, retry_failed, unblock, unblock_domain
+from ..queue_actions import (
+    MailQueueError,
+    block,
+    block_domain,
+    retry,
+    retry_failed,
+    retry_problem,
+    unblock,
+    unblock_domain,
+)
 
 # --- the mail queue: what's waiting, what failed, bounces and blocked addresses ---
 
@@ -119,7 +131,7 @@ NOT_SENT_REASONS = {
 def mail_log(request):
     """Every mail the site queued, newest first, filtered by address or
     subject, status and kind of mail: to answer "did they get it?" and to
-    send a failed one again. Never the text (see the module docstring)."""
+    send a failed one again. The text is on each mail's own page."""
     require_area(request, Area.COMMUNICATION)
     query = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
@@ -160,6 +172,34 @@ def mail_log(request):
                     email__in={m.recipient.lower() for m in page.object_list if m.recipient}
                 ).values_list("email", flat=True)
             ),
+        },
+    )
+
+
+@login_required
+def mail_detail(request, message_id):
+    """One mail: who it went to, what happened to it (with its bounces) and
+    its text, every link that works on its own hidden (`secret_links.mask`,
+    also in the subject and the Reply-To's reply token). Send again for a
+    failed one, as on the log. Every opening is recorded in the audit log:
+    the text is about a person."""
+    require_area(request, Area.COMMUNICATION)
+    message = get_object_or_404(EmailMessage.objects.select_related("campaign", "dojo", "user"), pk=message_id)
+    log_access_to(message)
+    return render(
+        request,
+        "mailing/manage/mail_detail.html",
+        {
+            "active": "mail_log",
+            "message": message,
+            "subject": secret_links.mask(message.subject),
+            "body": secret_links.mask(message.body),
+            "reply_to": secret_links.mask(message.reply_to),
+            "reason_text": NOT_SENT_REASONS.get(message.status_reason, message.status_reason),
+            "language_name": dict(settings.LANGUAGES).get(message.language, message.language),
+            # Why Send again can't work, for a failed mail (blocked, cleared).
+            "retry_problem": retry_problem(message) if message.status == EmailMessage.Status.FAILED else None,
+            "bounces": message.bounces.order_by("-created_at"),
         },
     )
 

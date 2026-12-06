@@ -15,8 +15,8 @@
 {% endblock %}
 
 {% block manage_content %}
-  {% comment %}Every mail, newest first (mailing.manage.mail_log). Never a mail's text: a login or password-reset mail holds a working link. Send again goes through mailing.queue_actions.{% endcomment %}
-  <p class="body-sm">{% translate "Every mail the site queued, newest first: who it went to, what it was about, and whether it went out. Use it to answer “did they get our mail?”, and to send a failed mail again. The text of a mail isn't shown here, because some hold a personal login link." %}</p>
+  {% comment %}Every mail, newest first (mailing.manage.mail_log); each subject opens the mail's own page (mail_detail), where its text shows with working login links hidden. Send again goes through mailing.queue_actions.{% endcomment %}
+  <p class="body-sm">{% translate "Every mail the site queued, newest first: who it went to, what it was about, and whether it went out. Use it to answer “did they get our mail?”, and to send a failed mail again. Click a subject to read the mail." %}</p>
   <p class="body-sm">{% translate "A year after a mail was queued, its address, subject and text are cleared; what kind of mail it was and whether it went out stay, for the figures." %}</p>
 
   <form method="get" class="cd-card cd-form log-filters" style="padding: var(--space-5); margin-bottom: var(--space-5);">
@@ -64,15 +64,9 @@
         {% for message in page.object_list %}
           <tr>
             <td class="body-sm log-to">{{ message.recipient|default:"—" }}{% if message.is_test %}<br><span class="caption">{% translate "Test mail" %}</span>{% endif %}</td>
-            <td class="body-sm log-subject">{{ message.subject_shown|default:"—" }}{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
+            <td class="body-sm log-subject"><a href="{% url 'manage_mail_detail' message.pk %}">{{ message.subject_shown|default:_("(subject cleared)") }}</a>{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
             <td class="body-sm">{{ message.get_category_display }}</td>
-            <td class="body-sm">
-              {% if message.status == "sent" %}<span class="cd-badge cd-badge--success caption">
-              {% elif message.status == "failed" or message.status == "bounced" %}<span class="cd-badge cd-badge--danger caption">
-              {% elif message.status == "suppressed" %}<span class="cd-badge cd-badge--outline caption">
-              {% else %}<span class="cd-badge cd-badge--warning caption">{% endif %}{% if message.status == "suppressed" %}{% translate "Not sent" %}{% else %}{{ message.get_status_display }}{% endif %}</span>
-              {% if message.reason_text %}<span class="caption log-reason">{{ message.reason_text }}</span>{% endif %}
-            </td>
+            <td class="body-sm">{% include "mailing/manage/partials/_status_badge.html" with reason=message.reason_text %}</td>
             <td class="body-sm">{{ message.created_at|date:"d/m/Y H:i" }}</td>
             <td class="body-sm">{{ message.sent_at|date:"d/m/Y H:i"|default:"—" }}</td>
             <td class="body-sm">

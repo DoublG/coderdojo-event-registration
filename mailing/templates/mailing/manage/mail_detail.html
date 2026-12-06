@@ -1,0 +1,79 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% translate "Mail" %}{% endblock %}
+{% block manage_heading %}{% if subject %}<span{% if message.language %} lang="{{ message.language }}"{% endif %}>{{ subject }}</span>{% else %}{% translate "(subject cleared)" %}{% endif %}{% endblock %}
+{% block manage_topbar_extra %}<a class="cd-btn cd-btn--ghost label" href="{% url 'manage_mail_log' %}">{% translate "Back to the mail log" %}</a>{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .mail-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+  .mail-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .log-reason { display: block; margin-top: var(--space-1); }
+  .mail-text { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; margin: 0; }
+  .queue-inline-form { display: inline; margin: 0; }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+  {% comment %}One mail (mailing.manage.mail_detail): what happened to it and its text. Every link that works on its own is hidden (mailing.secret_links.mask): the subject, the text and the Reply-To's reply token. The full text is only in the Django admin.{% endcomment %}
+  <section class="cd-card" style="padding: var(--space-5); margin-bottom: var(--space-5); max-width: 760px;" aria-labelledby="mail-facts-heading">
+    <h2 class="heading-md" id="mail-facts-heading" style="margin-top: 0;">{% translate "What happened to it" %}</h2>
+    <dl class="mail-facts body-sm">
+      <dt class="label">{% translate "To" %}</dt>
+      <dd>{{ message.recipient|default:"—" }}{% if message.user and message.user.email|lower != message.recipient|lower %}<br><span class="caption">{% blocktranslate with name=message.user.get_full_name|default:message.user.username email=message.user.email|default:"—" %}Account {{ name }}, now {{ email }}{% endblocktranslate %}</span>{% endif %}{% if message.is_test %}<br><span class="caption">{% translate "Test mail" %}</span>{% endif %}</dd>
+      <dt class="label">{% translate "Status" %}</dt>
+      <dd>{% include "mailing/manage/partials/_status_badge.html" with reason=reason_text %}</dd>
+      <dt class="label">{% translate "Kind of mail" %}</dt><dd>{{ message.get_category_display }}</dd>
+      {% if message.template_key %}<dt class="label">{% translate "Template" %}</dt><dd>{{ message.template_key }}</dd>{% endif %}
+      {% if language_name %}<dt class="label">{% translate "Language" %}</dt><dd>{{ language_name }}</dd>{% endif %}
+      {% if message.campaign %}<dt class="label">{% translate "Campaign" %}</dt><dd>{{ message.campaign.name }}</dd>{% endif %}
+      {% if message.dojo %}<dt class="label">{% translate "Dojo" %}</dt><dd>{{ message.dojo.name }}</dd>{% endif %}
+      {% if reply_to %}<dt class="label">{% translate "Replies go to" %}</dt><dd>{{ reply_to }}</dd>{% endif %}
+      <dt class="label">{% translate "Queued" %}</dt><dd>{{ message.created_at|date:"d/m/Y H:i" }}</dd>
+      {% if message.send_after %}<dt class="label">{% translate "Not before" %}</dt><dd>{{ message.send_after|date:"d/m/Y H:i" }}</dd>{% endif %}
+      <dt class="label">{% translate "Sent" %}</dt><dd>{{ message.sent_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+      {% if message.bounced_at %}<dt class="label">{% translate "Bounced" %}</dt><dd>{{ message.bounced_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+      {% if message.attempts %}<dt class="label">{% translate "Attempts" %}</dt><dd>{{ message.attempts }}</dd>{% endif %}
+      {% if message.message_id %}<dt class="label">{% translate "Message-ID" %}</dt><dd>{{ message.message_id }}</dd>{% endif %}
+    </dl>
+    {% if message.status == "failed" %}
+      <p class="body-sm" style="margin-bottom: 0;">
+        {% if retry_problem %}{{ retry_problem }}{% else %}{% include "mailing/manage/partials/_retry_button.html" %}{% endif %}
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="cd-card" style="padding: var(--space-5); margin-bottom: var(--space-5); max-width: 760px;" aria-labelledby="mail-text-heading">
+    <h2 class="heading-md" id="mail-text-heading" style="margin-top: 0;">{% translate "The mail" %}</h2>
+    {% if message.body %}
+      <pre class="mail-text body-sm"{% if message.language %} lang="{{ message.language }}"{% endif %}>{{ body }}</pre>
+      <p class="caption" style="margin-bottom: 0;">{% translate "Links that log someone in or work only for them (a login link, a password reset, an invitation, unsubscribe, ...) show as “[link hidden]”: whoever has one can act as that person. The full text is in the Django admin." %}</p>
+    {% else %}
+      <p class="body-sm" style="margin: 0;">{% translate "The text of this mail was cleared: mail content is kept for a year." %}</p>
+    {% endif %}
+  </section>
+
+  {% if bounces %}
+    <h2 class="heading-md">{% translate "Bounces and complaints" %}</h2>
+    <div class="cd-table-wrap" style="max-width: 760px;">
+      <table class="cd-table cd-table--zebra">
+        <thead>
+          <tr>
+            <th class="label" scope="col">{% translate "Kind" %}</th>
+            <th class="label" scope="col">{% translate "Mail server's answer" %}</th>
+            <th class="label" scope="col">{% translate "Received" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bounce in bounces %}
+            <tr>
+              <td class="body-sm">{{ bounce.get_kind_display }}</td>
+              <td class="body-sm">{% if bounce.status_code %}{{ bounce.status_code }} {% endif %}{{ bounce.diagnostic|default:"—" }}</td>
+              <td class="body-sm">{{ bounce.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

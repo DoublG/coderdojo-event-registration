@@ -9,6 +9,7 @@ from .queue import (  # noqa: F401
     MAIL_QUEUE_RECENT_DAYS,
     mail_block,
     mail_block_domain,
+    mail_detail,
     mail_log,
     mail_queue,
     mail_retry,
