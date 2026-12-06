@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:25+0000\n"
+"POT-Creation-Date: 2026-12-06 19:34+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -1182,6 +1182,7 @@ msgstr "Sessie"
 #: conversations/templates/conversations/partials/_message.html:55
 #: dojos/models.py:60 dojos/templates/dojos/_admin_base.html:113
 #: events/forms.py:51 events/templates/events/event_list.html:66
+#: mailing/templates/mailing/manage/mail_detail.html:31
 #: privacy/templates/privacy/manage/privacy.html:17
 msgid "Dojo"
 msgstr "Dojo"
@@ -4294,6 +4295,7 @@ msgstr "Aangevraagd als"
 #: content/templates/content/manage/sponsor_list.html:19
 #: dojos/templates/dojos/dojo_event_detail.html:57
 #: dojos/templates/dojos/dojo_event_list.html:25 events/export.py:41
+#: mailing/templates/mailing/manage/mail_detail.html:25
 #: mailing/templates/mailing/manage/mail_log.html:30
 #: mailing/templates/mailing/manage/mail_log.html:58
 #: mailing/templates/mailing/manage/mail_queue.html:62 reports/forms.py:20
@@ -4394,7 +4396,8 @@ msgstr "Alle"
 
 #: applications/templates/applications/manage/application_list.html:21
 #: applications/templates/applications/manage/application_list.html:38
-#: events/forms.py:612 mailing/templates/mailing/manage/mail_queue.html:137
+#: events/forms.py:612 mailing/templates/mailing/manage/mail_detail.html:63
+#: mailing/templates/mailing/manage/mail_queue.html:137
 msgid "Kind"
 msgstr "Soort"
 
@@ -5026,11 +5029,11 @@ msgid "The account was switched off."
 msgstr "Het account werd uitgeschakeld."
 
 # | msgid "Enter a valid email address."
-#: campaigns/dojo_views.py:250 mailing/manage/queue.py:111
+#: campaigns/dojo_views.py:250 mailing/manage/queue.py:122
 msgid "The account has no email address."
 msgstr "Het account heeft geen e-mailadres."
 
-#: campaigns/dojo_views.py:251 mailing/manage/queue.py:108
+#: campaigns/dojo_views.py:251 mailing/manage/queue.py:119
 msgid "This kind of mail doesn't go to this kind of account."
 msgstr "Dit soort mail gaat niet naar dit soort account."
 
@@ -5051,6 +5054,7 @@ msgid "New sessions (the automatic mail)"
 msgstr "Nieuwe sessies (de automatische mail)"
 
 #: campaigns/forms.py:34 mailing/forms.py:151
+#: mailing/templates/mailing/manage/mail_detail.html:27
 #: mailing/templates/mailing/manage/mail_log.html:37
 #: mailing/templates/mailing/manage/mail_log.html:57
 #: mailing/templates/mailing/manage/mail_queue.html:61
@@ -5062,7 +5066,7 @@ msgstr "Soort e-mail"
 msgid "Only people who want this kind of mail get it."
 msgstr "Alleen wie dit soort e-mails wil, krijgt ze."
 
-#: campaigns/forms.py:38
+#: campaigns/forms.py:38 mailing/templates/mailing/manage/mail_detail.html:28
 #: mailing/templates/mailing/manage/template_list.html:12
 msgid "Template"
 msgstr "Sjabloon"
@@ -5743,7 +5747,7 @@ msgid "Nobody gets it yet."
 msgstr "Nog niemand krijgt hem."
 
 #: campaigns/templates/campaigns/_recipients.html:42
-#: mailing/templates/mailing/manage/mail_log.html:94
+#: mailing/templates/mailing/manage/mail_log.html:88
 #: pages/templates/pages/manage_audit_log.html:88
 msgid "Pages"
 msgstr "Pagina's"
@@ -6026,6 +6030,7 @@ msgstr ""
 #: conversations/templates/conversations/partials/_mail_tile.html:9
 #: conversations/templates/conversations/settings.html:56
 #: dojos/templates/dojos/_admin_base.html:70
+#: mailing/templates/mailing/manage/mail_detail.html:3
 #: mailing/templates/mailing/manage/mail_queue.html:139
 msgid "Mail"
 msgstr "E-mail"
@@ -6149,6 +6154,7 @@ msgid "The last %(days)s days, and anything still waiting."
 msgstr "De afgelopen %(days)s dagen, en alles wat nog wacht."
 
 #: campaigns/templates/campaigns/dojo/mail_queue.html:43
+#: mailing/templates/mailing/manage/mail_detail.html:33
 #: mailing/templates/mailing/manage/mail_log.html:59
 #: mailing/templates/mailing/manage/mail_queue.html:63
 #: mailing/templates/mailing/manage/mail_queue.html:106
@@ -6166,7 +6172,8 @@ msgstr "Wacht"
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
 #: campaigns/templates/campaigns/manage/campaign_list.html:27
 #: conversations/templates/conversations/partials/_message.html:71
-#: mailing/models.py:45 mailing/templates/mailing/manage/mail_log.html:60
+#: mailing/models.py:45 mailing/templates/mailing/manage/mail_detail.html:35
+#: mailing/templates/mailing/manage/mail_log.html:60
 msgid "Sent"
 msgstr "Verstuurd"
 
@@ -6405,6 +6412,7 @@ msgstr ""
 "Nog een ontwerp: alleen de champion van de dojo bewerkt en verstuurt het."
 
 #: campaigns/templates/campaigns/manage/campaign_detail.html:39
+#: mailing/templates/mailing/manage/mail_detail.html:30
 msgid "Campaign"
 msgstr "Campagne"
 
@@ -7390,7 +7398,7 @@ msgstr "Eén keer per dag"
 msgid "Maybe"
 msgstr "Misschien"
 
-#: conversations/push.py:235
+#: conversations/push.py:269
 msgid "Notifications work on this device."
 msgstr "Meldingen werken op dit toestel."
 
@@ -9340,6 +9348,7 @@ msgstr "Dojo's"
 #: dojos/templates/dojos/dojo_list.html:47 events/forms.py:71
 #: events/templates/events/event_detail.html:165
 #: events/templates/events/event_list.html:78
+#: mailing/templates/mailing/manage/mail_detail.html:29
 msgid "Language"
 msgstr "Taal"
 
@@ -13186,19 +13195,19 @@ msgstr "Vul een domein in zoals \"example.com\", zonder adres ervoor."
 msgid "%(domain)s is already blocked."
 msgstr "%(domain)s is al geblokkeerd."
 
-#: mailing/manage/queue.py:107
+#: mailing/manage/queue.py:118
 msgid "The account is switched off."
 msgstr "Het account is uitgeschakeld."
 
-#: mailing/manage/queue.py:109
+#: mailing/manage/queue.py:120
 msgid "The person switched off this kind of mail."
 msgstr "De persoon heeft deze soort e-mail uitgezet."
 
-#: mailing/manage/queue.py:110
+#: mailing/manage/queue.py:121
 msgid "The family stopped this dojo's news."
 msgstr "Het gezin heeft het nieuws van deze dojo stopgezet."
 
-#: mailing/manage/queue.py:112
+#: mailing/manage/queue.py:123
 msgid ""
 "The address or its domain is blocked (a bounce, a spam complaint or by "
 "hand)."
@@ -13206,11 +13215,11 @@ msgstr ""
 "Het adres of het domein ervan is geblokkeerd (teruggekomen e-mail, een "
 "spamklacht of met de hand)."
 
-#: mailing/manage/queue.py:114
+#: mailing/manage/queue.py:125
 msgid "The campaign was cancelled before it went out."
 msgstr "De campagne werd stopgezet voor ze vertrok."
 
-#: mailing/manage/queue.py:192
+#: mailing/manage/queue.py:229
 #, python-format
 msgid ""
 "The mail to %(email)s is back in the queue and goes out within a minute or "
@@ -13219,14 +13228,14 @@ msgstr ""
 "De e-mail aan %(email)s staat weer in de wachtrij en vertrekt binnen een "
 "minuutje."
 
-#: mailing/manage/queue.py:211
+#: mailing/manage/queue.py:248
 #, python-format
 msgid "%(count)d mail is back in the queue."
 msgid_plural "%(count)d mails are back in the queue."
 msgstr[0] "%(count)d e-mail staat weer in de wachtrij."
 msgstr[1] "%(count)d e-mails staan weer in de wachtrij."
 
-#: mailing/manage/queue.py:218
+#: mailing/manage/queue.py:255
 #, python-format
 msgid ""
 "%(count)d mail wasn't sent again: its address is blocked, or its content was"
@@ -13241,11 +13250,11 @@ msgstr[1] ""
 "%(count)d e-mails zijn niet opnieuw verstuurd: hun adres is geblokkeerd, of "
 "hun inhoud is gewist."
 
-#: mailing/manage/queue.py:225
+#: mailing/manage/queue.py:262
 msgid "There's no failed mail to send again."
 msgstr "Er is geen mislukte e-mail om opnieuw te sturen."
 
-#: mailing/manage/queue.py:236
+#: mailing/manage/queue.py:273
 #, python-format
 msgid ""
 "%(email)s is unblocked: mail goes there again. The person's own mail choices"
@@ -13254,26 +13263,26 @@ msgstr ""
 "%(email)s is gedeblokkeerd: er gaat weer e-mail naartoe. De eigen "
 "e-mailkeuzes van die persoon zijn niet veranderd."
 
-#: mailing/manage/queue.py:255
+#: mailing/manage/queue.py:292
 #, python-format
 msgid "%(email)s is blocked: nothing is sent there any more."
 msgstr "%(email)s is geblokkeerd: er wordt niets meer naartoe gestuurd."
 
-#: mailing/manage/queue.py:258 mailing/manage/queue.py:280
+#: mailing/manage/queue.py:295 mailing/manage/queue.py:317
 #, python-format
 msgid "%(count)d mail waiting for it was withdrawn."
 msgid_plural "%(count)d mails waiting for it were withdrawn."
 msgstr[0] "%(count)d e-mail die ervoor wachtte, is ingetrokken."
 msgstr[1] "%(count)d e-mails die ervoor wachtten, zijn ingetrokken."
 
-#: mailing/manage/queue.py:277
+#: mailing/manage/queue.py:314
 #, python-format
 msgid "%(domain)s is blocked: nothing is sent to its addresses any more."
 msgstr ""
 "%(domain)s is geblokkeerd: er wordt niets meer naar de adressen ervan "
 "gestuurd."
 
-#: mailing/manage/queue.py:293
+#: mailing/manage/queue.py:330
 #, python-format
 msgid ""
 "%(domain)s is unblocked: mail goes to its addresses again, except those "
@@ -13324,7 +13333,7 @@ msgstr "Sjabloon “%(key)s” verwijderd."
 msgid "Failed"
 msgstr "Mislukt"
 
-#: mailing/models.py:47
+#: mailing/models.py:47 mailing/templates/mailing/manage/mail_detail.html:36
 msgid "Bounced"
 msgstr "Teruggestuurd"
 
@@ -13431,17 +13440,100 @@ msgstr "Per kind; inschrijven voor sessies hangt er nooit van af."
 msgid "Back to your account"
 msgstr "Terug naar je account"
 
+#: mailing/templates/mailing/manage/mail_detail.html:4
+#: mailing/templates/mailing/manage/mail_log.html:68
+#: mailing/templates/mailing/manage/mail_queue.html:71
+#: mailing/templates/mailing/manage/mail_queue.html:114
+#: mailing/templates/mailing/manage/mail_queue.html:149
+msgid "(subject cleared)"
+msgstr "(onderwerp gewist)"
+
+#: mailing/templates/mailing/manage/mail_detail.html:5
+msgid "Back to the mail log"
+msgstr "Terug naar het e-maillogboek"
+
+#: mailing/templates/mailing/manage/mail_detail.html:21
+msgid "What happened to it"
+msgstr "Wat ermee gebeurde"
+
+#: mailing/templates/mailing/manage/mail_detail.html:23
+#: mailing/templates/mailing/manage/mail_log.html:55
+#: mailing/templates/mailing/manage/mail_queue.html:59
+#: mailing/templates/mailing/manage/mail_queue.html:103
+msgid "To"
+msgstr "Aan"
+
+#: mailing/templates/mailing/manage/mail_detail.html:24
+#, python-format
+msgid "Account %(name)s, now %(email)s"
+msgstr "Account %(name)s, nu %(email)s"
+
+#: mailing/templates/mailing/manage/mail_detail.html:24
+#: mailing/templates/mailing/manage/mail_log.html:67
+msgid "Test mail"
+msgstr "Testmail"
+
+#: mailing/templates/mailing/manage/mail_detail.html:32
+msgid "Replies go to"
+msgstr "Antwoorden gaan naar"
+
+#: mailing/templates/mailing/manage/mail_detail.html:34
+#: mailing/templates/mailing/manage/mail_queue.html:64
+msgid "Not before"
+msgstr "Niet vóór"
+
+#: mailing/templates/mailing/manage/mail_detail.html:37
+msgid "Attempts"
+msgstr "Pogingen"
+
+#: mailing/templates/mailing/manage/mail_detail.html:38
+msgid "Message-ID"
+msgstr "Message-ID"
+
+#: mailing/templates/mailing/manage/mail_detail.html:48
+msgid "The mail"
+msgstr "De e-mail"
+
+#: mailing/templates/mailing/manage/mail_detail.html:51
+msgid ""
+"Links that log someone in or work only for them (a login link, a password "
+"reset, an invitation, unsubscribe, ...) show as “[link hidden]”: whoever has"
+" one can act as that person. The full text is in the Django admin."
+msgstr ""
+"Links waarmee iemand zich aanmeldt of die alleen voor die persoon werken "
+"(een aanmeldlink, een wachtwoordreset, een uitnodiging, uitschrijven, ...) "
+"staan er als “[link verborgen]”: wie er een heeft, kan handelen als die "
+"persoon. De volledige tekst staat in de Django-admin."
+
+#: mailing/templates/mailing/manage/mail_detail.html:53
+msgid "The text of this mail was cleared: mail content is kept for a year."
+msgstr ""
+"De tekst van deze e-mail is gewist: de inhoud van e-mails wordt een jaar "
+"bewaard."
+
+#: mailing/templates/mailing/manage/mail_detail.html:58
+#: mailing/templates/mailing/manage/mail_queue.html:129
+msgid "Bounces and complaints"
+msgstr "Teruggekomen e-mail en klachten"
+
+#: mailing/templates/mailing/manage/mail_detail.html:64
+msgid "Mail server's answer"
+msgstr "Antwoord van de mailserver"
+
+#: mailing/templates/mailing/manage/mail_detail.html:65
+msgid "Received"
+msgstr "Ontvangen"
+
 #: mailing/templates/mailing/manage/mail_log.html:20
 msgid ""
 "Every mail the site queued, newest first: who it went to, what it was about,"
 " and whether it went out. Use it to answer “did they get our mail?”, and to "
-"send a failed mail again. The text of a mail isn't shown here, because some "
-"hold a personal login link."
+"send a failed mail again. Click a subject to read the mail."
 msgstr ""
 "Elke e-mail die de site in de wachtrij zette, de nieuwste eerst: aan wie, "
 "waarover, en of ze vertrokken is. Zo beantwoord je “hebben ze onze e-mail "
-"gekregen?”, en stuur je een mislukte e-mail opnieuw. De tekst van een e-mail"
-" staat hier niet, want sommige bevatten een persoonlijke aanmeldlink."
+"gekregen?”, en stuur je een mislukte e-mail opnieuw. Klik op een onderwerp "
+"om de e-mail te lezen."
 
 #: mailing/templates/mailing/manage/mail_log.html:21
 msgid ""
@@ -13469,40 +13561,26 @@ msgid_plural "%(counter)s mails"
 msgstr[0] "%(counter)s e-mail"
 msgstr[1] "%(counter)s e-mails"
 
-#: mailing/templates/mailing/manage/mail_log.html:55
-#: mailing/templates/mailing/manage/mail_queue.html:59
-#: mailing/templates/mailing/manage/mail_queue.html:103
-msgid "To"
-msgstr "Aan"
-
-#: mailing/templates/mailing/manage/mail_log.html:67
-msgid "Test mail"
-msgstr "Testmail"
-
-#: mailing/templates/mailing/manage/mail_log.html:74
-msgid "Not sent"
-msgstr "Niet verstuurd"
-
-#: mailing/templates/mailing/manage/mail_log.html:81
+#: mailing/templates/mailing/manage/mail_log.html:75
 msgid "Address blocked"
 msgstr "Adres geblokkeerd"
 
-#: mailing/templates/mailing/manage/mail_log.html:87
+#: mailing/templates/mailing/manage/mail_log.html:81
 msgid "No mail matches."
 msgstr "Geen enkele e-mail komt overeen."
 
-#: mailing/templates/mailing/manage/mail_log.html:95
+#: mailing/templates/mailing/manage/mail_log.html:89
 #: pages/templates/pages/manage_audit_log.html:89
 msgid "Newer"
 msgstr "Nieuwer"
 
-#: mailing/templates/mailing/manage/mail_log.html:96
+#: mailing/templates/mailing/manage/mail_log.html:90
 #: pages/templates/pages/manage_audit_log.html:90
 #, python-format
 msgid "Page %(number)s of %(total)s"
 msgstr "Pagina %(number)s van %(total)s"
 
-#: mailing/templates/mailing/manage/mail_log.html:97
+#: mailing/templates/mailing/manage/mail_log.html:91
 #: pages/templates/pages/manage_audit_log.html:91
 msgid "Older"
 msgstr "Ouder"
@@ -13568,10 +13646,6 @@ msgstr ""
 "In de volgorde waarin ze vertrekken: account- en inschrijvingsmails vóór "
 "campagnes."
 
-#: mailing/templates/mailing/manage/mail_queue.html:64
-msgid "Not before"
-msgstr "Niet vóór"
-
 #: mailing/templates/mailing/manage/mail_queue.html:73
 msgid "Being sent"
 msgstr "Wordt verstuurd"
@@ -13621,10 +13695,6 @@ msgstr ""
 #: mailing/templates/mailing/manage/mail_queue.html:120
 msgid "No failed mail."
 msgstr "Geen mislukte e-mail."
-
-#: mailing/templates/mailing/manage/mail_queue.html:129
-msgid "Bounces and complaints"
-msgstr "Teruggekomen e-mail en klachten"
 
 #: mailing/templates/mailing/manage/mail_queue.html:130
 #, python-format
@@ -13737,6 +13807,10 @@ msgstr ""
 #: mailing/templates/mailing/manage/mail_queue.html:253
 msgid "No blocked domains."
 msgstr "Geen geblokkeerde domeinen."
+
+#: mailing/templates/mailing/manage/partials/_status_badge.html:2
+msgid "Not sent"
+msgstr "Niet verstuurd"
 
 # | msgid "Meet the team"
 #: mailing/templates/mailing/manage/template_edit.html:20

@@ -67,7 +67,7 @@
           {% for message in waiting %}
             <tr>
               <td class="body-sm">{{ message.recipient|default:"—" }}</td>
-              <td class="body-sm">{{ message.subject }}{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
+              <td class="body-sm"><a href="{% url 'manage_mail_detail' message.pk %}">{{ message.subject|default:_("(subject cleared)") }}</a>{% if message.campaign %}<br><span class="caption">{{ message.campaign.name }}</span>{% endif %}</td>
               <td class="body-sm">{{ message.get_category_display }}</td>
               <td class="body-sm">{% if message.status == 'sending' %}<span class="cd-badge cd-badge--warning caption">{% translate "Being sent" %}</span>{% else %}<span class="cd-badge cd-badge--outline caption">{% translate "Waiting" %}</span>{% endif %}{% if message.attempts %} <span class="caption">{% blocktranslate count counter=message.attempts %}{{ counter }} attempt{% plural %}{{ counter }} attempts{% endblocktranslate %}</span>{% endif %}</td>
               <td class="body-sm">{{ message.created_at|date:"d/m/Y H:i" }}</td>
@@ -110,7 +110,7 @@
           {% for message in failed %}
             <tr>
               <td class="body-sm">{{ message.recipient|default:"—" }}</td>
-              <td class="body-sm">{{ message.subject }}</td>
+              <td class="body-sm"><a href="{% url 'manage_mail_detail' message.pk %}">{{ message.subject|default:_("(subject cleared)") }}</a></td>
               <td class="body-sm">{{ message.status_reason|default:"—" }}</td>
               <td class="body-sm">{{ message.created_at|date:"d/m/Y H:i" }}</td>
               <td class="body-sm">{% include "mailing/manage/partials/_retry_button.html" %}</td>
@@ -145,7 +145,7 @@
               <td class="body-sm">{{ bounce.email }}</td>
               <td class="body-sm">{% if bounce.kind == 'soft' %}<span class="cd-badge cd-badge--warning caption">{% else %}<span class="cd-badge cd-badge--danger caption">{% endif %}{{ bounce.get_kind_display }}</span></td>
               <td class="body-sm">{% if bounce.status_code %}{{ bounce.status_code }} {% endif %}{{ bounce.diagnostic|default:"" }}</td>
-              <td class="body-sm">{{ bounce.message.subject|default:"—" }}</td>
+              <td class="body-sm">{% if bounce.message %}<a href="{% url 'manage_mail_detail' bounce.message.pk %}">{{ bounce.message.subject|default:_("(subject cleared)") }}</a>{% else %}—{% endif %}</td>
               <td class="body-sm">{{ bounce.created_at|date:"d/m/Y H:i" }}</td>
             </tr>
           {% empty %}

@@ -42,7 +42,13 @@ PAGES = [
         "/manage/mail/log/",
         "mail-log",
         "Mail log",
-        "Every mail the site sent, newest first, searchable by address or subject and filtered by status or kind: to answer 'did they get our mail?'. A mail's text isn't shown, since some hold a personal login link.",
+        "Every mail the site sent, newest first, searchable by address or subject and filtered by status or kind: to answer 'did they get our mail?'. A subject opens that mail.",
+    ),
+    (
+        None,  # the newest session reminder sent, looked up below
+        "mail",
+        "One mail",
+        "What happened to one mail (template, language, attempts, the mail server's answer, bounces) and its text as it was sent. Links that work on their own, like the unsubscribe link here, show as [link hidden]; the full text is only in the Django admin.",
     ),
     (
         "/manage/promotions/",
@@ -91,7 +97,11 @@ PAGES = [
 with sync_playwright() as pw:
     j = Journey("organisation", pw)
     j.login("org-priya-nair")
+    reminder = django(
+        "from mailing.models import EmailMessage as M; "
+        "print(M.objects.filter(status='sent', template_key='session_reminder').exclude(body='').latest('pk').pk)"
+    ).strip().splitlines()[-1]
     for path, key, title, text in PAGES:
-        j.go(path)
+        j.go(path or f"/manage/mail/{reminder}/")
         j.shot(key, title, text, max_h=2000)
     j.save({"persona": "Organisation admin", "who": "org-priya-nair (organisation admin role, two-step login)"})

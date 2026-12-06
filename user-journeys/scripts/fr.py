@@ -381,7 +381,11 @@ STEPS = {
         ),
         "mail-log": (
             "Journal des e-mails",
-            "Chaque e-mail envoyé par le site, du plus récent au plus ancien, à rechercher par adresse ou objet et à filtrer par statut ou type : pour répondre à « ont-ils reçu notre e-mail ? ». Le texte d'un e-mail n'est pas affiché, car certains contiennent un lien de connexion personnel.",
+            "Chaque e-mail envoyé par le site, du plus récent au plus ancien, à rechercher par adresse ou objet et à filtrer par statut ou type : pour répondre à « ont-ils reçu notre e-mail ? ». Un objet ouvre cet e-mail.",
+        ),
+        "mail": (
+            "Un e-mail",
+            "Ce qu'est devenu un e-mail (modèle, langue, tentatives, réponse du serveur de messagerie, rebonds) et son texte tel qu'il a été envoyé. Les liens qui fonctionnent à eux seuls, comme le lien de désinscription ici, apparaissent comme [lien masqué] ; le texte complet n'est que dans l'admin Django.",
         ),
         "promotions": (
             "Promotions",

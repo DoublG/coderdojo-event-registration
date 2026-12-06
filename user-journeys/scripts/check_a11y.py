@@ -96,6 +96,7 @@ PERSONAS = {
         "/manage/templates/",
         "/manage/mail/",
         "/manage/mail/log/",
+        "/manage/mail/465/",
         "/manage/promotions/",
         "/manage/sponsors/",
         "/manage/awards/",

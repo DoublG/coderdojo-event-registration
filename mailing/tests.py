@@ -1452,6 +1452,60 @@ class MailFixingTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("manage_mail_log")).status_code, 302)
 
+    # --- one mail's page ---
+
+    def test_the_log_and_the_queue_link_each_mail_to_its_page(self):
+        mail = self._mail("Refused")
+        BounceRecord.objects.create(email="fam@example.com", kind=BounceRecord.HARD, message=mail)
+        detail = reverse("manage_mail_detail", args=[mail.pk])
+        self.assertContains(self.client.get(reverse("manage_mail_log")), f'href="{detail}"')
+        # the failed mail and its bounce
+        self.assertContains(self.client.get(reverse("manage_mail_queue")), f'href="{detail}"', count=2)
+
+    def test_a_mail_page_shows_what_happened_and_its_text(self):
+        mail = self._mail("Refused", template_key="booking_confirmed", language="nl-be")
+        BounceRecord.objects.create(
+            email="fam@example.com", kind=BounceRecord.HARD, status_code="5.1.1", diagnostic="No mailbox", message=mail
+        )
+        response = self.client.get(reverse("manage_mail_detail", args=[mail.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "mailing/manage/mail_detail.html")
+        self.assertContains(response, "The text.")
+        self.assertContains(response, "550 no such user")
+        self.assertContains(response, "booking_confirmed")
+        self.assertContains(response, "Nederlands")
+        self.assertContains(response, '<pre class="mail-text body-sm" lang="nl-be">The text.')  # WCAG 3.1.2
+        self.assertContains(response, "5.1.1 No mailbox")
+        self.assertContains(response, reverse("manage_mail_retry", args=[mail.pk]))
+
+    def test_a_mail_page_says_why_it_cant_be_sent_again(self):
+        sent = self._mail("Sent", status=EmailMessage.Status.SENT)
+        response = self.client.get(reverse("manage_mail_detail", args=[sent.pk]))
+        self.assertNotContains(response, reverse("manage_mail_retry", args=[sent.pk]))
+        blocked = self._mail("Blocked", recipient="gone@example.com")
+        EmailSuppression.objects.create(email="gone@example.com", reason=EmailSuppression.HARD_BOUNCE)
+        response = self.client.get(reverse("manage_mail_detail", args=[blocked.pk]))
+        self.assertNotContains(response, reverse("manage_mail_retry", args=[blocked.pk]))
+        self.assertContains(response, "gone@example.com is blocked.")
+        cleared = self._mail("")
+        EmailMessage.objects.filter(pk=cleared.pk).update(recipient="", body="")
+        response = self.client.get(reverse("manage_mail_detail", args=[cleared.pk]))
+        self.assertContains(response, "The text of this mail was cleared")
+        self.assertContains(response, "(subject cleared)")
+        self.assertNotContains(response, reverse("manage_mail_retry", args=[cleared.pk]))
+
+    def test_a_mail_page_needs_the_communication_area(self):
+        from accounts.models import OrganisationRole
+
+        url = reverse("manage_mail_detail", args=[self._mail("Refused").pk])
+        self.assertEqual(self.client.get(reverse("manage_mail_detail", args=[999999])).status_code, 404)
+        board = User.objects.create(username="board", email="bo@example.com")
+        OrganisationRole.objects.create(account=board, role=OrganisationRole.BOARD)
+        self.client.force_login(board)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
 
 # --- §25 phase 1: muting one dojo's news ----------------------------------------
 
@@ -1719,6 +1773,27 @@ class SecretLinksTests(TestCase):
         response = self.client.get(reverse("manage_mail_log"))
         self.assertContains(response, "Your link [link hidden]")
         self.assertNotContains(response, "abc-123def")
+
+    def test_a_mail_page_hides_them_and_keeps_other_links(self):
+        from auditlog.models import LogEntry
+
+        mail = EmailMessage.objects.create(
+            category=MailCategory.SERVICE,
+            recipient="an@example.com",
+            subject=f"Your link {self.login}",
+            body=f"Log in: {self.login}\nThe session: {self.event}",
+            reply_to="reply+s3cr3t.t0ken@mail.example",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_mail_detail", args=[mail.pk]))
+        self.assertContains(response, "Your link [link hidden]")
+        self.assertContains(response, "Log in: [link hidden]")
+        self.assertContains(response, self.event)
+        self.assertContains(response, "reply+…@mail.example")
+        self.assertNotContains(response, "abc-123def")
+        self.assertNotContains(response, "s3cr3t")
+        # Nothing that works was shown, so nothing to record (unlike the admin).
+        self.assertFalse(LogEntry.objects.filter(action=LogEntry.Action.ACCESS).exists())
 
     def test_the_django_admin_shows_them_and_records_who_looked(self):
         from auditlog.models import LogEntry
