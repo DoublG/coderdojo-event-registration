@@ -163,6 +163,22 @@ def log_access(obj: Model) -> None:
     accessed.send(sender=obj.__class__, instance=obj)
 
 
+def log_access_to(obj: Model) -> None:
+    """Record that the current request's account viewed `obj`, also when
+    its model isn't in `RECORDED` (its changes aren't worth recording, but
+    some of its rows are worth knowing who looked at: a stored mail with a
+    live login link). Only an ACCESS entry, never the row's values."""
+    from auditlog.models import LogEntry
+
+    if obj.pk is not None:
+        LogEntry.objects.log_create(obj, force_log=True, action=LogEntry.Action.ACCESS, serialized_data=None)
+
+
+# Models not in RECORDED whose views `log_access_to` records: the audit log
+# page offers them in its kind-of-data filter too.
+ACCESS_RECORDED = ["mailing.EmailMessage"]
+
+
 def without_audit_log[**P, R](handle: Callable[P, R]) -> Callable[P, R]:
     """For a management command's `handle` that seeds demo data: seed data
     isn't history."""

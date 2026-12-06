@@ -503,7 +503,7 @@ class AuditLogCoverageTests(TestCase):
         "geo.AdministrativeBoundary": "reference data, from seed files",
         "geo.Municipality": "reference data, from seed files",
         "mailing.BounceRecord": "written by the bounce processing; itself a log",
-        "mailing.EmailMessage": "the mail queue, updated by the workers on every send",
+        "mailing.EmailMessage": "the mail queue, updated by the workers on every send (opening one with a live link in the admin is recorded as an access, core.audit.log_access_to)",
         "mailing.DojoMailMute": "every mute and unmute is a ConsentEvent, which is recorded",
         "campaigns.JourneyDelivery": "written by the journeys job; itself a log",
         "mailing.ProcessedImapMessage": "bounce-mailbox bookkeeping",

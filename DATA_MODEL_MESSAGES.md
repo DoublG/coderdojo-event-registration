@@ -784,7 +784,9 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
 > served from the root, the worker registered for `/chat/`; it only shows pushes and opens the chat,
 > no caching), linked from the chat's pages only (`_app_head.html`). `PushSubscription` (one per
 > browser, unique on the endpoint's SHA-256 since MySQL can't index the URL whole, at most 10 per
-> account, removed on 404/410 or after 10 failures in a row) and `Delivery.pushed_at` with a
+> account, removed on 404/410 or after 10 failures in a row; its address must be on a known push service,
+> `settings.WEB_PUSH_SERVICE_HOSTS`, checked when it's added and before every push, and redirects aren't
+> followed, so an account can't make the worker post anywhere else) and `Delivery.pushed_at` with a
 > `pushed` outcome: the mail job skips a recipient a push reached ("mail as the fallback"), and the
 > team sees "Pushed at 10:51". A new message queues `conversations.tasks.push_new_message` on the
 > default queue on commit, only when a recipient has a device; a muted chat pushes nothing unless

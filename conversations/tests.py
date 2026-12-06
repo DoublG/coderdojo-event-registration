@@ -1836,7 +1836,7 @@ def _b64(value):
 class _Device:
     """A browser's side of Web Push: its key pair and auth secret."""
 
-    def __init__(self, endpoint="https://push.example.net/send/abc"):
+    def __init__(self, endpoint="https://fcm.googleapis.com/fcm/send/abc"):
         import os
 
         from cryptography.hazmat.primitives import serialization
@@ -1890,7 +1890,8 @@ class PushTests(ChatTestMixin, TestCase):
     def write_and_push(self, status_code=201, text="Doors open at 13:30", author=None):
         sent = []
 
-        def post(url, data, headers, timeout):
+        def post(url, data, headers, timeout, allow_redirects=True):
+            self.assertFalse(allow_redirects)
             sent.append((url, data, headers))
             return _Response(status_code)
 
@@ -1913,9 +1914,9 @@ class PushTests(ChatTestMixin, TestCase):
         # The same browser again, or after a login as someone else: one row, now theirs.
         self.subscribe(self.mentor)
         self.assertEqual(PushSubscription.objects.get().user, self.mentor)
-        bad = _Device("http://push.example.net/x")
+        bad = _Device("http://fcm.googleapis.com/x")
         self.assertEqual(self.subscribe(self.parent, bad).status_code, 400)
-        broken = _Device("https://push.example.net/y")
+        broken = _Device("https://fcm.googleapis.com/y")
         broken.auth = "abc"
         self.assertEqual(self.subscribe(self.parent, broken).status_code, 400)
         self.client.force_login(self.mentor)
@@ -1974,6 +1975,60 @@ class PushTests(ChatTestMixin, TestCase):
         self.client.force_login(self.mentor)
         self.assertContains(self.client.get(reverse("chat_conversation", args=[message.conversation_id])), "Pushed at")
 
+    def test_only_addresses_on_a_known_push_service_are_taken(self):
+        from .models import PushSubscription
+        from .push import is_push_service
+
+        for endpoint in (
+            "https://fcm.googleapis.com/fcm/send/abc",
+            "https://updates.push.services.mozilla.com/wpush/v2/abc",
+            "https://web.push.apple.com/QGx",
+            "https://wns2-db5p.notify.windows.com/w/?token=abc",
+            "https://FCM.googleapis.com./fcm/send/abc",
+            "https://fcm.googleapis.com:443/fcm/send/abc",
+        ):
+            self.assertTrue(is_push_service(endpoint), endpoint)
+        for endpoint in (
+            "http://fcm.googleapis.com/fcm/send/abc",
+            "https://127.0.0.1/x",
+            "https://localhost/x",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://db:3306/x",
+            "https://fcm.googleapis.com:8443/x",
+            "https://fcm.googleapis.com.evil.example/x",
+            "https://evilfcm.googleapis.com/x",
+            "https://push.apple.com.evil.example/x",
+            "https://user:pw@fcm.googleapis.com/x",
+            "https://evil.example\\@fcm.googleapis.com/x",
+            "https://[::1]/x",
+            "https://fcm.googleapis.com:99999/x",
+            "",
+        ):
+            self.assertFalse(is_push_service(endpoint), endpoint)
+        self.assertEqual(self.subscribe(self.parent, _Device("https://10.0.0.5/internal")).status_code, 400)
+        self.assertFalse(PushSubscription.objects.exists())
+
+    def test_a_saved_address_off_the_push_services_is_never_posted_to(self):
+        from .models import PushSubscription
+
+        self.subscribe(self.parent)
+        # A row saved before the check (or edited in the admin) points elsewhere.
+        PushSubscription.objects.update(endpoint="https://169.254.169.254/latest/meta-data/")
+        _message, sent = self.write_and_push()
+        self.assertEqual(sent, [])
+        self.assertFalse(PushSubscription.objects.exists())
+        from monitoring import recorder
+
+        self.assertEqual(recorder.events()["chat_push"], {"not_push_service": 1})
+
+    def test_a_redirect_is_not_followed(self):
+        from .models import PushSubscription
+
+        self.subscribe(self.parent)
+        _message, sent = self.write_and_push(status_code=307)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(PushSubscription.objects.get().failures, 1)
+
     def test_the_vapid_token_names_the_push_service_and_us(self):
         import base64
 
@@ -1981,7 +2036,7 @@ class PushTests(ChatTestMixin, TestCase):
         _message, sent = self.write_and_push()
         token = sent[0][2]["Authorization"].split("t=", 1)[1].split(",", 1)[0]
         claims = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
-        self.assertEqual(claims["aud"], "https://push.example.net")
+        self.assertEqual(claims["aud"], "https://fcm.googleapis.com")
         self.assertTrue(claims["sub"].startswith("mailto:"))
 
     def test_a_gone_device_is_forgotten_and_a_failing_one_after_the_limit(self):

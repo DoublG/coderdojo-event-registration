@@ -20,7 +20,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.organisation import Area, require_area
 
-from .. import queue_status, services
+from .. import queue_status, secret_links, services
 from ..categories import MailCategory
 from ..forms import BlockAddressForm, BlockDomainForm
 from ..models import BlockedDomain, BounceRecord, EmailMessage, EmailSuppression
@@ -140,6 +140,7 @@ def mail_log(request):
     page = Paginator(mail, MAIL_LOG_PAGE_SIZE).get_page(request.GET.get("page"))
     for message in page.object_list:
         message.reason_text = NOT_SENT_REASONS.get(message.status_reason, message.status_reason)
+        message.subject_shown = secret_links.mask(message.subject)
     params = request.GET.copy()
     params.pop("page", None)
     return render(

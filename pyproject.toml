@@ -213,6 +213,7 @@ files = [
     "mailing/automated.py",
     "mailing/bounce.py",
     "mailing/categories.py",
+    "mailing/secret_links.py",
     "mailing/dojo_families.py",
     "mailing/preferences.py",
     "mailing/queue_actions.py",

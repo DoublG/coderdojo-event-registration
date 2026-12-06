@@ -16,6 +16,19 @@ class AccountsConfig(AppConfig):
     name = "accounts"
 
     def ready(self):
+        from mailing import secret_links
+
+        # Links that work on their own: hidden in stored mail (mailing.secret_links).
+        secret_links.register(
+            "login_link",
+            "password_reset_confirm",
+            "account_activate",
+            "confirm_email_change",
+            "organisation_invitation",
+            "guardian_invitation",
+            "account_login_method_confirm",
+            "organisation_invitation_sign_up",
+        )
         from core.image_library import register_library
 
         from . import (

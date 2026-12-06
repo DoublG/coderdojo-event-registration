@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_safe
 
 from accounts.organisation import Area, require_area
-from core.audit import RECORDED, display_changes
+from core.audit import ACCESS_RECORDED, RECORDED, display_changes
 
 PAGE_SIZE = 50
 ACTIONS = [
@@ -29,7 +29,7 @@ def _recorded_types():
     from django.apps import apps
 
     types = ContentType.objects.get_for_models(
-        *(apps.get_model(label) for label in RECORDED), for_concrete_models=False
+        *(apps.get_model(label) for label in [*RECORDED, *ACCESS_RECORDED]), for_concrete_models=False
     )
     return sorted(
         ((ct.pk, str(model._meta.verbose_name).capitalize()) for model, ct in types.items()), key=lambda t: t[1]
