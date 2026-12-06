@@ -1494,7 +1494,18 @@ class MailFixingTests(TestCase):
         self.assertContains(response, "(subject cleared)")
         self.assertNotContains(response, reverse("manage_mail_retry", args=[cleared.pk]))
 
+    def test_opening_a_mail_page_is_recorded_even_without_a_hidden_link(self):
+        from auditlog.models import LogEntry
+
+        mail = self._mail("Refused")
+        self.client.get(reverse("manage_mail_detail", args=[mail.pk]))
+        self.client.get(reverse("manage_mail_log"))  # the list isn't an opening
+        entries = LogEntry.objects.filter(action=LogEntry.Action.ACCESS)
+        self.assertEqual([(e.object_pk, e.actor_id) for e in entries], [(str(mail.pk), self.admin.pk)])
+
     def test_a_mail_page_needs_the_communication_area(self):
+        from auditlog.models import LogEntry
+
         from accounts.models import OrganisationRole
 
         url = reverse("manage_mail_detail", args=[self._mail("Refused").pk])
@@ -1505,6 +1516,7 @@ class MailFixingTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertFalse(LogEntry.objects.filter(action=LogEntry.Action.ACCESS).exists())
 
 
 # --- §25 phase 1: muting one dojo's news ----------------------------------------
@@ -1792,8 +1804,9 @@ class SecretLinksTests(TestCase):
         self.assertContains(response, "reply+…@mail.example")
         self.assertNotContains(response, "abc-123def")
         self.assertNotContains(response, "s3cr3t")
-        # Nothing that works was shown, so nothing to record (unlike the admin).
-        self.assertFalse(LogEntry.objects.filter(action=LogEntry.Action.ACCESS).exists())
+        # Every opening is recorded, as an access entry by whoever looked.
+        entries = LogEntry.objects.filter(action=LogEntry.Action.ACCESS)
+        self.assertEqual([(e.object_pk, e.actor_id) for e in entries], [(str(mail.pk), self.admin.pk)])
 
     def test_the_django_admin_shows_them_and_records_who_looked(self):
         from auditlog.models import LogEntry

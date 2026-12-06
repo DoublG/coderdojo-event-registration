@@ -3,8 +3,8 @@ blocked addresses, and every mail sent, with a page per mail. Sending a
 failed mail again and unblocking an address are buttons here, through
 mailing.queue_actions. A mail's page shows its text with every link that
 works on its own hidden (mailing.secret_links: a login or password-reset
-link would let the reader act as the person); the full text stays in the
-Django admin."""
+link would let the reader act as the person), and opening one is recorded
+in the audit log; the full text stays in the Django admin."""
 
 from datetime import timedelta
 
@@ -21,6 +21,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from accounts.organisation import Area, require_area
+from core.audit import log_access_to
 
 from .. import queue_status, secret_links, services
 from ..categories import MailCategory
@@ -180,9 +181,11 @@ def mail_detail(request, message_id):
     """One mail: who it went to, what happened to it (with its bounces) and
     its text, every link that works on its own hidden (`secret_links.mask`,
     also in the subject and the Reply-To's reply token). Send again for a
-    failed one, as on the log."""
+    failed one, as on the log. Every opening is recorded in the audit log:
+    the text is about a person."""
     require_area(request, Area.COMMUNICATION)
     message = get_object_or_404(EmailMessage.objects.select_related("campaign", "dojo", "user"), pk=message_id)
+    log_access_to(message)
     return render(
         request,
         "mailing/manage/mail_detail.html",

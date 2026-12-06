@@ -104,7 +104,8 @@ Click a subject to open that mail: everything about it (the template and
 language it was written in, the campaign or dojo it came from, when it was
 queued and sent, how often sending was tried, the mail server's answer and
 any bounce) and the text exactly as it was sent. The subjects on the **Mail
-queue** open the same page.
+queue** open the same page. A mail is about a person, so who opened which
+mail is recorded in the audit log.
 
 Links that work on their own, such as a login link, a password reset, an
 invitation or an unsubscribe link, show as **[link hidden]**: whoever has
