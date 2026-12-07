@@ -3,8 +3,8 @@
 {% block manage_page_title %}{% translate "Reported chats" %}{% endblock %}
 {% block manage_heading %}{% translate "Reported chats" %}{% endblock %}
 {% block manage_content %}
-  {% comment %}conversations.manage (DATA_MODEL_MESSAGES.md §32, decision 13): the chats someone reported, and only those.{% endcomment %}
-  <p class="body-sm">{% translate "Chats between a dojo and a family that someone reported. The organisation reads a chat only when it was reported; opening one is recorded in the audit log." %}</p>
+  {% comment %}conversations.manage (DATA_MODEL_MESSAGES.md §32, decision 13): the chats someone reported; every chat is in the chat log (chat_log).{% endcomment %}
+  <p class="body-sm">{% translate "Chats between a dojo and a family that someone reported. Opening one is recorded in the audit log. Every other chat is in the chat log." %}</p>
   <div class="cd-table-wrap">
     <table class="cd-table cd-table--zebra">
       <thead>

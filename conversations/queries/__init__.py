@@ -46,6 +46,7 @@ from .lists import (  # noqa: F401
     family_chats,
     family_groups,
     family_unread_count,
+    log_titles,
     team_chats,
     team_groups,
     team_space_chats,

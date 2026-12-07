@@ -26,7 +26,8 @@ Direct messages
 ---------------
 
 **New chat**, then **A direct message**, writes to one team member, or
-to up to seven at once. Only those people read it, not even the champion.
+to up to seven at once. Only those people read it, not even the champion
+(CoderDojo Belgium can, see *Chatting with families*).
 Writing to the same people again opens the chat you already have. A new
 direct message rings the notification bell; channels don't, they show their
 unread count in the chat list.

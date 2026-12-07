@@ -4,7 +4,8 @@ htmx answers to send/edit/delete/react and the live pushes
 (conversations.consumers) all render this. Expects `bubble`, `conversation`
 and `side` (the viewer's); `oob` swaps it in place over the WebSocket;
 `editing` (an EditMessageForm) shows the edit box; `read_only` (the
-organisation's reported chats) leaves out every action. Its forms post with
+organisation's reported chats and chat log) leaves out every action, and
+shows files by name only (they're served to the chat's members alone). Its forms post with
 the CSRF token the chat page sends as an htmx header (a live push has no
 request), and work without JavaScript as plain forms.
 {% endcomment %}{% with m=bubble.message %}
@@ -44,7 +45,9 @@ request), and work without JavaScript as plain forms.
       <p class="cd-chat__text body">{{ bubble|chat_body }}</p>
       {% if bubble.poll %}{% include "conversations/partials/_poll.html" %}{% endif %}
       {% for file in bubble.attachments %}
-        {% if file.is_image %}
+        {% if read_only %}
+          <span class="cd-chat__file body-sm"><span aria-hidden="true">📄</span> {{ file.name }} <span class="caption">({{ file.size|filesizeformat }})</span></span>
+        {% elif file.is_image %}
           <a class="cd-chat__image" href="{% url 'chat_file' file.pk %}"><img src="{% url 'chat_file' file.pk %}" alt="{{ file.name }}" loading="lazy"></a>
         {% else %}
           <a class="cd-chat__file body-sm" href="{% url 'chat_file' file.pk %}"><span aria-hidden="true">📄</span> {{ file.name }} <span class="caption">({{ file.size|filesizeformat }})</span></a>

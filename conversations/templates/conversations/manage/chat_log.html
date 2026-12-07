@@ -1,0 +1,76 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% translate "Chat log" %}{% endblock %}
+{% block manage_heading %}{% translate "Chat log" %}{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .log-filters .cd-form__row { align-items: end; }
+  .log-pager { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+  .log-chat { min-width: 12rem; overflow-wrap: anywhere; }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+  {% comment %}Every chat of every dojo, newest activity first (conversations.manage.chat_log); each name opens the chat's own page (chat_log_detail), where its messages show read-only and the opening is recorded in the audit log.{% endcomment %}
+  <p class="body-sm">{% translate "Every chat on the site, the most recent activity first: chats between a dojo and a family or a visitor, announcements, and the dojo teams' own chats. Use it to check whether a dojo answered, or to follow up on a complaint. Click a chat to read it; every opening is recorded in the audit log." %}</p>
+  <p class="body-sm">{% translate "A message is deleted a year after it was written." %}</p>
+
+  <form method="get" class="cd-card cd-form log-filters" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+    <div class="cd-form__row">
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="log-q">{% translate "Name, email address or dojo" %}</label>
+        <input class="cd-form__input body" type="search" id="log-q" name="q" value="{{ query }}">
+      </div>
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="log-kind">{% translate "Kind of chat" %}</label>
+        <select class="cd-form__select body" id="log-kind" name="kind">
+          <option value="">{% translate "All" %}</option>
+          {% for value, label in kinds %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Search" %}</button>
+      {% if filter_query %}<a class="cd-btn cd-btn--ghost label" href="{% url 'manage_chat_log' %}">{% translate "Show everything" %}</a>{% endif %}
+    </div>
+  </form>
+
+  <p class="caption">{% blocktranslate count counter=page.paginator.count %}{{ counter }} chat{% plural %}{{ counter }} chats{% endblocktranslate %}</p>
+  <div class="cd-table-wrap">
+    <table class="cd-table cd-table--zebra">
+      <thead>
+        <tr>
+          <th class="label" scope="col">{% translate "Chat" %}</th>
+          <th class="label" scope="col">{% translate "Dojo" %}</th>
+          <th class="label" scope="col">{% translate "Kind of chat" %}</th>
+          <th class="label" scope="col">{% translate "Messages" %}</th>
+          <th class="label" scope="col">{% translate "Last message" %}</th>
+          <th class="label" scope="col">{% translate "Started" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chat in page.object_list %}
+          <tr>
+            <td class="body-sm log-chat"><a href="{% url 'manage_chat_log_detail' chat.pk %}">{{ chat.log_title|default:_("(no name)") }}</a>{% if chat.reported_at %}<br><span class="caption">{% translate "Reported" %}</span>{% endif %}{% if chat.needs_answer %}<br><span class="caption">{% translate "Needs an answer" %}</span>{% endif %}</td>
+            <td class="body-sm">{{ chat.dojo.name }}</td>
+            <td class="body-sm">{{ chat.get_kind_display }}</td>
+            <td class="body-sm">{{ chat.message_count }}</td>
+            <td class="body-sm">{{ chat.last_message_at|date:"d/m/Y H:i"|default:"—" }}</td>
+            <td class="body-sm">{{ chat.created_at|date:"d/m/Y H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="body-sm" colspan="6">{% translate "No chat matches." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="log-pager body-sm" aria-label="{% translate 'Pages' %}">
+      {% if page.has_previous %}<a class="cd-btn cd-btn--secondary label" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Newer" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="cd-btn cd-btn--secondary label" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Older" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

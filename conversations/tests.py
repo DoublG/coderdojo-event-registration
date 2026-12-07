@@ -430,6 +430,74 @@ class ReportTests(ChatTestMixin, TestCase):
 
 
 @override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
+class ChatLogTests(ChatTestMixin, TestCase):
+    """The organisation's chat log (conversations.manage.chat_log): every
+    chat, read-only, each opening recorded in the audit log."""
+
+    def setUp(self):
+        super().setUp()
+        self.chat = self.family_chat()
+        services.write(self.chat, self.parent, "When does it start?", side=Side.FAMILY)
+        self.direct = services.start_direct(self.dojo, self.champion, [self.mentor])
+        services.write(self.direct, self.champion, "Can you bring the laptops?", side=Side.TEAM)
+        self.admin = User.objects.create_user(username="orgadmin", password="pw")
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+
+    def test_the_log_lists_every_chat(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_chat_log"))
+        self.assertTemplateUsed(response, "conversations/manage/chat_log.html")
+        self.assertEqual({c.pk for c in response.context["page"].object_list}, {self.chat.pk, self.direct.pk})
+        rows = {c.pk: c for c in response.context["page"].object_list}
+        self.assertEqual(rows[self.chat.pk].log_title, self.parent.get_full_name() or self.parent.username)
+        self.assertIn(self.mentor.team_name, rows[self.direct.pk].log_title)
+        self.assertIn(self.champion.team_name, rows[self.direct.pk].log_title)
+        self.assertEqual(rows[self.chat.pk].message_count, 1)
+
+    def test_the_log_filters_by_kind_and_name(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_chat_log"), {"kind": Conversation.DIRECT})
+        self.assertEqual([c.pk for c in response.context["page"].object_list], [self.direct.pk])
+        response = self.client.get(reverse("manage_chat_log"), {"q": self.parent.email})
+        self.assertEqual([c.pk for c in response.context["page"].object_list], [self.chat.pk])
+        response = self.client.get(reverse("manage_chat_log"), {"kind": "nonsense"})
+        self.assertEqual(response.context["kind"], "")
+        self.assertEqual(response.context["page"].paginator.count, 2)
+
+    def test_a_chats_page_shows_its_messages_read_only_and_is_recorded(self):
+        self.client.force_login(self.admin)
+        for chat, text in ((self.chat, "When does it start?"), (self.direct, "Can you bring the laptops?")):
+            response = self.client.get(reverse("manage_chat_log_detail", args=[chat.pk]))
+            self.assertContains(response, text)
+            self.assertNotContains(response, reverse("chat_send", args=[chat.pk]))
+            self.assertNotContains(response, "chat_message_react")
+            self.assertTrue(LogEntry.objects.filter(action=LogEntry.Action.ACCESS, object_pk=str(chat.pk)).exists())
+        # Reading it changes nothing for the chat's own members.
+        self.assertFalse(Participant.objects.filter(conversation=self.chat, user=self.admin).exists())
+
+    def test_files_show_by_name_only(self):
+        message = services.write(self.direct, self.mentor, "The plan", side=Side.TEAM)
+        # Only the row: the page never opens the file.
+        Attachment.objects.create(
+            message=message, file="chat/2026/12/plan.pdf", name="plan.pdf", size=8, content_type="application/pdf"
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_chat_log_detail", args=[self.direct.pk]))
+        self.assertContains(response, "plan.pdf")
+        self.assertNotContains(response, "/chat/file/")
+
+    def test_only_the_communication_area_opens_it(self):
+        board = User.objects.create_user(username="board", password="pw")
+        OrganisationRole.objects.create(account=board, role=OrganisationRole.BOARD)
+        for user in (board, self.champion, self.parent):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(reverse("manage_chat_log")).status_code, 404)
+            self.assertEqual(self.client.get(reverse("manage_chat_log_detail", args=[self.chat.pk])).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("manage_chat_log")).status_code, 302)
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYERS)
 class ChatPagesTests(ChatTestMixin, TestCase):
     def test_the_list_shows_both_sides(self):
         chat = self.family_chat()

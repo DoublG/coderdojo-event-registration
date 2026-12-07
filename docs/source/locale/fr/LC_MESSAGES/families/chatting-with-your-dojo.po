@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:48+0000\n"
+"POT-Creation-Date: 2026-12-07 23:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -89,27 +89,29 @@ msgstr "Qui la lit"
 #: ../../source/families/chatting-with-your-dojo.rst:31
 msgid ""
 "Your chat is with the dojo's whole team: its champion and its mentors. "
-"Each answer shows who on the team wrote it. Nobody else sees your chat, "
-"and the team never sees your email address. CoderDojo Belgium only reads "
-"a chat when someone reports it (see below)."
+"Each answer shows who on the team wrote it. The team never sees your "
+"email address. CoderDojo Belgium can read your chat too, to follow up on "
+"a report (see below) or a complaint, or to check that your question was "
+"answered; each time it does is recorded."
 msgstr ""
 "Votre discussion est avec toute l'équipe du dojo : son champion et ses "
-"mentors. Chaque réponse indique qui de l'équipe l'a écrite. Personne "
-"d'autre ne voit votre discussion, et l'équipe ne voit jamais votre "
-"adresse e-mail. CoderDojo Belgium ne lit une discussion que si quelqu'un "
-"la signale (voir plus bas)."
+"mentors. Chaque réponse indique qui de l'équipe l'a écrite. L'équipe ne "
+"voit jamais votre adresse e-mail. CoderDojo Belgium peut aussi lire votre"
+" discussion, pour donner suite à un signalement (voir plus bas) ou à une "
+"plainte, ou pour vérifier qu'on a répondu à votre question ; chaque fois,"
+" c'est enregistré."
 
-#: ../../source/families/chatting-with-your-dojo.rst:36
+#: ../../source/families/chatting-with-your-dojo.rst:37
 msgid "Children don't have chats: a child's own login has no Chats page."
 msgstr ""
 "Les enfants n'ont pas de discussions : le compte propre d'un enfant n'a "
 "pas de page Discussions."
 
-#: ../../source/families/chatting-with-your-dojo.rst:39
+#: ../../source/families/chatting-with-your-dojo.rst:40
 msgid "Writing, and what you can do with a message"
 msgstr "Écrire, et ce que vous pouvez faire d'un message"
 
-#: ../../source/families/chatting-with-your-dojo.rst:41
+#: ../../source/families/chatting-with-your-dojo.rst:42
 msgid ""
 "Write in the box at the bottom and press **Send** (or Ctrl+Enter, ⌘+Enter"
 " on a Mac). Under a message you wrote:"
@@ -117,11 +119,11 @@ msgstr ""
 "Écrivez dans la zone du bas et appuyez sur **Envoyer** (ou Ctrl+Entrée, "
 "⌘+Entrée sur un Mac). Sous un message que vous avez écrit :"
 
-#: ../../source/families/chatting-with-your-dojo.rst:44
+#: ../../source/families/chatting-with-your-dojo.rst:45
 msgid "✓ means it was sent,"
 msgstr "✓ signifie qu'il a été envoyé,"
 
-#: ../../source/families/chatting-with-your-dojo.rst:45
+#: ../../source/families/chatting-with-your-dojo.rst:46
 msgid ""
 "✓✓ underlined means someone of the dojo's team read it (\"Read by the "
 "dojo\")."
@@ -129,7 +131,7 @@ msgstr ""
 "✓✓ souligné signifie que quelqu'un de l'équipe du dojo l'a lu (« Lu par "
 "le dojo »)."
 
-#: ../../source/families/chatting-with-your-dojo.rst:47
+#: ../../source/families/chatting-with-your-dojo.rst:48
 msgid ""
 "The **⋯** button next to a message lets you **Reply** (your answer quotes"
 " the message), react with an emoji, **Copy** the text, **Edit** your own "
@@ -141,7 +143,7 @@ msgstr ""
 "**Modifier** votre propre message pendant les 15 premières minutes, ou de"
 " le **Supprimer** pour tout le monde pendant les 24 premières heures."
 
-#: ../../source/families/chatting-with-your-dojo.rst:51
+#: ../../source/families/chatting-with-your-dojo.rst:52
 msgid ""
 "Please don't write health details in a chat. Allergies and medical notes "
 "go on your child's page, where only the champion sees them."
@@ -150,11 +152,11 @@ msgstr ""
 "remarques médicales vont sur la page de votre enfant, où seul le champion"
 " les voit."
 
-#: ../../source/families/chatting-with-your-dojo.rst:55
+#: ../../source/families/chatting-with-your-dojo.rst:56
 msgid "Announcements"
 msgstr "Annonces"
 
-#: ../../source/families/chatting-with-your-dojo.rst:57
+#: ../../source/families/chatting-with-your-dojo.rst:58
 msgid ""
 "Under **Announcements** in **Chats** you find what your dojo posts for "
 "all its families, and groups it made for some of them (for example the "
@@ -182,7 +184,7 @@ msgstr ""
 "réponse va dans votre propre discussion avec le dojo, avec le message "
 "cité."
 
-#: ../../source/families/chatting-with-your-dojo.rst:67
+#: ../../source/families/chatting-with-your-dojo.rst:68
 msgid ""
 "The mail about the dojo's Announcements follows your choice for **News "
 "from your dojo** in your mail preferences, and muting the dojo there "
@@ -194,11 +196,11 @@ msgstr ""
 " les annonces. **Options**, puis **Quitter**, vous retire définitivement "
 "d'un groupe."
 
-#: ../../source/families/chatting-with-your-dojo.rst:72
+#: ../../source/families/chatting-with-your-dojo.rst:73
 msgid "Links in a chat"
 msgstr "Liens dans une discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:74
+#: ../../source/families/chatting-with-your-dojo.rst:75
 msgid ""
 "A link to a page of this site (a session, a dojo) opens straight away. A "
 "link to any other website first shows \"You're leaving the site\" with "
@@ -209,11 +211,11 @@ msgstr ""
 " site » avec le nom du site, pour que vous puissiez le vérifier avant de "
 "l'ouvrir."
 
-#: ../../source/families/chatting-with-your-dojo.rst:79
+#: ../../source/families/chatting-with-your-dojo.rst:80
 msgid "Finding things again"
 msgstr "Retrouver un message"
 
-#: ../../source/families/chatting-with-your-dojo.rst:81
+#: ../../source/families/chatting-with-your-dojo.rst:82
 msgid ""
 "**Search** at the top of **Chats** looks through every chat you can read,"
 " for a word, who wrote it, or messages with a file; **Search in this "
@@ -231,11 +233,11 @@ msgstr ""
 "l'arrivée d'un nouveau message. **Infos sur la discussion** indique qui "
 "la lit."
 
-#: ../../source/families/chatting-with-your-dojo.rst:89
+#: ../../source/families/chatting-with-your-dojo.rst:90
 msgid "The mails in your chat"
 msgstr "Les mails dans votre discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:91
+#: ../../source/families/chatting-with-your-dojo.rst:92
 msgid ""
 "Your chat with a dojo also shows the mails you got about that dojo: "
 "booking confirmations, waiting-list mails, reminders, the dojo's news and"
@@ -253,11 +255,11 @@ msgstr ""
 " propre question à ce sujet. Pour lire le mail lui-même, ouvrez-le dans "
 "votre boîte mail. Après un an, seuls le type de mail et la date restent."
 
-#: ../../source/families/chatting-with-your-dojo.rst:99
+#: ../../source/families/chatting-with-your-dojo.rst:100
 msgid "Mail about new messages"
 msgstr "Mails pour les nouveaux messages"
 
-#: ../../source/families/chatting-with-your-dojo.rst:101
+#: ../../source/families/chatting-with-your-dojo.rst:102
 msgid ""
 "When the dojo writes to you and you haven't read it on the site within "
 "ten minutes, you get a mail with the message and a link back to the chat."
@@ -280,11 +282,11 @@ msgstr ""
 "permet aussi d'arrêter les mails pour cette discussion pendant 8 heures, "
 "une semaine ou toujours."
 
-#: ../../source/families/chatting-with-your-dojo.rst:111
+#: ../../source/families/chatting-with-your-dojo.rst:112
 msgid "Notifications on your phone"
 msgstr "Notifications sur votre téléphone"
 
-#: ../../source/families/chatting-with-your-dojo.rst:113
+#: ../../source/families/chatting-with-your-dojo.rst:114
 msgid ""
 "On your phone or computer, **Notification settings** in **Chats** has "
 "**Turn on notifications on this device**: a new message then pops up on "
@@ -306,11 +308,11 @@ msgstr ""
 "notifications : **Retirer** celui que vous n'utilisez plus, ou **Envoyer "
 "une notification de test** pour vérifier qu'elles fonctionnent."
 
-#: ../../source/families/chatting-with-your-dojo.rst:123
+#: ../../source/families/chatting-with-your-dojo.rst:124
 msgid "Answering by email"
 msgstr "Répondre par mail"
 
-#: ../../source/families/chatting-with-your-dojo.rst:125
+#: ../../source/families/chatting-with-your-dojo.rst:126
 msgid ""
 "You can also answer by email: reply to a mail about new messages, or to "
 "any mail that shows as a tile in your chat. Your answer lands in your "
@@ -331,11 +333,11 @@ msgstr ""
 "l'indique). Écrivez depuis l'adresse de votre compte ; une réponse depuis"
 " une autre adresse n'arrive pas."
 
-#: ../../source/families/chatting-with-your-dojo.rst:134
+#: ../../source/families/chatting-with-your-dojo.rst:135
 msgid "Reporting a chat"
 msgstr "Signaler une discussion"
 
-#: ../../source/families/chatting-with-your-dojo.rst:136
+#: ../../source/families/chatting-with-your-dojo.rst:137
 msgid ""
 "If something in a chat worries you, choose **Options**, then **Report to "
 "CoderDojo Belgium**, and say briefly what's wrong. Someone from the "
@@ -346,11 +348,11 @@ msgstr ""
 "ce qui ne va pas. Quelqu'un de l'organisation lit alors la discussion et "
 "revient vers vous."
 
-#: ../../source/families/chatting-with-your-dojo.rst:141
+#: ../../source/families/chatting-with-your-dojo.rst:142
 msgid "How long a chat is kept"
 msgstr "Combien de temps une discussion est conservée"
 
-#: ../../source/families/chatting-with-your-dojo.rst:143
+#: ../../source/families/chatting-with-your-dojo.rst:144
 msgid ""
 "A message is deleted a year after it was written. When you delete your "
 "account, your chats go with it."

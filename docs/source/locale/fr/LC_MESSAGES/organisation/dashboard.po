@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:33+0000\n"
+"POT-Creation-Date: 2026-12-07 23:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Claude <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -121,13 +121,21 @@ msgstr ""
 
 #: ../../source/organisation/dashboard.rst:35
 msgid ""
+"**Chat log**: every chat on the site, to look one up and read it (see "
+":doc:`reported-chats`)."
+msgstr ""
+"**Journal des discussions** : toutes les discussions du site, pour en "
+"retrouver une et la lire (voir :doc:`reported-chats`)."
+
+#: ../../source/organisation/dashboard.rst:37
+msgid ""
 "**Promotions**: which events are featured where on the public site (see "
 ":doc:`promotions`)."
 msgstr ""
 "**Promotions** : quels événements sont mis en avant, et où, sur le site "
 "public (voir :doc:`promotions`)."
 
-#: ../../source/organisation/dashboard.rst:37
+#: ../../source/organisation/dashboard.rst:39
 msgid ""
 "**Sponsors**: the sponsors and partners on the homepage (see "
 ":doc:`sponsors`)."
@@ -135,13 +143,13 @@ msgstr ""
 "**Sponsors** : les sponsors et partenaires de la page d'accueil (voir "
 ":doc:`sponsors`)."
 
-#: ../../source/organisation/dashboard.rst:39
+#: ../../source/organisation/dashboard.rst:41
 msgid "**Awards**: the badges ninjas can earn at their dojo (see :doc:`awards`)."
 msgstr ""
 "**Distinctions** : les badges que les ninjas peuvent obtenir dans leur "
 "dojo (voir :doc:`awards`)."
 
-#: ../../source/organisation/dashboard.rst:41
+#: ../../source/organisation/dashboard.rst:43
 msgid ""
 "**Assign awards**: give a one-off award directly to a ninja's account, "
 "for events that don't run through a dojo's own attendance list (see "
@@ -151,7 +159,7 @@ msgstr ""
 "directement au compte d'un ninja, pour les événements qui ne passent pas "
 "par la liste de présence d'un dojo (voir :doc:`awards`)."
 
-#: ../../source/organisation/dashboard.rst:44
+#: ../../source/organisation/dashboard.rst:46
 msgid ""
 "**Reports** (under **Insights**): tables and charts you build yourself on"
 " prepared figures, such as children per province (see :doc:`reports`)."
@@ -160,7 +168,7 @@ msgstr ""
 "vous créez vous-même sur des chiffres préparés, comme les enfants par "
 "province (voir :doc:`reports`)."
 
-#: ../../source/organisation/dashboard.rst:46
+#: ../../source/organisation/dashboard.rst:48
 msgid ""
 "**Background checks** and **Applications** (under **Volunteers**): the "
 "criminal-record extracts and applications of new champions and mentors, "
@@ -172,7 +180,7 @@ msgstr ""
 "et mentors, uniquement pour les personnes qui ont le rôle **Évaluateur "
 "des extraits de casier** (voir :doc:`volunteers`)."
 
-#: ../../source/organisation/dashboard.rst:50
+#: ../../source/organisation/dashboard.rst:52
 msgid ""
 "**Privacy**: a copy of someone's data, or deleting their account, when "
 "they ask by mail or post (see :doc:`privacy`)."
@@ -181,7 +189,7 @@ msgstr ""
 " son compte, quand la personne le demande par e-mail ou par courrier "
 "(voir :doc:`privacy`)."
 
-#: ../../source/organisation/dashboard.rst:52
+#: ../../source/organisation/dashboard.rst:54
 msgid ""
 "**Sign-in security**: which roles must use two-step login (see :doc"
 ":`sign-in-security`)."
@@ -189,7 +197,7 @@ msgstr ""
 "**Sécurité de connexion** : quels rôles doivent utiliser la connexion en "
 "deux étapes (voir :doc:`sign-in-security`)."
 
-#: ../../source/organisation/dashboard.rst:54
+#: ../../source/organisation/dashboard.rst:56
 msgid ""
 "**People** (under **Organisation**): who has which role, giving and "
 "taking away roles, and inviting someone new (see :doc:`people`)."
@@ -197,7 +205,7 @@ msgstr ""
 "**Personnes** (sous **Organisation**) : qui a quel rôle, donner et "
 "retirer des rôles, et inviter quelqu'un de nouveau (voir :doc:`people`)."
 
-#: ../../source/organisation/dashboard.rst:56
+#: ../../source/organisation/dashboard.rst:58
 msgid ""
 "**Audit log** (under **Organisation**): who changed what on the site, "
 "read-only, with sensitive values hidden (see :doc:`audit-log`)."
@@ -206,7 +214,7 @@ msgstr ""
 "site, en lecture seule, avec les valeurs sensibles masquées (voir :doc"
 ":`audit-log`)."
 
-#: ../../source/organisation/dashboard.rst:58
+#: ../../source/organisation/dashboard.rst:60
 msgid ""
 "**Django admin** (under **Organisation**): asking for the site's "
 "technical admin, for 12 hours, for every role (see :doc:`django-admin`)."
@@ -215,7 +223,7 @@ msgstr ""
 "technique du site, pour 12 heures, pour chaque rôle (voir :doc:`django-"
 "admin`)."
 
-#: ../../source/organisation/dashboard.rst:61
+#: ../../source/organisation/dashboard.rst:63
 msgid ""
 "People only get mail they want. Every account chooses which kinds of mail"
 " it gets on its **Mail preferences** page; the newsletter and campaigns "
@@ -229,7 +237,7 @@ msgstr ""
 "campagnes. Les adresses dont les e-mails sont revenus sont ignorées "
 "automatiquement."
 
-#: ../../source/organisation/dashboard.rst:66
+#: ../../source/organisation/dashboard.rst:68
 msgid ""
 "Sending a failed mail again, blocking or unblocking an address and "
 "reading a mail are on the **Mail queue** and **Mail log** pages. Fixing "
@@ -244,7 +252,7 @@ msgstr ""
 "l'admin technique du site, l'admin Django. Vous en demandez l'accès quand"
 " vous en avez besoin (voir :doc:`django-admin`)."
 
-#: ../../source/organisation/dashboard.rst:72
+#: ../../source/organisation/dashboard.rst:74
 msgid ""
 "The bell at the top of the dashboard shows notifications for the "
 "organisation, for example when someone opens the Django admin or accepts "
