@@ -1,0 +1,54 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}
+{% block manage_page_title %}{% translate "Chat" %}{% endblock %}
+{% block manage_heading %}{{ title|default:_("(no name)") }}{% endblock %}
+{% block manage_topbar_extra %}<a class="cd-btn cd-btn--ghost label" href="{% url 'manage_chat_log' %}">{% translate "Back to the chat log" %}</a>{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .chat-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+  .chat-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .chat-members { margin: 0; padding-left: 1.2em; }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+  {% comment %}One chat (conversations.manage.chat_log_detail), read-only, as the dojo's team sees it: for a family's chat, under the team's messages whether the family was told. Opening it is an access entry in the audit log.{% endcomment %}
+  <section class="cd-card" style="padding: var(--space-5); margin-bottom: var(--space-5); max-width: 760px;" aria-labelledby="chat-facts-heading">
+    <h2 class="heading-md" id="chat-facts-heading" style="margin-top: 0;">{% translate "About this chat" %}</h2>
+    <dl class="chat-facts body-sm">
+      <dt class="label">{% translate "Dojo" %}</dt><dd>{{ conversation.dojo.name }}</dd>
+      <dt class="label">{% translate "Kind of chat" %}</dt><dd>{{ conversation.get_kind_display }}</dd>
+      {% if conversation.family %}<dt class="label">{% translate "Family" %}</dt><dd>{{ conversation.family.get_full_name|default:conversation.family.username }} ({{ conversation.family.email|default:"—" }})</dd>{% endif %}
+      {% if conversation.is_visitor_chat %}
+        <dt class="label">{% translate "Visitor" %}</dt><dd>{{ conversation.visitor_name|default:"—" }} ({{ conversation.visitor_email|default:"—" }})</dd>
+        {% if conversation.visitor_blocked_at %}<dt class="label">{% translate "Blocked by the dojo" %}</dt><dd>{{ conversation.visitor_blocked_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+        {% if conversation.visitor_stopped_at %}<dt class="label">{% translate "Visitor stopped the mail" %}</dt><dd>{{ conversation.visitor_stopped_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+      {% endif %}
+      {% if conversation.event %}<dt class="label">{% translate "Session" %}</dt><dd>{{ conversation.event.name }}, {{ conversation.event.start_time|date:"j F Y" }}</dd>{% endif %}
+      {% if conversation.description %}<dt class="label">{% translate "Description" %}</dt><dd>{{ conversation.description|linebreaksbr }}</dd>{% endif %}
+      <dt class="label">{% translate "Started" %}</dt><dd>{{ conversation.created_at|date:"d/m/Y H:i" }}{% if conversation.created_by %} · {{ conversation.created_by.team_name }}{% endif %}</dd>
+      <dt class="label">{% translate "Last message" %}</dt><dd>{{ conversation.last_message_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+      <dt class="label">{% translate "Messages" %}</dt><dd>{{ message_count }}</dd>
+      {% if conversation.reported_at %}<dt class="label">{% translate "Reported" %}</dt><dd>{{ conversation.reported_at|date:"d/m/Y H:i" }}{% if conversation.reported_by %} · {{ conversation.reported_by.get_full_name|default:conversation.reported_by.username }}{% endif %}<br><a href="{% url 'manage_reported_chat' conversation.pk %}">{% translate "See the report" %}</a></dd>{% endif %}
+      {% if members %}
+        <dt class="label">{% translate "In this chat" %}</dt>
+        <dd>
+          <ul class="chat-members">
+            {% for member in members %}<li>{{ member.user.team_name }} <span class="caption">({{ member.get_side_display }}{% if member.opted_out %}, {% translate "left" %}{% endif %})</span></li>{% endfor %}
+          </ul>
+        </dd>
+      {% endif %}
+    </dl>
+  </section>
+
+  <h2 class="heading-md">{% translate "Messages" %}</h2>
+  {% if bubbles %}
+    <ol class="cd-chat__log cd-chat__log--read-only" aria-label="{% translate 'Messages' %}">
+      {% for bubble in bubbles %}{% include "conversations/partials/_message.html" with side="team" %}{% endfor %}
+    </ol>
+    <p class="caption">{% translate "Deleted messages show as deleted. The Django admin has their text, and records that you opened it." %}</p>
+  {% else %}
+    <p class="body-sm">{% translate "This chat has no messages (any more): a message is deleted a year after it was written." %}</p>
+  {% endif %}
+{% endblock %}

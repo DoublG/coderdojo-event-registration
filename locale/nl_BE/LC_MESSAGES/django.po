@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:34+0000\n"
+"POT-Creation-Date: 2026-12-08 06:18+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -634,7 +634,7 @@ msgstr "Beoordelaar van uittreksels"
 msgid "Board member"
 msgstr "Bestuurslid"
 
-#: accounts/manage_nav.py:55 core/templates/core/_manage_base.html:211
+#: accounts/manage_nav.py:55 core/templates/core/_manage_base.html:217
 #: core/templates/core/partials/_manage_switcher.html:12
 #: core/templates/core/partials/_manage_switcher.html:18
 #: core/templates/core/partials/_manage_switcher.html:42 dojos/models.py:60
@@ -769,7 +769,7 @@ msgstr ""
 #: accounts/templates/accounts/manage/security.html:4
 #: accounts/templates/accounts/security.html:7
 #: accounts/templates/accounts/security_login_method_confirm.html:12
-#: core/templates/core/_manage_base.html:200
+#: core/templates/core/_manage_base.html:206
 msgid "Sign-in security"
 msgstr "Aanmeldbeveiliging"
 
@@ -1096,7 +1096,7 @@ msgstr ""
 #: conversations/templates/conversations/edit_message.html:13
 #: conversations/templates/conversations/partials/_compose.html:19
 #: conversations/templates/conversations/partials/_compose.html:24
-#: conversations/templates/conversations/partials/_message.html:40
+#: conversations/templates/conversations/partials/_message.html:42
 #: conversations/templates/conversations/partials/_thread.html:122
 #: conversations/templates/conversations/report.html:15
 #: conversations/templates/conversations/visitor_write.html:29
@@ -1168,7 +1168,8 @@ msgstr "Datum"
 #: accounts/templates/accounts/child_detail.html:98
 #: accounts/templates/accounts/child_detail.html:197 campaigns/forms.py:168
 #: conversations/forms.py:179
-#: conversations/templates/conversations/partials/_message.html:55
+#: conversations/templates/conversations/manage/chat_log_detail.html:29
+#: conversations/templates/conversations/partials/_message.html:59
 #: events/templates/events/team_invitation.html:40
 msgid "Session"
 msgstr "Sessie"
@@ -1178,8 +1179,10 @@ msgstr "Sessie"
 #: applications/templates/applications/manage/application_detail.html:17
 #: campaigns/templates/campaigns/manage/_rule_fields.html:47
 #: campaigns/templates/campaigns/manage/_rule_fields.html:57
+#: conversations/templates/conversations/manage/chat_log.html:46
+#: conversations/templates/conversations/manage/chat_log_detail.html:21
 #: conversations/templates/conversations/manage/reported_list.html:14
-#: conversations/templates/conversations/partials/_message.html:55
+#: conversations/templates/conversations/partials/_message.html:59
 #: dojos/models.py:60 dojos/templates/dojos/_admin_base.html:113
 #: events/forms.py:51 events/templates/events/event_list.html:66
 #: mailing/templates/mailing/manage/mail_detail.html:31
@@ -1711,7 +1714,7 @@ msgstr "Stoppen"
 #: campaigns/templates/campaigns/manage/_segment_group.html:28
 #: conversations/templates/conversations/group_info.html:24
 #: conversations/templates/conversations/info.html:26
-#: conversations/templates/conversations/partials/_message.html:152
+#: conversations/templates/conversations/partials/_message.html:156
 #: conversations/templates/conversations/settings.html:40
 #: dojos/templates/dojos/dojo_team_manage.html:83
 #: dojos/templates/dojos/dojo_updates.html:53
@@ -1933,7 +1936,7 @@ msgstr "Aanmelden met een wachtwoord"
 
 #: accounts/templates/accounts/manage/admin_access.html:3
 #: accounts/templates/accounts/manage/admin_access.html:4
-#: core/templates/core/_manage_base.html:233
+#: core/templates/core/_manage_base.html:239
 msgid "Django admin"
 msgstr "Django-admin"
 
@@ -2019,7 +2022,7 @@ msgstr "Open"
 
 #: accounts/templates/accounts/manage/people.html:3
 #: accounts/templates/accounts/manage/people.html:4
-#: core/templates/core/_manage_base.html:217
+#: core/templates/core/_manage_base.html:223
 msgid "People"
 msgstr "Mensen"
 
@@ -2177,6 +2180,7 @@ msgstr "Naam, e-mailadres of gebruikersnaam"
 #: campaigns/templates/campaigns/_recipients.html:18
 #: conversations/templates/conversations/chat.html:8
 #: conversations/templates/conversations/chat.html:18
+#: conversations/templates/conversations/manage/chat_log.html:35
 #: conversations/templates/conversations/search.html:11
 #: dojos/templates/dojos/dojo_list.html:61
 #: dojos/templates/dojos/partials/_dojo_finder_widget.html:16
@@ -2324,7 +2328,7 @@ msgstr "Minimale aanmelding"
 # | msgid "My Account"
 #: accounts/templates/accounts/manage/security.html:28 campaigns/models.py:53
 #: campaigns/templates/campaigns/manage/segment_list.html:14
-#: core/templates/core/_manage_base.html:185
+#: core/templates/core/_manage_base.html:191
 msgid "Accounts"
 msgstr "Accounts"
 
@@ -2351,7 +2355,7 @@ msgstr "Met een inloglink"
 #: content/templates/content/manage/sponsor_form.html:12
 #: conversations/templates/conversations/edit_message.html:12
 #: conversations/templates/conversations/info.html:46
-#: conversations/templates/conversations/partials/_message.html:39
+#: conversations/templates/conversations/partials/_message.html:41
 #: conversations/templates/conversations/settings.html:61
 #: events/templates/events/manage/badge_form.html:17
 #: mailing/templates/mailing/mail_preferences.html:77
@@ -3984,7 +3988,7 @@ msgstr ""
 
 #: api/templates/api/dojo_api_clients.html:95
 #: campaigns/templates/campaigns/manage/segment_detail.html:59
-#: conversations/templates/conversations/partials/_message.html:152
+#: conversations/templates/conversations/partials/_message.html:156
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -4172,7 +4176,7 @@ msgstr "Mentor"
 msgid "Champion (start a dojo)"
 msgstr "Champion (een dojo starten)"
 
-#: applications/models.py:45 core/templates/core/_manage_base.html:116
+#: applications/models.py:45 core/templates/core/_manage_base.html:122
 #: mailing/models.py:43
 msgid "Pending"
 msgstr "In behandeling"
@@ -4253,7 +4257,7 @@ msgstr "%(account)s heeft nog geen geldig uittreksel uit het strafregister."
 
 #: applications/templates/applications/manage/_check_status.html:2
 #: applications/templates/applications/manage/check_list.html:28
-#: core/templates/core/_manage_base.html:109
+#: core/templates/core/_manage_base.html:115
 msgid "Awaiting review"
 msgstr "Wacht op nazicht"
 
@@ -4372,7 +4376,7 @@ msgstr "Goedkeuren kan pas met een geldig uittreksel uit het strafregister."
 
 #: applications/templates/applications/manage/application_list.html:3
 #: applications/templates/applications/manage/application_list.html:4
-#: core/templates/core/_manage_base.html:115
+#: core/templates/core/_manage_base.html:121
 msgid "Applications"
 msgstr "Aanvragen"
 
@@ -4387,6 +4391,7 @@ msgstr ""
 
 #: applications/templates/applications/manage/application_list.html:17
 #: applications/templates/applications/manage/application_list.html:23
+#: conversations/templates/conversations/manage/chat_log.html:29
 #: mailing/templates/mailing/manage/mail_log.html:32
 #: mailing/templates/mailing/manage/mail_log.html:39
 #: pages/templates/pages/manage_audit_log.html:30
@@ -4494,7 +4499,7 @@ msgstr "Nog geen beslissingen."
 
 #: applications/templates/applications/manage/check_list.html:3
 #: applications/templates/applications/manage/check_list.html:4
-#: core/templates/core/_manage_base.html:108
+#: core/templates/core/_manage_base.html:114
 msgid "Background checks"
 msgstr "Uittreksels strafregister"
 
@@ -5029,11 +5034,11 @@ msgid "The account was switched off."
 msgstr "Het account werd uitgeschakeld."
 
 # | msgid "Enter a valid email address."
-#: campaigns/dojo_views.py:250 mailing/manage/queue.py:122
+#: campaigns/dojo_views.py:250 mailing/manage/queue.py:123
 msgid "The account has no email address."
 msgstr "Het account heeft geen e-mailadres."
 
-#: campaigns/dojo_views.py:251 mailing/manage/queue.py:119
+#: campaigns/dojo_views.py:251 mailing/manage/queue.py:120
 msgid "This kind of mail doesn't go to this kind of account."
 msgstr "Dit soort mail gaat niet naar dit soort account."
 
@@ -5135,8 +5140,9 @@ msgstr "Wie dit is, in één zin."
 
 # | msgid "Questions"
 #: campaigns/forms.py:127
-#: campaigns/templates/campaigns/manage/segment_list.html:13 dojos/forms.py:70
-#: dojos/forms.py:97 events/forms.py:250 events/forms.py:352
+#: campaigns/templates/campaigns/manage/segment_list.html:13
+#: conversations/templates/conversations/manage/chat_log_detail.html:30
+#: dojos/forms.py:70 dojos/forms.py:97 events/forms.py:250 events/forms.py:352
 #: events/forms.py:613 events/forms.py:654 mailing/forms.py:118
 #: mailing/forms.py:153 reports/forms.py:14
 msgid "Description"
@@ -5747,6 +5753,7 @@ msgid "Nobody gets it yet."
 msgstr "Nog niemand krijgt hem."
 
 #: campaigns/templates/campaigns/_recipients.html:42
+#: conversations/templates/conversations/manage/chat_log.html:71
 #: mailing/templates/mailing/manage/mail_log.html:88
 #: pages/templates/pages/manage_audit_log.html:88
 msgid "Pages"
@@ -6171,7 +6178,7 @@ msgstr "Wacht"
 #: campaigns/templates/campaigns/dojo/mail_queue.html:45
 #: campaigns/templates/campaigns/manage/_status_badge.html:1
 #: campaigns/templates/campaigns/manage/campaign_list.html:27
-#: conversations/templates/conversations/partials/_message.html:71
+#: conversations/templates/conversations/partials/_message.html:75
 #: mailing/models.py:45 mailing/templates/mailing/manage/mail_detail.html:35
 #: mailing/templates/mailing/manage/mail_log.html:60
 msgid "Sent"
@@ -6979,7 +6986,7 @@ msgstr "Promotie verwijderen"
 
 #: content/templates/content/manage/promotion_list.html:3
 #: content/templates/content/manage/promotion_list.html:4
-#: core/templates/core/_manage_base.html:130
+#: core/templates/core/_manage_base.html:136
 #: dojos/templates/dojos/partials/_event_promotions.html:9
 msgid "Promotions"
 msgstr "Promoties"
@@ -7044,7 +7051,7 @@ msgstr "Sponsor verwijderen"
 
 #: content/templates/content/manage/sponsor_list.html:3
 #: content/templates/content/manage/sponsor_list.html:4
-#: core/templates/core/_manage_base.html:136
+#: core/templates/core/_manage_base.html:142
 msgid "Sponsors"
 msgstr "Sponsors"
 
@@ -7175,11 +7182,11 @@ msgstr "Wat is er mis?"
 
 #: conversations/forms.py:92
 msgid ""
-"CoderDojo Belgium reads this chat only because you report it. Say briefly "
-"what worries you; you don't need to copy the messages."
+"Say briefly what worries you; you don't need to copy the messages: CoderDojo"
+" Belgium reads the chat itself."
 msgstr ""
-"CoderDojo Belgium leest deze chat alleen omdat je hem meldt. Zeg kort wat je"
-" zorgen baart; je hoeft de berichten niet over te nemen."
+"Zeg kort wat je zorgen baart; je hoeft de berichten niet over te nemen: "
+"CoderDojo Belgium leest de chat zelf."
 
 #: conversations/forms.py:100
 msgid "Mail me about new messages"
@@ -7235,7 +7242,7 @@ msgid "In three days"
 msgstr "Over drie dagen"
 
 #: conversations/forms.py:160
-#: conversations/templates/conversations/partials/_message.html:137
+#: conversations/templates/conversations/partials/_message.html:141
 msgid "In a week"
 msgstr "Over een week"
 
@@ -7297,6 +7304,7 @@ msgid "Only messages with a file"
 msgstr "Alleen berichten met een bestand"
 
 #: conversations/models.py:41
+#: conversations/templates/conversations/manage/chat_log_detail.html:23
 #: conversations/templates/conversations/manage/reported_detail.html:10
 #: conversations/templates/conversations/manage/reported_list.html:15
 #: conversations/templates/conversations/message_info.html:12
@@ -7331,6 +7339,7 @@ msgid "Announcement group"
 msgstr "Mededelingengroep"
 
 #: conversations/models.py:61
+#: conversations/templates/conversations/manage/chat_log_detail.html:25
 msgid "Visitor"
 msgstr "Bezoeker"
 
@@ -7372,13 +7381,13 @@ msgstr "Gemaild"
 
 #: conversations/models.py:327
 #: conversations/templates/conversations/message_info.html:17
-#: conversations/templates/conversations/partials/_message.html:82
+#: conversations/templates/conversations/partials/_message.html:86
 msgid "In tonight's summary"
 msgstr "In de samenvatting van vanavond"
 
 #: conversations/models.py:328
 #: conversations/templates/conversations/message_info.html:17
-#: conversations/templates/conversations/partials/_message.html:82
+#: conversations/templates/conversations/partials/_message.html:86
 msgid "Not notified"
 msgstr "Niet verwittigd"
 
@@ -7754,7 +7763,7 @@ msgstr "Nieuw bericht van %(family)s"
 
 #: conversations/templates/conversations/chat.html:9
 #: conversations/templates/conversations/chat.html:19
-#: conversations/templates/conversations/partials/_message.html:65
+#: conversations/templates/conversations/partials/_message.html:69
 msgid "Saved"
 msgstr "Bewaard"
 
@@ -7781,7 +7790,7 @@ msgid "All your chats"
 msgstr "Al je chats"
 
 #: conversations/templates/conversations/chat.html:49
-#: conversations/templates/conversations/partials/_message.html:64
+#: conversations/templates/conversations/partials/_message.html:68
 #: conversations/templates/conversations/partials/_thread.html:84
 msgid "Pinned"
 msgstr "Vastgezet"
@@ -7841,6 +7850,8 @@ msgstr ""
 " dojo\" op de pagina van de dojo."
 
 #: conversations/templates/conversations/chat.html:101
+#: conversations/templates/conversations/manage/chat_log.html:45
+#: conversations/templates/conversations/manage/chat_log_detail.html:3
 msgid "Chat"
 msgstr "Chat"
 
@@ -7913,12 +7924,14 @@ msgstr "Het team van de dojo"
 #, python-format
 msgid ""
 "Your chat with %(dojo)s. Its whole team reads and answers it: the champion "
-"and the mentors. Nobody else does, and the team doesn't see your email "
-"address. CoderDojo Belgium only reads it when someone reports it."
+"and the mentors. The team doesn't see your email address. CoderDojo Belgium "
+"can read it too, to follow up on a report or check that your question was "
+"answered; each time is recorded."
 msgstr ""
 "Je chat met %(dojo)s. Het hele team leest en beantwoordt hem: de champion en"
-" de mentoren. Niemand anders, en het team ziet je e-mailadres niet. "
-"CoderDojo Belgium leest hem alleen als iemand hem meldt."
+" de mentoren. Het team ziet je e-mailadres niet. CoderDojo Belgium kan hem "
+"ook lezen, om een melding op te volgen of na te gaan of je vraag beantwoord "
+"werd; elke keer wordt bijgehouden."
 
 #: conversations/templates/conversations/chat_about.html:18
 #, python-format
@@ -8086,6 +8099,157 @@ msgstr "Link openen"
 msgid "Back to the chats"
 msgstr "Terug naar de chats"
 
+#: conversations/templates/conversations/manage/chat_log.html:3
+#: conversations/templates/conversations/manage/chat_log.html:4
+#: core/templates/core/_manage_base.html:82
+msgid "Chat log"
+msgstr "Chatlogboek"
+
+#: conversations/templates/conversations/manage/chat_log.html:17
+msgid ""
+"Every chat between a dojo and families or visitors, the most recent activity"
+" first: chats with a family or a visitor, announcements and announcement "
+"groups. The dojo teams' own chats aren't here. Use it to check whether a "
+"dojo answered, or to follow up on a complaint. Click a chat to read it; "
+"every opening is recorded in the audit log."
+msgstr ""
+"Elke chat tussen een dojo en gezinnen of bezoekers, de meest recente "
+"activiteit eerst: chats met een gezin of een bezoeker, aankondigingen en "
+"aankondigingsgroepen. De eigen chats van de dojoteams staan hier niet. "
+"Gebruik het om na te gaan of een dojo antwoordde, of om een klacht op te "
+"volgen. Klik op een chat om hem te lezen; elke keer dat je er een opent, "
+"komt in het auditlog."
+
+#: conversations/templates/conversations/manage/chat_log.html:18
+msgid "A message is deleted a year after it was written."
+msgstr "Een bericht wordt een jaar nadat het geschreven is verwijderd."
+
+#: conversations/templates/conversations/manage/chat_log.html:23
+msgid "Name, email address or dojo"
+msgstr "Naam, e-mailadres of dojo"
+
+#: conversations/templates/conversations/manage/chat_log.html:27
+#: conversations/templates/conversations/manage/chat_log.html:47
+#: conversations/templates/conversations/manage/chat_log_detail.html:22
+msgid "Kind of chat"
+msgstr "Soort chat"
+
+#: conversations/templates/conversations/manage/chat_log.html:36
+#: mailing/templates/mailing/manage/mail_log.html:46
+#: mailing/templates/mailing/manage/mail_queue.html:48
+#: pages/templates/pages/manage_audit_log.html:44
+msgid "Show everything"
+msgstr "Alles tonen"
+
+#: conversations/templates/conversations/manage/chat_log.html:40
+#, python-format
+msgid "%(counter)s chat"
+msgid_plural "%(counter)s chats"
+msgstr[0] "%(counter)s chat"
+msgstr[1] "%(counter)s chats"
+
+#: conversations/templates/conversations/manage/chat_log.html:48
+#: conversations/templates/conversations/manage/chat_log_detail.html:33
+#: conversations/templates/conversations/manage/chat_log_detail.html:46
+#: conversations/templates/conversations/manage/chat_log_detail.html:48
+#: conversations/templates/conversations/manage/reported_detail.html:14
+#: dojos/templates/dojos/dojo_event_detail.html:9
+msgid "Messages"
+msgstr "Berichten"
+
+#: conversations/templates/conversations/manage/chat_log.html:49
+#: conversations/templates/conversations/manage/chat_log_detail.html:32
+msgid "Last message"
+msgstr "Laatste bericht"
+
+#: conversations/templates/conversations/manage/chat_log.html:50
+#: conversations/templates/conversations/manage/chat_log_detail.html:31
+msgid "Started"
+msgstr "Begonnen"
+
+#: conversations/templates/conversations/manage/chat_log.html:56
+#: conversations/templates/conversations/manage/chat_log_detail.html:4
+msgid "(no name)"
+msgstr "(geen naam)"
+
+#: conversations/templates/conversations/manage/chat_log.html:56
+#: conversations/templates/conversations/manage/chat_log_detail.html:34
+#: conversations/templates/conversations/manage/reported_list.html:13
+msgid "Reported"
+msgstr "Gemeld"
+
+#: conversations/templates/conversations/manage/chat_log.html:56
+#: conversations/templates/conversations/partials/_list_row.html:24
+msgid "Needs an answer"
+msgstr "Wacht op antwoord"
+
+#: conversations/templates/conversations/manage/chat_log.html:64
+msgid "No chat matches."
+msgstr "Geen enkele chat komt overeen."
+
+#: conversations/templates/conversations/manage/chat_log.html:72
+#: mailing/templates/mailing/manage/mail_log.html:89
+#: pages/templates/pages/manage_audit_log.html:89
+msgid "Newer"
+msgstr "Nieuwer"
+
+#: conversations/templates/conversations/manage/chat_log.html:73
+#: mailing/templates/mailing/manage/mail_log.html:90
+#: pages/templates/pages/manage_audit_log.html:90
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Pagina %(number)s van %(total)s"
+
+#: conversations/templates/conversations/manage/chat_log.html:74
+#: mailing/templates/mailing/manage/mail_log.html:91
+#: pages/templates/pages/manage_audit_log.html:91
+msgid "Older"
+msgstr "Ouder"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:5
+msgid "Back to the chat log"
+msgstr "Terug naar het chatlogboek"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:19
+msgid "About this chat"
+msgstr "Over deze chat"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:26
+msgid "Blocked by the dojo"
+msgstr "Geblokkeerd door de dojo"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:27
+msgid "Visitor stopped the mail"
+msgstr "Bezoeker stopte de e-mails"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:34
+msgid "See the report"
+msgstr "Bekijk de melding"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:36
+msgid "In this chat"
+msgstr "In deze chat"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:39
+msgid "left"
+msgstr "vertrokken"
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:51
+msgid ""
+"Deleted messages show as deleted. The Django admin has their text, and "
+"records that you opened it."
+msgstr ""
+"Verwijderde berichten staan als verwijderd. De Django-admin heeft hun tekst,"
+" en houdt bij dat je hem opende."
+
+#: conversations/templates/conversations/manage/chat_log_detail.html:53
+msgid ""
+"This chat has no messages (any more): a message is deleted a year after it "
+"was written."
+msgstr ""
+"Deze chat heeft (geen) berichten (meer): een bericht wordt een jaar nadat "
+"het geschreven is verwijderd."
+
 #: conversations/templates/conversations/manage/reported_detail.html:3
 msgid "Reported chat"
 msgstr "Gemelde chat"
@@ -8098,7 +8262,7 @@ msgstr "Gemelde chat met %(dojo)s"
 #: conversations/templates/conversations/manage/reported_detail.html:8
 #: conversations/templates/conversations/manage/reported_list.html:3
 #: conversations/templates/conversations/manage/reported_list.html:4
-#: core/templates/core/_manage_base.html:162
+#: core/templates/core/_manage_base.html:168
 msgid "Reported chats"
 msgstr "Gemelde chats"
 
@@ -8107,30 +8271,20 @@ msgstr "Gemelde chats"
 msgid "Reported by"
 msgstr "Gemeld door"
 
-#: conversations/templates/conversations/manage/reported_detail.html:14
-#: dojos/templates/dojos/dojo_event_detail.html:9
-msgid "Messages"
-msgstr "Berichten"
-
 #: conversations/templates/conversations/manage/reported_list.html:8
 msgid ""
-"Chats between a dojo and a family that someone reported. The organisation "
-"reads a chat only when it was reported; opening one is recorded in the audit"
-" log."
+"Chats between a dojo and a family that someone reported. Opening one is "
+"recorded in the audit log. Every other chat is in the chat log."
 msgstr ""
-"Chats tussen een dojo en een gezin die iemand meldde. De organisatie leest "
-"een chat alleen als hij gemeld werd; het openen ervan komt in het auditlog."
-
-#: conversations/templates/conversations/manage/reported_list.html:13
-msgid "Reported"
-msgstr "Gemeld"
+"Chats tussen een dojo en een gezin die iemand meldde. Het openen ervan komt "
+"in het auditlog. Elke andere chat staat in het chatlogboek."
 
 #: conversations/templates/conversations/manage/reported_list.html:30
 msgid "No chat has been reported."
 msgstr "Er werd geen enkele chat gemeld."
 
 #: conversations/templates/conversations/message_info.html:3
-#: conversations/templates/conversations/partials/_message.html:79
+#: conversations/templates/conversations/partials/_message.html:83
 msgid "Info"
 msgstr "Info"
 
@@ -8139,19 +8293,19 @@ msgid "Who it reached"
 msgstr "Wie het bereikte"
 
 #: conversations/templates/conversations/message_info.html:12
-#: conversations/templates/conversations/partials/_message.html:71
+#: conversations/templates/conversations/partials/_message.html:75
 msgid "Read"
 msgstr "Gelezen"
 
 #: conversations/templates/conversations/message_info.html:17
-#: conversations/templates/conversations/partials/_message.html:82
+#: conversations/templates/conversations/partials/_message.html:86
 #, python-format
 msgid "Mailed at %(time)s"
 msgstr "Gemaild om %(time)s"
 
 #: conversations/templates/conversations/message_info.html:17
 #: conversations/templates/conversations/partials/_mail_tile.html:9
-#: conversations/templates/conversations/partials/_message.html:82
+#: conversations/templates/conversations/partials/_message.html:86
 msgid "Couldn't be delivered"
 msgstr "Kon niet afgeleverd worden"
 
@@ -8295,10 +8449,6 @@ msgstr "Bezoeker zonder account"
 msgid "No messages yet"
 msgstr "Nog geen berichten"
 
-#: conversations/templates/conversations/partials/_list_row.html:24
-msgid "Needs an answer"
-msgstr "Wacht op antwoord"
-
 #: conversations/templates/conversations/partials/_list_row.html:25
 msgid "Unread"
 msgstr "Ongelezen"
@@ -8307,187 +8457,187 @@ msgstr "Ongelezen"
 msgid "Its text was removed after a year."
 msgstr "De tekst werd na een jaar verwijderd."
 
-#: conversations/templates/conversations/partials/_message.html:14
+#: conversations/templates/conversations/partials/_message.html:16
 msgid "You"
 msgstr "Jij"
 
-#: conversations/templates/conversations/partials/_message.html:14
+#: conversations/templates/conversations/partials/_message.html:16
 #, python-format
 msgid "%(name)s, %(dojo)s"
 msgstr "%(name)s, %(dojo)s"
 
-#: conversations/templates/conversations/partials/_message.html:17
+#: conversations/templates/conversations/partials/_message.html:19
 msgid "About"
 msgstr "Over"
 
-#: conversations/templates/conversations/partials/_message.html:21
+#: conversations/templates/conversations/partials/_message.html:23
 msgid "Answer to an announcement"
 msgstr "Antwoord op een mededeling"
 
-#: conversations/templates/conversations/partials/_message.html:22
-#: conversations/templates/conversations/partials/_message.html:28
-#: conversations/templates/conversations/partials/_message.html:32
+#: conversations/templates/conversations/partials/_message.html:24
+#: conversations/templates/conversations/partials/_message.html:30
+#: conversations/templates/conversations/partials/_message.html:34
 msgid "This message was deleted"
 msgstr "Dit bericht werd verwijderd"
 
-#: conversations/templates/conversations/partials/_message.html:32
+#: conversations/templates/conversations/partials/_message.html:34
 msgid "Removed by the dojo"
 msgstr "Verwijderd door de dojo"
 
-#: conversations/templates/conversations/partials/_message.html:62
+#: conversations/templates/conversations/partials/_message.html:66
 #, python-format
 msgid "By email, in reply to: %(subject)s"
 msgstr "Via mail, als antwoord op: %(subject)s"
 
-#: conversations/templates/conversations/partials/_message.html:62
+#: conversations/templates/conversations/partials/_message.html:66
 msgid "By email, in reply to a mail"
 msgstr "Via mail, als antwoord op een mail"
 
-#: conversations/templates/conversations/partials/_message.html:62
+#: conversations/templates/conversations/partials/_message.html:66
 msgid "By email"
 msgstr "Via mail"
 
-#: conversations/templates/conversations/partials/_message.html:62
+#: conversations/templates/conversations/partials/_message.html:66
 #, python-format
 msgid "%(counter)s attachment wasn't kept"
 msgid_plural "%(counter)s attachments weren't kept"
 msgstr[0] "%(counter)s bijlage is niet bewaard"
 msgstr[1] "%(counter)s bijlagen zijn niet bewaard"
 
-#: conversations/templates/conversations/partials/_message.html:65
+#: conversations/templates/conversations/partials/_message.html:69
 #, python-format
 msgid "Saved, reminder %(when)s"
 msgstr "Bewaard, herinnering %(when)s"
 
-#: conversations/templates/conversations/partials/_message.html:67
+#: conversations/templates/conversations/partials/_message.html:71
 msgid "edited"
 msgstr "aangepast"
 
-#: conversations/templates/conversations/partials/_message.html:71
+#: conversations/templates/conversations/partials/_message.html:75
 msgid "Read by the dojo"
 msgstr "Gelezen door de dojo"
 
-#: conversations/templates/conversations/partials/_message.html:71
+#: conversations/templates/conversations/partials/_message.html:75
 msgid "Delivered"
 msgstr "Afgeleverd"
 
-#: conversations/templates/conversations/partials/_message.html:75
+#: conversations/templates/conversations/partials/_message.html:79
 #, python-format
 msgid "read by %(count)s of %(total)s"
 msgstr "gelezen door %(count)s van %(total)s"
 
-#: conversations/templates/conversations/partials/_message.html:78
+#: conversations/templates/conversations/partials/_message.html:82
 #, python-format
 msgid "told %(told)s of %(total)s · read by %(read)s"
 msgstr "verwittigd: %(told)s van %(total)s · gelezen door %(read)s"
 
-#: conversations/templates/conversations/partials/_message.html:78
+#: conversations/templates/conversations/partials/_message.html:82
 #, python-format
 msgid "%(count)s not notified"
 msgstr "%(count)s niet verwittigd"
 
-#: conversations/templates/conversations/partials/_message.html:78
+#: conversations/templates/conversations/partials/_message.html:82
 #, python-format
 msgid "%(count)s couldn't be delivered"
 msgstr "%(count)s konden niet afgeleverd worden"
 
-#: conversations/templates/conversations/partials/_message.html:78
+#: conversations/templates/conversations/partials/_message.html:82
 #, python-format
 msgid "%(counter)s private answer"
 msgid_plural "%(counter)s private answers"
 msgstr[0] "%(counter)s privé antwoord"
 msgstr[1] "%(counter)s privé antwoorden"
 
-#: conversations/templates/conversations/partials/_message.html:82
+#: conversations/templates/conversations/partials/_message.html:86
 #, python-format
 msgid "Pushed at %(time)s"
 msgstr "Gepusht om %(time)s"
 
-#: conversations/templates/conversations/partials/_message.html:86
+#: conversations/templates/conversations/partials/_message.html:90
 #, python-format
 msgid "%(counter)s reply"
 msgid_plural "%(counter)s replies"
 msgstr[0] "%(counter)s antwoord"
 msgstr[1] "%(counter)s antwoorden"
 
-#: conversations/templates/conversations/partials/_message.html:86
+#: conversations/templates/conversations/partials/_message.html:90
 #, python-format
 msgid "last at %(time)s"
 msgstr "laatste om %(time)s"
 
-#: conversations/templates/conversations/partials/_message.html:88
+#: conversations/templates/conversations/partials/_message.html:92
 msgid "Answer in a thread"
 msgstr "Antwoord in een thread"
 
-#: conversations/templates/conversations/partials/_message.html:90
+#: conversations/templates/conversations/partials/_message.html:94
 msgid "Reactions"
 msgstr "Reacties"
 
-#: conversations/templates/conversations/partials/_message.html:110
+#: conversations/templates/conversations/partials/_message.html:114
 msgid "Message options"
 msgstr "Opties voor dit bericht"
 
-#: conversations/templates/conversations/partials/_message.html:113
+#: conversations/templates/conversations/partials/_message.html:117
 msgid "Reply privately"
 msgstr "Privé antwoorden"
 
-#: conversations/templates/conversations/partials/_message.html:115
+#: conversations/templates/conversations/partials/_message.html:119
 msgid "Reply"
 msgstr "Antwoorden"
 
-#: conversations/templates/conversations/partials/_message.html:120
+#: conversations/templates/conversations/partials/_message.html:124
 #, python-format
 msgid "React with %(emoji)s"
 msgstr "Reageer met %(emoji)s"
 
-#: conversations/templates/conversations/partials/_message.html:123
+#: conversations/templates/conversations/partials/_message.html:127
 msgid "Reply in thread"
 msgstr "Antwoorden in een thread"
 
-#: conversations/templates/conversations/partials/_message.html:125
+#: conversations/templates/conversations/partials/_message.html:129
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: conversations/templates/conversations/partials/_message.html:130
+#: conversations/templates/conversations/partials/_message.html:134
 msgid "Remove from saved"
 msgstr "Niet meer bewaren"
 
-#: conversations/templates/conversations/partials/_message.html:130
+#: conversations/templates/conversations/partials/_message.html:134
 msgid "Save for later"
 msgstr "Bewaren voor later"
 
-#: conversations/templates/conversations/partials/_message.html:134
+#: conversations/templates/conversations/partials/_message.html:138
 msgid "Remind me"
 msgstr "Herinner me"
 
-#: conversations/templates/conversations/partials/_message.html:135
+#: conversations/templates/conversations/partials/_message.html:139
 msgid "In an hour"
 msgstr "Over een uur"
 
-#: conversations/templates/conversations/partials/_message.html:136
+#: conversations/templates/conversations/partials/_message.html:140
 msgid "Tomorrow at 9:00"
 msgstr "Morgen om 9:00"
 
-#: conversations/templates/conversations/partials/_message.html:141
+#: conversations/templates/conversations/partials/_message.html:145
 msgid "Unpin"
 msgstr "Losmaken"
 
-#: conversations/templates/conversations/partials/_message.html:141
+#: conversations/templates/conversations/partials/_message.html:145
 msgid "Pin"
 msgstr "Vastzetten"
 
-#: conversations/templates/conversations/partials/_message.html:145
+#: conversations/templates/conversations/partials/_message.html:149
 #: conversations/templates/conversations/partials/_thread.html:120
 #: dojos/templates/dojos/dojo_event_list.html:60
 #: dojos/templates/dojos/partials/_questions_card.html:47
 msgid "Edit"
 msgstr "Bewerken"
 
-#: conversations/templates/conversations/partials/_message.html:150
+#: conversations/templates/conversations/partials/_message.html:154
 msgid "Delete this message for everyone?"
 msgstr "Dit bericht voor iedereen verwijderen?"
 
-#: conversations/templates/conversations/partials/_message.html:150
+#: conversations/templates/conversations/partials/_message.html:154
 msgid ""
 "Remove this message for everyone? It then shows as removed by the dojo."
 msgstr ""
@@ -9226,43 +9376,43 @@ msgstr "E-mailsjablonen"
 msgid "Mail log"
 msgstr "E-maillogboek"
 
-#: core/templates/core/_manage_base.html:86
+#: core/templates/core/_manage_base.html:92
 #: core/templates/core/partials/_manage_switcher.html:26
 msgid "Organisation events"
 msgstr "Organisatie-evenementen"
 
-#: core/templates/core/_manage_base.html:103
+#: core/templates/core/_manage_base.html:109
 msgid "Volunteers"
 msgstr "Vrijwilligers"
 
-#: core/templates/core/_manage_base.html:125
+#: core/templates/core/_manage_base.html:131
 msgid "Public site"
 msgstr "Publieke site"
 
-#: core/templates/core/_manage_base.html:145
+#: core/templates/core/_manage_base.html:151
 #: pages/templates/pages/code_of_conduct.html:50
 msgid "Ninjas"
 msgstr "Ninja's"
 
-#: core/templates/core/_manage_base.html:150
+#: core/templates/core/_manage_base.html:156
 #: events/templates/events/manage/badge_list.html:3
 #: events/templates/events/manage/badge_list.html:4
 msgid "Awards"
 msgstr "Onderscheidingen"
 
-#: core/templates/core/_manage_base.html:156
+#: core/templates/core/_manage_base.html:162
 #: events/templates/events/manage/badge_assign.html:3
 #: events/templates/events/manage/badge_assign.html:4
 #: events/templates/events/manage/badge_assign_ninja.html:3
 msgid "Assign awards"
 msgstr "Onderscheidingen toekennen"
 
-#: core/templates/core/_manage_base.html:171
+#: core/templates/core/_manage_base.html:177
 #: dojos/templates/dojos/_admin_base.html:99
 msgid "Insights"
 msgstr "Inzichten"
 
-#: core/templates/core/_manage_base.html:176
+#: core/templates/core/_manage_base.html:182
 #: dojos/templates/dojos/_admin_base.html:104
 #: dojos/templates/dojos/dojo_dashboard.html:189
 #: reports/templates/reports/dojo/report_detail.html:14
@@ -9274,20 +9424,20 @@ msgstr "Inzichten"
 msgid "Reports"
 msgstr "Rapporten"
 
-#: core/templates/core/_manage_base.html:191
+#: core/templates/core/_manage_base.html:197
 #: privacy/templates/privacy/manage/privacy.html:3
 #: privacy/templates/privacy/manage/privacy.html:4
 msgid "Privacy"
 msgstr "Privacy"
 
 # | msgid "Has own login"
-#: core/templates/core/_manage_base.html:192
+#: core/templates/core/_manage_base.html:198
 #: dojos/templates/dojos/dojo_dashboard.html:72
 #: privacy/templates/privacy/manage/privacy.html:11
 msgid "Needs attention"
 msgstr "Vraagt aandacht"
 
-#: core/templates/core/_manage_base.html:225
+#: core/templates/core/_manage_base.html:231
 #: pages/templates/pages/manage_audit_log.html:3
 #: pages/templates/pages/manage_audit_log.html:4
 msgid "Audit log"
@@ -13195,19 +13345,19 @@ msgstr "Vul een domein in zoals \"example.com\", zonder adres ervoor."
 msgid "%(domain)s is already blocked."
 msgstr "%(domain)s is al geblokkeerd."
 
-#: mailing/manage/queue.py:118
+#: mailing/manage/queue.py:119
 msgid "The account is switched off."
 msgstr "Het account is uitgeschakeld."
 
-#: mailing/manage/queue.py:120
+#: mailing/manage/queue.py:121
 msgid "The person switched off this kind of mail."
 msgstr "De persoon heeft deze soort e-mail uitgezet."
 
-#: mailing/manage/queue.py:121
+#: mailing/manage/queue.py:122
 msgid "The family stopped this dojo's news."
 msgstr "Het gezin heeft het nieuws van deze dojo stopgezet."
 
-#: mailing/manage/queue.py:123
+#: mailing/manage/queue.py:124
 msgid ""
 "The address or its domain is blocked (a bounce, a spam complaint or by "
 "hand)."
@@ -13215,11 +13365,11 @@ msgstr ""
 "Het adres of het domein ervan is geblokkeerd (teruggekomen e-mail, een "
 "spamklacht of met de hand)."
 
-#: mailing/manage/queue.py:125
+#: mailing/manage/queue.py:126
 msgid "The campaign was cancelled before it went out."
 msgstr "De campagne werd stopgezet voor ze vertrok."
 
-#: mailing/manage/queue.py:229
+#: mailing/manage/queue.py:232
 #, python-format
 msgid ""
 "The mail to %(email)s is back in the queue and goes out within a minute or "
@@ -13228,14 +13378,14 @@ msgstr ""
 "De e-mail aan %(email)s staat weer in de wachtrij en vertrekt binnen een "
 "minuutje."
 
-#: mailing/manage/queue.py:248
+#: mailing/manage/queue.py:251
 #, python-format
 msgid "%(count)d mail is back in the queue."
 msgid_plural "%(count)d mails are back in the queue."
 msgstr[0] "%(count)d e-mail staat weer in de wachtrij."
 msgstr[1] "%(count)d e-mails staan weer in de wachtrij."
 
-#: mailing/manage/queue.py:255
+#: mailing/manage/queue.py:258
 #, python-format
 msgid ""
 "%(count)d mail wasn't sent again: its address is blocked, or its content was"
@@ -13250,11 +13400,11 @@ msgstr[1] ""
 "%(count)d e-mails zijn niet opnieuw verstuurd: hun adres is geblokkeerd, of "
 "hun inhoud is gewist."
 
-#: mailing/manage/queue.py:262
+#: mailing/manage/queue.py:265
 msgid "There's no failed mail to send again."
 msgstr "Er is geen mislukte e-mail om opnieuw te sturen."
 
-#: mailing/manage/queue.py:273
+#: mailing/manage/queue.py:276
 #, python-format
 msgid ""
 "%(email)s is unblocked: mail goes there again. The person's own mail choices"
@@ -13263,26 +13413,26 @@ msgstr ""
 "%(email)s is gedeblokkeerd: er gaat weer e-mail naartoe. De eigen "
 "e-mailkeuzes van die persoon zijn niet veranderd."
 
-#: mailing/manage/queue.py:292
+#: mailing/manage/queue.py:295
 #, python-format
 msgid "%(email)s is blocked: nothing is sent there any more."
 msgstr "%(email)s is geblokkeerd: er wordt niets meer naartoe gestuurd."
 
-#: mailing/manage/queue.py:295 mailing/manage/queue.py:317
+#: mailing/manage/queue.py:298 mailing/manage/queue.py:320
 #, python-format
 msgid "%(count)d mail waiting for it was withdrawn."
 msgid_plural "%(count)d mails waiting for it were withdrawn."
 msgstr[0] "%(count)d e-mail die ervoor wachtte, is ingetrokken."
 msgstr[1] "%(count)d e-mails die ervoor wachtten, zijn ingetrokken."
 
-#: mailing/manage/queue.py:314
+#: mailing/manage/queue.py:317
 #, python-format
 msgid "%(domain)s is blocked: nothing is sent to its addresses any more."
 msgstr ""
 "%(domain)s is geblokkeerd: er wordt niets meer naar de adressen ervan "
 "gestuurd."
 
-#: mailing/manage/queue.py:330
+#: mailing/manage/queue.py:333
 #, python-format
 msgid ""
 "%(domain)s is unblocked: mail goes to its addresses again, except those "
@@ -13548,12 +13698,6 @@ msgstr ""
 msgid "Email address or subject"
 msgstr "E-mailadres of onderwerp"
 
-#: mailing/templates/mailing/manage/mail_log.html:46
-#: mailing/templates/mailing/manage/mail_queue.html:48
-#: pages/templates/pages/manage_audit_log.html:44
-msgid "Show everything"
-msgstr "Alles tonen"
-
 #: mailing/templates/mailing/manage/mail_log.html:50
 #, python-format
 msgid "%(counter)s mail"
@@ -13568,22 +13712,6 @@ msgstr "Adres geblokkeerd"
 #: mailing/templates/mailing/manage/mail_log.html:81
 msgid "No mail matches."
 msgstr "Geen enkele e-mail komt overeen."
-
-#: mailing/templates/mailing/manage/mail_log.html:89
-#: pages/templates/pages/manage_audit_log.html:89
-msgid "Newer"
-msgstr "Nieuwer"
-
-#: mailing/templates/mailing/manage/mail_log.html:90
-#: pages/templates/pages/manage_audit_log.html:90
-#, python-format
-msgid "Page %(number)s of %(total)s"
-msgstr "Pagina %(number)s van %(total)s"
-
-#: mailing/templates/mailing/manage/mail_log.html:91
-#: pages/templates/pages/manage_audit_log.html:91
-msgid "Older"
-msgstr "Ouder"
 
 #: mailing/templates/mailing/manage/mail_queue.html:21
 msgid ""
@@ -15169,6 +15297,13 @@ msgstr "Opgeslagen als nieuw rapport."
 #: reports/views.py:251
 msgid "Report deleted."
 msgstr "Rapport verwijderd."
+
+#~ msgid ""
+#~ "CoderDojo Belgium reads this chat only because you report it. Say briefly "
+#~ "what worries you; you don't need to copy the messages."
+#~ msgstr ""
+#~ "CoderDojo Belgium leest deze chat alleen omdat je hem meldt. Zeg kort wat je"
+#~ " zorgen baart; je hoeft de berichten niet over te nemen."
 
 #~ msgid "Message the session's team"
 #~ msgstr "Bericht aan het team van de sessie"

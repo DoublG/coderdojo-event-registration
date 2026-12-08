@@ -18,7 +18,9 @@ every mentor (with a valid background check). Nobody on the team has a
 private line to a family: what one of you writes, all of you see, and each
 answer shows who wrote it. Youth mentors and children's own logins have no
 chats. You never see a family's email address (only that of someone without
-an account, see below).
+an account, see below). CoderDojo Belgium can read your chats with families
+and visitors, to follow up on a report or a complaint; each time it does is
+recorded. Your team's own chats aren't part of that.
 
 The inbox
 ---------

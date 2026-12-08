@@ -29,9 +29,10 @@ Who reads it
 ------------
 
 Your chat is with the dojo's whole team: its champion and its mentors. Each
-answer shows who on the team wrote it. Nobody else sees your chat, and the
-team never sees your email address. CoderDojo Belgium only reads a chat when
-someone reports it (see below).
+answer shows who on the team wrote it. The team never sees your email
+address. CoderDojo Belgium can read your chat too, to follow up on a report
+(see below) or a complaint, or to check that your question was answered;
+each time it does is recorded.
 
 Children don't have chats: a child's own login has no Chats page.
 

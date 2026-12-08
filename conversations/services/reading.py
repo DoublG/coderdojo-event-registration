@@ -63,8 +63,8 @@ def mute(conversation: Conversation, user: User, side: str, choice: str, now: da
 
 
 def report(conversation: Conversation, user: User, reason: str, now: datetime | None = None) -> None:
-    """`user` reports the chat to the organisation, which then may read it
-    (and only then). Its admins get a notification."""
+    """`user` reports the chat to the organisation, which reads it on its
+    Reported chats page. Its admins get a notification."""
     from accounts.models import OrganisationRole
     from notifications.services import notify
 

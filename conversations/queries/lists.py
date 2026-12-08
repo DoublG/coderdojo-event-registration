@@ -254,6 +254,12 @@ def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
     return {conversation_id: ", ".join(items) for conversation_id, items in names.items()}
 
 
+def log_titles(conversations: list[Conversation]) -> dict[int, str]:
+    """The chats' names as the organisation's chat log shows them: as the
+    team sees them. The log has no direct messages, so no member names."""
+    return {c.pk: _title(c, Side.TEAM, "") for c in conversations}
+
+
 def chat_title(conversation: Conversation, viewer: User, side: str) -> str:
     """The open chat's name for `viewer`."""
     direct = direct_names([conversation.pk], viewer) if conversation.kind == Conversation.DIRECT else {}

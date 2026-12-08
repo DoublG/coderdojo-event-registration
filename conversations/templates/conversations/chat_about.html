@@ -12,7 +12,7 @@
     {% elif conversation.visitor_stopped_at %}<p class="body-sm">{% blocktranslate with when=conversation.visitor_stopped_at|date:"j F Y" %}Asked on {{ when }} for no more mail. Your answers show here, but aren't mailed until they write again.{% endblocktranslate %}</p>{% endif %}
     <p class="body-sm"><strong>{% translate "The dojo's team" %}:</strong> {% for member in team %}{{ member.team_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
   {% elif side == "family" %}
-    <p class="body">{% blocktranslate with dojo=conversation.dojo.name %}Your chat with {{ dojo }}. Its whole team reads and answers it: the champion and the mentors. Nobody else does, and the team doesn't see your email address. CoderDojo Belgium only reads it when someone reports it.{% endblocktranslate %}</p>
+    <p class="body">{% blocktranslate with dojo=conversation.dojo.name %}Your chat with {{ dojo }}. Its whole team reads and answers it: the champion and the mentors. The team doesn't see your email address. CoderDojo Belgium can read it too, to follow up on a report or check that your question was answered; each time is recorded.{% endblocktranslate %}</p>
   {% else %}
     <p class="body">{% blocktranslate with family=title %}The chat between your dojo and {{ family }}. Everyone below reads it; each answer shows who wrote it.{% endblocktranslate %}</p>
     {% if children %}<p class="body-sm"><strong>{% translate "Children" %}:</strong> {% for child in children %}{{ child.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
