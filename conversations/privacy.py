@@ -32,9 +32,11 @@ from .models import (
 )
 
 _SEEN_BY = (
-    "The family; the dojo's champion and mentors; the organisation only when the chat is reported "
-    "(and in the Django admin, recorded in the audit log)"
+    "The family; the dojo's champion and mentors (a team chat: its members); the organisation, read-only, "
+    "on its chat log (never a team chat) and reported chats and in the Django admin, each opening recorded "
+    "in the audit log"
 )
+_ORGANISATION = "; the organisation's chat log (read-only, each opening recorded in the audit log)"
 
 register(
     Conversation,
@@ -142,7 +144,7 @@ register(
     purpose="Whether someone was told about a chat message, and how (what the dojo's team sees under its messages)",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The dojo's champion and mentors (under their own messages)",
+    seen_by="The dojo's champion and mentors (under their own messages)" + _ORGANISATION,
     fields={("user", "outcome", "decided_at", "pushed_at"): personal(Category.IDENTITY)},
     not_personal=["id", "message", "mail", "created_at", "first_contact"],
 )

@@ -100,10 +100,19 @@ and when. Search for an email address or a subject, or show only one status
 or kind of mail, to answer "did they get our mail?". A failed mail has a
 **Send again** button here too.
 
-The text of a mail isn't shown: some mails hold a personal login or
-password link, which would let whoever reads it log in as that person. If
-you need the full text, it's in the Django admin, which you ask for when you
-need it (see :doc:`django-admin`).
+Click a subject to open that mail: everything about it (the template and
+language it was written in, the campaign or dojo it came from, when it was
+queued and sent, how often sending was tried, the mail server's answer and
+any bounce) and the text exactly as it was sent. The subjects on the **Mail
+queue** open the same page. A mail is about a person, so who opened which
+mail is recorded in the audit log.
+
+Links that work on their own, such as a login link, a password reset, an
+invitation or an unsubscribe link, show as **[link hidden]**: whoever has
+one can log in or act as that person. Every other link stays. If you really
+need a hidden link, the full text is in the Django admin, which you ask for
+when you need it (see :doc:`django-admin`); opening such a mail there is
+recorded in the audit log.
 
 A year after a mail was queued, its address, subject and text are cleared;
 the row stays, without them, for the figures.

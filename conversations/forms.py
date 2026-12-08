@@ -89,8 +89,8 @@ class ReportChatForm(forms.Form):
         max_length=MAX_LENGTH,
         widget=forms.Textarea(attrs={"rows": 4}),
         help_text=_(
-            "CoderDojo Belgium reads this chat only because you report it. Say briefly what worries you; "
-            "you don't need to copy the messages."
+            "Say briefly what worries you; you don't need to copy the messages: CoderDojo Belgium reads "
+            "the chat itself."
         ),
     )
 

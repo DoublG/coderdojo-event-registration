@@ -51,6 +51,8 @@ urlpatterns = [
     path("chat/message/<int:message_id>/edit/", views.chat_message_edit, name="chat_message_edit"),
     path("chat/message/<int:message_id>/delete/", views.chat_message_delete, name="chat_message_delete"),
     path("chat/message/<int:message_id>/react/", views.chat_message_react, name="chat_message_react"),
+    path("manage/chats/", manage.chat_log, name="manage_chat_log"),
+    path("manage/chats/<int:conversation_id>/", manage.chat_log_detail, name="manage_chat_log_detail"),
     path("manage/chats/reported/", manage.reported_chats, name="manage_reported_chats"),
     path("manage/chats/reported/<int:conversation_id>/", manage.reported_chat, name="manage_reported_chat"),
 ]

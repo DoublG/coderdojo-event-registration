@@ -381,7 +381,11 @@ STEPS = {
         ),
         "mail-log": (
             "E-maillogboek",
-            "Elke e-mail die de site verstuurde, de nieuwste eerst, te doorzoeken op adres of onderwerp en te filteren op status of soort: om te antwoorden op 'hebben ze onze mail gekregen?'. De tekst van een e-mail staat er niet, want sommige bevatten een persoonlijke aanmeldlink.",
+            "Elke e-mail die de site verstuurde, de nieuwste eerst, te doorzoeken op adres of onderwerp en te filteren op status of soort: om te antwoorden op 'hebben ze onze mail gekregen?'. Een onderwerp opent die e-mail.",
+        ),
+        "mail": (
+            "Eén e-mail",
+            "Wat er met één e-mail gebeurde (sjabloon, taal, pogingen, het antwoord van de mailserver, bounces) en de tekst zoals hij verstuurd werd. Links die op zichzelf werken, zoals de uitschrijflink hier, staan er als [link verborgen]; de volledige tekst staat alleen in de Django-admin.",
         ),
         "promotions": (
             "Uitgelicht",

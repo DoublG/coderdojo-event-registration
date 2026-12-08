@@ -30,8 +30,10 @@ The sidebar has these sections:
   language (see :doc:`mail-templates`).
 - **Mail queue**: the mail waiting to go out, failed mail (to send again),
   bounces and blocked addresses (to unblock) (see :doc:`mail-queue`).
-- **Mail log**: every mail the site sent, to look one up (see
+- **Mail log**: every mail the site sent, to look one up and read it (see
   :doc:`mail-queue`).
+- **Chat log**: every chat between a dojo and families or visitors, to look
+  one up and read it (see :doc:`reported-chats`).
 - **Promotions**: which events are featured where on the public site (see
   :doc:`promotions`).
 - **Sponsors**: the sponsors and partners on the homepage (see
@@ -63,10 +65,11 @@ it gets on its **Mail preferences** page; the newsletter and campaigns only
 go to people who opted in, and children's own logins never get campaigns.
 Addresses that bounced are skipped automatically.
 
-Fixing things by hand when something goes wrong (sending a failed mail
-again, unblocking an address, the full mail log) stays in the site's
-technical admin, the Django admin. You ask for it when you need it (see
-:doc:`django-admin`).
+Sending a failed mail again, blocking or unblocking an address and reading
+a mail are on the **Mail queue** and **Mail log** pages. Fixing anything
+else by hand, and a mail's full text with its personal login links, stays
+in the site's technical admin, the Django admin. You ask for it when you
+need it (see :doc:`django-admin`).
 
 The bell at the top of the dashboard shows notifications for the
 organisation, for example when someone opens the Django admin or accepts an

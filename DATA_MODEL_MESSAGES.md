@@ -228,11 +228,20 @@ any of those mails by email** and the answer lands in the chat.
     - **Chat info** (tap the header): the description, the pinned message, the members for whoever
       may see them (decision 2), *Mute*, *Leave*, *Report*, and for admins *Add families*, *Edit*,
       *Close the group*.
-13. **Reporting to the organisation.** Anyone can report a message or a chat they're in, with a
-    reason. The organisation sees reported chats, and only those, on a new page in the *Ninjas* area
-    (`/manage/messages/reported/`), read-only, with mail tiles but never a mail's body. Opening one
-    writes an access entry in the audit log (`core.audit.log_access`). The organisation doesn't read
-    chats otherwise; the Django admin can, for emergencies, through `LogAccessAdminMixin`.
+13. **Reporting to the organisation, and its chat log.** Anyone can report a message or a chat
+    they're in, with a reason. The organisation sees reported chats on a page in the *Ninjas* area
+    (`/manage/chats/reported/`), read-only, with mail tiles but never a mail's body. Opening one
+    writes an access entry in the audit log (`core.audit.log_access`).
+    *Changed 8 December 2026:* the organisation also reads every chat between a dojo and families or
+    visitors (dojo chats, visitor chats, Announcements and announcement groups) on the *Chat log*
+    (`/manage/chats/`, `/manage/chats/<id>/`, the Communication area next to the mail log,
+    `conversations.manage.chat_log`), read-only, as the team sees it (with whether the family was
+    told); every opening is an access entry in the audit log. Never the team's own chats (channels,
+    direct messages, `Conversation.TEAM_KINDS`): those are a 404 there, and only the Django admin
+    reads them, for emergencies, through `LogAccessAdminMixin` (unless one is reported). It was
+    "reported chats only" before; the family's chat info, the report form, the dojo team's help
+    page and the help centre now say the organisation can read a chat with families. A reported
+    team chat shows its files by name only (`chat_file` serves members alone).
 14. **Not end-to-end encrypted, on purpose.** Signal and WhatsApp encrypt so that only the two phones
     can read a message. Here the server has to read it: the whole team reads a family's chat,
     reports go to the organisation, a family's data export holds its messages, and retention deletes
@@ -322,7 +331,7 @@ any of those mails by email** and the answer lands in the chat.
       kept.
     - *Audit log:* messages aren't recorded (the content would sit in the log a second time); an
       admin removing someone else's message is, without its text, and so is the organisation
-      reading a reported chat.
+      opening a chat (reported, or on its chat log).
 19. **Where it lives.** A new domain app, `conversations` (not `messages`, which clashes with
     `django.contrib.messages`), in the domain layer of `[tool.importlinter]`. It reads
     `mailing.EmailMessage` for the tiles; `mailing` never imports it and gets the reply address
@@ -652,7 +661,7 @@ the account page or the admin area: the site's top nav stays, the rest of the sc
   dojo's space.
 - *Message this dojo*, *Message the family*, *Message the session's families* and *Message the
   session's team* (decision 8) open the right chat in the app.
-- The organisation's *Reported messages* page (decision 13).
+- The organisation's *Reported chats* and *Chat log* pages (decision 13).
 - A ninja's own login has no *Chats* link, and `/chat/` gives it a 404.
 
 ## Replies by email: how it runs
