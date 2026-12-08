@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoderDojo Belgium — Help Centre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 23:33+0000\n"
+"POT-Creation-Date: 2026-12-08 06:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -89,25 +89,23 @@ msgstr "Messages directs"
 #: ../../source/dojo-team/team-chats.rst:28
 msgid ""
 "**New chat**, then **A direct message**, writes to one team member, or to"
-" up to seven at once. Only those people read it, not even the champion "
-"(CoderDojo Belgium can, see *Chatting with families*). Writing to the "
-"same people again opens the chat you already have. A new direct message "
-"rings the notification bell; channels don't, they show their unread count"
-" in the chat list."
+" up to seven at once. Only those people read it, not even the champion. "
+"Writing to the same people again opens the chat you already have. A new "
+"direct message rings the notification bell; channels don't, they show "
+"their unread count in the chat list."
 msgstr ""
 "**Nouvelle discussion**, puis **Un message direct**, écrit à un membre de"
 " l'équipe, ou jusqu'à sept à la fois. Seules ces personnes le lisent, pas"
-" même le champion (CoderDojo Belgium le peut, voir *Discuter avec les "
-"familles*). Écrire à nouveau aux mêmes personnes ouvre la discussion que "
-"vous avez déjà. Un nouveau message direct fait sonner la cloche des "
-"notifications ; les canaux non, ils affichent leur nombre de messages non"
-" lus dans la liste des discussions."
+" même le champion. Écrire à nouveau aux mêmes personnes ouvre la "
+"discussion que vous avez déjà. Un nouveau message direct fait sonner la "
+"cloche des notifications ; les canaux non, ils affichent leur nombre de "
+"messages non lus dans la liste des discussions."
 
-#: ../../source/dojo-team/team-chats.rst:36
+#: ../../source/dojo-team/team-chats.rst:35
 msgid "Threads, mentions, pins"
 msgstr "Fils, mentions, épingles"
 
-#: ../../source/dojo-team/team-chats.rst:38
+#: ../../source/dojo-team/team-chats.rst:37
 msgid ""
 "**Reply in thread** (the **⋯** button on a message) answers in a thread "
 "under that message, so a channel stays readable when several people "
@@ -120,7 +118,7 @@ msgstr ""
 "réponses il a ; cochez **Envoyer aussi dans la discussion** pour mettre "
 "aussi votre réponse dans la discussion."
 
-#: ../../source/dojo-team/team-chats.rst:42
+#: ../../source/dojo-team/team-chats.rst:41
 msgid ""
 "**@** and a name (a first name is enough) tells that person, even when "
 "they muted the chat. **@channel** tells everyone in a channel; in #team "
@@ -130,7 +128,7 @@ msgstr ""
 "elle a coupé les mails de la discussion. **@channel** prévient tout le "
 "monde dans un canal ; dans #team, seul le champion peut l'utiliser."
 
-#: ../../source/dojo-team/team-chats.rst:45
+#: ../../source/dojo-team/team-chats.rst:44
 msgid ""
 "**Pin** keeps up to three messages at the top of a team chat; **Unpin** "
 "takes one off."
@@ -138,7 +136,7 @@ msgstr ""
 "**Épingler** garde jusqu'à trois messages en haut d'une discussion "
 "d'équipe ; **Désépingler** en retire un."
 
-#: ../../source/dojo-team/team-chats.rst:47
+#: ../../source/dojo-team/team-chats.rst:46
 msgid ""
 "While someone types, the others in the chat see \"… is typing\" (in chats"
 " of up to 20 people; nothing of it is kept)."
@@ -147,17 +145,17 @@ msgstr ""
 "en train d'écrire » (dans les discussions jusqu'à 20 personnes ; rien "
 "n'en est conservé)."
 
-#: ../../source/dojo-team/team-chats.rst:51
+#: ../../source/dojo-team/team-chats.rst:50
 msgid "Polls"
 msgstr "Sondages"
 
-#: ../../source/dojo-team/team-chats.rst:53
+#: ../../source/dojo-team/team-chats.rst:52
 msgid "**Poll or who's available?** under the box in a team chat asks a question:"
 msgstr ""
 "**Sondage ou qui est disponible ?** sous la zone de texte d'une "
 "discussion d'équipe pose une question :"
 
-#: ../../source/dojo-team/team-chats.rst:55
+#: ../../source/dojo-team/team-chats.rst:54
 msgid ""
 "**Who's available?** picks one of your dojo's coming sessions and asks "
 "Yes, Maybe or No. When people answered, **Put the \"yes\" answers on the "
@@ -169,7 +167,7 @@ msgstr ""
 "**Mettre les « oui » dans l'équipe de la session** les ajoute à l'équipe "
 "de la séance en un clic (pour qui peut gérer les séances de votre dojo)."
 
-#: ../../source/dojo-team/team-chats.rst:59
+#: ../../source/dojo-team/team-chats.rst:58
 msgid ""
 "**A poll** has your own question and two to ten answers, one per line. "
 "You choose whether people may pick more than one, whether it's anonymous "
@@ -181,15 +179,15 @@ msgstr ""
 "anonyme (seuls les totaux s'affichent) et s'il se ferme après un jour, "
 "trois jours ou une semaine."
 
-#: ../../source/dojo-team/team-chats.rst:64
+#: ../../source/dojo-team/team-chats.rst:63
 msgid "Everyone can change their answer until the poll closes."
 msgstr "Chacun peut modifier sa réponse jusqu'à la fermeture du sondage."
 
-#: ../../source/dojo-team/team-chats.rst:67
+#: ../../source/dojo-team/team-chats.rst:66
 msgid "Sending later, saving, reminders"
 msgstr "Envoyer plus tard, enregistrer, rappels"
 
-#: ../../source/dojo-team/team-chats.rst:69
+#: ../../source/dojo-team/team-chats.rst:68
 msgid ""
 "**Send later** under the box in a team chat sends your message at the "
 "time you pick, up to 60 days ahead. Until then only you see it, above the"
@@ -200,7 +198,7 @@ msgstr ""
 " là, vous seul le voyez, au-dessus de la zone de texte, où vous pouvez "
 "encore le **Modifier** ou l'**Annuler**."
 
-#: ../../source/dojo-team/team-chats.rst:72
+#: ../../source/dojo-team/team-chats.rst:71
 msgid ""
 "**Save for later** (the **⋯** button on a message in a team chat) puts "
 "the message on your **Saved** list, at the top of **Chats**. **Remind "
@@ -212,11 +210,11 @@ msgstr ""
 "haut de **Discussions**. **Me le rappeler** le fait revenir dans votre "
 "cloche de notifications dans une heure, demain à 9 h ou dans une semaine."
 
-#: ../../source/dojo-team/team-chats.rst:78
+#: ../../source/dojo-team/team-chats.rst:77
 msgid "Files, formatting, links"
 msgstr "Fichiers, mise en forme, liens"
 
-#: ../../source/dojo-team/team-chats.rst:80
+#: ../../source/dojo-team/team-chats.rst:79
 msgid ""
 "**Add a file** under the box shares a PDF, JPEG or PNG of at most 10 MB "
 "with the chat's members only. A photo is stored without its hidden "
@@ -229,13 +227,13 @@ msgstr ""
 "prise). Ne partagez jamais ici de photos d'enfants : le site n'enregistre"
 " pas si leurs parents ont donné leur accord."
 
-#: ../../source/dojo-team/team-chats.rst:84
+#: ../../source/dojo-team/team-chats.rst:83
 msgid "Write ``*bold*``, ``_italic_`` or ```code``` to format a word or two."
 msgstr ""
 "Écrivez ``*gras*``, ``_italique_`` ou ```code``` pour mettre un mot ou "
 "deux en forme."
 
-#: ../../source/dojo-team/team-chats.rst:85
+#: ../../source/dojo-team/team-chats.rst:84
 msgid ""
 "Links are clickable. A link to a session or a dojo on this site shows a "
 "small card with its name (and a session's date)."
@@ -243,11 +241,11 @@ msgstr ""
 "Les liens sont cliquables. Un lien vers une séance ou un dojo de ce site "
 "affiche une petite carte avec son nom (et la date d'une séance)."
 
-#: ../../source/dojo-team/team-chats.rst:89
+#: ../../source/dojo-team/team-chats.rst:88
 msgid "Mail"
 msgstr "Mails"
 
-#: ../../source/dojo-team/team-chats.rst:91
+#: ../../source/dojo-team/team-chats.rst:90
 msgid ""
 "You get a mail about messages in your team chats you haven't read within "
 "ten minutes, like for the chats with families; **Notification settings** "

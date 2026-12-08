@@ -232,13 +232,16 @@ any of those mails by email** and the answer lands in the chat.
     they're in, with a reason. The organisation sees reported chats on a page in the *Ninjas* area
     (`/manage/chats/reported/`), read-only, with mail tiles but never a mail's body. Opening one
     writes an access entry in the audit log (`core.audit.log_access`).
-    *Changed 8 December 2026:* the organisation also reads every chat (family, visitor, group and
-    team chats alike) on the *Chat log* (`/manage/chats/`, `/manage/chats/<id>/`, the Communication
-    area next to the mail log, `conversations.manage.chat_log`), read-only, as the team sees it
-    (with whether the family was told), files by name only; every opening is an access entry in the
-    audit log. It was "reported chats only" before; the families' and teams' chat info, the report
-    form and the help centre now say the organisation can read a chat. The Django admin stays the
-    place for a deleted message's text and a file, through `LogAccessAdminMixin`.
+    *Changed 8 December 2026:* the organisation also reads every chat between a dojo and families or
+    visitors (dojo chats, visitor chats, Announcements and announcement groups) on the *Chat log*
+    (`/manage/chats/`, `/manage/chats/<id>/`, the Communication area next to the mail log,
+    `conversations.manage.chat_log`), read-only, as the team sees it (with whether the family was
+    told); every opening is an access entry in the audit log. Never the team's own chats (channels,
+    direct messages, `Conversation.TEAM_KINDS`): those are a 404 there, and only the Django admin
+    reads them, for emergencies, through `LogAccessAdminMixin` (unless one is reported). It was
+    "reported chats only" before; the family's chat info, the report form, the dojo team's help
+    page and the help centre now say the organisation can read a chat with families. A reported
+    team chat shows its files by name only (`chat_file` serves members alone).
 14. **Not end-to-end encrypted, on purpose.** Signal and WhatsApp encrypt so that only the two phones
     can read a message. Here the server has to read it: the whole team reads a family's chat,
     reports go to the organisation, a family's data export holds its messages, and retention deletes

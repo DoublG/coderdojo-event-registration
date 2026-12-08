@@ -2,9 +2,11 @@
 
 *Reported chats*, in the Ninjas area: the chats someone reported, with the
 reason. *Chat log*, in the Communication area next to the mail log: every
-chat of every dojo, newest activity first, and a page per chat with its
-messages, to answer "did the dojo answer?" and to follow up on a complaint.
-Both are read-only (`accounts.organisation.require_area`), and opening a
+chat between a dojo and families or visitors, newest activity first, and a
+page per chat with its messages, to answer "did the dojo answer?" and to
+follow up on a complaint. Never the team's own chats (channels, direct
+messages): those only through the Django admin, for emergencies. Both are
+read-only (`accounts.organisation.require_area`), and opening a
 chat on either is an access entry in the audit log."""
 
 from django.contrib.auth.decorators import login_required
@@ -17,6 +19,10 @@ from core.audit import log_access
 
 from .models import Conversation, Side
 from .queries import bubbles, log_titles
+
+# The kinds on the chat log: everything between a dojo and families or
+# visitors, never the team's own chats.
+LOG_KINDS = [(value, label) for value, label in Conversation.KIND_CHOICES if value not in Conversation.TEAM_KINDS]
 
 
 @login_required
@@ -56,14 +62,15 @@ CHAT_LOG_PAGE_SIZE = 50
 
 @login_required
 def chat_log(request):
-    """Every chat of every dojo, newest activity first, filtered by a name or
-    address (the family, the visitor, a team member, the chat's name, the
-    dojo) and the kind of chat. The messages are on each chat's own page."""
+    """Every chat between a dojo and families or visitors, newest activity
+    first, filtered by a name or address (the family, the visitor, a team
+    member, a group's name, the dojo) and the kind of chat. The messages are on each chat's own page."""
     require_area(request, Area.COMMUNICATION)
     query = request.GET.get("q", "").strip()
     kind = request.GET.get("kind", "")
     chats = (
-        Conversation.objects.select_related("dojo", "family", "event")
+        Conversation.objects.exclude(kind__in=Conversation.TEAM_KINDS)
+        .select_related("dojo", "family", "event")
         .annotate(message_count=Count("messages", filter=Q(messages__send_at__isnull=True)))
         .order_by("-last_message_at", "-pk")
     )
@@ -81,7 +88,7 @@ def chat_log(request):
             | Q(visitor_email__icontains=query)
         ).values("pk")
         chats = chats.filter(pk__in=matching)
-    if kind in dict(Conversation.KIND_CHOICES):
+    if kind in dict(LOG_KINDS):
         chats = chats.filter(kind=kind)
     else:
         kind = ""
@@ -100,19 +107,22 @@ def chat_log(request):
             "filter_query": params.urlencode(),
             "query": query,
             "kind": kind,
-            "kinds": Conversation.KIND_CHOICES,
+            "kinds": LOG_KINDS,
         },
     )
 
 
 @login_required
 def chat_log_detail(request, conversation_id):
-    """One chat: who's in it and its messages, as the team sees them
-    (whether the family was told, for a family's chat), read-only. Every
-    opening is recorded in the audit log: the messages are about people."""
+    """One chat between a dojo and families or visitors: who's in it and its
+    messages, as the team sees them (whether the family was told), read-only;
+    a team chat is a 404. Every opening is recorded in the audit log: the
+    messages are about people."""
     require_area(request, Area.COMMUNICATION)
     conversation = get_object_or_404(
-        Conversation.objects.select_related("dojo", "family", "event", "reported_by", "created_by"),
+        Conversation.objects.exclude(kind__in=Conversation.TEAM_KINDS).select_related(
+            "dojo", "family", "event", "reported_by", "created_by"
+        ),
         pk=conversation_id,
     )
     log_access(conversation)

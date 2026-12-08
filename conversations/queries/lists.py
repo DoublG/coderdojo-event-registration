@@ -256,19 +256,8 @@ def direct_names(conversation_ids: list[int], viewer: User) -> dict[int, str]:
 
 def log_titles(conversations: list[Conversation]) -> dict[int, str]:
     """The chats' names as the organisation's chat log shows them: as the
-    team sees them, a direct message named after all its members (the
-    reader isn't one of them). One query for the direct messages."""
-    direct_ids = [c.pk for c in conversations if c.kind == Conversation.DIRECT]
-    names: dict[int, list[str]] = defaultdict(list)
-    if direct_ids:
-        rows = (
-            Participant.objects.filter(conversation_id__in=direct_ids, left_at__isnull=True)
-            .select_related("user")
-            .order_by("user__first_name", "user__last_name")
-        )
-        for participant in rows:
-            names[participant.conversation_id].append(participant.user.team_name)
-    return {c.pk: _title(c, Side.TEAM, ", ".join(names.get(c.pk, []))) for c in conversations}
+    team sees them. The log has no direct messages, so no member names."""
+    return {c.pk: _title(c, Side.TEAM, "") for c in conversations}
 
 
 def chat_title(conversation: Conversation, viewer: User, side: str) -> str:

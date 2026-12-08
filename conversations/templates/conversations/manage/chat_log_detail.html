@@ -47,7 +47,7 @@
     <ol class="cd-chat__log cd-chat__log--read-only" aria-label="{% translate 'Messages' %}">
       {% for bubble in bubbles %}{% include "conversations/partials/_message.html" with side="team" %}{% endfor %}
     </ol>
-    <p class="caption">{% translate "Deleted messages show as deleted, and files only by their name. The Django admin has the rest, and records that you opened it." %}</p>
+    <p class="caption">{% translate "Deleted messages show as deleted. The Django admin has their text, and records that you opened it." %}</p>
   {% else %}
     <p class="body-sm">{% translate "This chat has no messages (any more): a message is deleted a year after it was written." %}</p>
   {% endif %}

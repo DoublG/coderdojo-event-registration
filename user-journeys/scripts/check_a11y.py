@@ -99,7 +99,7 @@ PERSONAS = {
         "/manage/mail/465/",
         "/manage/chats/",
         "/manage/chats/2/",
-        "/manage/chats/5/",
+        "/manage/chats/14/",
         "/manage/promotions/",
         "/manage/sponsors/",
         "/manage/awards/",

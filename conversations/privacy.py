@@ -33,7 +33,8 @@ from .models import (
 
 _SEEN_BY = (
     "The family; the dojo's champion and mentors (a team chat: its members); the organisation, read-only, "
-    "on its chat log and reported chats and in the Django admin, each opening recorded in the audit log"
+    "on its chat log (never a team chat) and reported chats and in the Django admin, each opening recorded "
+    "in the audit log"
 )
 _ORGANISATION = "; the organisation's chat log (read-only, each opening recorded in the audit log)"
 
@@ -180,7 +181,7 @@ register(
     purpose="Telling a team member a message in a team chat names them",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The team chat's members" + _ORGANISATION,
+    seen_by="The team chat's members",
     fields={"user": personal(Category.IDENTITY)},
     not_personal=["id", "message"],
 )
@@ -191,7 +192,7 @@ register(
     purpose="A poll in a team chat",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The team chat's members" + _ORGANISATION,
+    seen_by="The team chat's members",
     not_personal=["id", "message", "multiple", "anonymous", "event", "closes_at"],
 )
 
@@ -201,7 +202,7 @@ register(
     purpose="A poll in a team chat",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The team chat's members" + _ORGANISATION,
+    seen_by="The team chat's members",
     # The answers are the poll author's words, which can name people.
     fields={"text": personal(Category.IDENTITY)},
     not_personal=["id", "poll", "position", "availability"],
@@ -213,7 +214,7 @@ register(
     purpose="Someone's answer to a poll in a team chat",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The team chat's members (only the counts for an anonymous poll)" + _ORGANISATION,
+    seen_by="The team chat's members (only the counts for an anonymous poll)",
     fields={"user": personal(Category.IDENTITY)},
     not_personal=["id", "option", "created_at"],
 )
@@ -229,14 +230,13 @@ register(
     not_personal=["id", "message", "created_at"],
 )
 
-# The organisation's chat log shows a file's name and size, never the file.
 register(
     Attachment,
     subjects={Subject.ACCOUNT: "message__author"},
     purpose="A file shared in a team chat",
     legal_basis=LegalBasis.LEGITIMATE_INTEREST,
     retention="messages",
-    seen_by="The team chat's members" + _ORGANISATION,
+    seen_by="The team chat's members",
     fields={("file", "name"): personal(Category.IDENTITY)},
     not_personal=["id", "message", "size", "content_type", "created_at"],
 )

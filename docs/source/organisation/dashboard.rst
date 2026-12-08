@@ -32,8 +32,8 @@ The sidebar has these sections:
   bounces and blocked addresses (to unblock) (see :doc:`mail-queue`).
 - **Mail log**: every mail the site sent, to look one up and read it (see
   :doc:`mail-queue`).
-- **Chat log**: every chat on the site, to look one up and read it (see
-  :doc:`reported-chats`).
+- **Chat log**: every chat between a dojo and families or visitors, to look
+  one up and read it (see :doc:`reported-chats`).
 - **Promotions**: which events are featured where on the public site (see
   :doc:`promotions`).
 - **Sponsors**: the sponsors and partners on the homepage (see

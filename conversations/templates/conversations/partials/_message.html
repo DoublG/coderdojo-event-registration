@@ -5,7 +5,8 @@ htmx answers to send/edit/delete/react and the live pushes
 and `side` (the viewer's); `oob` swaps it in place over the WebSocket;
 `editing` (an EditMessageForm) shows the edit box; `read_only` (the
 organisation's reported chats and chat log) leaves out every action, and
-shows files by name only (they're served to the chat's members alone). Its forms post with
+shows a reported team chat's files by name only (they're served to the
+chat's members alone). Its forms post with
 the CSRF token the chat page sends as an htmx header (a live push has no
 request), and work without JavaScript as plain forms.
 {% endcomment %}{% with m=bubble.message %}

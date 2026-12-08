@@ -12,8 +12,8 @@
 {% endblock %}
 
 {% block manage_content %}
-  {% comment %}Every chat of every dojo, newest activity first (conversations.manage.chat_log); each name opens the chat's own page (chat_log_detail), where its messages show read-only and the opening is recorded in the audit log.{% endcomment %}
-  <p class="body-sm">{% translate "Every chat on the site, the most recent activity first: chats between a dojo and a family or a visitor, announcements, and the dojo teams' own chats. Use it to check whether a dojo answered, or to follow up on a complaint. Click a chat to read it; every opening is recorded in the audit log." %}</p>
+  {% comment %}Every chat between a dojo and families or visitors, never a team chat, newest activity first (conversations.manage.chat_log); each name opens the chat's own page (chat_log_detail), where its messages show read-only and the opening is recorded in the audit log.{% endcomment %}
+  <p class="body-sm">{% translate "Every chat between a dojo and families or visitors, the most recent activity first: chats with a family or a visitor, announcements and announcement groups. The dojo teams' own chats aren't here. Use it to check whether a dojo answered, or to follow up on a complaint. Click a chat to read it; every opening is recorded in the audit log." %}</p>
   <p class="body-sm">{% translate "A message is deleted a year after it was written." %}</p>
 
   <form method="get" class="cd-card cd-form log-filters" style="padding: var(--space-5); margin-bottom: var(--space-5);">
