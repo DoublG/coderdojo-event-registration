@@ -605,7 +605,9 @@ class ReviewerDashboardTests(_CleanupDocumentsMixin, TestCase):
         self.assertEqual(account.background_check_status, User.CHECK_SUBMITTED)
 
     def test_manage_opens_the_checks_and_the_sidebar_shows_only_volunteers(self):
-        self.assertRedirects(self.client.get(reverse("manage_home")), reverse("manage_check_list"))
+        overview = self.client.get(reverse("manage_home"))
+        self.assertTemplateUsed(overview, "pages/manage_overview.html")
+        self.assertContains(overview, f'href="{reverse("manage_check_list")}"')
         response = self.client.get(reverse("manage_check_list"))
         self.assertContains(response, f'href="{reverse("manage_application_list")}"')
         self.assertNotContains(response, f'href="{reverse("manage_campaign_list")}"')

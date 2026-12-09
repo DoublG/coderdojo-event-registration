@@ -4233,3 +4233,267 @@ class AddChildToAttendanceTests(TestCase):
         self.client.force_login(make_champion(username="add-outsider"))
         self.assertEqual(self.client.post(self._url(), {"ninja": self.walk_in.pk}).status_code, 404)
         self.assertFalse(Registration.objects.filter(event=self.event, ninja=self.walk_in).exists())
+
+
+class OrganisationDojoPagesTests(TestCase):
+    """The organisation dashboard's Dojos pages and temporary access to a
+    dojo's admin area (dojos.manage, dojos.temporary_access, DATA_MODEL.md
+    §34): the Dojos area (the admin role) sees every dojo and its team; with
+    a valid background check it opens a dojo's admin area for 12 hours with
+    the champion's capabilities minus the team-only ones; the champion and
+    the other admins are told."""
+
+    PASSWORD = "correct-horse-battery-staple"
+
+    def setUp(self):
+        from accounts.models import OrganisationRole
+
+        self.admin = make_mentor(username="org-admin", email="org-admin@example.com", first_name="Ann")
+        self.admin.set_password(self.PASSWORD)
+        self.admin.save()
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+        self.other_admin = User.objects.create(username="org-admin2", email="org-admin2@example.com")
+        OrganisationRole.objects.create(account=self.other_admin, role=OrganisationRole.ADMIN)
+        self.champion = make_champion(username="ghent-champ", email="champ@example.com", first_name="Chris")
+        self.dojo = make_dojo("Ghent", champion=self.champion)
+        self.mentor = make_mentor(username="ghent-mentor", email="mentor@example.com", first_name="Mo")
+        add_member(self.dojo, self.mentor)
+        self.draft = make_dojo("Draft dojo", status=Dojo.DRAFT)
+
+    def _ask(self, reason="Help the champion", password=None, user=None):
+        self.client.force_login(user or self.admin)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                reverse("manage_dojo_detail", args=[self.dojo.pk]),
+                {"reason": reason, "password": password or self.PASSWORD},
+            )
+
+    def _grant(self, user=None, **fields):
+        from .models import DojoAccessGrant
+
+        now = timezone.now()
+        values = {"started_at": now, "expires_at": now + timedelta(hours=12), "reason": "Help"} | fields
+        return DojoAccessGrant.objects.create(account=user or self.admin, dojo=self.dojo, **values)
+
+    # --- the overview ---------------------------------------------------------------
+
+    def test_the_list_filters_on_what_needs_attention(self):
+        lonely = make_dojo("Lonely")  # active, no champion
+        start = timezone.now() + timedelta(days=5)
+        Event.objects.create(
+            name="Next",
+            dojo=lonely,
+            status=Event.OPEN,
+            places=5,
+            start_time=start,
+            end_time=start + timedelta(hours=2),
+        )
+        self.client.force_login(self.admin)
+        url = reverse("manage_dojo_list")
+        response = self.client.get(url, {"attention": "no_champion"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Lonely"])
+        response = self.client.get(url, {"attention": "nothing_planned"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Ghent"])
+        self._grant(user=self.other_admin)
+        response = self.client.get(url, {"attention": "temporary_access"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Ghent"])
+        response = self.client.get(url, {"attention": "bogus"})
+        self.assertEqual(response.context["attention"], "")
+
+    def test_the_list_shows_every_dojo_with_its_champion(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_dojo_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Ghent")
+        self.assertContains(response, "Draft dojo")
+        self.assertContains(response, self.champion.team_name)
+        self.assertContains(response, "No champion")
+
+    def test_the_list_searches_team_members_and_filters_by_status(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_dojo_list"), {"q": "mentor@example.com"})
+        self.assertEqual([d.name for d in response.context["page"].object_list], ["Ghent"])
+        response = self.client.get(reverse("manage_dojo_list"), {"status": Dojo.DRAFT})
+        self.assertEqual([d.name for d in response.context["page"].object_list], ["Draft dojo"])
+
+    def test_the_dojo_page_shows_the_team_with_contact_details(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_dojo_detail", args=[self.dojo.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "champ@example.com")
+        self.assertContains(response, "mentor@example.com")
+        self.assertContains(response, "Ask for access")
+
+    def test_only_the_dojos_area_opens_the_pages(self):
+        from accounts.models import OrganisationRole
+
+        reviewer = User.objects.create(username="org-rev")
+        OrganisationRole.objects.create(account=reviewer, role=OrganisationRole.REVIEWER)
+        for user in (reviewer, self.champion, self.mentor):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(reverse("manage_dojo_list")).status_code, 404)
+            self.assertEqual(self.client.get(reverse("manage_dojo_detail", args=[self.dojo.pk])).status_code, 404)
+
+    def test_the_overview_links_to_the_dojos(self):
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("manage_home")), f'href="{reverse("manage_dojo_list")}"')
+
+    # --- asking for access ----------------------------------------------------------
+
+    def test_asking_opens_the_admin_area_for_twelve_hours_and_tells_people(self):
+        from notifications.models import Notification
+
+        from .models import DojoAccessGrant
+
+        response = self._ask()
+        self.assertRedirects(response, reverse("dojo_dashboard", args=[self.dojo.pk]))
+        grant = DojoAccessGrant.objects.get()
+        self.assertEqual((grant.account, grant.dojo, grant.reason), (self.admin, self.dojo, "Help the champion"))
+        self.assertEqual(grant.expires_at - grant.started_at, timedelta(hours=12))
+        told = Notification.objects.get(recipient=self.champion)
+        self.assertEqual(told.dojo, self.dojo)
+        self.assertIn("Help the champion", told.text)
+        self.assertLessEqual(len(told.text), 300)
+        self.assertTrue(Notification.objects.get(recipient=self.other_admin).organisation)
+        self.assertFalse(Notification.objects.filter(recipient=self.admin).exists())
+        self.assertFalse(Notification.objects.filter(recipient=self.mentor).exists())
+
+    def test_a_wrong_password_or_no_reason_opens_nothing(self):
+        from .models import DojoAccessGrant
+
+        self.assertEqual(self._ask(password="wrong").status_code, 200)
+        self.assertEqual(self._ask(reason="").status_code, 200)
+        self.assertFalse(DojoAccessGrant.objects.exists())
+
+    def test_without_a_valid_background_check_there_is_no_access(self):
+        from .models import DojoAccessGrant
+
+        self.admin.background_check_expires_at = timezone.now() - timedelta(days=1)
+        self.admin.save()
+        response = self._ask()
+        self.assertNotContains(response, "Ask for access")
+        self.assertFalse(DojoAccessGrant.objects.exists())
+        # A grant made some other way doesn't let the account in either.
+        self._grant()
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).status_code, 404)
+
+    # --- using it -------------------------------------------------------------------
+
+    def test_without_a_grant_the_admin_area_is_a_404(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).status_code, 404)
+
+    def test_a_grant_opens_the_champions_pages_with_a_note(self):
+        self._grant()
+        self.client.force_login(self.admin)
+        for name in ("dojo_dashboard", "dojo_manage", "dojo_team_manage", "dojo_event_list", "dojo_members"):
+            response = self.client.get(reverse(name, args=[self.dojo.pk]))
+            self.assertEqual(response.status_code, 200, name)
+            self.assertContains(response, "temporary organisation access")
+        response = self.client.get(reverse("dojo_team_manage", args=[self.dojo.pk]))
+        self.assertNotContains(response, "Leave team")
+        self.assertNotContains(response, "Promote a youth mentor")
+        self.assertNotContains(response, "Hand over the champion role")
+
+    def test_a_grant_never_opens_another_dojo(self):
+        other = make_dojo("Antwerp", champion=make_champion(username="antwerp-champ"))
+        self._grant()
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[other.pk])).status_code, 404)
+
+    def test_the_capabilities_are_the_champions_minus_the_team_only_ones(self):
+        grant = self._grant()
+        self.client.force_login(self.admin)
+        request = self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).wsgi_request
+        dojo_access = access.require_dojo_access(request, self.dojo.pk)
+        self.assertEqual((dojo_access.role, dojo_access.grant), (access.ORGANISATION, grant))
+        self.assertIsNone(dojo_access.membership)
+        self.assertTrue(dojo_access.can_view_health_notes)
+        self.assertTrue(dojo_access.can_manage_lifecycle)
+        self.assertFalse(dojo_access.can_award_belts)
+        self.assertFalse(dojo_access.can_award_badges)
+        self.assertFalse(dojo_access.can_message_families)
+        self.assertFalse(dojo_access.is_champion)
+
+    def test_leaving_the_team_needs_a_place_on_it(self):
+        self._grant()
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("dojo_team_action", args=[self.dojo.pk]), {"action": "leave"})
+        self.assertEqual(response.status_code, 403)
+
+    def test_a_sessions_page_opens_without_your_part(self):
+        event = Event.objects.create(
+            dojo=self.dojo,
+            name="Saturday session",
+            start_time=timezone.now() + timedelta(days=3),
+            end_time=timezone.now() + timedelta(days=3, hours=2),
+            places=10,
+        )
+        self._grant()
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("dojo_event_detail", args=[self.dojo.pk, event.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="my-part"')
+        url = reverse("dojo_event_team_self", args=[self.dojo.pk, event.pk, "join"])
+        self.assertEqual(self.client.post(url).status_code, 404)
+
+    def test_the_switcher_lists_the_dojo_under_temporary_access(self):
+        cache.clear()
+        self._grant()
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_dojo_list"))
+        self.assertContains(response, "Temporary access")
+
+    # --- ending it ------------------------------------------------------------------
+
+    def test_an_expired_grant_stops_at_once_and_the_job_records_it(self):
+        from . import temporary_access
+        from .models import DojoAccessGrant
+
+        grant = self._grant(
+            started_at=timezone.now() - timedelta(hours=13), expires_at=timezone.now() - timedelta(hours=1)
+        )
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).status_code, 404)
+        self.assertEqual(temporary_access.close_expired(), 1)
+        grant.refresh_from_db()
+        self.assertEqual(grant.end_reason, DojoAccessGrant.EXPIRED)
+
+    def test_losing_the_role_ends_it(self):
+        from .models import DojoAccessGrant
+
+        grant = self._grant()
+        self.admin.organisation_roles.all().delete()
+        self.client.force_login(User.objects.get(pk=self.admin.pk))
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).status_code, 404)
+        grant.refresh_from_db()
+        self.assertEqual(grant.end_reason, DojoAccessGrant.ACCESS_LOST)
+
+    def test_ending_your_own_access(self):
+        from .models import DojoAccessGrant
+
+        grant = self._grant()
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("manage_dojo_access_end", args=[self.dojo.pk, grant.pk]))
+        self.assertRedirects(response, reverse("manage_dojo_detail", args=[self.dojo.pk]))
+        grant.refresh_from_db()
+        self.assertEqual((grant.end_reason, grant.ended_by), (DojoAccessGrant.ENDED, self.admin))
+        self.assertEqual(self.client.get(reverse("dojo_dashboard", args=[self.dojo.pk])).status_code, 404)
+
+    def test_another_admin_can_end_it_and_nobody_else(self):
+        from .models import DojoAccessGrant
+
+        grant = self._grant()
+        url = reverse("manage_dojo_access_end", args=[self.dojo.pk, grant.pk])
+        self.client.force_login(self.champion)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.other_admin)
+        self.client.post(url)
+        grant.refresh_from_db()
+        self.assertEqual((grant.end_reason, grant.ended_by), (DojoAccessGrant.REVOKED, self.other_admin))
+
+    def test_the_grant_is_in_the_audit_log(self):
+        from auditlog.models import LogEntry
+
+        grant = self._grant()
+        self.assertTrue(LogEntry.objects.get_for_object(grant).exists())

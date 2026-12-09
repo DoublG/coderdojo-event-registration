@@ -1,0 +1,88 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}{% load tz %}
+{% block manage_page_title %}{% translate "All dojos" %}{% endblock %}
+{% block manage_heading %}{% translate "All dojos" %}{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .dojo-filters .cd-form__row { align-items: end; }
+  .dojo-pager { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+  .dojo-name { min-width: 12rem; overflow-wrap: anywhere; }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+  {% comment %}Every dojo with its status, champion, team size and next session (dojos.manage.manage_dojo_list, DATA_MODEL.md §34); each name opens the dojo's own page, with its team and temporary access to its admin area.{% endcomment %}
+  <p class="body-sm">{% translate "Every dojo, also the drafts, dormant and archived ones and the organisation's own. Click a dojo to see who's on its team and to get temporary access to its admin area." %}</p>
+
+  <form method="get" class="cd-card cd-form dojo-filters" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+    <div class="cd-form__row">
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="dojo-q">{% translate "Dojo, place, or a team member's name or email address" %}</label>
+        <input class="cd-form__input body" type="search" id="dojo-q" name="q" value="{{ query }}">
+      </div>
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="dojo-status">{% translate "Status" %}</label>
+        <select class="cd-form__select body" id="dojo-status" name="status">
+          <option value="">{% translate "All" %}</option>
+          {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="dojo-attention">{% translate "Needs attention" %}</label>
+        <select class="cd-form__select body" id="dojo-attention" name="attention">
+          <option value="">{% translate "All" %}</option>
+          {% for value, label in attention_choices %}<option value="{{ value }}"{% if attention == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="cd-form__actions">
+      <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Search" %}</button>
+      {% if filter_query %}<a class="cd-btn cd-btn--ghost label" href="{% url 'manage_dojo_list' %}">{% translate "Show everything" %}</a>{% endif %}
+    </div>
+  </form>
+
+  <p class="caption">{% blocktranslate count counter=page.paginator.count %}{{ counter }} dojo{% plural %}{{ counter }} dojos{% endblocktranslate %}</p>
+  <div class="cd-table-wrap">
+    <table class="cd-table cd-table--zebra">
+      <thead>
+        <tr>
+          <th class="label" scope="col">{% translate "Dojo" %}</th>
+          <th class="label" scope="col">{% translate "Status" %}</th>
+          <th class="label" scope="col">{% translate "Province" %}</th>
+          <th class="label" scope="col">{% translate "Champion" %}</th>
+          <th class="label" scope="col">{% translate "Champion and mentors" %}</th>
+          <th class="label" scope="col">{% translate "Next session" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% timezone "Europe/Brussels" %}
+        {% for dojo in page.object_list %}
+          <tr>
+            <td class="body-sm dojo-name">
+              <a href="{% url 'manage_dojo_detail' dojo.pk %}">{{ dojo.name }}</a>
+              {% if dojo.is_organisation %}<br><span class="caption">{% translate "Organisation events" %}</span>{% endif %}
+              {% if dojo.my_access %}<br><span class="caption">{% translate "You have temporary access" %}</span>{% endif %}
+            </td>
+            <td class="body-sm">{{ dojo.get_status_display }}</td>
+            <td class="body-sm">{{ dojo.province.name|default:"—" }}</td>
+            <td class="body-sm">{% if dojo.champion_member %}{{ dojo.champion_member.name }}{% else %}<strong>{% translate "No champion" %}</strong>{% endif %}</td>
+            <td class="body-sm">{{ dojo.team_count }}</td>
+            <td class="body-sm">{{ dojo.next_session|date:"d/m/Y"|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="body-sm" colspan="6">{% translate "No dojo matches." %}</td></tr>
+        {% endfor %}
+        {% endtimezone %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="dojo-pager body-sm" aria-label="{% translate 'Pages' %}">
+      {% if page.has_previous %}<a class="cd-btn cd-btn--secondary label" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="cd-btn cd-btn--secondary label" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

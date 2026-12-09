@@ -4,7 +4,7 @@ from core.admin_translations import TranslationAdminMixin
 from core.audit import AuditHistoryAdminMixin
 from geo.widgets import BelgiumGISModelAdmin
 
-from .models import Dojo, DojoMembership, DojoQuestion
+from .models import Dojo, DojoAccessGrant, DojoMembership, DojoQuestion
 
 
 class DojoMembershipInline(admin.TabularInline):
@@ -43,6 +43,20 @@ class DojoMembershipAdmin(admin.ModelAdmin):
     list_filter = ["role", "status"]
     search_fields = ["user__username", "user__email", "dojo__name"]
     autocomplete_fields = ["user", "dojo"]
+
+
+@admin.register(DojoAccessGrant)
+class DojoAccessGrantAdmin(admin.ModelAdmin):
+    """Temporary access for the organisation to a dojo's admin area
+    (DATA_MODEL.md §34), asked for and ended on the organisation dashboard's
+    Dojos pages (dojos.temporary_access). An edit here skips its rules: it
+    notifies nobody, and the switcher only follows within five minutes
+    (the admin area itself checks the grant on every request)."""
+
+    list_display = ["account", "dojo", "started_at", "expires_at", "ended_at", "end_reason"]
+    list_filter = ["end_reason"]
+    search_fields = ["account__username", "account__email", "dojo__name", "reason"]
+    raw_id_fields = ["account", "dojo", "ended_by"]
 
 
 @admin.register(DojoQuestion)

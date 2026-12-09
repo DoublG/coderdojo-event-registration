@@ -3,9 +3,27 @@ from lib import BASE, Journey, django, mail_ids, mail_shot, sync_playwright  # n
 PAGES = [
     (
         "/manage/",
+        "overview",
+        "Overview",
+        "Logging in (with two-step login) lands on the organisation's overview: what needs attention, each with a button to the page that deals with it, CoderDojo Belgium in figures (member dojos, sessions, people; counts only), a map with the active dojos per province and a dot per dojo and quick links to the pages the role opens. The sidebar groups its pages by area (Dojos, Communication, Public site, Ninjas, Accounts, Organisation), and its switcher also lists the organisation's own events (Coolest Projects, CoderDojo Girlz).",
+    ),
+    (
+        "/manage/dojos/",
+        "dojos",
+        "All dojos",
+        "Every dojo: its status, province, champion, team size and next session, searchable by a dojo or a team member, and filtered by status or by what needs attention.",
+    ),
+    (
+        "/manage/dojos/51/",
+        "dojo",
+        "One dojo",
+        "Who's on the team, with their contact details and background checks, and temporary access to the dojo's admin area: 12 hours, with a reason and the password, only with a valid background check. The champion and the other admins are told.",
+    ),
+    (
+        "/manage/campaigns/",
         "campaigns",
         "Campaigns",
-        "Logging in (with two-step login) lands on the organisation dashboard. The sidebar groups its pages by area (Communication, Public site, Ninjas, Accounts, Organisation), and its switcher also lists the organisation's own events (Coolest Projects, CoderDojo Girlz). Campaigns are one-off mailings to a segment, with their results (queued, sent, bounced, suppressed).",
+        "One-off mailings to a segment, with their results (queued, sent, bounced, suppressed).",
     ),
     (
         "/manage/campaigns/2/",

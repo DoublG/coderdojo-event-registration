@@ -230,7 +230,7 @@ def check_warnings(access: DojoAccess, now: datetime) -> list[CheckWarning]:
     has lapsed can't get into the admin area to see it themselves); a mentor
     only their own."""
     memberships: QuerySet[DojoMembership] = access.dojo.memberships.managers().select_related("user")
-    if not access.is_champion:
+    if not access.sees_whole_team and access.membership is not None:
         memberships = memberships.filter(pk=access.membership.pk)
     warnings = []
     for membership in memberships.order_by("user__first_name", "user__last_name"):
@@ -245,7 +245,7 @@ def check_warnings(access: DojoAccess, now: datetime) -> list[CheckWarning]:
                 expires_at=expires_at,
                 lapsed=lapsed,
                 renewal_submitted=user.background_check_status == User.CHECK_SUBMITTED,
-                is_self=membership.user_id == access.membership.user_id,
+                is_self=access.membership is not None and membership.user_id == access.membership.user_id,
             )
         )
     return warnings

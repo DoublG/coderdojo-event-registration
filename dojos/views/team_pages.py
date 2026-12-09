@@ -113,13 +113,15 @@ def dojo_team_manage(request, dojo_id):
 
 
 def _team_leave(request, access, membership):
+    if not access.on_team:
+        raise PermissionDenied
     team.leave(access.membership)
     messages.success(request, _("You've left the %(dojo)s team.") % {"dojo": access.dojo.name})
     return redirect("account_home")
 
 
 def _team_transfer(request, access, membership):
-    if not access.is_champion or membership is None:
+    if not access.is_champion or membership is None or not access.on_team:
         raise PermissionDenied
     team.transfer_champion(access.dojo, access.membership, membership)
     messages.success(
@@ -157,6 +159,8 @@ def _team_add_mentor(request, access, membership):
 
 
 def _team_promote(request, access, membership):
+    if not access.on_team:  # promoted_by is the promoting membership
+        raise PermissionDenied
     form = PromoteYouthMentorForm(request.POST, candidates=_youth_mentor_candidates(access.dojo))
     if not form.is_valid():
         raise Http404
