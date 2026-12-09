@@ -358,7 +358,7 @@ STEPS = {
     "organisation": {
         "overview": (
             "Overzicht",
-            "Inloggen (in twee stappen) brengt je naar het overzicht van de organisatie: wat aandacht vraagt, telkens met een knop naar de pagina die het afhandelt, CoderDojo Belgium in cijfers (lid-dojo's, sessies, mensen, actieve dojo's per provincie; alleen aantallen) en snelle links naar de pagina's die je rol opent. De zijbalk groepeert de pagina's per domein (Dojo's, Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz).",
+            "Inloggen (in twee stappen) brengt je naar het overzicht van de organisatie: wat aandacht vraagt, telkens met een knop naar de pagina die het afhandelt, CoderDojo Belgium in cijfers (lid-dojo's, sessies, mensen; alleen aantallen), een kaart met de actieve dojo's per provincie en een bolletje per dojo en snelle links naar de pagina's die je rol opent. De zijbalk groepeert de pagina's per domein (Dojo's, Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz).",
         ),
         "dojos": (
             "Alle dojo's",

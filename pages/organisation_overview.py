@@ -25,6 +25,8 @@ from dojos.manage import member_dojos, nothing_planned, without_champion
 from dojos.models import Dojo, DojoAccessGrant, DojoMembership
 from events.models import Event, NinjaEngagement, Registration
 
+from . import province_map
+
 if TYPE_CHECKING:
     from django.contrib.auth.models import AnonymousUser
     from django.utils.functional import Promise
@@ -59,6 +61,7 @@ class Figures:
     stages: dict[str, int] = field(default_factory=dict)  # NinjaEngagement overall rows by stage
     team_members: int = 0  # accounts with an active champion/mentor place at an active member dojo
     families: int = 0  # accounts that are a guardian of a child
+    map: province_map.ProvinceMap | None = None  # active member dojos on a map of the provinces
 
     def status_count(self, status: str) -> int:
         return self.dojos_by_status.get(status, 0)
@@ -133,6 +136,7 @@ def build() -> Figures:
         .distinct()
         .count(),
         families=Guardianship.objects.values("guardian").distinct().count(),
+        map=province_map.build(member_dojos().filter(status=Dojo.ACTIVE)),
     )
 
 

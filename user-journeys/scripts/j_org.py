@@ -5,7 +5,7 @@ PAGES = [
         "/manage/",
         "overview",
         "Overview",
-        "Logging in (with two-step login) lands on the organisation's overview: what needs attention, each with a button to the page that deals with it, CoderDojo Belgium in figures (member dojos, sessions, people, active dojos per province; counts only) and quick links to the pages the role opens. The sidebar groups its pages by area (Dojos, Communication, Public site, Ninjas, Accounts, Organisation), and its switcher also lists the organisation's own events (Coolest Projects, CoderDojo Girlz).",
+        "Logging in (with two-step login) lands on the organisation's overview: what needs attention, each with a button to the page that deals with it, CoderDojo Belgium in figures (member dojos, sessions, people; counts only), a map with the active dojos per province and a dot per dojo and quick links to the pages the role opens. The sidebar groups its pages by area (Dojos, Communication, Public site, Ninjas, Accounts, Organisation), and its switcher also lists the organisation's own events (Coolest Projects, CoderDojo Girlz).",
     ),
     (
         "/manage/dojos/",

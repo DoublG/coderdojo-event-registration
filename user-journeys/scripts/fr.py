@@ -358,7 +358,7 @@ STEPS = {
     "organisation": {
         "overview": (
             "Vue d'ensemble",
-            "La connexion (en deux étapes) mène à la vue d'ensemble de l'organisation : ce qui est à traiter, chaque fois avec un bouton vers la page qui s'en occupe, CoderDojo Belgium en chiffres (dojos membres, séances, personnes, dojos actifs par province ; uniquement des nombres) et des liens rapides vers les pages que votre rôle ouvre. La barre latérale regroupe les pages par domaine (Dojos, Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz).",
+            "La connexion (en deux étapes) mène à la vue d'ensemble de l'organisation : ce qui est à traiter, chaque fois avec un bouton vers la page qui s'en occupe, CoderDojo Belgium en chiffres (dojos membres, séances, personnes ; uniquement des nombres), une carte des dojos actifs par province avec un point par dojo et des liens rapides vers les pages que votre rôle ouvre. La barre latérale regroupe les pages par domaine (Dojos, Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz).",
         ),
         "dojos": (
             "Tous les dojos",

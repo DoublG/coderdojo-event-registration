@@ -232,6 +232,7 @@ files = [
     "monitoring/tasks.py",
     "notifications/services.py",
     "pages/organisation_overview.py",
+    "pages/province_map.py",
     "privacy/deletion.py",
     "privacy/erasure.py",
     "privacy/export.py",

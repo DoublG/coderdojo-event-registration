@@ -1,5 +1,5 @@
 {
- "generated_from": "1fc709e",
+ "generated_from": "728a4dc",
  "generated_on": "2026-12-09",
  "personas": {
   "parent": {
@@ -341,7 +341,8 @@
     "mailing/templates/mailing/manage/partials/_status_badge.html": "6402e4c2be4eb2d5",
     "mailing/templates/mailing/manage/template_list.html": "f4bd2a9a9c70a1fa",
     "pages/templates/pages/manage_audit_log.html": "d19a6d607bf3dfce",
-    "pages/templates/pages/manage_overview.html": "ab5f978c4603c9a1",
+    "pages/templates/pages/manage_overview.html": "451ebb26d442cc94",
+    "pages/templates/pages/partials/_province_map.html": "fee2f656cee0f1f9",
     "privacy/templates/privacy/manage/privacy.html": "45e66478038d0f57"
    }
   }

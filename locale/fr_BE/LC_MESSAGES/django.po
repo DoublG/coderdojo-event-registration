@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:02+0000\n"
+"POT-Creation-Date: 2026-12-09 08:29+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -651,7 +651,7 @@ msgstr "Membre du conseil d'administration"
 #: core/templates/core/partials/_manage_switcher.html:13
 #: core/templates/core/partials/_manage_switcher.html:19
 #: core/templates/core/partials/_manage_switcher.html:50 dojos/models.py:62
-#: pages/templates/pages/manage_overview.html:189
+#: pages/templates/pages/manage_overview.html:213
 #: reports/templates/reports/report_list.html:30
 msgid "Organisation"
 msgstr "Organisation"
@@ -793,7 +793,7 @@ msgstr ""
 #: accounts/templates/accounts/security.html:7
 #: accounts/templates/accounts/security_login_method_confirm.html:12
 #: core/templates/core/_manage_base.html:233
-#: pages/templates/pages/manage_overview.html:183
+#: pages/templates/pages/manage_overview.html:207
 msgid "Sign-in security"
 msgstr "Sécurité de connexion"
 
@@ -1971,7 +1971,7 @@ msgstr "Se connecter avec un mot de passe"
 #: accounts/templates/accounts/manage/admin_access.html:3
 #: accounts/templates/accounts/manage/admin_access.html:4
 #: core/templates/core/_manage_base.html:266
-#: pages/templates/pages/manage_overview.html:193
+#: pages/templates/pages/manage_overview.html:217
 msgid "Django admin"
 msgstr "Admin Django"
 
@@ -2066,8 +2066,8 @@ msgstr "Ouvert"
 #: accounts/templates/accounts/manage/people.html:3
 #: accounts/templates/accounts/manage/people.html:4
 #: core/templates/core/_manage_base.html:250
-#: pages/templates/pages/manage_overview.html:85
-#: pages/templates/pages/manage_overview.html:191
+#: pages/templates/pages/manage_overview.html:107
+#: pages/templates/pages/manage_overview.html:215
 msgid "People"
 msgstr "Personnes"
 
@@ -2383,7 +2383,7 @@ msgstr "Connexion minimale"
 #: accounts/templates/accounts/manage/security.html:28 campaigns/models.py:53
 #: campaigns/templates/campaigns/manage/segment_list.html:14
 #: core/templates/core/_manage_base.html:218
-#: pages/templates/pages/manage_overview.html:180
+#: pages/templates/pages/manage_overview.html:204
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -4462,7 +4462,7 @@ msgstr "L'approbation demande un extrait de casier judiciaire valable."
 #: applications/templates/applications/manage/application_list.html:3
 #: applications/templates/applications/manage/application_list.html:4
 #: core/templates/core/_manage_base.html:148
-#: pages/templates/pages/manage_overview.html:147
+#: pages/templates/pages/manage_overview.html:171
 msgid "Applications"
 msgstr "Candidatures"
 
@@ -4537,7 +4537,7 @@ msgid "This is your own background check: another reviewer decides on it."
 msgstr "C'est votre propre extrait de casier : un autre évaluateur en décide."
 
 #: applications/templates/applications/manage/check_detail.html:32
-#: pages/organisation_overview.py:192
+#: pages/organisation_overview.py:196
 msgid "Decide"
 msgstr "Décider"
 
@@ -4589,7 +4589,7 @@ msgstr "Pas encore de décision."
 #: applications/templates/applications/manage/check_list.html:3
 #: applications/templates/applications/manage/check_list.html:4
 #: core/templates/core/_manage_base.html:141
-#: pages/templates/pages/manage_overview.html:146
+#: pages/templates/pages/manage_overview.html:170
 msgid "Background checks"
 msgstr "Extraits de casier"
 
@@ -6177,7 +6177,7 @@ msgstr ""
 #: core/templates/core/_manage_base.html:97
 #: mailing/templates/mailing/manage/mail_queue.html:3
 #: mailing/templates/mailing/manage/mail_queue.html:4
-#: pages/templates/pages/manage_overview.html:136
+#: pages/templates/pages/manage_overview.html:160
 msgid "Mail queue"
 msgstr "File d'attente des e-mails"
 
@@ -6652,14 +6652,14 @@ msgstr "Annuler la campagne"
 #: campaigns/templates/campaigns/manage/campaign_form.html:4
 #: campaigns/templates/campaigns/manage/campaign_list.html:5
 #: core/templates/core/_manage_base.html:32
-#: pages/templates/pages/manage_overview.html:133
+#: pages/templates/pages/manage_overview.html:157
 msgid "New campaign"
 msgstr "Nouvelle campagne"
 
 #: campaigns/templates/campaigns/manage/campaign_list.html:3
 #: campaigns/templates/campaigns/manage/campaign_list.html:4
 #: core/templates/core/_manage_base.html:73
-#: pages/templates/pages/manage_overview.html:134
+#: pages/templates/pages/manage_overview.html:158
 msgid "Campaigns"
 msgstr "Campagnes"
 
@@ -6902,7 +6902,7 @@ msgstr "Créer"
 #: campaigns/templates/campaigns/manage/segment_list.html:3
 #: campaigns/templates/campaigns/manage/segment_list.html:4
 #: core/templates/core/_manage_base.html:85
-#: pages/templates/pages/manage_overview.html:135
+#: pages/templates/pages/manage_overview.html:159
 msgid "Segments"
 msgstr "Segments"
 
@@ -7094,7 +7094,7 @@ msgstr "Supprimer la promotion"
 #: content/templates/content/manage/promotion_list.html:4
 #: core/templates/core/_manage_base.html:163
 #: dojos/templates/dojos/partials/_event_promotions.html:9
-#: pages/templates/pages/manage_overview.html:155
+#: pages/templates/pages/manage_overview.html:179
 msgid "Promotions"
 msgstr "Promotions"
 
@@ -7159,7 +7159,7 @@ msgstr "Retirer le sponsor"
 #: content/templates/content/manage/sponsor_list.html:3
 #: content/templates/content/manage/sponsor_list.html:4
 #: core/templates/core/_manage_base.html:169
-#: pages/templates/pages/manage_overview.html:156
+#: pages/templates/pages/manage_overview.html:180
 msgid "Sponsors"
 msgstr "Sponsors"
 
@@ -8227,7 +8227,7 @@ msgstr "Retour aux discussions"
 #: conversations/templates/conversations/manage/chat_log.html:3
 #: conversations/templates/conversations/manage/chat_log.html:4
 #: core/templates/core/_manage_base.html:109
-#: pages/templates/pages/manage_overview.html:138
+#: pages/templates/pages/manage_overview.html:162
 msgid "Chat log"
 msgstr "Journal des discussions"
 
@@ -8391,7 +8391,7 @@ msgstr "Discussion signalée avec %(dojo)s"
 #: conversations/templates/conversations/manage/reported_list.html:3
 #: conversations/templates/conversations/manage/reported_list.html:4
 #: core/templates/core/_manage_base.html:195
-#: pages/templates/pages/manage_overview.html:166
+#: pages/templates/pages/manage_overview.html:190
 msgid "Reported chats"
 msgstr "Discussions signalées"
 
@@ -9506,9 +9506,9 @@ msgid "Overview"
 msgstr "Vue d'ensemble"
 
 #: core/templates/core/_manage_base.html:54 core/templates/core/menu.html:15
-#: pages/templates/pages/manage_overview.html:60
-#: pages/templates/pages/manage_overview.html:104
-#: pages/templates/pages/manage_overview.html:122
+#: pages/templates/pages/manage_overview.html:82
+#: pages/templates/pages/manage_overview.html:128
+#: pages/templates/pages/manage_overview.html:146
 msgid "Dojos"
 msgstr "Dojos"
 
@@ -9516,13 +9516,13 @@ msgstr "Dojos"
 #: dojos/templates/dojos/manage/dojo_detail.html:7
 #: dojos/templates/dojos/manage/dojo_list.html:3
 #: dojos/templates/dojos/manage/dojo_list.html:4 events/forms.py:98
-#: pages/templates/pages/manage_overview.html:124
+#: pages/templates/pages/manage_overview.html:148
 msgid "All dojos"
 msgstr "Tous les dojos"
 
 # | msgid "Location"
 #: core/templates/core/_manage_base.html:68
-#: pages/templates/pages/manage_overview.html:131
+#: pages/templates/pages/manage_overview.html:155
 msgid "Communication"
 msgstr "Communication"
 
@@ -9535,7 +9535,7 @@ msgstr "Modèles d'e-mail"
 #: core/templates/core/_manage_base.html:103
 #: mailing/templates/mailing/manage/mail_log.html:3
 #: mailing/templates/mailing/manage/mail_log.html:4
-#: pages/templates/pages/manage_overview.html:137
+#: pages/templates/pages/manage_overview.html:161
 msgid "Mail log"
 msgstr "Journal des e-mails"
 
@@ -9543,30 +9543,30 @@ msgstr "Journal des e-mails"
 #: core/templates/core/partials/_manage_switcher.html:27
 #: dojos/templates/dojos/manage/dojo_detail.html:26
 #: dojos/templates/dojos/manage/dojo_list.html:65
-#: pages/templates/pages/manage_overview.html:199
+#: pages/templates/pages/manage_overview.html:223
 msgid "Organisation events"
 msgstr "Événements de l'organisation"
 
 #: core/templates/core/_manage_base.html:136
-#: pages/templates/pages/manage_overview.html:144
+#: pages/templates/pages/manage_overview.html:168
 msgid "Volunteers"
 msgstr "Bénévoles"
 
 #: core/templates/core/_manage_base.html:158
-#: pages/templates/pages/manage_overview.html:153
+#: pages/templates/pages/manage_overview.html:177
 msgid "Public site"
 msgstr "Site public"
 
 #: core/templates/core/_manage_base.html:178
 #: pages/templates/pages/code_of_conduct.html:50
-#: pages/templates/pages/manage_overview.html:162
+#: pages/templates/pages/manage_overview.html:186
 msgid "Ninjas"
 msgstr "Ninjas"
 
 #: core/templates/core/_manage_base.html:183
 #: events/templates/events/manage/badge_list.html:3
 #: events/templates/events/manage/badge_list.html:4
-#: pages/templates/pages/manage_overview.html:164
+#: pages/templates/pages/manage_overview.html:188
 msgid "Awards"
 msgstr "Distinctions"
 
@@ -9574,20 +9574,20 @@ msgstr "Distinctions"
 #: events/templates/events/manage/badge_assign.html:3
 #: events/templates/events/manage/badge_assign.html:4
 #: events/templates/events/manage/badge_assign_ninja.html:3
-#: pages/templates/pages/manage_overview.html:165
+#: pages/templates/pages/manage_overview.html:189
 msgid "Assign awards"
 msgstr "Attribuer des distinctions"
 
 #: core/templates/core/_manage_base.html:204
 #: dojos/templates/dojos/_admin_base.html:99
-#: pages/templates/pages/manage_overview.html:172
+#: pages/templates/pages/manage_overview.html:196
 msgid "Insights"
 msgstr "Analyses"
 
 #: core/templates/core/_manage_base.html:209
 #: dojos/templates/dojos/_admin_base.html:104
 #: dojos/templates/dojos/dojo_dashboard.html:189
-#: pages/templates/pages/manage_overview.html:174
+#: pages/templates/pages/manage_overview.html:198
 #: reports/templates/reports/dojo/report_detail.html:14
 #: reports/templates/reports/dojo/report_list.html:3
 #: reports/templates/reports/dojo/report_list.html:4
@@ -9598,7 +9598,7 @@ msgid "Reports"
 msgstr "Rapports"
 
 #: core/templates/core/_manage_base.html:224
-#: pages/templates/pages/manage_overview.html:182
+#: pages/templates/pages/manage_overview.html:206
 #: privacy/templates/privacy/manage/privacy.html:3
 #: privacy/templates/privacy/manage/privacy.html:4
 msgid "Privacy"
@@ -9608,7 +9608,7 @@ msgstr "Vie privée"
 #: core/templates/core/_manage_base.html:225
 #: dojos/templates/dojos/dojo_dashboard.html:72
 #: dojos/templates/dojos/manage/dojo_list.html:33
-#: pages/templates/pages/manage_overview.html:43
+#: pages/templates/pages/manage_overview.html:65
 #: privacy/templates/privacy/manage/privacy.html:11
 msgid "Needs attention"
 msgstr "À traiter"
@@ -9616,7 +9616,7 @@ msgstr "À traiter"
 #: core/templates/core/_manage_base.html:258
 #: pages/templates/pages/manage_audit_log.html:3
 #: pages/templates/pages/manage_audit_log.html:4
-#: pages/templates/pages/manage_overview.html:192
+#: pages/templates/pages/manage_overview.html:216
 msgid "Audit log"
 msgstr "Journal d'audit"
 
@@ -9647,7 +9647,7 @@ msgid "Menu"
 msgstr "Menu"
 
 #: core/templates/core/base.html:50
-#: pages/templates/pages/manage_overview.html:208
+#: pages/templates/pages/manage_overview.html:232
 msgid "Help centre"
 msgstr "Centre d'aide"
 
@@ -10129,11 +10129,11 @@ msgid "The access of %(name)s to %(dojo)s has ended."
 msgstr "L'accès de %(name)s à %(dojo)s a pris fin."
 
 #: dojos/models.py:54 dojos/models.py:225
-#: pages/templates/pages/manage_overview.html:64
+#: pages/templates/pages/manage_overview.html:86
 msgid "Dormant"
 msgstr "En pause"
 
-#: dojos/models.py:54 pages/templates/pages/manage_overview.html:65
+#: dojos/models.py:54 pages/templates/pages/manage_overview.html:87
 msgid "Archived"
 msgstr "Archivé"
 
@@ -11435,7 +11435,7 @@ msgstr "Assiduité"
 
 # | msgid "Session"
 #: dojos/templates/dojos/dojo_members.html:39
-#: pages/templates/pages/manage_overview.html:75
+#: pages/templates/pages/manage_overview.html:97
 msgid "Sessions"
 msgstr "Sessions"
 
@@ -11716,7 +11716,7 @@ msgstr "Pas encore de nouvelles."
 
 #: dojos/templates/dojos/manage/dojo_detail.html:28
 #: dojos/templates/dojos/manage/dojo_list.html:53
-#: pages/templates/pages/manage_overview.html:104
+#: pages/templates/pages/manage_overview.html:128
 #: reports/datasets/engagement.py:68
 msgid "Province"
 msgstr "Province"
@@ -14624,7 +14624,7 @@ msgstr "Supprimé"
 msgid "Viewed"
 msgstr "Consulté"
 
-#: pages/organisation_overview.py:156
+#: pages/organisation_overview.py:160
 #, python-format
 msgid "%(count)d active dojo has no champion."
 msgid_plural "%(count)d active dojos have no champion."
@@ -14632,19 +14632,19 @@ msgstr[0] "%(count)d dojo active n'a pas de champion."
 msgstr[1] "%(count)d dojos actifs n'ont pas de champion."
 
 # | msgid "Create a dojo"
-#: pages/organisation_overview.py:157 pages/organisation_overview.py:163
-#: pages/organisation_overview.py:171
+#: pages/organisation_overview.py:161 pages/organisation_overview.py:167
+#: pages/organisation_overview.py:175
 msgid "See the dojos"
 msgstr "Voir les dojos"
 
-#: pages/organisation_overview.py:161
+#: pages/organisation_overview.py:165
 #, python-format
 msgid "%(count)d active dojo has no session planned."
 msgid_plural "%(count)d active dojos have no session planned."
 msgstr[0] "%(count)d dojo actif n'a aucune session prévue."
 msgstr[1] "%(count)d dojos actifs n'ont aucune session prévue."
 
-#: pages/organisation_overview.py:167
+#: pages/organisation_overview.py:171
 #, python-format
 msgid "%(count)d other admin has temporary access to a dojo right now."
 msgid_plural ""
@@ -14655,25 +14655,25 @@ msgstr[1] ""
 "%(count)d autres administrateurs ont en ce moment un accès temporaire à un "
 "dojo."
 
-#: pages/organisation_overview.py:182
+#: pages/organisation_overview.py:186
 #, python-format
 msgid "%(count)d background check is waiting for a review."
 msgid_plural "%(count)d background checks are waiting for a review."
 msgstr[0] "%(count)d extrait attend une vérification."
 msgstr[1] "%(count)d extraits attendent une vérification."
 
-#: pages/organisation_overview.py:186
+#: pages/organisation_overview.py:190
 msgid "Review"
 msgstr "Vérifier"
 
-#: pages/organisation_overview.py:190
+#: pages/organisation_overview.py:194
 #, python-format
 msgid "%(count)d application is waiting for a decision."
 msgid_plural "%(count)d applications are waiting for a decision."
 msgstr[0] "%(count)d candidature attend une décision."
 msgstr[1] "%(count)d candidatures attendent une décision."
 
-#: pages/organisation_overview.py:202
+#: pages/organisation_overview.py:206
 #, python-format
 msgid "%(count)d mail failed to send."
 msgid_plural "%(count)d mails failed to send."
@@ -14681,22 +14681,22 @@ msgstr[0] "%(count)d e-mail n'a pas pu être envoyé."
 msgstr[1] "%(count)d e-mails n'ont pas pu être envoyés."
 
 # | msgid "Create a dojo"
-#: pages/organisation_overview.py:203
+#: pages/organisation_overview.py:207
 msgid "Open the mail queue"
 msgstr "Ouvrir la file d'envoi"
 
-#: pages/organisation_overview.py:214
+#: pages/organisation_overview.py:218
 #, python-format
 msgid "%(count)d chat was reported in the last 30 days."
 msgid_plural "%(count)d chats were reported in the last 30 days."
 msgstr[0] "%(count)d discussion a été signalée ces 30 derniers jours."
 msgstr[1] "%(count)d discussions ont été signalées ces 30 derniers jours."
 
-#: pages/organisation_overview.py:216
+#: pages/organisation_overview.py:220
 msgid "Read them"
 msgstr "Les lire"
 
-#: pages/organisation_overview.py:226
+#: pages/organisation_overview.py:230
 #, python-format
 msgid "%(count)d account can't be deleted until its champion role moves."
 msgid_plural ""
@@ -14708,7 +14708,7 @@ msgstr[1] ""
 "%(count)d comptes ne peuvent être supprimés qu'une fois leur rôle de "
 "champion transmis."
 
-#: pages/organisation_overview.py:230
+#: pages/organisation_overview.py:234
 msgid "Open Privacy"
 msgstr "Ouvrir Vie privée"
 
@@ -15112,7 +15112,7 @@ msgstr "retiré"
 msgid "Nothing in the log matches."
 msgstr "Rien dans le journal ne correspond."
 
-#: pages/templates/pages/manage_overview.html:39
+#: pages/templates/pages/manage_overview.html:61
 #, python-format
 msgid ""
 "CoderDojo Belgium at a glance. The figures are from %(time)s and are updated"
@@ -15121,34 +15121,34 @@ msgstr ""
 "CoderDojo Belgium en un coup d'œil. Les chiffres datent de %(time)s et sont "
 "mis à jour toutes les quelques minutes."
 
-#: pages/templates/pages/manage_overview.html:54
+#: pages/templates/pages/manage_overview.html:76
 msgid "Nothing needs your attention right now."
 msgstr "Rien ne demande votre attention pour le moment."
 
 # | msgid "Find a dojo"
-#: pages/templates/pages/manage_overview.html:62
+#: pages/templates/pages/manage_overview.html:84
 msgid "Active member dojos"
 msgstr "Dojos membres actifs"
 
-#: pages/templates/pages/manage_overview.html:63
+#: pages/templates/pages/manage_overview.html:85
 msgid "Being set up (draft)"
 msgstr "En préparation (brouillon)"
 
-#: pages/templates/pages/manage_overview.html:68
+#: pages/templates/pages/manage_overview.html:90
 #, python-format
 msgid "%(counter)s active dojo without a champion"
 msgid_plural "%(counter)s active dojos without a champion"
 msgstr[0] "%(counter)s dojo actif sans champion"
 msgstr[1] "%(counter)s dojos actifs sans champion"
 
-#: pages/templates/pages/manage_overview.html:69
+#: pages/templates/pages/manage_overview.html:91
 #, python-format
 msgid "%(counter)s active dojo with no session planned"
 msgid_plural "%(counter)s active dojos with no session planned"
 msgstr[0] "%(counter)s dojo actif sans session prévue"
 msgstr[1] "%(counter)s dojos actifs sans session prévue"
 
-#: pages/templates/pages/manage_overview.html:70
+#: pages/templates/pages/manage_overview.html:92
 msgid ""
 "Member dojos: without the organisation's own (CoderDojo Girlz, Coolest "
 "Projects)."
@@ -15156,38 +15156,38 @@ msgstr ""
 "Dojos membres : sans ceux de l'organisation elle-même (CoderDojo Girlz, "
 "Coolest Projects)."
 
-#: pages/templates/pages/manage_overview.html:77
+#: pages/templates/pages/manage_overview.html:99
 #, python-format
 msgid "In the next %(upcoming_days)s days"
 msgstr "Dans les %(upcoming_days)s prochains jours"
 
-#: pages/templates/pages/manage_overview.html:78
+#: pages/templates/pages/manage_overview.html:100
 msgid "Held this year"
 msgstr "Tenues cette année"
 
 # | msgid "Session"
-#: pages/templates/pages/manage_overview.html:79
+#: pages/templates/pages/manage_overview.html:101
 msgid "Places taken this year"
 msgstr "Places prises cette année"
 
-#: pages/templates/pages/manage_overview.html:80
+#: pages/templates/pages/manage_overview.html:102
 msgid "Different ninjas who came this year"
 msgstr "Ninjas différents venus cette année"
 
-#: pages/templates/pages/manage_overview.html:87
+#: pages/templates/pages/manage_overview.html:109
 msgid "Champions and mentors at active dojos"
 msgstr "Champions et mentors des dojos actifs"
 
-#: pages/templates/pages/manage_overview.html:88
+#: pages/templates/pages/manage_overview.html:110
 msgid "Family accounts"
 msgstr "Comptes famille"
 
 # | msgid "View this dojo's sessions"
-#: pages/templates/pages/manage_overview.html:90
+#: pages/templates/pages/manage_overview.html:112
 msgid "How ninjas come to sessions"
 msgstr "Comment les ninjas viennent aux sessions"
 
-#: pages/templates/pages/manage_overview.html:96
+#: pages/templates/pages/manage_overview.html:118
 msgid ""
 "Worked out every night from the last year of sessions, per ninja at their "
 "main dojo."
@@ -15195,29 +15195,76 @@ msgstr ""
 "Calculé chaque nuit à partir des sessions de l'année écoulée, par ninja dans"
 " son dojo principal."
 
-#: pages/templates/pages/manage_overview.html:100
+#: pages/templates/pages/manage_overview.html:122
 msgid "Active dojos per province"
 msgstr "Dojos actifs par province"
 
-#: pages/templates/pages/manage_overview.html:107
+#: pages/templates/pages/manage_overview.html:126
+msgid "Show as a table"
+msgstr "Afficher sous forme de tableau"
+
+#: pages/templates/pages/manage_overview.html:131
 msgid "No province known (Brussels, or an address that wasn't found)"
 msgstr "Province inconnue (Bruxelles, ou une adresse introuvable)"
 
-#: pages/templates/pages/manage_overview.html:112
+#: pages/templates/pages/manage_overview.html:136
 msgid "There are no active dojos yet."
 msgstr "Il n'y a pas encore de dojo actif."
 
-#: pages/templates/pages/manage_overview.html:118
+#: pages/templates/pages/manage_overview.html:142
 msgid "Quick links"
 msgstr "Liens rapides"
 
-#: pages/templates/pages/manage_overview.html:125
+#: pages/templates/pages/manage_overview.html:149
 msgid "Dojos being set up"
 msgstr "Dojos en préparation"
 
-#: pages/templates/pages/manage_overview.html:206
+#: pages/templates/pages/manage_overview.html:230
 msgid "Help"
 msgstr "Aide"
+
+#: pages/templates/pages/partials/_province_map.html:9
+msgid "Map of Belgium: active dojos per province"
+msgstr "Carte de la Belgique : dojos actifs par province"
+
+#: pages/templates/pages/partials/_province_map.html:10
+msgid ""
+"Each province is shaded by its number of active member dojos; each dot is a "
+"dojo. The table below has the same figures."
+msgstr ""
+"Chaque province est colorée selon son nombre de dojos membres actifs ; "
+"chaque point est un dojo. Le tableau ci-dessous reprend les mêmes chiffres."
+
+#: pages/templates/pages/partials/_province_map.html:13
+#, python-format
+msgid "%(name)s: %(counter)s active dojo"
+msgid_plural "%(name)s: %(counter)s active dojos"
+msgstr[0] "%(name)s : %(counter)s dojo actif"
+msgstr[1] "%(name)s : %(counter)s dojos actifs"
+
+#: pages/templates/pages/partials/_province_map.html:20
+msgid "Legend"
+msgstr "Légende"
+
+# | msgid "Find a dojo"
+#: pages/templates/pages/partials/_province_map.html:22
+msgid "No dojo"
+msgstr "Aucun dojo"
+
+#: pages/templates/pages/partials/_province_map.html:24
+msgid "A dojo"
+msgstr "Un dojo"
+
+#: pages/templates/pages/partials/_province_map.html:27
+#, python-format
+msgid "%(counter)s active dojo isn't on the map: its address wasn't found."
+msgid_plural ""
+"%(counter)s active dojos aren't on the map: their address wasn't found."
+msgstr[0] ""
+"%(counter)s dojo actif n'est pas sur la carte : son adresse est introuvable."
+msgstr[1] ""
+"%(counter)s dojos actifs ne sont pas sur la carte : leur adresse est "
+"introuvable."
 
 #: pathways/templates/pathways/partials/_pathway_card.html:17
 #: pathways/templates/pathways/pathway_detail.html:158

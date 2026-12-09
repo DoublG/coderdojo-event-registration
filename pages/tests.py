@@ -1,7 +1,7 @@
 import re
 
 from django.conf import settings
-from django.contrib.gis.geos import MultiPolygon, Polygon
+from django.contrib.gis.geos import MultiPolygon, Point, Polygon
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -734,6 +734,77 @@ class OrganisationOverviewTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("manage_dojo_list"))
         self.assertContains(response, f'href="{reverse("manage_home")}"')
+
+
+class ProvinceMapTests(TestCase):
+    """The overview's map (pages.province_map, DATA_MODEL.md §35): provinces
+    drawn from geo.AdministrativeBoundary and shaded by their active member
+    dojos, a dot per dojo with a location, as SVG on the server."""
+
+    def setUp(self):
+        from geo.models import AdministrativeBoundary
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+        def square(west, south, east, north):
+            return MultiPolygon(Polygon(((west, south), (east, south), (east, north), (west, north), (west, south))))
+
+        AdministrativeBoundary.objects.create(kind="country", name="Belgium", boundary=square(3, 50, 5, 51))
+        self.west = AdministrativeBoundary.objects.create(kind="province", name="West", boundary=square(3, 50, 4, 51))
+        self.east = AdministrativeBoundary.objects.create(kind="province", name="East", boundary=square(4, 50, 5, 51))
+        for i in range(4):
+            make_dojo(f"West {i}", province=self.west, location=Point(3.5, 50.5))
+        make_dojo("Somewhere", location=None)  # active, but its address wasn't found
+        make_dojo("Draft", status=Dojo.DRAFT, province=self.east, location=Point(4.5, 50.5))
+        make_dojo("Ours", kind=Dojo.ORGANISATION, province=self.east, location=Point(4.5, 50.5))
+
+    def _map(self):
+        from pages.organisation_overview import member_dojos
+        from pages.province_map import build
+
+        return build(member_dojos().filter(status=Dojo.ACTIVE))
+
+    def test_the_provinces_are_shaded_by_their_active_member_dojos(self):
+        provinces = {p.name: p for p in self._map().provinces}
+        self.assertEqual((provinces["West"].count, provinces["West"].level), (4, 4))
+        self.assertEqual((provinces["East"].count, provinces["East"].level), (0, 0))  # not the draft, not ours
+        self.assertTrue(provinces["West"].d.startswith("M") and provinces["West"].d.endswith("Z"))
+
+    def test_a_dot_per_active_member_dojo_with_a_location(self):
+        province_map = self._map()
+        self.assertEqual([d.name for d in province_map.dots], ["West 0", "West 1", "West 2", "West 3"])
+        self.assertEqual(province_map.unmapped, 1)
+        dot = province_map.dots[0]
+        self.assertTrue(0 < dot.x < province_map.width / 2 and 0 < dot.y < province_map.height)
+
+    def test_the_projection_keeps_belgium_in_proportion(self):
+        province_map = self._map()
+        self.assertEqual(province_map.width, 600)
+        # 2 degrees of longitude by 1 of latitude at 50.5 degrees: about 1.27 to 1.
+        self.assertAlmostEqual(province_map.width / province_map.height, 1.27, delta=0.05)
+
+    def test_the_legend_steps_follow_the_highest_count(self):
+        legend = [(step.low, step.high) for step in self._map().legend]
+        self.assertEqual(legend, [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)])
+
+    def test_the_overview_draws_the_map(self):
+        from accounts.models import OrganisationRole, User
+
+        admin = User.objects.create(username="admin", email="admin@example.com")
+        OrganisationRole.objects.create(account=admin, role=OrganisationRole.ADMIN)
+        self.client.force_login(admin)
+        response = self.client.get(reverse("manage_home"))
+        self.assertContains(response, '<svg class="pmap__svg"')
+        self.assertContains(response, "West: 4 active dojos")
+        self.assertContains(response, "<title>West 0</title>")
+        self.assertContains(response, "1 active dojo isn't on the map")
+
+    def test_no_boundaries_no_map(self):
+        from geo.models import AdministrativeBoundary
+
+        AdministrativeBoundary.objects.all().delete()
+        self.assertEqual(self._map().provinces, [])
 
 
 class AuditLogPageTests(TestCase):

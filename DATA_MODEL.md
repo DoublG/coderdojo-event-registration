@@ -3283,8 +3283,8 @@ public team page and in the team's chats.
 attention), `pages.manage.manage_home` and `pages/templates/pages/manage_overview.html`, the sidebar's
 *Overview* link (`core/_manage_base.html`) and the *Needs attention* filter on *All dojos*
 (`dojos.manage.ATTENTION_FILTERS`, sharing its querysets with the overview: `member_dojos`,
-`without_champion`, `nothing_planned`). Help page: `docs/source/organisation/dashboard.rst`. Tests:
-`pages.tests.OrganisationOverviewTests`.
+`without_champion`, `nothing_planned`) and the map (`pages/province_map.py`, `pages/partials/_province_map.html`). Help page: `docs/source/organisation/dashboard.rst`. Tests:
+`pages.tests.OrganisationOverviewTests`, `pages.tests.ProvinceMapTests`.
 
 **Why.** `/manage/` opened the first area an account may open (*All dojos* for an admin, background checks
 for a reviewer, the Django admin page for the board): there was no page saying how CoderDojo Belgium is
@@ -3302,6 +3302,16 @@ doing or what's waiting for someone.
   different ninjas who came (`held()`), champions and mentors at active dojos, family accounts, and the
   ninjas per engagement stage (the nightly `NinjaEngagement`). Every role sees them: no figure names
   anyone or shows a group small enough to point at a child.
+- **A map of the provinces** (added the same day): each province shaded by its number of active member
+  dojos (four steps of one blue, checked for colour-blind separation and contrast in both themes; a
+  province without a dojo is neutral grey), a dot per active member dojo with a location (dojo names are
+  public, so they show on hover), the count of those without one under it, and the province table behind
+  *Show as a table*. Drawn on the server as SVG from `geo.AdministrativeBoundary` (simplified to about
+  250 m and projected equirectangularly, cached for a day as reference data): no map tiles, no script,
+  nothing from another site, unlike the OpenLayers maps of the event form and the Django admin. Brussels has no province and
+  shows as the country's outline.
+- **Cards in columns, not a grid** (CSS `columns`): the cards differ in height, so a grid row left gaps
+  beside the shorter ones.
 - **Cached for 5 minutes and never cleared** (`core.caching.cached`, key `pages:organisation_overview`):
   they span every dojo, so clearing on every save would empty the cache all day; the page says when they
   were worked out.

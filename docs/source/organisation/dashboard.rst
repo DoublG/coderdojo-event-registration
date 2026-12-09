@@ -29,8 +29,10 @@ The dashboard opens on the **Overview**, for every role:
 - CoderDojo Belgium in figures: the active member dojos (without the
   organisation's own) and how many are being set up, dormant or archived;
   sessions in the next 30 days and this year; champions and mentors, family
-  accounts and how often ninjas come; active dojos per province. They're
-  counts only, never names, and at most a few minutes old.
+  accounts and how often ninjas come; active dojos per province, on a map
+  of Belgium with a dot per dojo (hover over a province or a dot to see its
+  name; **Show as a table** gives the same figures as a table). They're
+  counts only, never children's names, and at most a few minutes old.
 - **Quick links** to the pages your role opens.
 
 The sidebar has these sections:

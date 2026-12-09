@@ -10,20 +10,42 @@
   .org h3 { margin: 0 0 var(--space-2); }
   .org p { margin: 0; }
   .org .muted { color: var(--ink-muted); }
-  .org__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
-  .org__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-  @container (max-width: 900px) { .org__links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container (max-width: 600px) { .org__grid, .org__links { grid-template-columns: minmax(0, 1fr); } }
+  /* Columns, not a grid: cards of different heights stack without gaps beside the shorter ones. */
+  .org__columns { columns: 2 22rem; column-gap: var(--space-5); }
+  .org__links { columns: 3 14rem; column-gap: var(--space-4); }
+  .org__columns > .cd-card, .org__links > .cd-card { break-inside: avoid; margin: 0 0 var(--space-5); display: block; }
+  .org__links > .cd-card { margin-bottom: var(--space-4); }
   .org__figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
   .org__figures div { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
   .org__figures dd { margin: 0; }
-  .org__notes { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+  .org .org__notes { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
   .org__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
   .org__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
   .org__item p { flex: 1 1 16rem; }
   .org__links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
   .org__links a { display: inline-block; min-height: 24px; }
   .org .org__table { width: 100%; min-width: 0; }
+  .org__table-toggle { margin-top: var(--space-3); }
+  .org__table-toggle summary { cursor: pointer; min-height: 24px; }
+  .org__table-toggle table { margin-top: var(--space-2); }
+  /* The map (pages/partials/_province_map.html): one blue ramp, light to dark (dark theme: dark to light), "no dojo" neutral. */
+  .pmap { margin: 0; --pmap-l0: #cfd4da; --pmap-l1: #6aabf1; --pmap-l2: #2370cd; --pmap-l3: #0f4a96; --pmap-l4: #0b2d5c; }
+  [data-theme="dark"] .pmap { --pmap-l0: #3d4652; --pmap-l1: #1757ac; --pmap-l2: #257de0; --pmap-l3: #6aabf1; --pmap-l4: #b6d5f8; }
+  .pmap__svg { display: block; width: 100%; height: auto; }
+  .pmap__country { fill: var(--surface-sunken); stroke: var(--border-strong); stroke-width: 1; }
+  .pmap__province { stroke: var(--surface-raised); stroke-width: 2; stroke-linejoin: round; }
+  .pmap__province:hover { stroke: var(--ink); }
+  .pmap__l0 { fill: var(--pmap-l0); background: var(--pmap-l0); }
+  .pmap__l1 { fill: var(--pmap-l1); background: var(--pmap-l1); }
+  .pmap__l2 { fill: var(--pmap-l2); background: var(--pmap-l2); }
+  .pmap__l3 { fill: var(--pmap-l3); background: var(--pmap-l3); }
+  .pmap__l4 { fill: var(--pmap-l4); background: var(--pmap-l4); }
+  .pmap__dot { fill: var(--primary); stroke: var(--surface-raised); stroke-width: 1.5; }
+  .pmap__dot:hover { r: 8; }
+  .pmap__legend { list-style: none; margin: var(--space-3) 0 var(--space-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); color: var(--ink-muted); }
+  .pmap__legend li { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .pmap__swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border-strong); }
+  .pmap__swatch--dot { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--primary); }
 </style>
 {% endblock %}
 
@@ -55,7 +77,7 @@ never a person, a few minutes old at most) and quick links to the areas the acco
     {% endif %}
   </section>
 
-  <div class="org__grid">
+  <div class="org__columns">
     <section class="cd-card" aria-labelledby="org-dojos">
       <h2 class="heading-sm" id="org-dojos">{% translate "Dojos" %}</h2>
       <dl class="org__figures">
@@ -99,6 +121,9 @@ never a person, a few minutes old at most) and quick links to the areas the acco
     <section class="cd-card" aria-labelledby="org-provinces">
       <h2 class="heading-sm" id="org-provinces">{% translate "Active dojos per province" %}</h2>
       {% if figures.active_dojos %}
+        {% if figures.map.provinces %}{% include "pages/partials/_province_map.html" with map=figures.map %}{% endif %}
+        <details class="org__table-toggle"{% if not figures.map.provinces %} open{% endif %}>
+          <summary class="label">{% translate "Show as a table" %}</summary>
           <table class="cd-table cd-table--zebra org__table">
             <thead><tr><th class="label" scope="col">{% translate "Province" %}</th><th class="label" scope="col">{% translate "Dojos" %}</th></tr></thead>
             <tbody>
@@ -106,6 +131,7 @@ never a person, a few minutes old at most) and quick links to the areas the acco
               {% if figures.without_province %}<tr><td class="body-sm muted">{% translate "No province known (Brussels, or an address that wasn't found)" %}</td><td class="body-sm">{{ figures.without_province }}</td></tr>{% endif %}
             </tbody>
           </table>
+        </details>
       {% else %}
         <p class="body-sm muted">{% translate "There are no active dojos yet." %}</p>
       {% endif %}
