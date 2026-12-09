@@ -76,8 +76,9 @@ INTRO = {
     ),
     "organisation": (
         "Beheerder bij de organisatie",
-        "De medewerkers en het bestuur van CoderDojo België. Het organisatiedashboard omvat communicatie, de publieke site, badges, privacyverzoeken, mensen en beveiliging; de Django-admin is alleen voor technische ingrepen, op aanvraag.",
+        "De medewerkers en het bestuur van CoderDojo België. Het organisatiedashboard omvat de dojo's en hun teams, communicatie, de publieke site, badges, privacyverzoeken, mensen en beveiliging; de Django-admin is alleen voor technische ingrepen, op aanvraag.",
         [
+            "Elke dojo en zijn team, tijdelijke toegang tot het beheer van een dojo",
             "E-mailcampagnes, segmenten, trajecten en sjablonen",
             "De e-mailwachtrij opvolgen",
             "Uitgelichte evenementen, sponsors en badges",
@@ -354,9 +355,17 @@ STEPS = {
         ),
     },
     "organisation": {
+        "dojos": (
+            "Alle dojo's",
+            "Inloggen (in twee stappen) brengt je naar het organisatiedashboard, bij elke dojo: zijn status, provincie, champion, grootte van het team en volgende sessie, te zoeken op een dojo of een teamlid. De zijbalk groepeert de pagina's per domein (Dojo's, Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz).",
+        ),
+        "dojo": (
+            "Eén dojo",
+            "Wie in het team zit, met hun contactgegevens en uittreksels, en tijdelijke toegang tot het beheer van de dojo: 12 uur, met een reden en je wachtwoord, alleen met een geldig uittreksel. De champion en de andere beheerders krijgen een melding.",
+        ),
         "campaigns": (
             "Campagnes",
-            "Inloggen (in twee stappen) brengt je naar het organisatiedashboard. De zijbalk groepeert de pagina's per domein (Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz). Campagnes zijn eenmalige mailings, met hun resultaten (in de wachtrij, verstuurd, teruggekomen, tegengehouden).",
+            "Eenmalige mailings naar een segment, met hun resultaten (in de wachtrij, verstuurd, teruggekomen, tegengehouden).",
         ),
         "campaign": (
             "Een campagne",

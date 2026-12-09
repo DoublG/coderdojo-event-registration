@@ -13,6 +13,7 @@ from accounts.sign_in import meets_requirement
 
 # Where each organisation area opens (accounts.organisation.Area).
 AREA_LANDINGS = {
+    Area.DOJOS: "manage_dojo_list",
     Area.COMMUNICATION: "manage_campaign_list",
     Area.VOLUNTEERS: "manage_check_list",
     Area.PUBLIC_SITE: "manage_promotion_list",
@@ -27,8 +28,8 @@ AREA_LANDINGS = {
 
 @login_required
 def manage_home(request):
-    """The first organisation area the account may open (campaigns for an
-    organisation admin, background checks for a reviewer), else the first
+    """The first organisation area the account may open (the Dojos
+    overview for an organisation admin, background checks for a reviewer), else the first
     dojo it manages; a 404 for anyone with neither (same
     no-leak reasoning as dojos.access), or whose login is below the
     organisation's sign-in policy."""

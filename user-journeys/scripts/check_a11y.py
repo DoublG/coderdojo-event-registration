@@ -87,6 +87,8 @@ PERSONAS = {
         "/manage/applications/348/",
     ],
     "org-priya-nair": [
+        "/manage/dojos/",
+        "/manage/dojos/51/",
         "/manage/campaigns/",
         "/manage/campaigns/2/",
         "/manage/campaigns/2/recipients/",

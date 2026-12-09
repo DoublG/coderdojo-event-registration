@@ -1831,7 +1831,10 @@ contexts you can manage.
   `managing_membership` already return nothing without a valid check). With
   a check and a place on the organisation dojo's team it shows up; when the
   check lapses it disappears again by itself. Promoting an event needs no
-  check: the Promotions page shows no children's data.
+  check: the Promotions page shows no children's data. (Since §34 an
+  organisation admin *with* a valid check can also open one dojo's admin
+  area for 12 hours without joining its team: temporary access, never
+  without a check.)
 - **Promoting stays an organisation action (decided).** Only the
   organisation `admin` role creates promotions; dojo teams don't promote
   their own sessions for now (the model would allow it later).
@@ -3219,3 +3222,57 @@ address look like a normal sign-up. Neither project cleans up never-activated ac
   address is as unproven as before, and the data export still matches rows by it. Accounts the site makes
   (seeders, a guardian's login for a child, which is mailed its own link) never wait. Enumeration at
   sign-up stays as it was (*An account already exists with this email*).
+
+## 34. The organisation's Dojos pages and temporary access to a dojo (built)
+
+**Built** on 9 December 2026. The code: `dojos/manage.py` (the pages), `dojos/temporary_access.py` (the
+rules), `dojos.DojoAccessGrant`, `dojos.access` (the `ORGANISATION` role, `TEAM_ONLY_CAPABILITIES`, the
+fallback in `require_dojo_access`), `dojos.tasks.close_dojo_access` (every 5 minutes), the area
+`accounts.organisation.Area.DOJOS` (`accounts.manage_dojos`, the `admin` role), the switcher's *Temporary
+access* group (`accounts.manage_nav`, `accounts.navigation`) and the note at the top of the dojo's admin
+area (`dojos/_admin_base.html`). Help page: `docs/source/organisation/dojos.rst`. Tests:
+`dojos.tests.OrganisationDojoPagesTests`.
+
+**Why.** The organisation had no page listing its dojos and who runs them: that was the Django admin,
+asked for 12 hours at a time (§23). And when a champion needed help, or a dojo lost its champion, nobody
+at the organisation could see the dojo's admin area without joining its team, which also put them on the
+public team page and in the team's chats.
+
+**Decisions** (9 December 2026).
+- **A Dojos area** for the `admin` role (`accounts.manage_dojos`, grantable by hand like any area), first
+  in the sidebar: `/manage/` opens on *All dojos* for an admin. *All dojos* lists every dojo, drafts,
+  dormant, archived and organisation dojos included, with its status, province, champion (or *No
+  champion*), the number of champions and mentors and the next session (drafts included); searchable by
+  the dojo's name or place or a team member's name or address, filterable by status. A page per dojo
+  shows its details and its team: active members (champion, mentors, youth mentors) with each adult's
+  email address, phone number and background check, open join requests and former members. **Never
+  children's details** on these pages.
+- **Temporary access, 12 hours, with a reason and the password** (`DojoAccessForm`, a
+  `ConfirmIdentityForm`), modelled on the Django admin's grant (§23): a `DojoAccessGrant` per ask, ended
+  by its holder (*Ended early*), another admin (*Ended by an organisation admin*), time (*Expired*) or the
+  holder losing the area or the background check (*No longer allowed*). `require_dojo_access` checks the
+  grant, the area and the check on **every request**, so access stops at the minute; the beat job records
+  the end. Losing every organisation role ends the grants at once (`sync_organisation_access`).
+- **A valid background check is needed**, like every champion and mentor: the admin area shows
+  children's details. This keeps §20's rule ("no background check, no dojos"): without a check the Dojos
+  pages still work, but there's no form, and a grant made by hand lets nobody in.
+- **The champion's capabilities**, including the children's health notes (`VIEW_HEALTH_NOTES`; the
+  family forms and the help pages say so), the dojo's lifecycle, its API clients, its mail and the shared
+  reports, **minus what needs a place on the team** (`TEAM_ONLY_CAPABILITIES`): awarding belts and badges
+  (`events.awards` records the awarding membership; the organisation has *Assign awards*) and the dojo's
+  chats (`conversations.access` reads the membership; the organisation has the *Chat log*). Also
+  unavailable without a membership: leaving the team, handing over the champion role, promoting a youth
+  mentor (`promoted_by` is a membership) and a session's *Your part* (putting yourself on its team).
+  `DojoAccess.membership` is then None and `DojoAccess.on_team` False; its role is `ORGANISATION`
+  (*Organisation, temporary access* in the sidebar), never a membership role.
+- **Who's told:** the dojo's champion (a notification in the dojo's bell, with the reason) and the other
+  organisation admins (the organisation's bell). The reason is cut to 120 characters in a notification
+  (`Notification.text` holds 300); the full reason is on the dojo's page. Every grant is in the audit log
+  (`core.audit.RECORDED`), and the dojo's page lists who had access before.
+- **No new navigation rule:** a dojo with open temporary access is a group of its own in the switcher
+  (*Temporary access*), next to *Your dojos*; it isn't one of `accessible_dojos`, so nothing that lists a
+  team's dojos (the post-login landing, the nav's *Manage* link) changes. The notification bell's live
+  socket stays closed for a temporary visitor (the consumer asks `dojo_role`, a membership): the bell
+  shows on page load only.
+- **Privacy:** `DojoAccessGrant` is classified like `AdminAccessGrant` (retention `admin_access`, with the
+  audit log), with the account as its subject.

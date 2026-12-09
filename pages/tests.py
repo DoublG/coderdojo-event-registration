@@ -443,7 +443,7 @@ class ManagementAreaTests(TestCase):
         from accounts.models import User
 
         self.client.force_login(self.staff)
-        self.assertRedirects(self.client.get(reverse("manage_home")), reverse("manage_campaign_list"))
+        self.assertRedirects(self.client.get(reverse("manage_home")), reverse("manage_dojo_list"))
         self.client.force_login(User.objects.get(username="ghentchamp"))
         self.assertRedirects(self.client.get(reverse("manage_home")), self._dashboard(self.ghent))
 
@@ -570,6 +570,7 @@ class OrganisationAreaTests(TestCase):
         self.assertEqual(
             areas_of(admin),
             [
+                Area.DOJOS,
                 Area.COMMUNICATION,
                 Area.PUBLIC_SITE,
                 Area.NINJAS,

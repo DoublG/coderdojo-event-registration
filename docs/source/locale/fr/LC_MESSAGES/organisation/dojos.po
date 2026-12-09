@@ -1,0 +1,234 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 07:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/organisation/dojos.rst:2
+msgid "Dojos"
+msgstr "Dojos"
+
+#: ../../source/organisation/dojos.rst:4
+msgid ""
+"The **Dojos** pages give the organisation's admins an overview of every "
+"dojo and of who is on its team, and a way to open a dojo's admin area for"
+" a few hours to help its team."
+msgstr ""
+"Les pages **Dojos** donnent aux administrateurs de l'organisation une vue"
+" d'ensemble de chaque dojo et de qui fait partie de son équipe, ainsi "
+"qu'un moyen d'ouvrir l'administration d'un dojo pendant quelques heures "
+"pour aider son équipe."
+
+#: ../../source/organisation/dojos.rst:9
+msgid "All dojos"
+msgstr "Tous les dojos"
+
+#: ../../source/organisation/dojos.rst:11
+msgid ""
+"On the organisation dashboard, choose **All dojos** (under **Dojos** in "
+"the sidebar; it's also where the dashboard opens for an admin). The list "
+"shows every dojo, also the drafts, the dormant and archived ones and the "
+"organisation's own (for CoderDojo Girlz and Coolest Projects), with:"
+msgstr ""
+"Sur le tableau de bord de l'organisation, choisissez **Tous les dojos** "
+"(sous **Dojos** dans la barre latérale ; c'est aussi là que le tableau de"
+" bord s'ouvre pour un administrateur). La liste montre tous les dojos, y "
+"compris les brouillons, les dojos en veille et archivés, et ceux de "
+"l'organisation (pour CoderDojo Girlz et Coolest Projects), avec :"
+
+#: ../../source/organisation/dojos.rst:16
+msgid "its **status** (draft, active, dormant or archived) and **province**;"
+msgstr ""
+"son **statut** (brouillon, actif, en veille ou archivé) et sa "
+"**province** ;"
+
+#: ../../source/organisation/dojos.rst:17
+msgid "its **champion**, or **No champion** when nobody holds the role;"
+msgstr "son **champion**, ou **Pas de champion** quand personne n'a ce rôle ;"
+
+#: ../../source/organisation/dojos.rst:18
+msgid "how many people run it (**Champion and mentors**);"
+msgstr "combien de personnes l'animent (**Champion et mentors**) ;"
+
+#: ../../source/organisation/dojos.rst:19
+msgid "the date of its **next session**, drafts included."
+msgstr "la date de sa **prochaine séance**, brouillons compris."
+
+#: ../../source/organisation/dojos.rst:21
+msgid ""
+"Search by the dojo's name or place, or by a team member's name or email "
+"address, and narrow the list by status."
+msgstr ""
+"Cherchez par le nom ou le lieu du dojo, ou par le nom ou l'adresse e-mail"
+" d'un membre de l'équipe, et limitez la liste à un statut."
+
+#: ../../source/organisation/dojos.rst:25
+msgid "One dojo"
+msgstr "Un dojo"
+
+#: ../../source/organisation/dojos.rst:27
+msgid "Click a dojo to see:"
+msgstr "Cliquez sur un dojo pour voir :"
+
+#: ../../source/organisation/dojos.rst:29
+msgid ""
+"**The dojo**: its address, contact details, next session and how many "
+"sessions it held this year, and a link to its public page."
+msgstr ""
+"**Le dojo** : son adresse, ses coordonnées, sa prochaine séance et le "
+"nombre de séances tenues cette année, et un lien vers sa page publique."
+
+#: ../../source/organisation/dojos.rst:31
+msgid ""
+"**Team**: everyone on the team, champion first, then mentors and youth "
+"mentors, with each adult's email address and phone number, until when "
+"their background check is valid and since when they're on the team. A "
+"champion or mentor whose check is no longer valid can't open the dojo's "
+"admin area until a new one is approved."
+msgstr ""
+"**Équipe** : tous les membres de l'équipe, d'abord le champion, puis les "
+"mentors et les jeunes mentors, avec l'adresse e-mail et le numéro de "
+"téléphone de chaque adulte, la date jusqu'à laquelle son extrait de "
+"casier judiciaire est valable et depuis quand il fait partie de l'équipe."
+" Un champion ou un mentor dont l'extrait n'est plus valable ne peut pas "
+"ouvrir l'administration du dojo tant qu'un nouvel extrait n'est pas "
+"approuvé."
+
+#: ../../source/organisation/dojos.rst:36
+msgid "Who **asked to join** and is still waiting, and **former team members**."
+msgstr ""
+"Qui **a demandé à rejoindre l'équipe** et attend encore, et les **anciens"
+" membres de l'équipe**."
+
+#: ../../source/organisation/dojos.rst:38
+msgid ""
+"Children's details never show here: those stay in the dojo's own admin "
+"area."
+msgstr ""
+"Les données des enfants n'apparaissent jamais ici : elles restent dans "
+"l'administration du dojo."
+
+#: ../../source/organisation/dojos.rst:42
+msgid "Temporary access to a dojo's admin area"
+msgstr "Accès temporaire à l'administration d'un dojo"
+
+#: ../../source/organisation/dojos.rst:44
+msgid ""
+"Sometimes the organisation needs to see a dojo the way its team does: to "
+"help a new champion set up a first session, to look into a complaint, or "
+"to step in when a champion has left. You can then open the dojo's admin "
+"area for 12 hours, without joining its team."
+msgstr ""
+"Parfois, l'organisation doit voir un dojo comme son équipe le voit : pour"
+" aider un nouveau champion à préparer une première séance, pour examiner "
+"une plainte, ou pour prendre le relais quand un champion est parti. Vous "
+"pouvez alors ouvrir l'administration du dojo pendant 12 heures, sans "
+"rejoindre son équipe."
+
+#: ../../source/organisation/dojos.rst:49
+msgid ""
+"On the dojo's page, under **Temporary access to the admin area**, say why"
+" you need it, for example \"help the champion set up a session\", enter "
+"your password and choose **Ask for access**. You land on the dojo's "
+"dashboard."
+msgstr ""
+"Sur la page du dojo, sous **Accès temporaire à l'administration**, dites "
+"pourquoi vous en avez besoin, par exemple « aider le champion à préparer "
+"une séance », saisissez votre mot de passe et choisissez **Demander "
+"l'accès**. Vous arrivez sur le tableau de bord du dojo."
+
+#: ../../source/organisation/dojos.rst:53
+msgid "What you need"
+msgstr "Ce qu'il vous faut"
+
+#: ../../source/organisation/dojos.rst:54
+msgid ""
+"The Dojos area (the admin role) and a **valid background check**, like "
+"every champion and mentor: the admin area shows children's details. "
+"Without one, the page tells you so and there's no form."
+msgstr ""
+"La partie Dojos (le rôle administrateur) et un **extrait de casier "
+"judiciaire valable**, comme chaque champion et mentor : l'administration "
+"montre des données d'enfants. Sans extrait, la page vous le dit et il n'y"
+" a pas de formulaire."
+
+#: ../../source/organisation/dojos.rst:58
+msgid "What you can do"
+msgstr "Ce que vous pouvez faire"
+
+#: ../../source/organisation/dojos.rst:59
+msgid ""
+"Everything the dojo's champion can, including the children's allergies "
+"and notes on a session's attendance list, except what needs a place on "
+"the team: awarding belts and badges (the organisation gives its own "
+"awards, see :doc:`awards`), the dojo's chats (read them in the Chat log, "
+"see :doc:`reported-chats`), putting yourself on a session's team, leaving"
+" the team or handing over the champion role."
+msgstr ""
+"Tout ce que le champion du dojo peut faire, y compris les allergies et "
+"remarques des enfants sur la liste de présence d'une séance, sauf ce qui "
+"demande une place dans l'équipe : attribuer des ceintures et des badges "
+"(l'organisation attribue ses propres récompenses, voir :doc:`awards`), "
+"les discussions du dojo (lisez-les dans le journal des discussions, voir "
+":doc:`reported-chats`), vous inscrire dans l'équipe d'une séance, quitter"
+" l'équipe ou transmettre le rôle de champion."
+
+#: ../../source/organisation/dojos.rst:66
+msgid "Who sees it"
+msgstr "Qui le voit"
+
+#: ../../source/organisation/dojos.rst:67
+msgid ""
+"The dojo's champion and the other organisation admins get a notification "
+"with your reason. Every request and its end are in the audit log (see "
+":doc:`audit-log`), and the dojo's page lists who had access before."
+msgstr ""
+"Le champion du dojo et les autres administrateurs de l'organisation "
+"reçoivent une notification avec votre raison. Chaque demande et sa fin "
+"figurent dans le journal d'audit (voir :doc:`audit-log`), et la page du "
+"dojo indique qui y a eu accès auparavant."
+
+#: ../../source/organisation/dojos.rst:72
+msgid ""
+"While you have access, a note at the top of every page of the dojo's "
+"admin area says so, until when, with **Back to the organisation** and "
+"**End access now**. The dojo also shows up in the switcher at the top of "
+"the sidebar, under **Temporary access**. After 12 hours your access "
+"closes by itself; to continue later, ask again, with a new reason."
+msgstr ""
+"Tant que vous avez accès, une note en haut de chaque page de "
+"l'administration du dojo l'indique, avec l'heure de fin, **Retour à "
+"l'organisation** et **Terminer l'accès maintenant**. Le dojo apparaît "
+"aussi dans le sélecteur en haut de la barre latérale, sous **Accès "
+"temporaire**. Après 12 heures, votre accès se ferme de lui-même ; pour "
+"continuer plus tard, redemandez-le, avec une nouvelle raison."
+
+#: ../../source/organisation/dojos.rst:78
+msgid ""
+"Another admin's access shows on the dojo's page under **Others with "
+"access now**, where you can end it with **End it**. Access also ends by "
+"itself when someone loses the admin role or their background check runs "
+"out."
+msgstr ""
+"L'accès d'un autre administrateur apparaît sur la page du dojo sous "
+"**Autres personnes ayant accès en ce moment**, où vous pouvez y mettre "
+"fin avec **Y mettre fin**. L'accès prend aussi fin de lui-même quand "
+"quelqu'un perd le rôle d'administrateur ou que son extrait de casier "
+"judiciaire expire."
+

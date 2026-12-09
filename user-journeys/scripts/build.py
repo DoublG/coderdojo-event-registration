@@ -101,8 +101,9 @@ INTRO = {
     ),
     "organisation": (
         "Organisation admin",
-        "CoderDojo Belgium's own staff and board. The organisation dashboard covers communication, the public site, awards, privacy requests, people and security; the Django admin is only for technical fixes, on request.",
+        "CoderDojo Belgium's own staff and board. The organisation dashboard covers the dojos and their teams, communication, the public site, awards, privacy requests, people and security; the Django admin is only for technical fixes, on request.",
         [
+            "Every dojo and its team, temporary access to a dojo's admin area",
             "Mail campaigns, segments, journeys and templates",
             "Watch the mail queue",
             "Promotions, sponsors and awards",

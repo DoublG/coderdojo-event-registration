@@ -47,6 +47,8 @@ class AccountNavigation:
     organisation_roles: frozenset[str] = frozenset()  # OrganisationRole roles
     areas: list[str] = field(default_factory=list)  # accounts.organisation.Area values, in the sidebar's order
     dojos: "list[Dojo]" = field(default_factory=list)  # every dojo it manages (dojos.access.accessible_dojos), by name
+    # Dojos it has open temporary access to (dojos.temporary_access, §34), by name.
+    temporary_dojos: "list[Dojo]" = field(default_factory=list)
 
     @property
     def admin_dojo(self) -> "Dojo | None":
@@ -61,6 +63,7 @@ def build(user: "User | AnonymousUser") -> AccountNavigation:
     """AccountNavigation for `user`, from the database."""
     from applications.services import is_approved_champion, is_approved_mentor
     from dojos.access import accessible_dojos
+    from dojos.temporary_access import temporary_dojos
 
     from .organisation import areas_of
 
@@ -73,6 +76,7 @@ def build(user: "User | AnonymousUser") -> AccountNavigation:
         organisation_roles=frozenset(user.organisation_roles.values_list("role", flat=True)),
         areas=areas_of(user),
         dojos=list(accessible_dojos(user)),
+        temporary_dojos=list(temporary_dojos(user).exclude(pk__in=[d.pk for d in accessible_dojos(user)])),
     )
 
 

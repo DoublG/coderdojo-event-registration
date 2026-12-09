@@ -1,9 +1,9 @@
 The organisation dashboard
 ==========================
 
-The organisation dashboard is where CoderDojo Belgium's own team runs mail to
-families and volunteers, chooses which events the public site features, and
-handles privacy requests. Everyone with a role in the organisation finds
+The organisation dashboard is where CoderDojo Belgium's own team keeps an
+eye on every dojo, runs mail to families and volunteers, chooses which
+events the public site features, and handles privacy requests. Everyone with a role in the organisation finds
 it under **Manage** in the account menu, and sees the parts their role opens
 (see :doc:`people`): the **admin** role everything except background checks,
 the **background-check reviewer** role only those (see :doc:`volunteers`),
@@ -16,10 +16,15 @@ Girlz, Coolest Projects, ...) are listed there under **Organisation
 events**, and under the same name in the sidebar. They're only there for
 people on the **CoderDojo Belgium** dojo's team, which needs a valid
 background check (see :doc:`promotions`). Without one you see the
-organisation's sections only.
+organisation's sections only. A dojo you opened with temporary access
+(see :doc:`dojos`) is listed there under **Temporary access** while it
+lasts.
 
 The sidebar has these sections:
 
+- **All dojos** (under **Dojos**): every dojo with its status, champion
+  and team, and temporary access to a dojo's admin area to help its team
+  (see :doc:`dojos`). An admin's dashboard opens here.
 - **Campaigns**: one mailing to a group of people, now or at a set time (see
   :doc:`campaigns`).
 - **Journeys**: mailings that run by themselves every day, for example to
