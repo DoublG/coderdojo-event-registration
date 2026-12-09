@@ -1,0 +1,212 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}{% load tz %}{% load manage_nav %}{% load help_centre %}
+{% block manage_page_title %}{% translate "Overview" %}{% endblock %}
+{% block manage_heading %}{% translate "Overview" %}{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .org { display: flex; flex-direction: column; gap: var(--space-5); container-type: inline-size; }
+  .org h2 { margin: 0 0 var(--space-3); }
+  .org h3 { margin: 0 0 var(--space-2); }
+  .org p { margin: 0; }
+  .org .muted { color: var(--ink-muted); }
+  .org__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+  .org__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  @container (max-width: 900px) { .org__links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (max-width: 600px) { .org__grid, .org__links { grid-template-columns: minmax(0, 1fr); } }
+  .org__figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+  .org__figures div { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
+  .org__figures dd { margin: 0; }
+  .org__notes { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+  .org__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .org__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .org__item p { flex: 1 1 16rem; }
+  .org__links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .org__links a { display: inline-block; min-height: 24px; }
+  .org .org__table { width: 100%; min-width: 0; }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+{% comment %}
+The organisation's overview (pages.manage.manage_home, pages.organisation_overview, DATA_MODEL.md §35):
+what needs attention (only in the areas the account opens), CoderDojo Belgium in figures (counts only,
+never a person, a few minutes old at most) and quick links to the areas the account opens.
+{% endcomment %}
+{% manage_contexts as contexts %}
+<div class="org">
+  {% timezone "Europe/Brussels" %}
+  <p class="body-sm muted">{% blocktranslate with time=figures.built_at|time:"H:i" %}CoderDojo Belgium at a glance. The figures are from {{ time }} and are updated every few minutes.{% endblocktranslate %}</p>
+  {% endtimezone %}
+
+  <section class="cd-card" aria-labelledby="org-attention">
+    <h2 class="heading-sm" id="org-attention">{% translate "Needs attention" %}</h2>
+    {% if attention %}
+      <ul class="org__list">
+        {% for item in attention %}
+          <li class="org__item">
+            <p class="body">{{ item.text }}</p>
+            <a class="cd-btn cd-btn--secondary label" href="{{ item.url }}">{{ item.action }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="body muted">{% translate "Nothing needs your attention right now." %}</p>
+    {% endif %}
+  </section>
+
+  <div class="org__grid">
+    <section class="cd-card" aria-labelledby="org-dojos">
+      <h2 class="heading-sm" id="org-dojos">{% translate "Dojos" %}</h2>
+      <dl class="org__figures">
+        <div><dt class="caption muted">{% translate "Active member dojos" %}</dt><dd class="heading-md">{{ figures.active_dojos }}</dd></div>
+        <div><dt class="caption muted">{% translate "Being set up (draft)" %}</dt><dd class="heading-md">{{ figures.draft_dojos }}</dd></div>
+        <div><dt class="caption muted">{% translate "Dormant" %}</dt><dd class="heading-md">{{ figures.dormant_dojos }}</dd></div>
+        <div><dt class="caption muted">{% translate "Archived" %}</dt><dd class="heading-md">{{ figures.archived_dojos }}</dd></div>
+      </dl>
+      <div class="org__notes">
+        <p class="body-sm">{% blocktranslate count counter=figures.active_without_champion %}{{ counter }} active dojo without a champion{% plural %}{{ counter }} active dojos without a champion{% endblocktranslate %}</p>
+        <p class="body-sm">{% blocktranslate count counter=figures.active_nothing_planned %}{{ counter }} active dojo with no session planned{% plural %}{{ counter }} active dojos with no session planned{% endblocktranslate %}</p>
+        <p class="caption muted">{% translate "Member dojos: without the organisation's own (CoderDojo Girlz, Coolest Projects)." %}</p>
+      </div>
+    </section>
+
+    <section class="cd-card" aria-labelledby="org-sessions">
+      <h2 class="heading-sm" id="org-sessions">{% translate "Sessions" %}</h2>
+      <dl class="org__figures">
+        <div><dt class="caption muted">{% blocktranslate %}In the next {{ upcoming_days }} days{% endblocktranslate %}</dt><dd class="heading-md">{{ figures.sessions_upcoming }}</dd></div>
+        <div><dt class="caption muted">{% translate "Held this year" %}</dt><dd class="heading-md">{{ figures.sessions_held_this_year }}</dd></div>
+        <div><dt class="caption muted">{% translate "Places taken this year" %}</dt><dd class="heading-md">{{ figures.places_this_year }}</dd></div>
+        <div><dt class="caption muted">{% translate "Different ninjas who came this year" %}</dt><dd class="heading-md">{{ figures.ninjas_this_year }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="cd-card" aria-labelledby="org-people">
+      <h2 class="heading-sm" id="org-people">{% translate "People" %}</h2>
+      <dl class="org__figures">
+        <div><dt class="caption muted">{% translate "Champions and mentors at active dojos" %}</dt><dd class="heading-md">{{ figures.team_members }}</dd></div>
+        <div><dt class="caption muted">{% translate "Family accounts" %}</dt><dd class="heading-md">{{ figures.families }}</dd></div>
+      </dl>
+      <h3 class="label" style="margin-top: var(--space-4);">{% translate "How ninjas come to sessions" %}</h3>
+      <dl class="org__figures">
+        {% for label, count in figures.stage_rows %}
+          <div><dt class="caption muted">{{ label }}</dt><dd class="heading-sm">{{ count }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="caption muted org__notes">{% translate "Worked out every night from the last year of sessions, per ninja at their main dojo." %}</p>
+    </section>
+
+    <section class="cd-card" aria-labelledby="org-provinces">
+      <h2 class="heading-sm" id="org-provinces">{% translate "Active dojos per province" %}</h2>
+      {% if figures.active_dojos %}
+          <table class="cd-table cd-table--zebra org__table">
+            <thead><tr><th class="label" scope="col">{% translate "Province" %}</th><th class="label" scope="col">{% translate "Dojos" %}</th></tr></thead>
+            <tbody>
+              {% for name, count in figures.provinces %}<tr><td class="body-sm">{{ name }}</td><td class="body-sm">{{ count }}</td></tr>{% endfor %}
+              {% if figures.without_province %}<tr><td class="body-sm muted">{% translate "No province known (Brussels, or an address that wasn't found)" %}</td><td class="body-sm">{{ figures.without_province }}</td></tr>{% endif %}
+            </tbody>
+          </table>
+      {% else %}
+        <p class="body-sm muted">{% translate "There are no active dojos yet." %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section aria-labelledby="org-links">
+    <h2 class="heading-sm" id="org-links">{% translate "Quick links" %}</h2>
+    <div class="org__links">
+      {% if contexts.can.dojos %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Dojos" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_dojo_list' %}">{% translate "All dojos" %}</a></li>
+            <li><a href="{% url 'manage_dojo_list' %}?status=draft">{% translate "Dojos being set up" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.communication %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Communication" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_campaign_create' %}">{% translate "New campaign" %}</a></li>
+            <li><a href="{% url 'manage_campaign_list' %}">{% translate "Campaigns" %}</a></li>
+            <li><a href="{% url 'manage_segment_list' %}">{% translate "Segments" %}</a></li>
+            <li><a href="{% url 'manage_mail_queue' %}">{% translate "Mail queue" %}</a></li>
+            <li><a href="{% url 'manage_mail_log' %}">{% translate "Mail log" %}</a></li>
+            <li><a href="{% url 'manage_chat_log' %}">{% translate "Chat log" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.volunteers %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Volunteers" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_check_list' %}">{% translate "Background checks" %}</a></li>
+            <li><a href="{% url 'manage_application_list' %}">{% translate "Applications" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.public_site %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Public site" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_promotion_list' %}">{% translate "Promotions" %}</a></li>
+            <li><a href="{% url 'manage_sponsor_list' %}">{% translate "Sponsors" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.ninjas %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Ninjas" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_badge_list' %}">{% translate "Awards" %}</a></li>
+            <li><a href="{% url 'manage_badge_assign' %}">{% translate "Assign awards" %}</a></li>
+            <li><a href="{% url 'manage_reported_chats' %}">{% translate "Reported chats" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.reports %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Insights" %}</h3>
+          <ul class="body-sm">
+            <li><a href="{% url 'manage_report_list' %}">{% translate "Reports" %}</a></li>
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.privacy or contexts.can.security %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Accounts" %}</h3>
+          <ul class="body-sm">
+            {% if contexts.can.privacy %}<li><a href="{% url 'manage_privacy' %}">{% translate "Privacy" %}</a></li>{% endif %}
+            {% if contexts.can.security %}<li><a href="{% url 'manage_security' %}">{% translate "Sign-in security" %}</a></li>{% endif %}
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.can.people or contexts.can.audit_log or contexts.admin_access %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Organisation" %}</h3>
+          <ul class="body-sm">
+            {% if contexts.can.people %}<li><a href="{% url 'manage_people' %}">{% translate "People" %}</a></li>{% endif %}
+            {% if contexts.can.audit_log %}<li><a href="{% url 'manage_audit_log' %}">{% translate "Audit log" %}</a></li>{% endif %}
+            {% if contexts.admin_access %}<li><a href="{% url 'manage_admin_access' %}">{% translate "Django admin" %}</a></li>{% endif %}
+          </ul>
+        </div>
+      {% endif %}
+      {% if contexts.organisation_dojos %}
+        <div class="cd-card">
+          <h3 class="label">{% translate "Organisation events" %}</h3>
+          <ul class="body-sm">
+            {% for organisation_dojo in contexts.organisation_dojos %}<li><a href="{% url 'dojo_event_list' dojo_id=organisation_dojo.id %}">{{ organisation_dojo.name }}</a></li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div class="cd-card">
+        <h3 class="label">{% translate "Help" %}</h3>
+        <ul class="body-sm">
+          <li><a href="{% help_url "organisation/dashboard" %}">{% translate "Help centre" %}</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -19,7 +19,10 @@ organisation's own (for CoderDojo Girlz and Coolest Projects), with:
 - the date of its **next session**, drafts included.
 
 Search by the dojo's name or place, or by a team member's name or email
-address, and narrow the list by status.
+address, and narrow the list by status or by what needs attention: active
+dojos without a champion, active dojos with nothing planned, or dojos
+someone has temporary access to right now. The **Needs attention** items
+on the overview (see :doc:`dashboard`) open the list filtered that way.
 
 One dojo
 --------

@@ -3240,7 +3240,7 @@ public team page and in the team's chats.
 
 **Decisions** (9 December 2026).
 - **A Dojos area** for the `admin` role (`accounts.manage_dojos`, grantable by hand like any area), first
-  in the sidebar: `/manage/` opens on *All dojos* for an admin. *All dojos* lists every dojo, drafts,
+  in the sidebar (`/manage/` opened on *All dojos* for an admin until §35's overview). *All dojos* lists every dojo, drafts,
   dormant, archived and organisation dojos included, with its status, province, champion (or *No
   champion*), the number of champions and mentors and the next session (drafts included); searchable by
   the dojo's name or place or a team member's name or address, filterable by status. A page per dojo
@@ -3276,3 +3276,39 @@ public team page and in the team's chats.
   shows on page load only.
 - **Privacy:** `DojoAccessGrant` is classified like `AdminAccessGrant` (retention `admin_access`, with the
   audit log), with the account as its subject.
+
+## 35. The organisation's overview at /manage/ (built)
+
+**Built** on 9 December 2026. The code: `pages/organisation_overview.py` (the figures and what needs
+attention), `pages.manage.manage_home` and `pages/templates/pages/manage_overview.html`, the sidebar's
+*Overview* link (`core/_manage_base.html`) and the *Needs attention* filter on *All dojos*
+(`dojos.manage.ATTENTION_FILTERS`, sharing its querysets with the overview: `member_dojos`,
+`without_champion`, `nothing_planned`). Help page: `docs/source/organisation/dashboard.rst`. Tests:
+`pages.tests.OrganisationOverviewTests`.
+
+**Why.** `/manage/` opened the first area an account may open (*All dojos* for an admin, background checks
+for a reviewer, the Django admin page for the board): there was no page saying how CoderDojo Belgium is
+doing or what's waiting for someone.
+
+**Decisions** (9 December 2026).
+- **One overview for every organisation role**, the board included: `/manage/` shows it to anyone with
+  the Organisation context (an area or an organisation role); someone with only dojos still lands on the
+  first dojo's dashboard. Each area's pages keep their own check (`require_area`).
+- **Figures are counts, never people**, and only about **member dojos** (`Dojo.kind = dojo`; the
+  organisation's own dojos are left out): active, draft, dormant and archived dojos, active ones without a
+  champion or with nothing planned (a draft session counts as planned), active dojos per province (the
+  rest under *No province known*: Brussels has no province, and an address that wasn't geocoded has
+  none), sessions in the next 30 days (`Event.objects.listed()`), held this year and the places and
+  different ninjas who came (`held()`), champions and mentors at active dojos, family accounts, and the
+  ninjas per engagement stage (the nightly `NinjaEngagement`). Every role sees them: no figure names
+  anyone or shows a group small enough to point at a child.
+- **Cached for 5 minutes and never cleared** (`core.caching.cached`, key `pages:organisation_overview`):
+  they span every dojo, so clearing on every save would empty the cache all day; the page says when they
+  were worked out.
+- **Needs attention follows the areas**: each row only for an account that opens the area that deals
+  with it (Dojos: no champion, nothing planned, another admin with temporary access, each opening *All
+  dojos* filtered that way; Volunteers: checks to review, applications to decide; Communication: failed
+  mail; Ninjas: chats reported in the last 30 days; Privacy: champions held back from deletion). Always
+  live, never cached.
+- **Quick links** per area the account opens (the same `contexts.can` as the sidebar), plus the Django
+  admin page for every role, the organisation dojos the account is on the team of, and the help centre.

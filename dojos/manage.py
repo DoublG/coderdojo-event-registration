@@ -17,10 +17,11 @@ details: those stay in the dojo's own admin area, behind temporary access.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from accounts.organisation import Area, require_area
@@ -31,6 +32,44 @@ from .forms import DojoAccessForm
 from .models import Dojo, DojoAccessGrant, DojoMembership
 
 DOJO_LIST_PAGE_SIZE = 50
+
+
+def member_dojos():
+    """Every real dojo, never an organisation dojo: what the organisation's
+    figures count (pages.organisation_overview)."""
+    return Dojo.objects.exclude(kind=Dojo.ORGANISATION)
+
+
+def without_champion():
+    """Active member dojos with no active champion."""
+    champions = DojoMembership.objects.filter(
+        dojo=OuterRef("pk"), role=DojoMembership.CHAMPION, status=DojoMembership.ACTIVE
+    )
+    return member_dojos().filter(status=Dojo.ACTIVE).exclude(Exists(champions))
+
+
+def nothing_planned():
+    """Active member dojos with no session to come (a draft counts as planned)."""
+    coming = Event.objects.filter(dojo=OuterRef("pk"), start_time__gte=timezone.now()).exclude(status=Event.CANCELLED)
+    return member_dojos().filter(status=Dojo.ACTIVE).exclude(Exists(coming))
+
+
+def _temporary_access():
+    return Dojo.objects.filter(pk__in=DojoAccessGrant.objects.open().values("dojo"))
+
+
+# The list's "Needs attention" filter, linked from the organisation's
+# overview (pages.organisation_overview, which counts the same dojos).
+ATTENTION_FILTERS = {
+    "no_champion": without_champion,
+    "nothing_planned": nothing_planned,
+    "temporary_access": _temporary_access,
+}
+ATTENTION_CHOICES = [
+    ("no_champion", gettext_lazy("Active, without a champion")),
+    ("nothing_planned", gettext_lazy("Active, nothing planned")),
+    ("temporary_access", gettext_lazy("Someone has temporary access")),
+]
 ACCESS_HISTORY_LIMIT = 20
 
 
@@ -95,6 +134,11 @@ def manage_dojo_list(request):
         dojos = dojos.filter(status=status)
     else:
         status = ""
+    attention = request.GET.get("attention", "")
+    if attention in ATTENTION_FILTERS:
+        dojos = dojos.filter(pk__in=ATTENTION_FILTERS[attention]().values("pk"))
+    else:
+        attention = ""
     page = Paginator(dojos, DOJO_LIST_PAGE_SIZE).get_page(request.GET.get("page"))
     # Which dojos on this page you have open temporary access to.
     mine = set(
@@ -117,6 +161,8 @@ def manage_dojo_list(request):
             "query": query,
             "status": status,
             "statuses": Dojo.STATUS_CHOICES,
+            "attention": attention,
+            "attention_choices": ATTENTION_CHOICES,
         },
     )
 

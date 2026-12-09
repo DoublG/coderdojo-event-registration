@@ -4277,6 +4277,29 @@ class OrganisationDojoPagesTests(TestCase):
 
     # --- the overview ---------------------------------------------------------------
 
+    def test_the_list_filters_on_what_needs_attention(self):
+        lonely = make_dojo("Lonely")  # active, no champion
+        start = timezone.now() + timedelta(days=5)
+        Event.objects.create(
+            name="Next",
+            dojo=lonely,
+            status=Event.OPEN,
+            places=5,
+            start_time=start,
+            end_time=start + timedelta(hours=2),
+        )
+        self.client.force_login(self.admin)
+        url = reverse("manage_dojo_list")
+        response = self.client.get(url, {"attention": "no_champion"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Lonely"])
+        response = self.client.get(url, {"attention": "nothing_planned"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Ghent"])
+        self._grant(user=self.other_admin)
+        response = self.client.get(url, {"attention": "temporary_access"})
+        self.assertEqual([d.name for d in response.context["page"]], ["Ghent"])
+        response = self.client.get(url, {"attention": "bogus"})
+        self.assertEqual(response.context["attention"], "")
+
     def test_the_list_shows_every_dojo_with_its_champion(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("manage_dojo_list"))
@@ -4311,9 +4334,9 @@ class OrganisationDojoPagesTests(TestCase):
             self.assertEqual(self.client.get(reverse("manage_dojo_list")).status_code, 404)
             self.assertEqual(self.client.get(reverse("manage_dojo_detail", args=[self.dojo.pk])).status_code, 404)
 
-    def test_an_admin_lands_on_the_dojos(self):
+    def test_the_overview_links_to_the_dojos(self):
         self.client.force_login(self.admin)
-        self.assertRedirects(self.client.get(reverse("manage_home")), reverse("manage_dojo_list"))
+        self.assertContains(self.client.get(reverse("manage_home")), f'href="{reverse("manage_dojo_list")}"')
 
     # --- asking for access ----------------------------------------------------------
 

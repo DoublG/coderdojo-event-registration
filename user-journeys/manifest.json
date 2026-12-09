@@ -1,5 +1,5 @@
 {
- "generated_from": "eec104c",
+ "generated_from": "1fc709e",
  "generated_on": "2026-12-09",
  "personas": {
   "parent": {
@@ -273,6 +273,7 @@
   },
   "organisation": {
    "pages": [
+    "/manage/",
     "/manage/audit-log/",
     "/manage/awards/",
     "/manage/campaigns/",
@@ -305,13 +306,14 @@
     "content/manage.py:promotion_list": "b8c9a4af21c11aaa",
     "content/manage.py:sponsor_list": "a02a2e822456e709",
     "dojos/manage.py:manage_dojo_detail": "8fc7ea9faa5a76a1",
-    "dojos/manage.py:manage_dojo_list": "66c8cafbf95df868",
+    "dojos/manage.py:manage_dojo_list": "e0b53055acc09a4c",
     "events/manage.py:badge_list": "94e4d7700b56f665",
     "mailing/manage/queue.py:mail_detail": "ffda7d5b152aae1a",
     "mailing/manage/queue.py:mail_log": "d770b0402952b1d7",
     "mailing/manage/queue.py:mail_queue": "4da6c1b73638956b",
     "mailing/manage/templates.py:template_list": "27c417806d2f34f7",
     "pages/audit_views.py:manage_audit_log": "e1099b228f05cf26",
+    "pages/manage.py:manage_home": "d99cc017d3b548bd",
     "privacy/views.py:manage_privacy": "c18f04b7cf09f2f9"
    },
    "templates": {
@@ -331,7 +333,7 @@
     "content/templates/content/manage/promotion_list.html": "1b4063235fc75c35",
     "content/templates/content/manage/sponsor_list.html": "0ed1d7e44ed39b48",
     "dojos/templates/dojos/manage/dojo_detail.html": "3a2021560f73bb5e",
-    "dojos/templates/dojos/manage/dojo_list.html": "3389294a2297d1b0",
+    "dojos/templates/dojos/manage/dojo_list.html": "b737467e56a49c7e",
     "events/templates/events/manage/badge_list.html": "39abc082b3a5d226",
     "mailing/templates/mailing/manage/mail_detail.html": "63a108932d896a29",
     "mailing/templates/mailing/manage/mail_log.html": "d59a519f4cb78f78",
@@ -339,6 +341,7 @@
     "mailing/templates/mailing/manage/partials/_status_badge.html": "6402e4c2be4eb2d5",
     "mailing/templates/mailing/manage/template_list.html": "f4bd2a9a9c70a1fa",
     "pages/templates/pages/manage_audit_log.html": "d19a6d607bf3dfce",
+    "pages/templates/pages/manage_overview.html": "ab5f978c4603c9a1",
     "privacy/templates/privacy/manage/privacy.html": "45e66478038d0f57"
    }
   }

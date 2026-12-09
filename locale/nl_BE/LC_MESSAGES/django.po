@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:31+0000\n"
+"POT-Creation-Date: 2026-12-09 08:02+0000\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: accounts/admin_access.py:77
@@ -638,10 +638,11 @@ msgstr "Beoordelaar van uittreksels"
 msgid "Board member"
 msgstr "Bestuurslid"
 
-#: accounts/manage_nav.py:61 core/templates/core/_manage_base.html:232
+#: accounts/manage_nav.py:61 core/templates/core/_manage_base.html:244
 #: core/templates/core/partials/_manage_switcher.html:13
 #: core/templates/core/partials/_manage_switcher.html:19
 #: core/templates/core/partials/_manage_switcher.html:50 dojos/models.py:62
+#: pages/templates/pages/manage_overview.html:189
 #: reports/templates/reports/report_list.html:30
 msgid "Organisation"
 msgstr "Organisatie"
@@ -778,7 +779,8 @@ msgstr ""
 #: accounts/templates/accounts/manage/security.html:4
 #: accounts/templates/accounts/security.html:7
 #: accounts/templates/accounts/security_login_method_confirm.html:12
-#: core/templates/core/_manage_base.html:221
+#: core/templates/core/_manage_base.html:233
+#: pages/templates/pages/manage_overview.html:183
 msgid "Sign-in security"
 msgstr "Aanmeldbeveiliging"
 
@@ -1193,7 +1195,7 @@ msgstr "Sessie"
 #: conversations/templates/conversations/manage/reported_list.html:14
 #: conversations/templates/conversations/partials/_message.html:59
 #: dojos/models.py:62 dojos/templates/dojos/_admin_base.html:113
-#: dojos/templates/dojos/manage/dojo_list.html:44 events/forms.py:51
+#: dojos/templates/dojos/manage/dojo_list.html:51 events/forms.py:51
 #: events/templates/events/event_list.html:66
 #: mailing/templates/mailing/manage/mail_detail.html:31
 #: privacy/templates/privacy/manage/privacy.html:17
@@ -1946,7 +1948,8 @@ msgstr "Aanmelden met een wachtwoord"
 
 #: accounts/templates/accounts/manage/admin_access.html:3
 #: accounts/templates/accounts/manage/admin_access.html:4
-#: core/templates/core/_manage_base.html:254
+#: core/templates/core/_manage_base.html:266
+#: pages/templates/pages/manage_overview.html:193
 msgid "Django admin"
 msgstr "Django-admin"
 
@@ -2039,7 +2042,9 @@ msgstr "Open"
 
 #: accounts/templates/accounts/manage/people.html:3
 #: accounts/templates/accounts/manage/people.html:4
-#: core/templates/core/_manage_base.html:238
+#: core/templates/core/_manage_base.html:250
+#: pages/templates/pages/manage_overview.html:85
+#: pages/templates/pages/manage_overview.html:191
 msgid "People"
 msgstr "Mensen"
 
@@ -2201,7 +2206,7 @@ msgstr "Naam, e-mailadres of gebruikersnaam"
 #: conversations/templates/conversations/manage/chat_log.html:35
 #: conversations/templates/conversations/search.html:11
 #: dojos/templates/dojos/dojo_list.html:61
-#: dojos/templates/dojos/manage/dojo_list.html:34
+#: dojos/templates/dojos/manage/dojo_list.html:41
 #: dojos/templates/dojos/partials/_dojo_finder_widget.html:16
 #: events/templates/events/event_list.html:88
 #: events/templates/events/manage/badge_assign.html:19
@@ -2348,7 +2353,8 @@ msgstr "Minimale aanmelding"
 # | msgid "My Account"
 #: accounts/templates/accounts/manage/security.html:28 campaigns/models.py:53
 #: campaigns/templates/campaigns/manage/segment_list.html:14
-#: core/templates/core/_manage_base.html:206
+#: core/templates/core/_manage_base.html:218
+#: pages/templates/pages/manage_overview.html:180
 msgid "Accounts"
 msgstr "Accounts"
 
@@ -4196,7 +4202,7 @@ msgstr "Mentor"
 msgid "Champion (start a dojo)"
 msgstr "Champion (een dojo starten)"
 
-#: applications/models.py:45 core/templates/core/_manage_base.html:137
+#: applications/models.py:45 core/templates/core/_manage_base.html:149
 #: mailing/models.py:43
 msgid "Pending"
 msgstr "In behandeling"
@@ -4277,7 +4283,7 @@ msgstr "%(account)s heeft nog geen geldig uittreksel uit het strafregister."
 
 #: applications/templates/applications/manage/_check_status.html:2
 #: applications/templates/applications/manage/check_list.html:28
-#: core/templates/core/_manage_base.html:130
+#: core/templates/core/_manage_base.html:142
 msgid "Awaiting review"
 msgstr "Wacht op nazicht"
 
@@ -4322,7 +4328,7 @@ msgstr "Aangevraagd als"
 #: dojos/templates/dojos/dojo_event_list.html:25
 #: dojos/templates/dojos/manage/dojo_detail.html:26
 #: dojos/templates/dojos/manage/dojo_list.html:26
-#: dojos/templates/dojos/manage/dojo_list.html:45 events/export.py:41
+#: dojos/templates/dojos/manage/dojo_list.html:52 events/export.py:41
 #: mailing/templates/mailing/manage/mail_detail.html:25
 #: mailing/templates/mailing/manage/mail_log.html:30
 #: mailing/templates/mailing/manage/mail_log.html:58
@@ -4401,7 +4407,8 @@ msgstr "Goedkeuren kan pas met een geldig uittreksel uit het strafregister."
 
 #: applications/templates/applications/manage/application_list.html:3
 #: applications/templates/applications/manage/application_list.html:4
-#: core/templates/core/_manage_base.html:136
+#: core/templates/core/_manage_base.html:148
+#: pages/templates/pages/manage_overview.html:147
 msgid "Applications"
 msgstr "Aanvragen"
 
@@ -4418,6 +4425,7 @@ msgstr ""
 #: applications/templates/applications/manage/application_list.html:23
 #: conversations/templates/conversations/manage/chat_log.html:29
 #: dojos/templates/dojos/manage/dojo_list.html:28
+#: dojos/templates/dojos/manage/dojo_list.html:35
 #: mailing/templates/mailing/manage/mail_log.html:32
 #: mailing/templates/mailing/manage/mail_log.html:39
 #: pages/templates/pages/manage_audit_log.html:30
@@ -4475,6 +4483,7 @@ msgid "This is your own background check: another reviewer decides on it."
 msgstr "Dit is je eigen uittreksel: een andere beoordelaar beslist erover."
 
 #: applications/templates/applications/manage/check_detail.html:32
+#: pages/organisation_overview.py:192
 msgid "Decide"
 msgstr "Beslissen"
 
@@ -4525,7 +4534,8 @@ msgstr "Nog geen beslissingen."
 
 #: applications/templates/applications/manage/check_list.html:3
 #: applications/templates/applications/manage/check_list.html:4
-#: core/templates/core/_manage_base.html:129
+#: core/templates/core/_manage_base.html:141
+#: pages/templates/pages/manage_overview.html:146
 msgid "Background checks"
 msgstr "Uittreksels strafregister"
 
@@ -5780,14 +5790,14 @@ msgstr "Nog niemand krijgt hem."
 
 #: campaigns/templates/campaigns/_recipients.html:42
 #: conversations/templates/conversations/manage/chat_log.html:71
-#: dojos/templates/dojos/manage/dojo_list.html:76
+#: dojos/templates/dojos/manage/dojo_list.html:83
 #: mailing/templates/mailing/manage/mail_log.html:88
 #: pages/templates/pages/manage_audit_log.html:88
 msgid "Pages"
 msgstr "Pagina's"
 
 #: campaigns/templates/campaigns/_recipients.html:43
-#: dojos/templates/dojos/manage/dojo_list.html:77
+#: dojos/templates/dojos/manage/dojo_list.html:84
 msgid "Previous"
 msgstr "Vorige"
 
@@ -5798,7 +5808,7 @@ msgstr "Pagina %(number)s van %(pages)s"
 
 # | msgid "Next session"
 #: campaigns/templates/campaigns/_recipients.html:45
-#: dojos/templates/dojos/manage/dojo_list.html:79
+#: dojos/templates/dojos/manage/dojo_list.html:86
 msgid "Next"
 msgstr "Volgende"
 
@@ -6100,9 +6110,10 @@ msgstr ""
 #: campaigns/templates/campaigns/dojo/mail_list.html:23
 #: campaigns/templates/campaigns/dojo/mail_queue.html:3
 #: campaigns/templates/campaigns/dojo/mail_queue.html:4
-#: core/templates/core/_manage_base.html:85
+#: core/templates/core/_manage_base.html:97
 #: mailing/templates/mailing/manage/mail_queue.html:3
 #: mailing/templates/mailing/manage/mail_queue.html:4
+#: pages/templates/pages/manage_overview.html:136
 msgid "Mail queue"
 msgstr "E-mailwachtrij"
 
@@ -6579,12 +6590,14 @@ msgstr "Campagne annuleren"
 #: campaigns/templates/campaigns/manage/campaign_form.html:4
 #: campaigns/templates/campaigns/manage/campaign_list.html:5
 #: core/templates/core/_manage_base.html:32
+#: pages/templates/pages/manage_overview.html:133
 msgid "New campaign"
 msgstr "Nieuwe campagne"
 
 #: campaigns/templates/campaigns/manage/campaign_list.html:3
 #: campaigns/templates/campaigns/manage/campaign_list.html:4
-#: core/templates/core/_manage_base.html:61
+#: core/templates/core/_manage_base.html:73
+#: pages/templates/pages/manage_overview.html:134
 msgid "Campaigns"
 msgstr "Campagnes"
 
@@ -6697,7 +6710,7 @@ msgstr "Opslaan (gepauzeerd)"
 
 #: campaigns/templates/campaigns/manage/journey_list.html:3
 #: campaigns/templates/campaigns/manage/journey_list.html:4
-#: core/templates/core/_manage_base.html:67
+#: core/templates/core/_manage_base.html:79
 msgid "Journeys"
 msgstr "Trajecten"
 
@@ -6825,7 +6838,8 @@ msgstr "Aanmaken"
 
 #: campaigns/templates/campaigns/manage/segment_list.html:3
 #: campaigns/templates/campaigns/manage/segment_list.html:4
-#: core/templates/core/_manage_base.html:73
+#: core/templates/core/_manage_base.html:85
+#: pages/templates/pages/manage_overview.html:135
 msgid "Segments"
 msgstr "Segmenten"
 
@@ -7015,8 +7029,9 @@ msgstr "Promotie verwijderen"
 
 #: content/templates/content/manage/promotion_list.html:3
 #: content/templates/content/manage/promotion_list.html:4
-#: core/templates/core/_manage_base.html:151
+#: core/templates/core/_manage_base.html:163
 #: dojos/templates/dojos/partials/_event_promotions.html:9
+#: pages/templates/pages/manage_overview.html:155
 msgid "Promotions"
 msgstr "Promoties"
 
@@ -7080,7 +7095,8 @@ msgstr "Sponsor verwijderen"
 
 #: content/templates/content/manage/sponsor_list.html:3
 #: content/templates/content/manage/sponsor_list.html:4
-#: core/templates/core/_manage_base.html:157
+#: core/templates/core/_manage_base.html:169
+#: pages/templates/pages/manage_overview.html:156
 msgid "Sponsors"
 msgstr "Sponsors"
 
@@ -8131,7 +8147,8 @@ msgstr "Terug naar de chats"
 
 #: conversations/templates/conversations/manage/chat_log.html:3
 #: conversations/templates/conversations/manage/chat_log.html:4
-#: core/templates/core/_manage_base.html:97
+#: core/templates/core/_manage_base.html:109
+#: pages/templates/pages/manage_overview.html:138
 msgid "Chat log"
 msgstr "Chatlogboek"
 
@@ -8165,7 +8182,7 @@ msgid "Kind of chat"
 msgstr "Soort chat"
 
 #: conversations/templates/conversations/manage/chat_log.html:36
-#: dojos/templates/dojos/manage/dojo_list.html:35
+#: dojos/templates/dojos/manage/dojo_list.html:42
 #: mailing/templates/mailing/manage/mail_log.html:46
 #: mailing/templates/mailing/manage/mail_queue.html:48
 #: pages/templates/pages/manage_audit_log.html:44
@@ -8225,7 +8242,7 @@ msgid "Newer"
 msgstr "Nieuwer"
 
 #: conversations/templates/conversations/manage/chat_log.html:73
-#: dojos/templates/dojos/manage/dojo_list.html:78
+#: dojos/templates/dojos/manage/dojo_list.html:85
 #: mailing/templates/mailing/manage/mail_log.html:90
 #: pages/templates/pages/manage_audit_log.html:90
 #, python-format
@@ -8294,7 +8311,8 @@ msgstr "Gemelde chat met %(dojo)s"
 #: conversations/templates/conversations/manage/reported_detail.html:8
 #: conversations/templates/conversations/manage/reported_list.html:3
 #: conversations/templates/conversations/manage/reported_list.html:4
-#: core/templates/core/_manage_base.html:183
+#: core/templates/core/_manage_base.html:195
+#: pages/templates/pages/manage_overview.html:166
 msgid "Reported chats"
 msgstr "Gemelde chats"
 
@@ -9391,75 +9409,96 @@ msgstr "Frans"
 msgid "Organisation dashboard"
 msgstr "Organisatiedashboard"
 
-#: core/templates/core/_manage_base.html:42 core/templates/core/menu.html:15
+#: core/templates/core/_manage_base.html:45
+#: dojos/templates/dojos/_admin_base.html:35
+#: pages/templates/pages/manage_overview.html:3
+#: pages/templates/pages/manage_overview.html:4
+msgid "Overview"
+msgstr "Overzicht"
+
+#: core/templates/core/_manage_base.html:54 core/templates/core/menu.html:15
+#: pages/templates/pages/manage_overview.html:60
+#: pages/templates/pages/manage_overview.html:104
+#: pages/templates/pages/manage_overview.html:122
 msgid "Dojos"
 msgstr "Dojo's"
 
-#: core/templates/core/_manage_base.html:47
+#: core/templates/core/_manage_base.html:59
 #: dojos/templates/dojos/manage/dojo_detail.html:7
 #: dojos/templates/dojos/manage/dojo_list.html:3
 #: dojos/templates/dojos/manage/dojo_list.html:4 events/forms.py:98
+#: pages/templates/pages/manage_overview.html:124
 msgid "All dojos"
 msgstr "Alle dojo's"
 
 # | msgid "Location"
-#: core/templates/core/_manage_base.html:56
+#: core/templates/core/_manage_base.html:68
+#: pages/templates/pages/manage_overview.html:131
 msgid "Communication"
 msgstr "Communicatie"
 
-#: core/templates/core/_manage_base.html:79
+#: core/templates/core/_manage_base.html:91
 #: mailing/templates/mailing/manage/template_list.html:3
 #: mailing/templates/mailing/manage/template_list.html:4
 msgid "Mail templates"
 msgstr "E-mailsjablonen"
 
-#: core/templates/core/_manage_base.html:91
+#: core/templates/core/_manage_base.html:103
 #: mailing/templates/mailing/manage/mail_log.html:3
 #: mailing/templates/mailing/manage/mail_log.html:4
+#: pages/templates/pages/manage_overview.html:137
 msgid "Mail log"
 msgstr "E-maillogboek"
 
-#: core/templates/core/_manage_base.html:107
+#: core/templates/core/_manage_base.html:119
 #: core/templates/core/partials/_manage_switcher.html:27
 #: dojos/templates/dojos/manage/dojo_detail.html:26
-#: dojos/templates/dojos/manage/dojo_list.html:58
+#: dojos/templates/dojos/manage/dojo_list.html:65
+#: pages/templates/pages/manage_overview.html:199
 msgid "Organisation events"
 msgstr "Organisatie-evenementen"
 
-#: core/templates/core/_manage_base.html:124
+#: core/templates/core/_manage_base.html:136
+#: pages/templates/pages/manage_overview.html:144
 msgid "Volunteers"
 msgstr "Vrijwilligers"
 
-#: core/templates/core/_manage_base.html:146
+#: core/templates/core/_manage_base.html:158
+#: pages/templates/pages/manage_overview.html:153
 msgid "Public site"
 msgstr "Publieke site"
 
-#: core/templates/core/_manage_base.html:166
+#: core/templates/core/_manage_base.html:178
 #: pages/templates/pages/code_of_conduct.html:50
+#: pages/templates/pages/manage_overview.html:162
 msgid "Ninjas"
 msgstr "Ninja's"
 
-#: core/templates/core/_manage_base.html:171
+#: core/templates/core/_manage_base.html:183
 #: events/templates/events/manage/badge_list.html:3
 #: events/templates/events/manage/badge_list.html:4
+#: pages/templates/pages/manage_overview.html:164
 msgid "Awards"
 msgstr "Onderscheidingen"
 
-#: core/templates/core/_manage_base.html:177
+#: core/templates/core/_manage_base.html:189
 #: events/templates/events/manage/badge_assign.html:3
 #: events/templates/events/manage/badge_assign.html:4
 #: events/templates/events/manage/badge_assign_ninja.html:3
+#: pages/templates/pages/manage_overview.html:165
 msgid "Assign awards"
 msgstr "Onderscheidingen toekennen"
 
-#: core/templates/core/_manage_base.html:192
+#: core/templates/core/_manage_base.html:204
 #: dojos/templates/dojos/_admin_base.html:99
+#: pages/templates/pages/manage_overview.html:172
 msgid "Insights"
 msgstr "Inzichten"
 
-#: core/templates/core/_manage_base.html:197
+#: core/templates/core/_manage_base.html:209
 #: dojos/templates/dojos/_admin_base.html:104
 #: dojos/templates/dojos/dojo_dashboard.html:189
+#: pages/templates/pages/manage_overview.html:174
 #: reports/templates/reports/dojo/report_detail.html:14
 #: reports/templates/reports/dojo/report_list.html:3
 #: reports/templates/reports/dojo/report_list.html:4
@@ -9469,22 +9508,26 @@ msgstr "Inzichten"
 msgid "Reports"
 msgstr "Rapporten"
 
-#: core/templates/core/_manage_base.html:212
+#: core/templates/core/_manage_base.html:224
+#: pages/templates/pages/manage_overview.html:182
 #: privacy/templates/privacy/manage/privacy.html:3
 #: privacy/templates/privacy/manage/privacy.html:4
 msgid "Privacy"
 msgstr "Privacy"
 
 # | msgid "Has own login"
-#: core/templates/core/_manage_base.html:213
+#: core/templates/core/_manage_base.html:225
 #: dojos/templates/dojos/dojo_dashboard.html:72
+#: dojos/templates/dojos/manage/dojo_list.html:33
+#: pages/templates/pages/manage_overview.html:43
 #: privacy/templates/privacy/manage/privacy.html:11
 msgid "Needs attention"
 msgstr "Vraagt aandacht"
 
-#: core/templates/core/_manage_base.html:246
+#: core/templates/core/_manage_base.html:258
 #: pages/templates/pages/manage_audit_log.html:3
 #: pages/templates/pages/manage_audit_log.html:4
+#: pages/templates/pages/manage_overview.html:192
 msgid "Audit log"
 msgstr "Auditlog"
 
@@ -9515,6 +9558,7 @@ msgid "Menu"
 msgstr "Menu"
 
 #: core/templates/core/base.html:50
+#: pages/templates/pages/manage_overview.html:208
 msgid "Help centre"
 msgstr "Helpcentrum"
 
@@ -9636,7 +9680,7 @@ msgid "Upload a PDF, JPEG or PNG file."
 msgstr "Upload een PDF-, JPEG- of PNG-bestand."
 
 #: dojos/access.py:51 dojos/models.py:219
-#: dojos/templates/dojos/manage/dojo_list.html:47
+#: dojos/templates/dojos/manage/dojo_list.html:54
 #: privacy/templates/privacy/manage/privacy.html:18
 msgid "Champion"
 msgstr "Champion"
@@ -9964,26 +10008,40 @@ msgstr ""
 "Bijvoorbeeld: de champion helpen een sessie klaar te zetten. De champion van"
 " de dojo en de andere beheerders van de organisatie zien dit."
 
-#: dojos/manage.py:158
+#: dojos/manage.py:69
+msgid "Active, without a champion"
+msgstr "Actief, zonder champion"
+
+# | msgid "No past sessions yet."
+#: dojos/manage.py:70
+msgid "Active, nothing planned"
+msgstr "Actief, niets gepland"
+
+#: dojos/manage.py:71
+msgid "Someone has temporary access"
+msgstr "Iemand heeft tijdelijke toegang"
+
+#: dojos/manage.py:204
 #, python-format
 msgid "You have access to the admin area of %(dojo)s until %(until)s."
 msgstr "Je hebt toegang tot het beheer van %(dojo)s tot %(until)s."
 
-#: dojos/manage.py:202
+#: dojos/manage.py:248
 #, python-format
 msgid "Your access to %(dojo)s has ended."
 msgstr "Je toegang tot %(dojo)s is afgelopen."
 
-#: dojos/manage.py:206
+#: dojos/manage.py:252
 #, python-format
 msgid "The access of %(name)s to %(dojo)s has ended."
 msgstr "De toegang van %(name)s tot %(dojo)s is afgelopen."
 
 #: dojos/models.py:54 dojos/models.py:225
+#: pages/templates/pages/manage_overview.html:64
 msgid "Dormant"
 msgstr "Slapend"
 
-#: dojos/models.py:54
+#: dojos/models.py:54 pages/templates/pages/manage_overview.html:65
 msgid "Archived"
 msgstr "Gearchiveerd"
 
@@ -10160,10 +10218,6 @@ msgstr "Dojobeheer"
 #: dojos/templates/dojos/dojo_event_list.html:8
 msgid "New event"
 msgstr "Nieuw evenement"
-
-#: dojos/templates/dojos/_admin_base.html:35
-msgid "Overview"
-msgstr "Overzicht"
 
 #: dojos/templates/dojos/_admin_base.html:40
 #: dojos/templates/dojos/dojo_dashboard.html:4
@@ -10396,7 +10450,7 @@ msgstr "Je account"
 #: dojos/templates/dojos/dojo_dashboard.html:136
 #: dojos/templates/dojos/dojo_detail.html:135
 #: dojos/templates/dojos/manage/dojo_detail.html:31
-#: dojos/templates/dojos/manage/dojo_list.html:49
+#: dojos/templates/dojos/manage/dojo_list.html:56
 msgid "Next session"
 msgstr "Volgende sessie"
 
@@ -11291,6 +11345,7 @@ msgstr "Komt"
 
 # | msgid "Session"
 #: dojos/templates/dojos/dojo_members.html:39
+#: pages/templates/pages/manage_overview.html:75
 msgid "Sessions"
 msgstr "Sessies"
 
@@ -11569,7 +11624,8 @@ msgid "No updates yet."
 msgstr "Nog geen berichten."
 
 #: dojos/templates/dojos/manage/dojo_detail.html:28
-#: dojos/templates/dojos/manage/dojo_list.html:46
+#: dojos/templates/dojos/manage/dojo_list.html:53
+#: pages/templates/pages/manage_overview.html:104
 #: reports/datasets/engagement.py:68
 msgid "Province"
 msgstr "Provincie"
@@ -11690,27 +11746,27 @@ msgstr ""
 msgid "Dojo, place, or a team member's name or email address"
 msgstr "Dojo, plaats, of de naam of het e-mailadres van een teamlid"
 
-#: dojos/templates/dojos/manage/dojo_list.html:39
+#: dojos/templates/dojos/manage/dojo_list.html:46
 #, python-format
 msgid "%(counter)s dojo"
 msgid_plural "%(counter)s dojos"
 msgstr[0] "%(counter)s dojo"
 msgstr[1] "%(counter)s dojo's"
 
-#: dojos/templates/dojos/manage/dojo_list.html:48
+#: dojos/templates/dojos/manage/dojo_list.html:55
 msgid "Champion and mentors"
 msgstr "Champion en mentors"
 
-#: dojos/templates/dojos/manage/dojo_list.html:59
+#: dojos/templates/dojos/manage/dojo_list.html:66
 msgid "You have temporary access"
 msgstr "Je hebt tijdelijke toegang"
 
 # | msgid "Champion"
-#: dojos/templates/dojos/manage/dojo_list.html:63
+#: dojos/templates/dojos/manage/dojo_list.html:70
 msgid "No champion"
 msgstr "Geen champion"
 
-#: dojos/templates/dojos/manage/dojo_list.html:68
+#: dojos/templates/dojos/manage/dojo_list.html:75
 msgid "No dojo matches."
 msgstr "Geen enkele dojo komt overeen."
 
@@ -14434,6 +14490,93 @@ msgstr "Verwijderd"
 msgid "Viewed"
 msgstr "Bekeken"
 
+#: pages/organisation_overview.py:156
+#, python-format
+msgid "%(count)d active dojo has no champion."
+msgid_plural "%(count)d active dojos have no champion."
+msgstr[0] "%(count)d actieve dojo heeft geen champion."
+msgstr[1] "%(count)d actieve dojo's hebben geen champion."
+
+# | msgid "Create a dojo"
+#: pages/organisation_overview.py:157 pages/organisation_overview.py:163
+#: pages/organisation_overview.py:171
+msgid "See the dojos"
+msgstr "Bekijk de dojo's"
+
+#: pages/organisation_overview.py:161
+#, python-format
+msgid "%(count)d active dojo has no session planned."
+msgid_plural "%(count)d active dojos have no session planned."
+msgstr[0] "%(count)d actieve dojo heeft geen sessie gepland."
+msgstr[1] "%(count)d actieve dojo's hebben geen sessie gepland."
+
+#: pages/organisation_overview.py:167
+#, python-format
+msgid "%(count)d other admin has temporary access to a dojo right now."
+msgid_plural ""
+"%(count)d other admins have temporary access to a dojo right now."
+msgstr[0] ""
+"%(count)d andere beheerder heeft nu tijdelijke toegang tot een dojo."
+msgstr[1] ""
+"%(count)d andere beheerders hebben nu tijdelijke toegang tot een dojo."
+
+#: pages/organisation_overview.py:182
+#, python-format
+msgid "%(count)d background check is waiting for a review."
+msgid_plural "%(count)d background checks are waiting for a review."
+msgstr[0] "%(count)d uittreksel wacht op een controle."
+msgstr[1] "%(count)d uittreksels wachten op een controle."
+
+#: pages/organisation_overview.py:186
+msgid "Review"
+msgstr "Controleren"
+
+#: pages/organisation_overview.py:190
+#, python-format
+msgid "%(count)d application is waiting for a decision."
+msgid_plural "%(count)d applications are waiting for a decision."
+msgstr[0] "%(count)d aanvraag wacht op een beslissing."
+msgstr[1] "%(count)d aanvragen wachten op een beslissing."
+
+#: pages/organisation_overview.py:202
+#, python-format
+msgid "%(count)d mail failed to send."
+msgid_plural "%(count)d mails failed to send."
+msgstr[0] "%(count)d mail kon niet verstuurd worden."
+msgstr[1] "%(count)d mails konden niet verstuurd worden."
+
+# | msgid "Create a dojo"
+#: pages/organisation_overview.py:203
+msgid "Open the mail queue"
+msgstr "Open de mailwachtrij"
+
+#: pages/organisation_overview.py:214
+#, python-format
+msgid "%(count)d chat was reported in the last 30 days."
+msgid_plural "%(count)d chats were reported in the last 30 days."
+msgstr[0] "%(count)d chat werd de laatste 30 dagen gemeld."
+msgstr[1] "%(count)d chats werden de laatste 30 dagen gemeld."
+
+#: pages/organisation_overview.py:216
+msgid "Read them"
+msgstr "Lees ze"
+
+#: pages/organisation_overview.py:226
+#, python-format
+msgid "%(count)d account can't be deleted until its champion role moves."
+msgid_plural ""
+"%(count)d accounts can't be deleted until their champion role moves."
+msgstr[0] ""
+"%(count)d account kan pas verwijderd worden als de championrol overgedragen "
+"is."
+msgstr[1] ""
+"%(count)d accounts kunnen pas verwijderd worden als hun championrol "
+"overgedragen is."
+
+#: pages/organisation_overview.py:230
+msgid "Open Privacy"
+msgstr "Open Privacy"
+
 #: pages/templates/pages/code_of_conduct.html:32
 msgid ""
 "A dojo is a place where children and teenagers learn to code by doing, "
@@ -14830,6 +14973,113 @@ msgstr "verwijderd"
 #: pages/templates/pages/manage_audit_log.html:81
 msgid "Nothing in the log matches."
 msgstr "Niets in het log komt overeen."
+
+#: pages/templates/pages/manage_overview.html:39
+#, python-format
+msgid ""
+"CoderDojo Belgium at a glance. The figures are from %(time)s and are updated"
+" every few minutes."
+msgstr ""
+"CoderDojo Belgium in één oogopslag. De cijfers zijn van %(time)s en worden "
+"om de paar minuten bijgewerkt."
+
+#: pages/templates/pages/manage_overview.html:54
+msgid "Nothing needs your attention right now."
+msgstr "Er vraagt nu niets je aandacht."
+
+# | msgid "Find a dojo"
+#: pages/templates/pages/manage_overview.html:62
+msgid "Active member dojos"
+msgstr "Actieve lid-dojo's"
+
+#: pages/templates/pages/manage_overview.html:63
+msgid "Being set up (draft)"
+msgstr "In opbouw (concept)"
+
+#: pages/templates/pages/manage_overview.html:68
+#, python-format
+msgid "%(counter)s active dojo without a champion"
+msgid_plural "%(counter)s active dojos without a champion"
+msgstr[0] "%(counter)s actieve dojo zonder champion"
+msgstr[1] "%(counter)s actieve dojo's zonder champion"
+
+#: pages/templates/pages/manage_overview.html:69
+#, python-format
+msgid "%(counter)s active dojo with no session planned"
+msgid_plural "%(counter)s active dojos with no session planned"
+msgstr[0] "%(counter)s actieve dojo zonder geplande sessie"
+msgstr[1] "%(counter)s actieve dojo's zonder geplande sessie"
+
+#: pages/templates/pages/manage_overview.html:70
+msgid ""
+"Member dojos: without the organisation's own (CoderDojo Girlz, Coolest "
+"Projects)."
+msgstr ""
+"Lid-dojo's: zonder die van de organisatie zelf (CoderDojo Girlz, Coolest "
+"Projects)."
+
+#: pages/templates/pages/manage_overview.html:77
+#, python-format
+msgid "In the next %(upcoming_days)s days"
+msgstr "In de komende %(upcoming_days)s dagen"
+
+#: pages/templates/pages/manage_overview.html:78
+msgid "Held this year"
+msgstr "Dit jaar gehouden"
+
+# | msgid "Session"
+#: pages/templates/pages/manage_overview.html:79
+msgid "Places taken this year"
+msgstr "Plaatsen ingenomen dit jaar"
+
+#: pages/templates/pages/manage_overview.html:80
+msgid "Different ninjas who came this year"
+msgstr "Verschillende ninja's die dit jaar kwamen"
+
+#: pages/templates/pages/manage_overview.html:87
+msgid "Champions and mentors at active dojos"
+msgstr "Champions en mentors bij actieve dojo's"
+
+#: pages/templates/pages/manage_overview.html:88
+msgid "Family accounts"
+msgstr "Gezinsaccounts"
+
+# | msgid "View this dojo's sessions"
+#: pages/templates/pages/manage_overview.html:90
+msgid "How ninjas come to sessions"
+msgstr "Hoe ninja's naar sessies komen"
+
+#: pages/templates/pages/manage_overview.html:96
+msgid ""
+"Worked out every night from the last year of sessions, per ninja at their "
+"main dojo."
+msgstr ""
+"Elke nacht berekend uit de sessies van het voorbije jaar, per ninja bij de "
+"vaste dojo."
+
+#: pages/templates/pages/manage_overview.html:100
+msgid "Active dojos per province"
+msgstr "Actieve dojo's per provincie"
+
+#: pages/templates/pages/manage_overview.html:107
+msgid "No province known (Brussels, or an address that wasn't found)"
+msgstr "Geen provincie bekend (Brussel, of een adres dat niet gevonden werd)"
+
+#: pages/templates/pages/manage_overview.html:112
+msgid "There are no active dojos yet."
+msgstr "Er zijn nog geen actieve dojo's."
+
+#: pages/templates/pages/manage_overview.html:118
+msgid "Quick links"
+msgstr "Snelle links"
+
+#: pages/templates/pages/manage_overview.html:125
+msgid "Dojos being set up"
+msgstr "Dojo's in opbouw"
+
+#: pages/templates/pages/manage_overview.html:206
+msgid "Help"
+msgstr "Hulp"
 
 #: pathways/templates/pathways/partials/_pathway_card.html:17
 #: pathways/templates/pathways/pathway_detail.html:158

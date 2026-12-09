@@ -78,6 +78,7 @@ INTRO = {
         "Beheerder bij de organisatie",
         "De medewerkers en het bestuur van CoderDojo België. Het organisatiedashboard omvat de dojo's en hun teams, communicatie, de publieke site, badges, privacyverzoeken, mensen en beveiliging; de Django-admin is alleen voor technische ingrepen, op aanvraag.",
         [
+            "Een overzicht: wat aandacht vraagt, de organisatie in cijfers",
             "Elke dojo en zijn team, tijdelijke toegang tot het beheer van een dojo",
             "E-mailcampagnes, segmenten, trajecten en sjablonen",
             "De e-mailwachtrij opvolgen",
@@ -355,9 +356,13 @@ STEPS = {
         ),
     },
     "organisation": {
+        "overview": (
+            "Overzicht",
+            "Inloggen (in twee stappen) brengt je naar het overzicht van de organisatie: wat aandacht vraagt, telkens met een knop naar de pagina die het afhandelt, CoderDojo Belgium in cijfers (lid-dojo's, sessies, mensen, actieve dojo's per provincie; alleen aantallen) en snelle links naar de pagina's die je rol opent. De zijbalk groepeert de pagina's per domein (Dojo's, Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz).",
+        ),
         "dojos": (
             "Alle dojo's",
-            "Inloggen (in twee stappen) brengt je naar het organisatiedashboard, bij elke dojo: zijn status, provincie, champion, grootte van het team en volgende sessie, te zoeken op een dojo of een teamlid. De zijbalk groepeert de pagina's per domein (Dojo's, Communicatie, Publieke site, Ninja's, Accounts, Organisatie), en de keuzelijst toont ook de eigen evenementen van de organisatie (Coolest Projects, CoderDojo Girlz).",
+            "Elke dojo: zijn status, provincie, champion, grootte van het team en volgende sessie, te zoeken op een dojo of een teamlid, en te filteren op status of op wat aandacht vraagt.",
         ),
         "dojo": (
             "Eén dojo",

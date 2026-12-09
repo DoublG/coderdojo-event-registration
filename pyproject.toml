@@ -231,6 +231,7 @@ files = [
     "monitoring/recorder.py",
     "monitoring/tasks.py",
     "notifications/services.py",
+    "pages/organisation_overview.py",
     "privacy/deletion.py",
     "privacy/erasure.py",
     "privacy/export.py",

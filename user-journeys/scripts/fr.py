@@ -78,6 +78,7 @@ INTRO = {
         "Administrateur de l'organisation",
         "L'équipe et le conseil d'administration de CoderDojo Belgique. Le tableau de bord de l'organisation couvre les dojos et leurs équipes, la communication, le site public, les distinctions, les demandes liées à la vie privée, les personnes et la sécurité ; l'admin Django ne sert qu'aux interventions techniques, sur demande.",
         [
+            "Une vue d'ensemble : ce qui est à traiter, l'organisation en chiffres",
             "Chaque dojo et son équipe, accès temporaire à l'administration d'un dojo",
             "Campagnes e-mail, segments, parcours automatiques et modèles",
             "Suivre la file d'attente des e-mails",
@@ -355,9 +356,13 @@ STEPS = {
         ),
     },
     "organisation": {
+        "overview": (
+            "Vue d'ensemble",
+            "La connexion (en deux étapes) mène à la vue d'ensemble de l'organisation : ce qui est à traiter, chaque fois avec un bouton vers la page qui s'en occupe, CoderDojo Belgium en chiffres (dojos membres, séances, personnes, dojos actifs par province ; uniquement des nombres) et des liens rapides vers les pages que votre rôle ouvre. La barre latérale regroupe les pages par domaine (Dojos, Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz).",
+        ),
         "dojos": (
             "Tous les dojos",
-            "La connexion (en deux étapes) mène au tableau de bord de l'organisation, sur tous les dojos : leur statut, leur province, leur champion, la taille de leur équipe et leur prochaine séance, avec une recherche par dojo ou par membre de l'équipe. La barre latérale regroupe les pages par domaine (Dojos, Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz).",
+            "Tous les dojos : leur statut, leur province, leur champion, la taille de leur équipe et leur prochaine séance, avec une recherche par dojo ou par membre de l'équipe, et des filtres par statut ou par ce qui est à traiter.",
         ),
         "dojo": (
             "Un dojo",

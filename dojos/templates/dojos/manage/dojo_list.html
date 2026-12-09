@@ -28,6 +28,13 @@
           {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </div>
+      <div class="cd-form__field">
+        <label class="cd-form__label label" for="dojo-attention">{% translate "Needs attention" %}</label>
+        <select class="cd-form__select body" id="dojo-attention" name="attention">
+          <option value="">{% translate "All" %}</option>
+          {% for value, label in attention_choices %}<option value="{{ value }}"{% if attention == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
     </div>
     <div class="cd-form__actions">
       <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Search" %}</button>
