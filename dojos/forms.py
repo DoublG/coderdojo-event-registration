@@ -4,6 +4,7 @@ from django.utils.functional import lazy
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from accounts.forms import ConfirmIdentityForm
 from content import cache as content_cache
 from content.models import Announcement
 from core.content_languages import (
@@ -514,3 +515,19 @@ class RemoveRegistrationForm(forms.Form):
         required=False,
         initial=True,
     )
+
+
+class DojoAccessForm(ConfirmIdentityForm):
+    """Asking for temporary access to a dojo's admin area
+    (dojos.temporary_access, DATA_MODEL.md §34): why, and the password again."""
+
+    reason = forms.CharField(
+        label=_("Why do you need it?"),
+        max_length=300,
+        help_text=_(
+            "For example: help the champion set up a session. The dojo's champion and the other organisation "
+            "admins see this."
+        ),
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+    field_order = ["reason", "password"]

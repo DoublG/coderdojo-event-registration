@@ -33,7 +33,10 @@ From here you can:
 - **Keep allergies or notes up to date** — anything the dojo should know
   (an allergy, medication, ...), on the same form. Only the champion (the
   person running the dojo) sees it, on the list of a session your child
-  is signed up for; other mentors and other families never do.
+  is signed up for; other mentors and other families never do. An admin
+  of the CoderDojo Belgium organisation who steps in to help the dojo,
+  with a background check and for a few hours at most, sees what the
+  champion sees; that's always recorded.
 - **Choose their home dojo** — the dojo your child mainly goes to, which
   gets news about its sessions to you and lists your child with that
   dojo's team. It's set automatically at your child's first sign-up, and

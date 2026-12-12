@@ -413,6 +413,7 @@ class OrganisationRole(models.Model):
             ("manage_privacy", "Organisation dashboard: privacy (data export, deletion, email change)"),
             ("manage_security", "Organisation dashboard: sign-in security"),
             ("manage_people", "Organisation dashboard: people and their organisation roles"),
+            ("manage_dojos", "Organisation dashboard: every dojo, its team, and temporary access to it"),
         ]
 
     def __str__(self):

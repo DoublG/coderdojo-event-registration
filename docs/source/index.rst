@@ -51,6 +51,7 @@ the people using the site, not for the people building it.
    :caption: For the organisation
 
    organisation/dashboard
+   organisation/dojos
    organisation/campaigns
    organisation/journeys
    organisation/segments

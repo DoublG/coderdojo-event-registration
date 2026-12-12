@@ -121,8 +121,8 @@ def dojo_event_detail(request, dojo_id, event_id):
             "saved": saved,
             "promoted": len(promoted),
             **_notices_context(event, before, token),
-            "on_team": event.team.filter(pk=access.membership.pk).exists(),
-            "my_invitation": session_team.open_invitation(event, access.membership),
+            "on_team": access.on_team and event.team.filter(pk=access.membership.pk).exists(),
+            "my_invitation": session_team.open_invitation(event, access.membership) if access.on_team else None,
             "can_change_team": event.start_time > timezone.now() and event.status != Event.CANCELLED,
             "team_overview": session_team.overview(event),
             "active": "events",
@@ -148,7 +148,7 @@ def dojo_event_team_self(request, dojo_id, event_id, action):
     dojo, since it only ever changes their own place."""
     access = require_dojo_access(request, dojo_id)
     event = get_object_or_404(Event, id=event_id, dojo=access.dojo)
-    if action not in session_team.SELF_ACTIONS:
+    if action not in session_team.SELF_ACTIONS or not access.on_team:
         raise Http404
     if request.method == "POST":
         try:

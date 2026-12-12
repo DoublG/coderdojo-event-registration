@@ -54,7 +54,7 @@ is tri-state). htmx swaps just this row; without JS it's a plain form post.
         {% endwith %}
       {% endif %}
       {% if dojo_access.can_view_health_notes and ninja.allergies_notes %}
-        {# The family's allergies or notes (health data): champion only, dojos.access.VIEW_HEALTH_NOTES; every time it's shown goes in the audit log. #}{% audit_view ninja %}
+        {# The family's allergies or notes (health data): champion only (and the organisation's temporary access), dojos.access.VIEW_HEALTH_NOTES; every time it's shown goes in the audit log. #}{% audit_view ninja %}
         <span class="cd-attendance__health caption" style="display: block; margin-top: var(--space-1);"><span class="cd-badge cd-badge--warning caption">{% translate "Allergies or notes" %}</span> {{ ninja.allergies_notes|linebreaksbr }}</span>
       {% endif %}
       {% with belt_form=belt_forms|get_item:ninja.id %}

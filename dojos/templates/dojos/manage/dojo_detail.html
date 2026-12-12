@@ -1,0 +1,156 @@
+{% extends "core/_manage_base.html" %}
+{% load i18n %}{% load tz %}
+{% block manage_page_title %}{{ dojo.name }}{% endblock %}
+{% block manage_heading %}{{ dojo.name }}{% endblock %}
+
+{% block manage_topbar_extra %}
+  <a class="cd-btn cd-btn--ghost label" href="{% url 'manage_dojo_list' %}">{% translate "All dojos" %}</a>
+{% endblock %}
+
+{% block manage_extra_style %}
+<style>
+  .dojo-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+  .dojo-facts dt { color: var(--ink-muted); }
+  .dojo-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .dojo-section { padding: var(--space-5); margin-bottom: var(--space-5); }
+</style>
+{% endblock %}
+
+{% block manage_content %}
+  {% comment %}One dojo for the organisation (dojos.manage.manage_dojo_detail, DATA_MODEL.md §34): its details, who's on its team, and temporary access to its admin area (dojos.temporary_access). Never children's details: those stay behind temporary access.{% endcomment %}
+  {% timezone "Europe/Brussels" %}
+  <section class="cd-card dojo-section" aria-labelledby="dojo-facts">
+    <h2 class="heading-md" id="dojo-facts">{% translate "The dojo" %}</h2>
+    <dl class="dojo-facts body-sm">
+      <dt>{% translate "Status" %}</dt><dd>{{ dojo.get_status_display }}{% if dojo.is_organisation %} · {% translate "Organisation events" %}{% endif %}</dd>
+      <dt>{% translate "Address" %}</dt><dd>{{ dojo.address|default:"—" }}</dd>
+      <dt>{% translate "Province" %}</dt><dd>{{ dojo.province.name|default:"—" }}</dd>
+      <dt>{% translate "Email address" %}</dt><dd>{% if dojo.email %}<a href="mailto:{{ dojo.email }}">{{ dojo.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>{% translate "Phone" %}</dt><dd>{{ dojo.phone|default:"—" }}</dd>
+      <dt>{% translate "Next session" %}</dt><dd>{% if next_session %}{{ next_session.start_time|date:"d/m/Y H:i" }} · {{ next_session.get_status_display }}{% else %}{% translate "Nothing planned" %}{% endif %}</dd>
+      <dt>{% translate "Sessions this year" %}</dt><dd>{{ sessions_this_year }}</dd>
+    </dl>
+    {% if dojo.is_public %}<p class="body-sm" style="margin-bottom: 0;"><a href="{% url 'dojo_detail' dojo.id %}">{% translate "The dojo's public page" %}</a></p>{% endif %}
+  </section>
+
+  <section class="cd-card dojo-section" aria-labelledby="dojo-team">
+    <h2 class="heading-md" id="dojo-team">{% translate "Team" %}</h2>
+    {% if not active_members %}<p class="body-sm"><strong>{% translate "Nobody on the team." %}</strong></p>{% else %}
+    <div class="cd-table-wrap">
+      <table class="cd-table cd-table--zebra">
+        <thead>
+          <tr>
+            <th class="label" scope="col">{% translate "Name" %}</th>
+            <th class="label" scope="col">{% translate "Role" %}</th>
+            <th class="label" scope="col">{% translate "Contact" %}</th>
+            <th class="label" scope="col">{% translate "Background check" %}</th>
+            <th class="label" scope="col">{% translate "On the team since" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for membership in active_members %}
+            <tr>
+              <td class="body-sm">{{ membership.name }}</td>
+              <td class="body-sm">{{ membership.get_role_display }}</td>
+              <td class="body-sm">{% if membership.email %}<a href="mailto:{{ membership.email }}">{{ membership.email }}</a>{% if membership.user.phone %}<br>{{ membership.user.phone }}{% endif %}{% else %}—{% endif %}</td>
+              <td class="body-sm">
+                {% if membership.user.is_ninja %}—
+                {% elif membership.user.background_check_valid %}{% blocktranslate with date=membership.user.background_check_expires_at|date:"d/m/Y" %}Valid until {{ date }}{% endblocktranslate %}
+                {% else %}<strong>{% translate "Not valid: no access to the admin area" %}</strong>{% endif %}
+              </td>
+              <td class="body-sm">{{ membership.joined_at|date:"d/m/Y"|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if requests %}
+      <h3 class="heading-sm" style="margin-top: var(--space-5);">{% translate "Asked to join" %}</h3>
+      <ul class="body-sm">
+        {% for membership in requests %}<li>{{ membership.name }} · {{ membership.get_role_display }} · {{ membership.created_at|date:"d/m/Y" }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% if former_members %}
+      <h3 class="heading-sm" style="margin-top: var(--space-5);">{% translate "Former team members" %}</h3>
+      <ul class="body-sm">
+        {% for membership in former_members %}<li>{{ membership.name }} · {{ membership.get_role_display }}{% if membership.left_at %} · {% blocktranslate with date=membership.left_at|date:"d/m/Y" %}left on {{ date }}{% endblocktranslate %}{% endif %}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
+  <section class="cd-card dojo-section" aria-labelledby="dojo-access">
+    <h2 class="heading-md" id="dojo-access">{% translate "Temporary access to the admin area" %}</h2>
+    {% if grant %}
+      <p class="body">{% blocktranslate %}You have access until {{ until }}.{% endblocktranslate %}</p>
+      <p class="body-sm">{% blocktranslate with reason=grant.reason %}Your reason: {{ reason }}{% endblocktranslate %}</p>
+      <div class="cd-form__actions">
+        <a class="cd-btn cd-btn--primary label" href="{% url 'dojo_dashboard' dojo_id=dojo.id %}">{% translate "Open the dojo's admin area" %}</a>
+        <form method="post" action="{% url 'manage_dojo_access_end' dojo_id=dojo.id grant_id=grant.id %}">
+          {% csrf_token %}
+          <button type="submit" class="cd-btn cd-btn--secondary label">{% translate "End access now" %}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="body-sm">{% blocktranslate %}Open this dojo's admin area as its champion would see it, for {{ hours }} hours, without joining its team: to help the team, or to step in when it can't. You can do what the champion can, except award belts and badges and read the dojo's chats. The dojo's champion and the other organisation admins get a notification with your reason, and it's recorded in the audit log.{% endblocktranslate %}</p>
+      {% if may_ask %}
+        <form method="post" class="cd-form" novalidate>
+          {% csrf_token %}
+          {{ form }}
+          {% include "accounts/partials/_confirm_identity.html" with rendered=True %}
+          <div class="cd-form__actions">
+            <button type="submit" class="cd-btn cd-btn--primary label">{% translate "Ask for access" %}</button>
+          </div>
+        </form>
+      {% else %}
+        <p class="body-sm"><strong>{% translate "You need a valid background check for this: the admin area shows children's details." %}</strong></p>
+      {% endif %}
+    {% endif %}
+
+    {% if open_grants %}
+      <h3 class="heading-sm" style="margin-top: var(--space-5);">{% translate "Others with access now" %}</h3>
+      <ul class="body-sm">
+        {% for other in open_grants %}
+          <li>
+            {% blocktranslate with name=other.account.team_name until=other.expires_at|time:"H:i" reason=other.reason %}{{ name }}, until {{ until }}: {{ reason }}{% endblocktranslate %}
+            <form method="post" action="{% url 'manage_dojo_access_end' dojo_id=dojo.id grant_id=other.id %}" style="display: inline;"
+                  data-confirm="{% blocktranslate asvar confirm_msg with name=other.account.team_name %}End the access of {{ name }}?{% endblocktranslate %}{{ confirm_msg }}">
+              {% csrf_token %}
+              <button type="submit" class="cd-btn cd-btn--ghost label">{% translate "End it" %}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if history %}
+      <h3 class="heading-sm" style="margin-top: var(--space-5);">{% translate "Earlier access" %}</h3>
+      <div class="cd-table-wrap">
+        <table class="cd-table cd-table--zebra">
+          <thead>
+            <tr>
+              <th class="label" scope="col">{% translate "Who" %}</th>
+              <th class="label" scope="col">{% translate "From" %}</th>
+              <th class="label" scope="col">{% translate "Until" %}</th>
+              <th class="label" scope="col">{% translate "Reason" %}</th>
+              <th class="label" scope="col">{% translate "Ended" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in history %}
+              <tr>
+                <td class="body-sm">{{ row.account.team_name }}</td>
+                <td class="body-sm">{{ row.started_at|date:"d/m/Y H:i" }}</td>
+                <td class="body-sm">{% if row.ended_at %}{{ row.ended_at|date:"d/m/Y H:i" }}{% else %}{{ row.expires_at|date:"d/m/Y H:i" }}{% endif %}</td>
+                <td class="body-sm">{{ row.reason }}</td>
+                <td class="body-sm">{{ row.get_end_reason_display|default:"—" }}{% if row.ended_by and row.ended_by_id != row.account_id %} ({{ row.ended_by.team_name }}){% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+  {% endtimezone %}
+{% endblock %}

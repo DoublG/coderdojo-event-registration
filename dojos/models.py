@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.contrib.gis.db import models
 from django.core.exceptions import ValidationError
 from django.db.models import Case, When
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.content_languages import LANGUAGE_CODES, TranslatableModel, clean_languages, language_name
@@ -348,3 +350,65 @@ class DojoQuestion(TranslatableModel):
 
     def content_languages(self):
         return self.dojo.content_languages()
+
+
+class DojoAccessGrantQuerySet(models.QuerySet):
+    def open(self, now=None):
+        """Grants that let their account into the dojo's admin area right now."""
+        now = now or timezone.now()
+        return self.filter(ended_at__isnull=True, started_at__lte=now, expires_at__gt=now)
+
+
+class DojoAccessGrantManager(models.Manager.from_queryset(DojoAccessGrantQuerySet)):
+    def get_queryset(self):
+        return super().get_queryset().select_related("account", "dojo")
+
+
+class DojoAccessGrant(models.Model):
+    """Temporary access for an organisation member to one dojo's admin area
+    (DATA_MODEL.md §34): asked for on the organisation dashboard's Dojos
+    page with a reason, for `dojos.temporary_access.ACCESS_HOURS`, without a
+    place on the dojo's team. Made and ended only through
+    dojos.temporary_access; `dojos.access.require_dojo_access` checks for an
+    open grant on every request, so access stops at `expires_at` whatever
+    the job that closes grants does. Recorded in the audit log."""
+
+    EXPIRED = "expired"
+    ENDED = "ended"
+    REVOKED = "revoked"
+    ACCESS_LOST = "access_lost"
+    END_REASON_CHOICES = [
+        (EXPIRED, _("Expired")),
+        (ENDED, _("Ended early")),
+        (REVOKED, _("Ended by an organisation admin")),
+        (ACCESS_LOST, _("No longer allowed (role or background check)")),
+    ]
+
+    account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dojo_access_grants")
+    dojo = models.ForeignKey(Dojo, on_delete=models.CASCADE, related_name="access_grants")
+    reason = models.CharField(max_length=300, help_text="Why the account holder asked for access.")
+    started_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="Who ended it early; empty when it expired.",
+    )
+    end_reason = models.CharField(max_length=20, choices=END_REASON_CHOICES, blank=True)
+
+    objects = DojoAccessGrantManager()
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.account} at {self.dojo.name} ({self.started_at:%Y-%m-%d %H:%M})"
+
+    @property
+    def is_open(self):
+        now = timezone.now()
+        return self.ended_at is None and self.started_at <= now < self.expires_at

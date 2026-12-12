@@ -1,0 +1,30 @@
+{% load i18n %}
+{% comment %}
+The overview's map (pages.province_map): provinces shaded by their number of active member dojos, a dot
+per dojo whose address was found. Hovering a province or a dot names it (<title>); the same figures are in
+the table under the map, which is what a screen reader gets.
+{% endcomment %}
+<figure class="pmap">
+  <svg class="pmap__svg" viewBox="0 0 {{ map.width }} {{ map.height }}" role="img" aria-labelledby="pmap-title pmap-desc">
+    <title id="pmap-title">{% translate "Map of Belgium: active dojos per province" %}</title>
+    <desc id="pmap-desc">{% translate "Each province is shaded by its number of active member dojos; each dot is a dojo. The table below has the same figures." %}</desc>
+    {% if map.country %}<path class="pmap__country" d="{{ map.country }}"/>{% endif %}
+    {% for province in map.provinces %}
+      <path class="pmap__province pmap__l{{ province.level }}" d="{{ province.d }}"><title>{% blocktranslate with name=province.name count counter=province.count %}{{ name }}: {{ counter }} active dojo{% plural %}{{ name }}: {{ counter }} active dojos{% endblocktranslate %}</title></path>
+    {% endfor %}
+    {% for dot in map.dots %}
+      <circle class="pmap__dot" cx="{{ dot.x|stringformat:'g' }}" cy="{{ dot.y|stringformat:'g' }}" r="5"><title>{{ dot.name }}</title></circle>
+    {% endfor %}
+  </svg>
+  <figcaption>
+    <ul class="pmap__legend caption" aria-label="{% translate 'Legend' %}">
+      {% for step in map.legend %}
+        <li><span class="pmap__swatch pmap__l{{ step.level }}" aria-hidden="true"></span>{% if step.level == 0 %}{% translate "No dojo" %}{% elif step.low == step.high %}{{ step.low }}{% else %}{{ step.low }}–{{ step.high }}{% endif %}</li>
+      {% endfor %}
+      <li><span class="pmap__swatch pmap__swatch--dot" aria-hidden="true"></span>{% translate "A dojo" %}</li>
+    </ul>
+    {% if map.unmapped %}
+      <p class="caption muted">{% blocktranslate count counter=map.unmapped %}{{ counter }} active dojo isn't on the map: its address wasn't found.{% plural %}{{ counter }} active dojos aren't on the map: their address wasn't found.{% endblocktranslate %}</p>
+    {% endif %}
+  </figcaption>
+</figure>

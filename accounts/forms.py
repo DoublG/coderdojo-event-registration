@@ -762,7 +762,8 @@ class ChildForm(forms.ModelForm):
         }
         help_texts = {
             "allergies_notes": _(
-                "Only the champion (the person running the dojo) sees this, on the list of a session your child is signed up for."
+                "Only the champion (the person running the dojo) sees this, on the list of a session your child is signed "
+                "up for, and an admin of the CoderDojo Belgium organisation who steps in to help the dojo (always recorded)."
             ),
         }
         error_messages = {

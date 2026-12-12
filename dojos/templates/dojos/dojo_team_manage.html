@@ -102,6 +102,7 @@ transferring the champion role (the champion only).
       </form>
     </section>
 
+    {% if dojo_access.on_team %}
     <section class="cd-card">
       <h2 class="heading-md">{% translate "Promote a youth mentor" %}</h2>
       {% if youth_mentor_candidates %}
@@ -116,6 +117,7 @@ transferring the champion role (the champion only).
         <p class="body-sm" style="color: var(--ink-muted);">{% translate "No ninjas with their own login are linked to this dojo yet (through their home dojo or a session sign-up)." %}</p>
       {% endif %}
     </section>
+    {% endif %}
   {% endif %}
 
   {% if dojo_access.is_champion %}

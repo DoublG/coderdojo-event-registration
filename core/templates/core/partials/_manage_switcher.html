@@ -2,7 +2,8 @@
 The management sidebar's brand area (accounts.templatetags.manage_nav.manage_switcher):
 the context being managed and, with more than one, the menu to switch
 (CoderDojo.initDojoSwitcher). Groups: the organisation, its own dojos
-(organisation events), the dojos on whose team the account is.
+(organisation events), the dojos on whose team the account is, the dojos
+it has temporary access to.
 {% endcomment %}
 {% if contexts.count > 1 %}
   <div class="cd-admin-nav__switcher" data-cd-adminnav-switcher>
@@ -31,6 +32,13 @@ the context being managed and, with more than one, the menu to switch
       {% if contexts.dojos %}
         <p class="cd-admin-nav__switcher-group caption" role="presentation">{% translate "Your dojos" %}</p>
         {% for option in contexts.dojos %}
+          {% include "core/partials/_manage_switcher_dojo.html" %}
+        {% endfor %}
+      {% endif %}
+      {% if contexts.temporary_dojos %}
+        {# Open temporary access for the organisation (dojos.temporary_access, DATA_MODEL.md §34). #}
+        <p class="cd-admin-nav__switcher-group caption" role="presentation">{% translate "Temporary access" %}</p>
+        {% for option in contexts.temporary_dojos %}
           {% include "core/partials/_manage_switcher_dojo.html" %}
         {% endfor %}
       {% endif %}

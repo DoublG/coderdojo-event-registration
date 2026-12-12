@@ -60,6 +60,8 @@ RECORDED: dict[str, dict[str, list[str]]] = {
     "auth.Group": {"m2m_fields": ["permissions"]},
     "dojos.Dojo": {},
     "dojos.DojoMembership": {},
+    # Temporary access for the organisation to a dojo's admin area (§34).
+    "dojos.DojoAccessGrant": {},
     "events.Event": {"exclude_fields": ["published_at", "announced_at"], "m2m_fields": ["team"]},
     "events.Registration": {},
     # Answers to a session's sign-up questions (DATA_MODEL.md §29): families

@@ -9,6 +9,9 @@ opens all but Volunteers, the `reviewer` role Volunteers), and a dojo, an
 organisation dojo included, an active champion/mentor membership and a
 valid background check (dojos.access). So an organisation member without
 a background check gets the Organisation context only, and no dojos at all.
+The one way in without a team place is temporary access (dojos.temporary_access,
+DATA_MODEL.md §34), which also needs a valid check: its dojos are a group of
+their own in the switcher.
 """
 
 from dataclasses import dataclass, field
@@ -16,6 +19,7 @@ from dataclasses import dataclass, field
 from django.utils.translation import gettext_lazy as _
 
 from dojos.access import accessible_dojos
+from dojos.temporary_access import temporary_dojos
 
 from .admin_access import may_ask
 from .models import OrganisationRole, User
@@ -29,6 +33,8 @@ class ManageContexts:
     admin_access: bool = False  # may ask for the Django admin (any organisation role, accounts.admin_access)
     organisation_dojos: list = field(default_factory=list)  # organisation dojos on whose team the account is
     dojos: list = field(default_factory=list)  # regular dojos on whose team the account is
+    # Dojos it has open temporary access to and isn't on the team of (dojos.temporary_access, §34).
+    temporary_dojos: list = field(default_factory=list)
 
     @property
     def organisation(self):
@@ -56,7 +62,7 @@ class ManageContexts:
 
     @property
     def count(self):
-        return int(self.organisation) + len(self.organisation_dojos) + len(self.dojos)
+        return int(self.organisation) + len(self.organisation_dojos) + len(self.dojos) + len(self.temporary_dojos)
 
     @property
     def any(self):
@@ -80,6 +86,7 @@ def manage_contexts(user):
         admin_access=may_ask(user),
         organisation_dojos=[d for d in dojos if d.is_organisation],
         dojos=[d for d in dojos if not d.is_organisation],
+        temporary_dojos=[d for d in temporary_dojos(user) if d not in dojos],
     )
 
 
@@ -102,6 +109,7 @@ def request_manage_contexts(request):
             and bool(navigation.organisation_roles),
             organisation_dojos=[d for d in navigation.dojos if d.is_organisation],
             dojos=[d for d in navigation.dojos if not d.is_organisation],
+            temporary_dojos=list(navigation.temporary_dojos),
         )
     return request._manage_contexts
 

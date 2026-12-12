@@ -36,6 +36,33 @@ organisation work lives here, not in the Django admin (CLAUDE.md).
 
 {% block shell_nav %}
       {% manage_contexts as contexts %}
+      {# The organisation's overview (pages.manage.manage_home, DATA_MODEL.md §35): every organisation member. #}
+      <div class="cd-admin-nav__group">
+        <ul class="cd-admin-nav__list">
+          <li>
+            <a href="{% url 'manage_home' %}" class="cd-admin-nav__link label{% if active == 'overview' %} cd-admin-nav__link--active{% endif %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+              {% translate "Overview" %}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      {% if contexts.can.dojos %}
+        {# Every dojo, who's on its team, temporary access to it (dojos.manage, DATA_MODEL.md §34). #}
+        <div class="cd-admin-nav__group">
+          <p class="cd-admin-nav__group-label caption">{% translate "Dojos" %}</p>
+          <ul class="cd-admin-nav__list">
+            <li>
+              <a href="{% url 'manage_dojo_list' %}" class="cd-admin-nav__link label{% if active == 'dojos' %} cd-admin-nav__link--active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+                {% translate "All dojos" %}
+              </a>
+            </li>
+          </ul>
+        </div>
+      {% endif %}
+
       {% if contexts.can.communication %}
         <div class="cd-admin-nav__group">
           <p class="cd-admin-nav__group-label caption">{% translate "Communication" %}</p>

@@ -1,13 +1,13 @@
 The organisation dashboard
 ==========================
 
-The organisation dashboard is where CoderDojo Belgium's own team runs mail to
-families and volunteers, chooses which events the public site features, and
-handles privacy requests. Everyone with a role in the organisation finds
+The organisation dashboard is where CoderDojo Belgium's own team keeps an
+eye on every dojo, runs mail to families and volunteers, chooses which
+events the public site features, and handles privacy requests. Everyone with a role in the organisation finds
 it under **Manage** in the account menu, and sees the parts their role opens
 (see :doc:`people`): the **admin** role everything except background checks,
 the **background-check reviewer** role only those (see :doc:`volunteers`),
-and the **board** only the page to ask for the Django admin.
+and the **board** the overview and the page to ask for the Django admin.
 
 If you're also on a dojo's team, the dashboard and your dojos are in the
 same place: click **CoderDojo Belgium** at the top of the sidebar to switch
@@ -16,10 +16,32 @@ Girlz, Coolest Projects, ...) are listed there under **Organisation
 events**, and under the same name in the sidebar. They're only there for
 people on the **CoderDojo Belgium** dojo's team, which needs a valid
 background check (see :doc:`promotions`). Without one you see the
-organisation's sections only.
+organisation's sections only. A dojo you opened with temporary access
+(see :doc:`dojos`) is listed there under **Temporary access** while it
+lasts.
+
+The dashboard opens on the **Overview**, for every role:
+
+- **Needs attention**: what's waiting for someone, each with a button to
+  the page that deals with it: active dojos without a champion or with no
+  session planned, background checks and applications waiting, mail that
+  failed to send, reported chats. You only see what your role can act on.
+- CoderDojo Belgium in figures: the active member dojos (without the
+  organisation's own) and how many are being set up, dormant or archived;
+  sessions in the next 30 days and this year; champions and mentors, family
+  accounts and how often ninjas come; active dojos per province, on a map
+  of Belgium with a dot per dojo (hover over a province or a dot to see its
+  name; **Show as a table** gives the same figures as a table). They're
+  counts only, never children's names, and at most a few minutes old.
+- **Quick links** to the pages your role opens.
 
 The sidebar has these sections:
 
+- **Overview**: the page above.
+
+- **All dojos** (under **Dojos**): every dojo with its status, champion
+  and team, and temporary access to a dojo's admin area to help its team
+  (see :doc:`dojos`).
 - **Campaigns**: one mailing to a group of people, now or at a set time (see
   :doc:`campaigns`).
 - **Journeys**: mailings that run by themselves every day, for example to

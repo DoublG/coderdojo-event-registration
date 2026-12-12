@@ -1,7 +1,7 @@
 import re
 
 from django.conf import settings
-from django.contrib.gis.geos import MultiPolygon, Polygon
+from django.contrib.gis.geos import MultiPolygon, Point, Polygon
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -443,7 +443,7 @@ class ManagementAreaTests(TestCase):
         from accounts.models import User
 
         self.client.force_login(self.staff)
-        self.assertRedirects(self.client.get(reverse("manage_home")), reverse("manage_campaign_list"))
+        self.assertTemplateUsed(self.client.get(reverse("manage_home")), "pages/manage_overview.html")
         self.client.force_login(User.objects.get(username="ghentchamp"))
         self.assertRedirects(self.client.get(reverse("manage_home")), self._dashboard(self.ghent))
 
@@ -460,11 +460,11 @@ class ManagementAreaTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertContains(response, f'href="{reverse("manage_home")}"', count=1)
         self.assertNotContains(response, 'href="/admin/"')
-        self.assertRedirects(self.client.get(reverse("login")), reverse("manage_home"), target_status_code=302)
+        self.assertRedirects(self.client.get(reverse("login")), reverse("manage_home"))
 
     def test_an_organisation_admin_without_a_dojo_lands_in_the_organisation(self):
         self.client.force_login(self._admin_without_check())
-        self.assertRedirects(self.client.get(reverse("login")), reverse("manage_home"), target_status_code=302)
+        self.assertRedirects(self.client.get(reverse("login")), reverse("manage_home"))
 
     # promotions next to the event
 
@@ -570,6 +570,7 @@ class OrganisationAreaTests(TestCase):
         self.assertEqual(
             areas_of(admin),
             [
+                Area.DOJOS,
                 Area.COMMUNICATION,
                 Area.PUBLIC_SITE,
                 Area.NINJAS,
@@ -592,29 +593,29 @@ class OrganisationAreaTests(TestCase):
                     if other != area:
                         self.assertEqual(self.client.get(other_url).status_code, 404, other)
 
-    def test_manage_opens_the_first_area_the_account_has(self):
+    def test_manage_opens_the_overview_for_any_area(self):
         from accounts.organisation import Area
 
-        for areas, landing in (
-            ((Area.SECURITY,), Area.SECURITY),
-            ((Area.PRIVACY, Area.NINJAS), Area.NINJAS),
-            ((Area.VOLUNTEERS, Area.COMMUNICATION), Area.COMMUNICATION),
-        ):
-            with self.subTest(areas=areas):
-                self.client.force_login(self._account("-".join(areas), *areas))
-                self.assertRedirects(
-                    self.client.get(reverse("manage_home")), self.landings[landing], fetch_redirect_response=False
-                )
+        for area in (Area.SECURITY, Area.VOLUNTEERS, Area.COMMUNICATION):
+            with self.subTest(area=area):
+                self.client.force_login(self._account(f"only-{area}", area))
+                response = self.client.get(reverse("manage_home"))
+                self.assertTemplateUsed(response, "pages/manage_overview.html")
+                self.assertContains(response, f'href="{self.landings[area]}"')
+                for other, url in self.landings.items():
+                    if other != area:
+                        self.assertNotContains(response, f'href="{url}"')
 
-    def test_a_role_without_an_area_only_gets_the_django_admin_page(self):
-        """The board has no area yet: /manage/ opens its page to ask for the
-        Django admin (DATA_MODEL.md §23), and every area is a 404."""
+    def test_a_role_without_an_area_gets_the_overview_and_the_django_admin_page(self):
+        """The board has no area yet: /manage/ shows it the overview, with a
+        link to ask for the Django admin (DATA_MODEL.md §23), and every area
+        is a 404."""
         from accounts.models import OrganisationRole
 
         self.client.force_login(self._account("board", role=OrganisationRole.BOARD))
-        self.assertRedirects(
-            self.client.get(reverse("manage_home")), reverse("manage_admin_access"), fetch_redirect_response=False
-        )
+        response = self.client.get(reverse("manage_home"))
+        self.assertTemplateUsed(response, "pages/manage_overview.html")
+        self.assertContains(response, f'href="{reverse("manage_admin_access")}"')
         self.assertEqual(self.client.get(reverse("manage_admin_access")).status_code, 200)
         for url in self.landings.values():
             self.assertEqual(self.client.get(url).status_code, 404, url)
@@ -635,6 +636,175 @@ class OrganisationAreaTests(TestCase):
         self.client.force_login(root)
         for url in self.landings.values():
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class OrganisationOverviewTests(TestCase):
+    """The organisation's overview at /manage/ (pages.organisation_overview,
+    DATA_MODEL.md §35): figures about member dojos (never the organisation's
+    own), sessions and people, counts only; what needs attention, each row
+    only in an area the account opens; quick links to its areas."""
+
+    def setUp(self):
+        from accounts.models import OrganisationRole, User
+        from dojos.testing import add_member, make_mentor
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.admin = User.objects.create(username="admin", email="admin@example.com")
+        OrganisationRole.objects.create(account=self.admin, role=OrganisationRole.ADMIN)
+        self.reviewer = User.objects.create(username="reviewer", email="reviewer@example.com")
+        OrganisationRole.objects.create(account=self.reviewer, role=OrganisationRole.REVIEWER)
+        self.ghent = make_dojo("Ghent", champion=make_champion(username="ghentchamp"))
+        self.lonely = make_dojo("Lonely")  # active, no champion, nothing planned
+        make_dojo("Draft", status=Dojo.DRAFT)
+        make_dojo("Sleepy", status=Dojo.DORMANT)
+        make_dojo("CoderDojo Belgium", kind=Dojo.ORGANISATION)
+        add_member(self.ghent, make_mentor(username="ghentmentor"))
+        self._session(self.ghent, days=7)
+
+    def _session(self, dojo, days):
+        from datetime import timedelta
+
+        from events.models import Event
+
+        start = timezone.now() + timedelta(days=days)
+        return Event.objects.create(
+            name="Session",
+            dojo=dojo,
+            status=Event.OPEN,
+            places=10,
+            start_time=start,
+            end_time=start + timedelta(hours=2),
+        )
+
+    def test_the_figures_count_member_dojos_only(self):
+        from pages.organisation_overview import build
+
+        figures = build()
+        self.assertEqual(figures.active_dojos, 2)  # not the organisation's own
+        self.assertEqual((figures.draft_dojos, figures.dormant_dojos, figures.archived_dojos), (1, 1, 0))
+        self.assertEqual(figures.active_without_champion, 1)
+        self.assertEqual(figures.active_nothing_planned, 1)
+        self.assertEqual(figures.sessions_upcoming, 1)
+        self.assertEqual(figures.team_members, 2)  # the champion and the mentor at Ghent
+        self.assertEqual(figures.without_province, 2)
+
+    def test_the_figures_are_cached_for_a_few_minutes(self):
+        from pages import organisation_overview
+
+        organisation_overview.figures()
+        self._session(self.lonely, days=3)
+        self.assertEqual(organisation_overview.figures().active_nothing_planned, 1)
+        cache.clear()
+        self.assertEqual(organisation_overview.figures().active_nothing_planned, 0)
+
+    def test_the_admin_sees_the_dojos_that_need_attention(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_home"))
+        self.assertContains(response, "1 active dojo has no champion.")
+        self.assertContains(response, f'href="{reverse("manage_dojo_list")}?attention=no_champion"')
+        self.assertContains(response, "1 active dojo has no session planned.")
+        self.assertNotContains(response, "waiting for a review")
+        self.assertContains(response, f'href="{reverse("manage_campaign_list")}"')
+        self.assertNotContains(response, f'href="{reverse("manage_check_list")}"')
+
+    def test_a_reviewer_sees_only_the_volunteers_items(self):
+        from accounts.models import User
+
+        User.objects.create(
+            username="waiting", email="waiting@example.com", background_check_status=User.CHECK_SUBMITTED
+        )
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("manage_home"))
+        self.assertContains(response, "1 background check is waiting for a review.")
+        self.assertNotContains(response, "has no champion")
+        self.assertContains(response, f'href="{reverse("manage_check_list")}"')
+        self.assertNotContains(response, f'href="{reverse("manage_dojo_list")}"')
+        self.assertContains(response, "Active member dojos")  # the figures are for every role
+
+    def test_nothing_to_do(self):
+        from dojos.testing import add_member
+
+        add_member(self.lonely, make_champion(username="lonelychamp"), role="champion")
+        self._session(self.lonely, days=3)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("manage_home")), "Nothing needs your attention right now.")
+
+    def test_the_overview_is_in_the_sidebar(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("manage_dojo_list"))
+        self.assertContains(response, f'href="{reverse("manage_home")}"')
+
+
+class ProvinceMapTests(TestCase):
+    """The overview's map (pages.province_map, DATA_MODEL.md §35): provinces
+    drawn from geo.AdministrativeBoundary and shaded by their active member
+    dojos, a dot per dojo with a location, as SVG on the server."""
+
+    def setUp(self):
+        from geo.models import AdministrativeBoundary
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+        def square(west, south, east, north):
+            return MultiPolygon(Polygon(((west, south), (east, south), (east, north), (west, north), (west, south))))
+
+        AdministrativeBoundary.objects.create(kind="country", name="Belgium", boundary=square(3, 50, 5, 51))
+        self.west = AdministrativeBoundary.objects.create(kind="province", name="West", boundary=square(3, 50, 4, 51))
+        self.east = AdministrativeBoundary.objects.create(kind="province", name="East", boundary=square(4, 50, 5, 51))
+        for i in range(4):
+            make_dojo(f"West {i}", province=self.west, location=Point(3.5, 50.5))
+        make_dojo("Somewhere", location=None)  # active, but its address wasn't found
+        make_dojo("Draft", status=Dojo.DRAFT, province=self.east, location=Point(4.5, 50.5))
+        make_dojo("Ours", kind=Dojo.ORGANISATION, province=self.east, location=Point(4.5, 50.5))
+
+    def _map(self):
+        from pages.organisation_overview import member_dojos
+        from pages.province_map import build
+
+        return build(member_dojos().filter(status=Dojo.ACTIVE))
+
+    def test_the_provinces_are_shaded_by_their_active_member_dojos(self):
+        provinces = {p.name: p for p in self._map().provinces}
+        self.assertEqual((provinces["West"].count, provinces["West"].level), (4, 4))
+        self.assertEqual((provinces["East"].count, provinces["East"].level), (0, 0))  # not the draft, not ours
+        self.assertTrue(provinces["West"].d.startswith("M") and provinces["West"].d.endswith("Z"))
+
+    def test_a_dot_per_active_member_dojo_with_a_location(self):
+        province_map = self._map()
+        self.assertEqual([d.name for d in province_map.dots], ["West 0", "West 1", "West 2", "West 3"])
+        self.assertEqual(province_map.unmapped, 1)
+        dot = province_map.dots[0]
+        self.assertTrue(0 < dot.x < province_map.width / 2 and 0 < dot.y < province_map.height)
+
+    def test_the_projection_keeps_belgium_in_proportion(self):
+        province_map = self._map()
+        self.assertEqual(province_map.width, 600)
+        # 2 degrees of longitude by 1 of latitude at 50.5 degrees: about 1.27 to 1.
+        self.assertAlmostEqual(province_map.width / province_map.height, 1.27, delta=0.05)
+
+    def test_the_legend_steps_follow_the_highest_count(self):
+        legend = [(step.low, step.high) for step in self._map().legend]
+        self.assertEqual(legend, [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)])
+
+    def test_the_overview_draws_the_map(self):
+        from accounts.models import OrganisationRole, User
+
+        admin = User.objects.create(username="admin", email="admin@example.com")
+        OrganisationRole.objects.create(account=admin, role=OrganisationRole.ADMIN)
+        self.client.force_login(admin)
+        response = self.client.get(reverse("manage_home"))
+        self.assertContains(response, '<svg class="pmap__svg"')
+        self.assertContains(response, "West: 4 active dojos")
+        self.assertContains(response, "<title>West 0</title>")
+        self.assertContains(response, "1 active dojo isn't on the map")
+
+    def test_no_boundaries_no_map(self):
+        from geo.models import AdministrativeBoundary
+
+        AdministrativeBoundary.objects.all().delete()
+        self.assertEqual(self._map().provinces, [])
 
 
 class AuditLogPageTests(TestCase):

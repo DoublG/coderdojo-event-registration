@@ -76,8 +76,10 @@ INTRO = {
     ),
     "organisation": (
         "Administrateur de l'organisation",
-        "L'équipe et le conseil d'administration de CoderDojo Belgique. Le tableau de bord de l'organisation couvre la communication, le site public, les distinctions, les demandes liées à la vie privée, les personnes et la sécurité ; l'admin Django ne sert qu'aux interventions techniques, sur demande.",
+        "L'équipe et le conseil d'administration de CoderDojo Belgique. Le tableau de bord de l'organisation couvre les dojos et leurs équipes, la communication, le site public, les distinctions, les demandes liées à la vie privée, les personnes et la sécurité ; l'admin Django ne sert qu'aux interventions techniques, sur demande.",
         [
+            "Une vue d'ensemble : ce qui est à traiter, l'organisation en chiffres",
+            "Chaque dojo et son équipe, accès temporaire à l'administration d'un dojo",
             "Campagnes e-mail, segments, parcours automatiques et modèles",
             "Suivre la file d'attente des e-mails",
             "Promotions, sponsors et distinctions",
@@ -354,9 +356,21 @@ STEPS = {
         ),
     },
     "organisation": {
+        "overview": (
+            "Vue d'ensemble",
+            "La connexion (en deux étapes) mène à la vue d'ensemble de l'organisation : ce qui est à traiter, chaque fois avec un bouton vers la page qui s'en occupe, CoderDojo Belgium en chiffres (dojos membres, séances, personnes ; uniquement des nombres), une carte des dojos actifs par province avec un point par dojo et des liens rapides vers les pages que votre rôle ouvre. La barre latérale regroupe les pages par domaine (Dojos, Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz).",
+        ),
+        "dojos": (
+            "Tous les dojos",
+            "Tous les dojos : leur statut, leur province, leur champion, la taille de leur équipe et leur prochaine séance, avec une recherche par dojo ou par membre de l'équipe, et des filtres par statut ou par ce qui est à traiter.",
+        ),
+        "dojo": (
+            "Un dojo",
+            "Qui fait partie de l'équipe, avec leurs coordonnées et leurs extraits de casier, et l'accès temporaire à l'administration du dojo : 12 heures, avec une raison et votre mot de passe, uniquement avec un extrait valable. Le champion et les autres administrateurs sont prévenus.",
+        ),
         "campaigns": (
             "Campagnes",
-            "La connexion (en deux étapes) mène au tableau de bord de l'organisation. La barre latérale regroupe les pages par domaine (Communication, Site public, Ninjas, Comptes, Organisation), et le sélecteur liste aussi les événements propres à l'organisation (Coolest Projects, CoderDojo Girlz). Les campagnes sont des envois uniques, avec leurs résultats (en file, envoyés, revenus, bloqués).",
+            "Des envois uniques à un segment, avec leurs résultats (en file, envoyés, revenus, bloqués).",
         ),
         "campaign": (
             "Une campagne",
