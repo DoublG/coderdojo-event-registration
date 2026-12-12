@@ -50,6 +50,11 @@ line to `MAINTENANCE.md`'s security log):
    HTTPS redirect based on it could loop or be bypassed. `SECURE_HSTS_SECONDS` is already raised to
    3600 (1 hour, confirmed 8 Oct 2026) as the lower-risk first step; this confirmation gates the
    next two (`SECURE_SSL_REDIRECT=true`, then 1 day and 1 year of HSTS).
+8. **GDAL 3.9 or newer on the server** (it has 3.4.1, Ubuntu 22.04's). Django 6.1.4 blocks the file and
+   network access of a GeoJSON spatial reference (CVE-2026-111362) only with GDAL 3.9 or newer, and warns
+   otherwise (`gis.W001`). Our map widgets refuse such a value themselves, so the warning is silenced in
+   `website/settings.py` meanwhile (`MAINTENANCE.md`'s security log, 12 Dec 2026). Ask whether a newer GDAL
+   can be installed (e.g. with the move to Ubuntu 24.04 or 26.04); then remove the silence.
 
 ## For context, not a question: MySQL's connection limit is tighter than assumed
 
