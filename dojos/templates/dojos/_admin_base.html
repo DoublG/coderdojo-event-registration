@@ -135,7 +135,23 @@ for the sidebar link to highlight, and render with dojos.views._admin_context.
 {% block shell_heading %}{% block admin_heading %}{% endblock %}{% endblock %}
 {% block shell_bell %}{% include "dojos/partials/_notification_bell.html" %}{% endblock %}
 {% block shell_topbar_actions %}{% block admin_topbar_extra %}{% endblock %}{% endblock %}
-{% block shell_content %}{% block admin_content %}{% endblock %}{% endblock %}
+{% block shell_content %}
+  {% if dojo_access.is_temporary %}
+    {# Temporary access for the organisation (dojos.temporary_access, DATA_MODEL.md §34). #}
+    {% load tz %}
+    <div class="cd-card temporary-access" role="note" style="border-left: 4px solid var(--accent, var(--border)); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; margin-bottom: var(--space-5);">
+      <p class="body-sm" style="margin: 0;">{% timezone "Europe/Brussels" %}{% blocktranslate with until=dojo_access.grant.expires_at|time:"H:i" %}You're here with temporary organisation access, not as a team member, until {{ until }}. The champion has been told.{% endblocktranslate %}{% endtimezone %}</p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <a class="cd-btn cd-btn--ghost label" href="{% url 'manage_dojo_detail' dojo_id=dojo.id %}">{% translate "Back to the organisation" %}</a>
+        <form method="post" action="{% url 'manage_dojo_access_end' dojo_id=dojo.id grant_id=dojo_access.grant.id %}">
+          {% csrf_token %}
+          <button type="submit" class="cd-btn cd-btn--secondary label">{% translate "End access now" %}</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+  {% block admin_content %}{% endblock %}
+{% endblock %}
 {% block shell_scripts %}
 <script nonce="{{ csp_nonce }}">
   CoderDojo.initNotifications(document.getElementById("notif-admin-page"));

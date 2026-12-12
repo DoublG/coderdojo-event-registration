@@ -12,6 +12,13 @@ Youth mentors (ninjas helping at sessions) are on the team and the team
 pages, but never get admin access: the dashboard shows other children's
 details. Requested and dormant memberships grant nothing.
 
+The organisation can also get in without a place on the team: temporary
+access (dojos.temporary_access, DATA_MODEL.md §34), asked for on the
+organisation dashboard's Dojos page by someone with the Dojos area and a
+valid background check, 12 hours at a time. It acts as the ORGANISATION
+role: the champion's capabilities minus what needs a place on the team
+(TEAM_ONLY_CAPABILITIES), and `DojoAccess.membership` is None.
+
 Each role maps to a set of capabilities (ROLE_CAPABILITIES). Views ask for
 the capability they need via require_dojo_access(); templates check
 `dojo_access.can_<capability>` to hide what the viewer can't use. To
@@ -27,8 +34,9 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.http import Http404, HttpRequest
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 
-from .models import Dojo, DojoMembership
+from .models import Dojo, DojoAccessGrant, DojoMembership
 
 if TYPE_CHECKING:  # accounts imports this module; only the types are needed here
     from django.contrib.auth.models import AnonymousUser
@@ -37,7 +45,10 @@ if TYPE_CHECKING:  # accounts imports this module; only the types are needed her
 
 CHAMPION = DojoMembership.CHAMPION
 MENTOR = DojoMembership.MENTOR
-ROLE_LABELS = {CHAMPION: "Champion", MENTOR: "Mentor"}
+# Temporary access for the organisation (dojos.temporary_access): never a
+# membership role, only a DojoAccess role.
+ORGANISATION = "organisation"
+ROLE_LABELS = {CHAMPION: _("Champion"), MENTOR: _("Mentor"), ORGANISATION: _("Organisation, temporary access")}
 
 # Capabilities. Every role with *any* access can open the dashboard, see
 # the events list and use the notification bell; these gate the rest.
@@ -94,21 +105,48 @@ ROLE_CAPABILITIES = {
     # Mentors can do everything for day-to-day running and team management;
     # the dojo's lifecycle (launching it, making it dormant, archiving,
     # reopening) stays with its champion, and so do the children's health
-    # notes (the family forms tell parents only the champion sees them), the
+    # notes (the family forms tell parents only the champion, and the
+    # organisation during temporary access, see them), the
     # dojo's API clients, its mail to the families and the shared reports.
     MENTOR: ALL_CAPABILITIES - {MANAGE_LIFECYCLE, VIEW_HEALTH_NOTES, MANAGE_API, SEND_MAIL, VIEW_REPORTS},
 }
+# What needs a place on the team, so never comes with temporary access:
+# a belt or badge is awarded as a team membership (events.awards), and the
+# dojo's chats are read by its team's members (conversations.access). The
+# organisation has its own pages for both (Assign awards, the Chat log).
+TEAM_ONLY_CAPABILITIES = frozenset({AWARD_BELTS, AWARD_BADGES, MESSAGE_FAMILIES})
+# Temporary access (DATA_MODEL.md §34, decided 9 December 2026): the
+# champion's capabilities, health notes included, minus the team-only ones.
+ROLE_CAPABILITIES[ORGANISATION] = ALL_CAPABILITIES - TEAM_ONLY_CAPABILITIES
 
 
 @dataclass(frozen=True)
 class DojoAccess:
     dojo: Dojo
     role: str
-    membership: DojoMembership
+    membership: DojoMembership | None
+    # The open temporary access this request came in on (role ORGANISATION).
+    grant: DojoAccessGrant | None = None
 
     @property
     def role_label(self) -> str:
-        return ROLE_LABELS[self.role]
+        return str(ROLE_LABELS[self.role])
+
+    @property
+    def on_team(self) -> bool:
+        """Has a place on the team (not temporary access): what leaving,
+        handing over the team and a session's "Your part" need."""
+        return self.membership is not None
+
+    @property
+    def is_temporary(self) -> bool:
+        return self.grant is not None
+
+    @property
+    def sees_whole_team(self) -> bool:
+        """Sees what concerns the whole team (everyone's background
+        checks on the dashboard): the champion, and the organisation."""
+        return self.role in (CHAMPION, ORGANISATION)
 
     @property
     def is_champion(self) -> bool:
@@ -213,14 +251,23 @@ def require_dojo_access(request: HttpRequest, dojo_id: int, capability: str | No
     exists (same reasoning as accounts._get_own_ninja). A role that lacks
     `capability` is a 403: they already know the dojo, they just can't do
     this part. A login below the organisation's sign-in policy
-    (accounts.sign_in) gets a 404 too."""
+    (accounts.sign_in) gets a 404 too. Without a team place, an open
+    temporary access (dojos.temporary_access) lets the organisation in."""
     from accounts.sign_in import meets_requirement
 
+    from .temporary_access import usable_grant
+
     dojo = get_object_or_404(Dojo, id=dojo_id)
-    membership = managing_membership(request.user, dojo)
-    if membership is None or not meets_requirement(request):
+    if not meets_requirement(request):
         raise Http404
-    access = DojoAccess(dojo=dojo, role=membership.role, membership=membership)
+    membership = managing_membership(request.user, dojo)
+    if membership is not None:
+        access = DojoAccess(dojo=dojo, role=membership.role, membership=membership)
+    else:
+        grant = usable_grant(request.user, dojo)
+        if grant is None:
+            raise Http404
+        access = DojoAccess(dojo=dojo, role=ORGANISATION, membership=None, grant=grant)
     if capability is not None and not access.can(capability):
         raise PermissionDenied
     return access

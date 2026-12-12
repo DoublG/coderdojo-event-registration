@@ -2,7 +2,7 @@
 
 from core.privacy_registry import Category, LegalBasis, Subject, keep, personal, register, register_not_personal
 
-from .models import Dojo, DojoMembership, DojoQuestion
+from .models import Dojo, DojoAccessGrant, DojoMembership, DojoQuestion
 
 register(
     Dojo,
@@ -53,6 +53,21 @@ register(
         "promoted_by": keep(
             Category.IDENTITY, "points at a membership, itself kept with an anonymised account", export=False
         ),
+    },
+    not_personal=["id", "dojo"],
+)
+
+register(
+    DojoAccessGrant,
+    subjects={Subject.ACCOUNT: "account"},
+    purpose="Temporary access for the organisation to a dojo's admin area: who had it, for which dojo, when and why",
+    legal_basis=LegalBasis.LEGITIMATE_INTEREST,
+    retention="admin_access",
+    seen_by="The account holder; the dojo's champion (a notification); the organisation's admins (organisation "
+    "dashboard, Django admin)",
+    fields={
+        ("account", "reason", "started_at", "expires_at", "ended_at", "end_reason"): personal(Category.IDENTITY),
+        "ended_by": personal(Category.IDENTITY, export=False),
     },
     not_personal=["id", "dojo"],
 )

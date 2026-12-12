@@ -1,0 +1,238 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) CoderDojo Belgium
+# This file is distributed under the same license as the CoderDojo Belgium —
+# Help Centre package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: CoderDojo Belgium — Help Centre\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 07:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/organisation/dojos.rst:2
+msgid "Dojos"
+msgstr "Dojo's"
+
+#: ../../source/organisation/dojos.rst:4
+msgid ""
+"The **Dojos** pages give the organisation's admins an overview of every "
+"dojo and of who is on its team, and a way to open a dojo's admin area for"
+" a few hours to help its team."
+msgstr ""
+"De pagina's **Dojo's** geven de beheerders van de organisatie een "
+"overzicht van elke dojo en van wie in zijn team zit, en een manier om het"
+" beheer van een dojo enkele uren te openen om het team te helpen."
+
+#: ../../source/organisation/dojos.rst:9
+msgid "All dojos"
+msgstr "Alle dojo's"
+
+#: ../../source/organisation/dojos.rst:11
+msgid ""
+"On the organisation dashboard, choose **All dojos** (under **Dojos** in "
+"the sidebar; it's also where the dashboard opens for an admin). The list "
+"shows every dojo, also the drafts, the dormant and archived ones and the "
+"organisation's own (for CoderDojo Girlz and Coolest Projects), with:"
+msgstr ""
+"Kies op het organisatiedashboard **Alle dojo's** (onder **Dojo's** in de "
+"zijbalk; daar opent het dashboard ook voor een beheerder). De lijst toont"
+" elke dojo, ook de ontwerpen, de slapende en gearchiveerde dojo's en die "
+"van de organisatie zelf (voor CoderDojo Girlz en Coolest Projects), met:"
+
+#: ../../source/organisation/dojos.rst:16
+msgid "its **status** (draft, active, dormant or archived) and **province**;"
+msgstr ""
+"zijn **status** (ontwerp, actief, slapend of gearchiveerd) en "
+"**provincie**;"
+
+#: ../../source/organisation/dojos.rst:17
+msgid "its **champion**, or **No champion** when nobody holds the role;"
+msgstr "zijn **champion**, of **Geen champion** als niemand die rol heeft;"
+
+#: ../../source/organisation/dojos.rst:18
+msgid "how many people run it (**Champion and mentors**);"
+msgstr "hoeveel mensen hem leiden (**Champion en mentors**);"
+
+#: ../../source/organisation/dojos.rst:19
+msgid "the date of its **next session**, drafts included."
+msgstr "de datum van zijn **volgende sessie**, ontwerpen inbegrepen."
+
+#: ../../source/organisation/dojos.rst:21
+msgid ""
+"Search by the dojo's name or place, or by a team member's name or email "
+"address, and narrow the list by status or by what needs attention: active"
+" dojos without a champion, active dojos with nothing planned, or dojos "
+"someone has temporary access to right now. The **Needs attention** items "
+"on the overview (see :doc:`dashboard`) open the list filtered that way."
+msgstr ""
+"Zoek op de naam of de plaats van de dojo, of op de naam of het "
+"e-mailadres van een teamlid, en beperk de lijst tot een status of tot wat"
+" aandacht vraagt: actieve dojo's zonder champion, actieve dojo's zonder "
+"iets gepland, of dojo's waar iemand nu tijdelijke toegang toe heeft. De "
+"punten onder **Vraagt aandacht** op het overzicht (zie :doc:`dashboard`) "
+"openen de lijst zo gefilterd."
+
+#: ../../source/organisation/dojos.rst:25
+msgid "One dojo"
+msgstr "Eén dojo"
+
+#: ../../source/organisation/dojos.rst:27
+msgid "Click a dojo to see:"
+msgstr "Klik op een dojo om te zien:"
+
+#: ../../source/organisation/dojos.rst:29
+msgid ""
+"**The dojo**: its address, contact details, next session and how many "
+"sessions it held this year, and a link to its public page."
+msgstr ""
+"**De dojo**: zijn adres, contactgegevens, volgende sessie en hoeveel "
+"sessies hij dit jaar hield, en een link naar zijn publieke pagina."
+
+#: ../../source/organisation/dojos.rst:31
+msgid ""
+"**Team**: everyone on the team, champion first, then mentors and youth "
+"mentors, with each adult's email address and phone number, until when "
+"their background check is valid and since when they're on the team. A "
+"champion or mentor whose check is no longer valid can't open the dojo's "
+"admin area until a new one is approved."
+msgstr ""
+"**Team**: iedereen in het team, eerst de champion, dan de mentors en "
+"jeugdmentors, met het e-mailadres en telefoonnummer van elke volwassene, "
+"tot wanneer zijn of haar uittreksel uit het strafregister geldig is en "
+"sinds wanneer hij of zij in het team zit. Een champion of mentor van wie "
+"het uittreksel niet meer geldig is, kan het beheer van de dojo niet "
+"openen tot een nieuw uittreksel is goedgekeurd."
+
+#: ../../source/organisation/dojos.rst:36
+msgid "Who **asked to join** and is still waiting, and **former team members**."
+msgstr ""
+"Wie **vroeg om bij het team te komen** en nog wacht, en **vroegere "
+"teamleden**."
+
+#: ../../source/organisation/dojos.rst:38
+msgid ""
+"Children's details never show here: those stay in the dojo's own admin "
+"area."
+msgstr ""
+"Gegevens van kinderen staan hier nooit: die blijven in het eigen beheer "
+"van de dojo."
+
+#: ../../source/organisation/dojos.rst:42
+msgid "Temporary access to a dojo's admin area"
+msgstr "Tijdelijke toegang tot het beheer van een dojo"
+
+#: ../../source/organisation/dojos.rst:44
+msgid ""
+"Sometimes the organisation needs to see a dojo the way its team does: to "
+"help a new champion set up a first session, to look into a complaint, or "
+"to step in when a champion has left. You can then open the dojo's admin "
+"area for 12 hours, without joining its team."
+msgstr ""
+"Soms moet de organisatie een dojo zien zoals het team hem ziet: om een "
+"nieuwe champion te helpen een eerste sessie klaar te zetten, om een "
+"klacht te onderzoeken, of om in te springen als een champion vertrokken "
+"is. U kunt dan het beheer van de dojo 12 uur lang openen, zonder bij het "
+"team te komen."
+
+#: ../../source/organisation/dojos.rst:49
+msgid ""
+"On the dojo's page, under **Temporary access to the admin area**, say why"
+" you need it, for example \"help the champion set up a session\", enter "
+"your password and choose **Ask for access**. You land on the dojo's "
+"dashboard."
+msgstr ""
+"Zeg op de pagina van de dojo, onder **Tijdelijke toegang tot het "
+"beheer**, waarom u die nodig hebt, bijvoorbeeld \"de champion helpen een "
+"sessie klaar te zetten\", geef uw wachtwoord in en kies **Toegang "
+"vragen**. U komt op het dashboard van de dojo terecht."
+
+#: ../../source/organisation/dojos.rst:53
+msgid "What you need"
+msgstr "Wat u nodig hebt"
+
+#: ../../source/organisation/dojos.rst:54
+msgid ""
+"The Dojos area (the admin role) and a **valid background check**, like "
+"every champion and mentor: the admin area shows children's details. "
+"Without one, the page tells you so and there's no form."
+msgstr ""
+"Het onderdeel Dojo's (de rol beheerder) en een **geldig uittreksel uit "
+"het strafregister**, zoals elke champion en mentor: het beheer toont "
+"gegevens van kinderen. Zonder uittreksel zegt de pagina dat en is er geen"
+" formulier."
+
+#: ../../source/organisation/dojos.rst:58
+msgid "What you can do"
+msgstr "Wat u kunt doen"
+
+#: ../../source/organisation/dojos.rst:59
+msgid ""
+"Everything the dojo's champion can, including the children's allergies "
+"and notes on a session's attendance list, except what needs a place on "
+"the team: awarding belts and badges (the organisation gives its own "
+"awards, see :doc:`awards`), the dojo's chats (read them in the Chat log, "
+"see :doc:`reported-chats`), putting yourself on a session's team, leaving"
+" the team or handing over the champion role."
+msgstr ""
+"Alles wat de champion van de dojo kan, ook de allergieën en opmerkingen "
+"van de kinderen op de aanwezigheidslijst van een sessie, behalve wat een "
+"plaats in het team vraagt: gordels en badges toekennen (de organisatie "
+"kent haar eigen awards toe, zie :doc:`awards`), de chats van de dojo "
+"(lees ze in het chatlogboek, zie :doc:`reported-chats`), uzelf in het "
+"team van een sessie zetten, het team verlaten of de rol van champion "
+"doorgeven."
+
+#: ../../source/organisation/dojos.rst:66
+msgid "Who sees it"
+msgstr "Wie het ziet"
+
+#: ../../source/organisation/dojos.rst:67
+msgid ""
+"The dojo's champion and the other organisation admins get a notification "
+"with your reason. Every request and its end are in the audit log (see "
+":doc:`audit-log`), and the dojo's page lists who had access before."
+msgstr ""
+"De champion van de dojo en de andere beheerders van de organisatie "
+"krijgen een melding met uw reden. Elke aanvraag en het einde ervan staan "
+"in het auditlog (zie :doc:`audit-log`), en de pagina van de dojo toont "
+"wie eerder toegang had."
+
+#: ../../source/organisation/dojos.rst:72
+msgid ""
+"While you have access, a note at the top of every page of the dojo's "
+"admin area says so, until when, with **Back to the organisation** and "
+"**End access now**. The dojo also shows up in the switcher at the top of "
+"the sidebar, under **Temporary access**. After 12 hours your access "
+"closes by itself; to continue later, ask again, with a new reason."
+msgstr ""
+"Zolang u toegang hebt, staat bovenaan elke pagina van het beheer van de "
+"dojo een melding die dat zegt, tot wanneer, met **Terug naar de "
+"organisatie** en **Toegang nu beëindigen**. De dojo staat ook in de "
+"keuzelijst bovenaan de zijbalk, onder **Tijdelijke toegang**. Na 12 uur "
+"sluit uw toegang vanzelf; wilt u later verder, vraag dan opnieuw, met een"
+" nieuwe reden."
+
+#: ../../source/organisation/dojos.rst:78
+msgid ""
+"Another admin's access shows on the dojo's page under **Others with "
+"access now**, where you can end it with **End it**. Access also ends by "
+"itself when someone loses the admin role or their background check runs "
+"out."
+msgstr ""
+"De toegang van een andere beheerder staat op de pagina van de dojo onder "
+"**Anderen met toegang op dit moment**, waar u die kunt beëindigen met "
+"**Beëindigen**. De toegang eindigt ook vanzelf als iemand de rol "
+"beheerder verliest of zijn of haar uittreksel uit het strafregister "
+"verloopt."
+

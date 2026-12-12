@@ -66,6 +66,7 @@ class Area:
     """The organisation dashboard's areas (DATA_MODEL.md §23), in the order
     the sidebar shows them; /manage/ opens the first one an account has."""
 
+    DOJOS = "dojos"  # every dojo, who's on its team, temporary access to it (dojos.manage, §34)
     COMMUNICATION = "communication"  # campaigns, journeys, segments, mail templates, the mail queue
     VOLUNTEERS = "volunteers"  # background checks and applications (§21)
     PUBLIC_SITE = "public_site"  # promotions and sponsors
@@ -78,6 +79,7 @@ class Area:
 
 
 AREA_PERMISSIONS = {
+    Area.DOJOS: "accounts.manage_dojos",
     Area.COMMUNICATION: "accounts.manage_communication",
     # The review permission itself, so one granted by hand keeps working.
     Area.VOLUNTEERS: REVIEW_PERMISSION,
@@ -96,6 +98,7 @@ AREA_PERMISSIONS = {
 
 # The areas as the People pages name them (DATA_MODEL.md §23).
 AREA_LABELS = {
+    Area.DOJOS: gettext_lazy("Dojos: every dojo and its team, temporary access to a dojo"),
     Area.COMMUNICATION: gettext_lazy("Communication: campaigns, journeys, segments, mail templates, mail queue"),
     Area.VOLUNTEERS: gettext_lazy("Volunteers: background checks, applications"),
     Area.PUBLIC_SITE: gettext_lazy("Public site: promotions, sponsors"),
@@ -161,6 +164,7 @@ ADMIN_PERMISSIONS = {
         "manage_privacy",
         "manage_security",
         "manage_people",
+        "manage_dojos",
     ],
 }
 # Criminal-record extracts (GDPR art. 10): this role only, never the board or
@@ -224,7 +228,10 @@ def sync_organisation_access(user: "User") -> None:
         else:
             user.groups.remove(group)
     if not roles:
+        from dojos import temporary_access
+
         admin_access.end_for(user, end_reason=AdminAccessGrant.ROLE_REMOVED)
+        temporary_access.end_all_for(user)
     admin_access.sync_staff(user)
 
 

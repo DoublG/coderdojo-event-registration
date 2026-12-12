@@ -1,8 +1,16 @@
 from django.urls import path
 
-from . import views
+from . import manage, views
 
 urlpatterns = [
+    # The organisation dashboard's Dojos pages (dojos/manage.py, DATA_MODEL.md §34).
+    path("manage/dojos/", manage.manage_dojo_list, name="manage_dojo_list"),
+    path("manage/dojos/<int:dojo_id>/", manage.manage_dojo_detail, name="manage_dojo_detail"),
+    path(
+        "manage/dojos/<int:dojo_id>/access/<int:grant_id>/end/",
+        manage.manage_dojo_access_end,
+        name="manage_dojo_access_end",
+    ),
     path("dojos/", views.dojo_list, name="dojo_list"),
     path("dojos/finder-widget/", views.dojo_finder_widget, name="dojo_finder_widget"),
     path("dojos/new/", views.dojo_create, name="dojo_create"),

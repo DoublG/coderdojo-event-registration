@@ -104,6 +104,50 @@ class PointPickerWidgetTests(TestCase):
         self.assertEqual((point.srid, point.x, point.y), (4326, 4.35, 50.85))
 
 
+class NoExternalCrsTests(TestCase):
+    """CVE-2026-111362: GDAL follows a GeoJSON crs member, so both map widgets
+    refuse one before GDAL reads the value (geo.widgets.NoExternalCrsMixin)."""
+
+    CRS_VALUES = [
+        '{"type": "Point", "coordinates": [4.35, 50.85], '
+        '"crs": {"type": "link", "properties": {"href": "http://example.invalid/crs"}}}',
+        '{"type": "Point", "coordinates": [4.35, 50.85], "crs": {"type": "name", "properties": {"name": "EPSG:4326"}}}',
+        '{"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": [4.35, 50.85], "crs": {}}]}',
+    ]
+
+    def test_a_geometry_with_a_crs_is_refused_without_reading_it(self):
+        from django.contrib.gis import forms
+        from django.core.exceptions import ValidationError
+
+        for widget in (PointPickerWidget, BelgiumOSMWidget):
+            field = forms.GeometryField(srid=4326, widget=widget)
+            for value in self.CRS_VALUES:
+                with (
+                    self.subTest(widget=widget.__name__, value=value),
+                    mock.patch("django.contrib.gis.geos.geometry.gdal.OGRGeometry.from_json") as from_json,
+                    self.assertLogs("geo.widgets", "WARNING"),
+                    self.assertRaises(ValidationError),
+                ):
+                    field.clean(value)
+                from_json.assert_not_called()
+
+    def test_values_without_a_crs_read_as_django_reads_them(self):
+        from django.contrib.gis import forms
+        from django.contrib.gis.forms.widgets import OSMWidget
+
+        values = ['{"type": "Point", "coordinates": [4.35, 50.85]}', "SRID=4326;POINT (4.35 50.85)"]
+        for widget in (PointPickerWidget, BelgiumOSMWidget):
+            plain = type("Plain", (OSMWidget,), {"map_srid": widget.map_srid})
+            for value in values:
+                with self.subTest(widget=widget.__name__, value=value):
+                    ours = forms.PointField(srid=4326, widget=widget).clean(value)
+                    django = forms.PointField(srid=4326, widget=plain).clean(value)
+                    self.assertTrue(ours.equals_exact(django, 1e-9))
+
+    def test_the_gdal_warning_is_silenced_only_for_that_reason(self):
+        self.assertIn("gis.W001", settings.SILENCED_SYSTEM_CHECKS)
+
+
 class GeocodingTests(TestCase):
     """geo.geocoding.geocode: the cache, our own municipalities, and at most
     one Nominatim request a second for the whole site."""
