@@ -1,10 +1,48 @@
 import json
+import logging
 
 from django.contrib.gis.admin import GISModelAdmin
 from django.contrib.gis.forms.widgets import OSMWidget
 
+logger = logging.getLogger(__name__)
 
-class BelgiumOSMWidget(OSMWidget):
+
+def has_crs_member(data):
+    """Whether parsed GeoJSON has a ``crs`` member anywhere in it."""
+    if isinstance(data, dict):
+        return "crs" in data or any(has_crs_member(value) for value in data.values())
+    if isinstance(data, list):
+        return any(has_crs_member(value) for value in data)
+    return False
+
+
+class NoExternalCrsMixin:
+    """
+    Refuses posted GeoJSON that names its own coordinate reference system.
+
+    Django reads GeoJSON through GDAL, and GDAL follows a ``crs`` member,
+    which can point at a file or an address on the network
+    (CVE-2026-111362). Django 6.1.4 blocks that only with GDAL 3.9 or newer
+    (its check ``gis.W001``); production and the CI run older ones. Our map
+    scripts never send a ``crs`` (the value is plain longitude/latitude), so
+    a value with one is refused as an invalid geometry before GDAL sees it.
+    That is why ``gis.W001`` is silenced in settings (MAINTENANCE.md, security log
+    of 12 Dec 2026).
+    """
+
+    def deserialize(self, value):
+        if isinstance(value, str) and value.lstrip().startswith("{"):
+            try:
+                data = json.loads(value)
+            except ValueError:
+                return None
+            if has_crs_member(data):
+                logger.warning("Refused a geometry with a crs member.")
+                return None
+        return super().deserialize(value)
+
+
+class BelgiumOSMWidget(NoExternalCrsMixin, OSMWidget):
     """
     OSM-based admin map widget centered on Belgium, with the country
     outline and province boundaries drawn as a reference overlay so
@@ -57,7 +95,7 @@ class BelgiumGISModelAdmin(GISModelAdmin):
     gis_widget = BelgiumOSMWidget
 
 
-class PointPickerWidget(OSMWidget):
+class PointPickerWidget(NoExternalCrsMixin, OSMWidget):
     """
     A map with one pin, for the site's own forms (not the Django admin):
     a session's place, picked on OpenStreetMap.

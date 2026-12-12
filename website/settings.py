@@ -77,7 +77,12 @@ SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
 SECURE_HSTS_PRELOAD = False
 # Not on the browsers' HSTS preload list, on purpose: leaving it takes months.
-SILENCED_SYSTEM_CHECKS = ["security.W021"]
+# gis.W001 (GDAL older than 3.9 can't block the file and network access of a
+# spatial reference, CVE-2026-111362): production's GDAL is 3.4.1 and the CI's
+# 3.8.4. Our only geometry input, the map widgets, refuses GeoJSON with a crs
+# member before GDAL reads it (geo.widgets.NoExternalCrsMixin). Remove it once
+# production runs GDAL 3.9 or newer (LEVEL27_QUESTIONS.md).
+SILENCED_SYSTEM_CHECKS = ["security.W021", "gis.W001"]
 
 # Content-Security-Policy (Django's own ContentSecurityPolicyMiddleware): scripts
 # only from our own static files, or an inline <script nonce="{{ csp_nonce }}">;
